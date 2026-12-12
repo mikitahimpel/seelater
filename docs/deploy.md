@@ -37,6 +37,17 @@ The account id is never written to the repo. It reaches Alchemy only through `pp
 ## Deploy
 
 ```sh
+nix run .#deploy                 # from origin/main
+nix run .#deploy -- --plan       # only Alchemy's plan, nothing changes
+nix run .#deploy -- <git ref>    # another commit
+```
+
+The command ([`release/deploy.sh`](../release/deploy.sh)) loads `.env` through `pp run`, refuses a
+commit whose CI has not passed, deploys from a clean checkout of it (never the working copy), and
+then checks the live site: `check:live` (below) on the web origin and its MCP URL, and a 200 from
+the landing page. By hand, the deploy step alone is:
+
+```sh
 PROTON_PASS_AGENT_REASON="stash deploy" \
   pp run --env-file .env -- pnpm exec alchemy deploy --stage prod --yes
 ```

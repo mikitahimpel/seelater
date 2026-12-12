@@ -5,8 +5,9 @@
 # UNLOCALIZED_RESOURCES_FOLDER_PATH.
 set -eu
 
-# Xcode starts scripts with a bare PATH; pnpm and node live where Homebrew or the user put them.
-export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
+# The caller's tools first (the flake's, under `nix run .#release-ios`), then where a Mac keeps
+# them when Xcode itself starts the build with a bare PATH.
+export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin"
 
 repo="$SRCROOT/../.."
 output="$repo/apps/extension/.output/safari-mv2"
