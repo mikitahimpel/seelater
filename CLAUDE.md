@@ -28,6 +28,7 @@ packages/             lib: all the code, each package with its unit tests
   mac-agent/          mac-agent features: cloud-tabs (Safari's database), tab-sync      → packages/mac-agent/CLAUDE.md
   ios/                Swift packages, outside pnpm: api/ (generated client), platform/, auth/, capture/, links/, open-tabs/, ui/ → packages/ios/CLAUDE.md
   config/             tsconfig/ (per-context bases), oxlint/ (shared config + boundary rules), vitest/ (shared base), app-tests/ (the apps/ test rule)
+release/              the release commands' scripts (`nix run .#release-ios`, `nix run .#deploy`, see flake.nix)
 docs/                 architecture.md, contributing.md (how to add a package), deploy.md, native.md (plan)
 ```
 
@@ -55,7 +56,8 @@ pnpm dev:api                                                            # api Wo
 pnpm dev:web                                                            # web SPA with hot reload (Vite on 0.0.0.0:5173)
 pnpm codegen                                                            # Swift client + fixtures into packages/ios/api (before any Swift build)
 pnpm check:app-tests                                                    # tests in apps/ are smoke or e2e only (turbo runs it before `test`)
-PROTON_PASS_AGENT_REASON="stash deploy" pp run --env-file .env -- pnpm exec alchemy deploy --stage prod --yes  # real deploy (prod: the custom domain), see docs/deploy.md
+nix run .#deploy                                                        # real deploy of stage prod from origin/main (--plan to preview), see docs/deploy.md
+nix run .#release-ios                                                   # TestFlight build from origin/main (--no-upload for a local .ipa), see apps/ios/README.md
 ```
 
 - Lint is `oxlint`, format is `oxfmt` (`printWidth` 100; Markdown is not formatted), typecheck is
@@ -203,6 +205,9 @@ behind services.
   | `GOOGLE_CLIENT_ID` | `pass://Stash/Google/CLIENT_ID` | item exists (Sign in with Google) |
   | `GOOGLE_CLIENT_SECRET` | `pass://Stash/Google/CLIENT_SECRET` | item exists (Sign in with Google) |
   | `APPLE_TEAM_ID` | `pass://Stash/Apple/APPLE_TEAM_ID` | item exists (iPhone app signing, apple-app-site-association) |
+  | `ASC_KEY_ID` | `pass://Stash/Apple/ASC_KEY_ID` | planned field (App Store Connect API key, `release-ios`) |
+  | `ASC_ISSUER_ID` | `pass://Stash/Apple/ASC_ISSUER_ID` | planned field (App Store Connect API key) |
+  | `ASC_KEY_P8` | `pass://Stash/Apple/ASC_KEY_P8` | planned field (the key's `.p8` contents) |
   | `WEB_EXT_API_KEY` | `pass://Stash/AMO/jwt_issuer` | planned (extension signing) |
   | `WEB_EXT_API_SECRET` | `pass://Stash/AMO/jwt_secret` | planned (extension signing) |
 

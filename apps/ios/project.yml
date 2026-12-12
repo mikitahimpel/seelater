@@ -20,6 +20,8 @@ settings:
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "6.0"
     MARKETING_VERSION: "0.1.0"
+    # The build number of a local build. `nix run .#release-ios` sets its own: the commit count of
+    # main, which only grows.
     CURRENT_PROJECT_VERSION: "2"
     TARGETED_DEVICE_FAMILY: "1,2"
     ENABLE_USER_SCRIPT_SANDBOXING: YES
@@ -202,7 +204,9 @@ schemes:
         - name: pnpm codegen
           settingsTarget: Stash
           script: |
-            export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
+            # The caller's tools first (the flake's, under `nix run .#release-ios`), then where a
+            # Mac keeps them when Xcode itself starts the build with a bare PATH.
+            export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin"
             cd "$SRCROOT/../.." && pnpm codegen
     run:
       config: Debug

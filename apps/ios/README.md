@@ -164,19 +164,29 @@ The scheme runs `pnpm codegen` as a build pre-action, so an Xcode build regenera
 itself (it adds `/opt/homebrew/bin` and `/usr/local/bin` to `PATH` for `pnpm`). The `StashSafari`
 target builds the extension's web part the same way, in a pre-build script phase.
 
-### Signed build and TestFlight
+### Release
 
 ```sh
-cd apps/ios
-PROTON_PASS_AGENT_REASON="stash ios signing" \
-  pp run --env-file ../../.env -- xcodegen generate   # writes DEVELOPMENT_TEAM into the project
-open Stash.xcodeproj                           # first time: let Xcode create the App IDs
-xcodebuild -project Stash.xcodeproj -scheme Stash -destination 'generic/platform=iOS' \
-  -archivePath build/Stash.xcarchive -allowProvisioningUpdates archive
-xcodebuild -exportArchive -archivePath build/Stash.xcarchive -exportPath build/export \
-  -exportOptionsPlist <a plist with method app-store-connect and destination upload> \
-  -allowProvisioningUpdates
+nix run .#release-ios                  # build origin/main and upload it to TestFlight
+nix run .#release-ios -- --no-upload   # stop at a signed .ipa
+nix run .#release-ios -- <git ref>     # another commit
 ```
+
+The command ([`release/ios.sh`](../../release/ios.sh), wired in the root `flake.nix`):
+
+1. loads the root `.env` through `pp run` (`APPLE_TEAM_ID`, and the App Store Connect key);
+2. refuses an Xcode other than `xcodeVersion` in `flake.nix`, and a commit whose CI has not passed;
+3. checks the commit out away from the working copy, runs `pnpm install`, `pnpm codegen` and
+   `xcodegen generate` there with the flake's tools;
+4. archives with the build number set to the commit count of main, which only grows, so no number
+   is ever reused; the version is `MARKETING_VERSION` in `project.yml`, changed by hand;
+5. exports with [`ExportOptions.plist`](ExportOptions.plist) (App Store Connect, upload).
+
+It signs with the App Store Connect API key when `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8` are
+set (fields of the vault's `Apple` item, see `.env.example`), written to a private temporary file
+for the run only; without them, with the Apple account signed in to Xcode. The log, archive and
+export land in `apps/ios/build/releases/<build>/` (gitignored); an `uploaded` file there stops the
+same build from being uploaded twice. The Mac stays awake until it ends.
 
 Before the first signed build, in the Apple Developer account (Xcode's automatic signing does most
 of it once the team is set):

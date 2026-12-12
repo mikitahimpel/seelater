@@ -31,6 +31,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo run lint format:check typecheck test
       - run: pnpm --filter @stash/extension build
+      # The release commands of flake.nix build, and shellcheck passes on their scripts.
+      - run: nix flake check
 
   # The layout audit (docs/design.md, "Layout audit"): the built web app in headless Chromium,
   # every page against the control and spacing tokens. One browser, one page at a time.
