@@ -166,6 +166,24 @@ describe("tabs and devices handlers", () => {
     }).pipe(Effect.provide(server)),
   );
 
+  it.effect("queues an open-url with its space, as stored and listed", () =>
+    Effect.gen(function* () {
+      const { devices } = yield* clientAs("token-zen-a");
+      const payload = {
+        kind: "open-url",
+        url: url("https://example.com/read"),
+        space: { name: "Reading", color: "blue" },
+      } as const;
+      const command = yield* devices.sendCommand({
+        params: { id: TabsTestLayer.zenA },
+        payload,
+      });
+      expect(command.payload).toEqual(payload);
+      const pending = { params: { id: TabsTestLayer.zenA }, query: { status: "pending" } } as const;
+      expect(yield* devices.listCommands(pending)).toEqual([command]);
+    }).pipe(Effect.provide(server)),
+  );
+
   it.effect("registers and lists devices", () =>
     Effect.gen(function* () {
       yield* TestClock.setTime(Date.parse("2026-03-01T00:00:00.000Z"));

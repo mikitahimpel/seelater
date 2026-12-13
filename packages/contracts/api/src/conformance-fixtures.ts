@@ -234,6 +234,14 @@ const tabsAndDevices: ReadonlyArray<Fixture> = [
     createdAt: at,
     completedAt: null,
   }),
+  fixture("Command", Command.Command, "a pending open-url in a space", {
+    id: "command-2",
+    deviceId: "device-1",
+    payload: { kind: "open-url", url: "https://example.com/read", space: { name: "Work" } },
+    status: "pending",
+    createdAt: at,
+    completedAt: null,
+  }),
   fixture("Principal", Security.Principal, "a device", { kind: "device", deviceId: "device-1" }),
   fixture("Principal", Security.Principal, "the user", { kind: "user" }),
 ];
