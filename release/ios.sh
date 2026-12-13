@@ -24,7 +24,9 @@ find_repo_root
 load_secrets "stash ios release" "$@"
 
 say "Xcode"
-installed_xcode="$(/usr/bin/xcodebuild -version | head -1)"
+# sed reads all of the output: `head -1` closes the pipe early, and under pipefail the SIGPIPE
+# that xcodebuild then gets stops the script without a message.
+installed_xcode="$(/usr/bin/xcodebuild -version | sed -n 1p)"
 if [[ "$installed_xcode" != "Xcode $XCODE_VERSION" ]]; then
   die "flake.nix expects Xcode $XCODE_VERSION, found: $installed_xcode"
 fi
