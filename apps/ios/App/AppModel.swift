@@ -24,10 +24,15 @@ final class AppModel {
             relyingPartyID: configuration.relyingPartyID,
             credentials: capture.credentials
         )
+        let googleFlow = GoogleSignInFlow(
+            apiBaseURL: configuration.apiBaseURL,
+            credentials: capture.credentials
+        )
         self.configuration = configuration
         self.capture = capture
         self.account = AccountModel(
             flow: flow,
+            googleFlow: googleFlow,
             store: capture.credentials,
             apiBaseURL: configuration.apiBaseURL
         )

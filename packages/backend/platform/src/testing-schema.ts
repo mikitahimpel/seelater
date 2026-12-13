@@ -338,4 +338,17 @@ CREATE TABLE "sessions" (
 CREATE INDEX sessions_expires_at_idx ON sessions (expires_at);
 
 CREATE INDEX sessions_user_id_idx ON sessions (user_id);
+
+CREATE TABLE google_app_handoffs (
+  -- SHA-256 (hex) of the handoff code.
+  code_hash TEXT PRIMARY KEY,
+  -- The user the Google account signed in as.
+  user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  -- The S256 challenge the app started the flow with.
+  code_challenge TEXT NOT NULL,
+  -- Epoch milliseconds.
+  expires_at INTEGER NOT NULL
+) WITHOUT ROWID;
+
+CREATE INDEX google_app_handoffs_user_id_idx ON google_app_handoffs (user_id);
 `;

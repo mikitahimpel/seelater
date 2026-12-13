@@ -2,6 +2,7 @@ import type * as GoogleConfig from "@stash/backend-platform/google-config";
 import * as ServiceContext from "@stash/backend-platform/service-context";
 import type * as StashConfig from "@stash/backend-platform/stash-config";
 import type * as InvitesRepo from "@stash/backend-users/invites-repo";
+import type * as DevicesRepo from "@stash/backend-tabs/devices-repo";
 import type * as UsersRepo from "@stash/backend-users/users-repo";
 import * as Api from "@stash/contracts-api/api";
 import * as Security from "@stash/contracts-api/security";
@@ -12,6 +13,9 @@ import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
+import type * as ApiTokensRepo from "../api-tokens/api-tokens-repo.ts";
+import * as AppExchange from "../google/app-exchange.ts";
+import type * as AppHandoffsStore from "../google/app-handoffs-store.ts";
 import * as GoogleClient from "../google/google-client.ts";
 import type * as GoogleFlowsStore from "../google/google-flows-store.ts";
 import * as GoogleSignIn from "../google/google-sign-in.ts";
@@ -53,8 +57,8 @@ const bindingCookie = (response: HttpServerResponse.HttpServerResponse, binding:
 
 /**
  * The `signIn` group of the `StashApi`: passkeys, Google, and the linked ways to sign in. Needs
- * the passkeys and Google services, `SessionsRepo`, `UsersRepo`, `InvitesRepo`, the
- * configs, `SignInRateLimiter` and the `Authorization` middleware.
+ * the passkeys and Google services, `SessionsRepo`, `UsersRepo`, `InvitesRepo`, `DevicesRepo`,
+ * `ApiTokensRepo`, the configs, `SignInRateLimiter` and the `Authorization` middleware.
  */
 export const layer = HttpApiBuilder.group(Api.StashApi, "signIn", (handlers) =>
   Effect.gen(function* () {
@@ -63,6 +67,9 @@ export const layer = HttpApiBuilder.group(Api.StashApi, "signIn", (handlers) =>
       | PasskeyChallenges.PasskeyChallenges
       | GoogleClient.GoogleClient
       | GoogleFlowsStore.GoogleFlowsStore
+      | AppHandoffsStore.AppHandoffsStore
+      | DevicesRepo.DevicesRepo
+      | ApiTokensRepo.ApiTokensRepo
       | SessionsRepo.SessionsRepo
       | UsersRepo.UsersRepo
       | InvitesRepo.InvitesRepo
@@ -121,9 +128,17 @@ export const layer = HttpApiBuilder.group(Api.StashApi, "signIn", (handlers) =>
       .handle("googleStart", ({ request, query }) =>
         Effect.gen(function* () {
           yield* limiter.consume("google", ipOf(request));
+          if (query.app !== undefined && query.codeChallenge === undefined) {
+            const failed = GoogleSignIn.appLocation(
+              SignInGroup.callbackErrorParam,
+              "google_failed",
+            );
+            return HttpServerResponse.redirect(failed, { status: 302 });
+          }
           const started = yield* GoogleSignIn.start({
             redirect: query.redirect,
             invite: query.invite,
+            appChallenge: query.app === undefined ? undefined : query.codeChallenge,
           }).pipe(withContext);
           return yield* bindingCookie(
             HttpServerResponse.redirect(started.location, { status: 302 }),
@@ -157,6 +172,12 @@ export const layer = HttpApiBuilder.group(Api.StashApi, "signIn", (handlers) =>
             );
           }
           return response;
+        }),
+      )
+      .handle("googleExchange", ({ request, payload }) =>
+        Effect.gen(function* () {
+          yield* limiter.consume("google-exchange", ipOf(request));
+          return yield* AppExchange.exchange(payload).pipe(withContext);
         }),
       )
       .handle("methods", ({ request }) =>
