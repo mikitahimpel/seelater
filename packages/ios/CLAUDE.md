@@ -42,8 +42,8 @@ the live versions.
 - SwiftUI with the system font and system controls; iOS 26 Liquid Glass (`.glass`,
   `.glassProminent`, `GlassEffectContainer`) for floating controls only. Calm and monochrome:
   `.tint(.primary)`, no colour gradients. The one exception is the sign-in screen, the brand's
-  moment: dark in both modes, the mark's rings and light, and `BrandPalette.copper` as its
-  accent. A control looks like a control: a tappable thing is a button or a link with a button
+  moment: dark in both modes, the mark's steps as hairline rings (no coloured light), and
+  `BrandPalette.copper` as its accent. A control looks like a control: a tappable thing is a button or a link with a button
   style, never plain text.
 - Swift 6.2 language mode with strict concurrency. Types that cross actors are `Sendable`; UI
   state is `@MainActor @Observable`.

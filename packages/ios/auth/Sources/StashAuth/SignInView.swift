@@ -2,8 +2,8 @@ import StashPlatform
 import StashUI
 import SwiftUI
 
-/// The first screen, the brand's moment: the mark in the upper third with its turned steps
-/// carried out over the screen as rings, the promise under it, and the ways in at the bottom:
+/// The first screen, the brand's moment: the mark with its turned steps carried out over the
+/// screen as rings, the promise under it as one block above the buttons, and the ways in:
 /// Google, the passkey made on the web, and the web app for someone without an account. It is
 /// dark in light and dark mode alike.
 public struct SignInView: View {
@@ -12,15 +12,18 @@ public struct SignInView: View {
     public typealias GoogleSignIn = @MainActor () async -> Void
 
     /// The side of the mark on this screen.
-    private static let markSize: CGFloat = 112
-    /// The mark's top edge sits this share of the free height below the top of the screen.
-    private static let markTopShare: CGFloat = 0.14
+    private static let markSize: CGFloat = 128
+    /// The mark and the words sit this far below the centre of the space over the buttons. The
+    /// mark is the block's heaviest part and the rings fill the space above it, so centred
+    /// exactly, the block looks high and the gap above the buttons empty.
+    private static let opticalDrop: CGFloat = 24
     /// The buttons stay at the bottom of the screen; past this size they and the link would fill
     /// it, so their words stop growing here while the words above keep growing and scroll.
     private static let largestActionTextSize: DynamicTypeSize = .accessibility2
 
     @Environment(\.authorizationController) private var authorizationController
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let account: AccountModel
     let deviceName: String
@@ -53,17 +56,19 @@ public struct SignInView: View {
     }
 
     public var body: some View {
-        GeometryReader { proxy in
-            VStack(spacing: 0) {
-                ScrollView {
-                    hero(topSpace: proxy.size.height * Self.markTopShare)
-                        .frame(maxWidth: .infinity)
-                        .padding(.horizontal, 32)
-                }
-                .scrollBounceBehavior(.basedOnSize)
-                .scrollIndicators(.hidden)
-                actions
+        VStack(spacing: 0) {
+            ScrollView {
+                hero
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 32)
+                    .padding(.top, 24 + Self.opticalDrop)
+                    .padding(.bottom, 24)
             }
+            // Centres the block while it is shorter than the space; it scrolls once it is not.
+            .defaultScrollAnchor(.center, for: .alignment)
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicators(.hidden)
+            actions
         }
         .background {
             TurnedStepsBackground(
@@ -86,9 +91,8 @@ public struct SignInView: View {
         .onAppear(perform: playEntrance)
     }
 
-    private func hero(topSpace: CGFloat) -> some View {
+    private var hero: some View {
         VStack(spacing: 0) {
-            Color.clear.frame(height: topSpace)
             AppMark(size: Self.markSize)
                 .shadow(color: .black.opacity(0.5), radius: 24, y: 14)
                 .onGeometryChange(for: CGPoint.self) { proxy in
@@ -99,32 +103,21 @@ public struct SignInView: View {
                 }
                 .scaleEffect(appeared || reduceMotion ? 1 : 0.92)
                 .entrance(appeared, step: 0, reduceMotion: reduceMotion)
-            VStack(spacing: 12) {
+            VStack(spacing: 10) {
                 Text("Save it now.\nSee it later.")
                     .font(.system(.largeTitle, weight: .bold))
                     .foregroundStyle(.white)
                     .accessibilityIdentifier("sign-in-headline")
-                Text("Links and tabs from every device, in one calm place.")
+                // Broken by hand into two even lines; at large text sizes each wraps again.
+                Text("Links and tabs from every device,\nin one calm place.")
                     .font(.body)
-                    .foregroundStyle(.white.opacity(0.68))
+                    .foregroundStyle(.white.opacity(0.6))
             }
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
-            .background { textBackdrop }
-            .padding(.top, 44)
+            .padding(.top, 40)
             .entrance(appeared, step: 1, reduceMotion: reduceMotion)
         }
-    }
-
-    /// The field's own dark under the words, soft at the edges, so no ring line runs through a
-    /// letter while the rings still show around the text.
-    private var textBackdrop: some View {
-        Ellipse()
-            .fill(BrandPalette.fieldBottom.opacity(0.85))
-            .padding(.horizontal, -28)
-            .padding(.vertical, -20)
-            .blur(radius: 24)
-            .accessibilityHidden(true)
     }
 
     private var actions: some View {
@@ -159,12 +152,9 @@ public struct SignInView: View {
                     .frame(width: 18, height: 18)
                     .accessibilityHidden(true)
                 Text(isSigningInWithGoogle ? "Signing in…" : "Continue with Google")
-                    .multilineTextAlignment(.center)
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 6)
         }
-        .buttonStyle(LightCapsuleButtonStyle())
+        .buttonStyle(SignInButtonStyle(surface: .light))
         .disabled(isBusy)
         .accessibilityIdentifier("sign-in-google")
     }
@@ -175,13 +165,8 @@ public struct SignInView: View {
                 account.isSigningIn ? "Signing in…" : "Sign in with passkey",
                 systemImage: "person.badge.key"
             )
-            .font(.body.weight(.semibold))
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.glass)
-        .controlSize(.large)
-        .tint(.white)
+        .buttonStyle(SignInButtonStyle(surface: .glass))
         .disabled(isBusy)
         .accessibilityIdentifier("sign-in")
     }
@@ -191,10 +176,11 @@ public struct SignInView: View {
         Link(destination: webURL) {
             // One paragraph, so it wraps as a sentence at large text sizes.
             Text("No account yet? \(webLinkAction)")
-                .foregroundStyle(.white.opacity(0.68))
+                .foregroundStyle(.white.opacity(0.5))
                 .multilineTextAlignment(.center)
-                .font(.subheadline.weight(.medium))
-            .frame(maxWidth: .infinity, minHeight: 44)
+                .font(.footnote)
+                .lineLimit(isAccessibilitySize ? nil : 1)
+                .frame(maxWidth: .infinity, minHeight: 44)
             .contentShape(.rect)
         }
         .buttonStyle(.borderless)
@@ -203,7 +189,13 @@ public struct SignInView: View {
 
     private var webLinkAction: Text {
         Text("Open SeeLater on the web \(Image(systemName: "arrow.up.forward"))")
+            .fontWeight(.medium)
             .foregroundStyle(BrandPalette.copper)
+    }
+
+    /// One line at the usual sizes; at the accessibility sizes the sentence may wrap.
+    private var isAccessibilitySize: Bool {
+        dynamicTypeSize.isAccessibilitySize
     }
 
     private var isBusy: Bool {
