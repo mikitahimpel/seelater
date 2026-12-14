@@ -89,7 +89,9 @@ most likely to.
   the socket is closed.
 - **Demo launch.** `-demo` starts the app signed in on invented links and tabs, with no server
   and no Keychain (`SampleLinksService`, `SampleOpenTabsService`): for simulator screenshots and
-  `StashDemoUITests`. The same samples feed the SwiftUI previews.
+  `StashDemoUITests`. The same samples feed the SwiftUI previews. With it, `-dark` forces dark
+  mode (a UI test's `XCUIDevice.shared.appearance` does not reach the app) and `-long-undo`
+  keeps Undo for 30 seconds instead of 4, for a slow simulator.
 - **Signed out.** The app checks the token with `GET /api/auth/me` when it becomes active, and
   again when a screen gets a 401. A 401 there (token revoked, device removed in Settings →
   Devices) signs it out, and the screens' session is dropped with it. Sign out revokes the token.

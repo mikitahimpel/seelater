@@ -42,7 +42,9 @@ struct LinkNoticeOverlay: ViewModifier {
                 Button("Undo") {
                     model.undoDelete()
                 }
-                .buttonStyle(.glassProminent)
+                // Not `.glassProminent`: tinted `.primary` it draws white on white in dark mode.
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.capsule)
                 .accessibilityIdentifier("undo-delete")
             }
         }

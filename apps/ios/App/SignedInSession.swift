@@ -51,10 +51,14 @@ final class SignedInSession {
     }
 
     /// Invented links and tabs, no server: for simulator screenshots and UI tests.
-    static func demo() -> SignedInSession {
+    static func demo(undoWindow: Duration = LinksModel.defaultUndoWindow) -> SignedInSession {
         SignedInSession(
             tokenID: nil,
-            links: LinksModel(service: SampleLinksService(), devices: SampleDevicesService()),
+            links: LinksModel(
+                service: SampleLinksService(),
+                devices: SampleDevicesService(),
+                undoWindow: undoWindow
+            ),
             openTabs: OpenTabsModel(service: SampleOpenTabsService()),
             stream: nil
         )

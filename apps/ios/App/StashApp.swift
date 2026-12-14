@@ -1,4 +1,5 @@
 import StashAuth
+import StashLinks
 import StashPlatform
 import SwiftUI
 
@@ -7,6 +8,11 @@ struct StashApp: App {
     /// The launch argument that starts the app on invented links and tabs, signed in and with no
     /// server: for simulator screenshots and the UI tests (`-demo`).
     static let demoArgument = "-demo"
+    /// With `-demo`: dark mode whatever the simulator's setting, for the UI tests' dark
+    /// screenshots (setting the simulator's appearance from a test does not reach the app).
+    static let darkArgument = "-dark"
+    /// With `-demo`: Undo stays 30 seconds, so a UI test on a slow simulator can still reach it.
+    static let longUndoArgument = "-long-undo"
 
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model = AppModel.make()
@@ -41,7 +47,14 @@ struct StashApp: App {
 
 /// The signed-in screens on the demo session. Its Account tab only says what this launch is.
 struct DemoRootView: View {
-    @State private var session = SignedInSession.demo()
+    /// How long Undo stays with `-long-undo`.
+    private static let longUndoWindow: Duration = .seconds(30)
+
+    @State private var session = SignedInSession.demo(
+        undoWindow: Self.has(StashApp.longUndoArgument)
+            ? Self.longUndoWindow
+            : LinksModel.defaultUndoWindow
+    )
 
     var body: some View {
         SignedInView(session: session) {
@@ -51,6 +64,11 @@ struct DemoRootView: View {
                 description: Text("Invented links and tabs. Launch without -demo to sign in.")
             )
         }
+        .preferredColorScheme(Self.has(StashApp.darkArgument) ? .dark : nil)
+    }
+
+    private static func has(_ argument: String) -> Bool {
+        ProcessInfo.processInfo.arguments.contains(argument)
     }
 }
 

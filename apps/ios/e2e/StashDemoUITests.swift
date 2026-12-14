@@ -24,7 +24,7 @@ final class StashDemoUITests: XCTestCase {
     func testTheScreensInLightAndDarkMode() {
         for (appearance, name) in [(XCUIDevice.Appearance.light, "light"), (.dark, "dark")] {
             XCUIDevice.shared.appearance = appearance
-            let app = launchDemo()
+            let app = launchDemo(appearance == .dark ? ["-dark"] : [])
 
             let firstLink = element(app, "link-link-1")
             XCTAssertTrue(firstLink.waitForExistence(timeout: Self.launchTimeout))
@@ -77,7 +77,7 @@ final class StashDemoUITests: XCTestCase {
     }
 
     func testDeleteOffersUndoThatBringsTheLinkBack() {
-        let app = launchDemo()
+        let app = launchDemo(["-long-undo"])
         let firstLink = element(app, "link-link-1")
         XCTAssertTrue(firstLink.waitForExistence(timeout: Self.launchTimeout))
 
@@ -99,8 +99,10 @@ final class StashDemoUITests: XCTestCase {
         XCTAssertTrue(element(app, "link-link-1").waitForExistence(timeout: Self.launchTimeout))
 
         element(app, "feed-menu").tap()
-        let space = app.buttons["Space"]
+        // The submenu reads its choice too ("Space, All spaces").
+        let space = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Space'")).firstMatch
         XCTAssertTrue(space.waitForExistence(timeout: Self.stepTimeout))
+        keepScreenshot(app, "inbox-menu")
         space.tap()
         let work = app.buttons["Work"]
         XCTAssertTrue(work.waitForExistence(timeout: Self.stepTimeout))
@@ -113,9 +115,29 @@ final class StashDemoUITests: XCTestCase {
         keepScreenshot(app, "inbox-space")
     }
 
-    private func launchDemo() -> XCUIApplication {
+    func testEditChangesTheTagsOnTheLinksScreen() {
+        let app = launchDemo()
+        let firstLink = element(app, "link-link-1")
+        XCTAssertTrue(firstLink.waitForExistence(timeout: Self.launchTimeout))
+        firstLink.tap()
+
+        let edit = element(app, "detail-edit")
+        XCTAssertTrue(edit.waitForExistence(timeout: Self.stepTimeout))
+        edit.tap()
+        let newTag = element(app, "edit-new-tag")
+        XCTAssertTrue(newTag.waitForExistence(timeout: Self.stepTimeout))
+        keepScreenshot(app, "link-edit")
+        newTag.tap()
+        newTag.typeText("Slow")
+        element(app, "edit-save").tap()
+
+        let tags = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'slow'")).firstMatch
+        XCTAssertTrue(tags.waitForExistence(timeout: Self.stepTimeout))
+    }
+
+    private func launchDemo(_ arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-demo"]
+        app.launchArguments = ["-demo"] + arguments
         app.launch()
         return app
     }

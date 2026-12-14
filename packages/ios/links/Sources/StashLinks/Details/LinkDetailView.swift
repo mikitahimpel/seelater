@@ -180,9 +180,8 @@ struct LinkDetailView: View {
                 open(link)
             } label: {
                 Label("Open", systemImage: "safari")
-                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.solid)
             .accessibilityIdentifier("detail-open")
             LinkDoneButton(link: link, model: model)
                 .labelStyle(.iconOnly)
