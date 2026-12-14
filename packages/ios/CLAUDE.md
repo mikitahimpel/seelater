@@ -16,7 +16,7 @@ tested on a Mac with `swift test` and `xcodebuild` (no macOS CI job for now).
 | `capture/` | `StashCapture` | `CaptureQueue` (one request body per file in the App Group), `CaptureUploader` (background upload, what each status means), `CaptureService` (save = queue + upload), `ShareView` |
 | `links/` | `StashLinks` | `LinksService` (live and `SampleLinksService`), `LinkFeed` (a feed with changes laid over it), `LinksModel` (Inbox, search, Done, Delete), `LiveUpdates` (`GET /events` while in the foreground, catch-up with `updatedSince`), `InboxView`, `SearchView` |
 | `open-tabs/` | `StashOpenTabs` | `OpenTabsService` (live and `SampleOpenTabsService`), `OpenTabsBoard` (every device's tabs, laid over by `tabs.updated`), `OpenTabsModel` (Done, Save), `OpenTabsView` |
-| `ui/` | `StashUI` | shared views: `StashMark`, `StatusMessage`, `FloatingGlassBar`, `RemoteThumbnail` |
+| `ui/` | `StashUI` | shared views: `AppMark`, `StashMark`, `StatusMessage`, `FloatingGlassBar`, `RemoteThumbnail`, `SolidButtonStyle`; the brand: `BrandPalette` (the mark's colours, `copper` the one accent) and `TurnedStepsBackground` (the mark's turned steps as rings over a screen) |
 
 ## May depend on
 
@@ -41,8 +41,10 @@ the live versions.
 
 - SwiftUI with the system font and system controls; iOS 26 Liquid Glass (`.glass`,
   `.glassProminent`, `GlassEffectContainer`) for floating controls only. Calm and monochrome:
-  `.tint(.primary)`, no colour gradients. A control looks like a control: a tappable thing is a
-  button or a link with a button style, never plain text.
+  `.tint(.primary)`, no colour gradients. The one exception is the sign-in screen, the brand's
+  moment: dark in both modes, the mark's rings and light, and `BrandPalette.copper` as its
+  accent. A control looks like a control: a tappable thing is a button or a link with a button
+  style, never plain text.
 - Swift 6.2 language mode with strict concurrency. Types that cross actors are `Sendable`; UI
   state is `@MainActor @Observable`.
 - Typed throws (`throws(SomeError)`) for the errors a caller handles, as the generated client does.

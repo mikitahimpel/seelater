@@ -21,7 +21,8 @@ let package = Package(
                 .product(name: "StashAPI", package: "api"),
                 .product(name: "StashPlatform", package: "platform"),
                 .product(name: "StashUI", package: "ui"),
-            ]
+            ],
+            resources: [.process("Resources")]
         ),
         .testTarget(name: "StashAuthTests", dependencies: ["StashAuth"]),
     ]

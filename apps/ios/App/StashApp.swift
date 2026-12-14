@@ -7,6 +7,9 @@ struct StashApp: App {
     /// The launch argument that starts the app on invented links and tabs, signed in and with no
     /// server: for simulator screenshots and the UI tests (`-demo`).
     static let demoArgument = "-demo"
+    /// The launch argument that keeps the sign-in screen's rings still, for the UI tests and
+    /// agent-device: XCTest waits for an idle app, and the drifting rings never are (`-still`).
+    static let stillArgument = "-still"
 
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model = AppModel.make()
@@ -75,7 +78,9 @@ struct RootView: View {
                 SignInView(
                     account: model.account,
                     deviceName: DeviceInfo.defaultName,
-                    webURL: model.configuration.webURL
+                    webURL: model.configuration.webURL,
+                    animatesBackground: !ProcessInfo.processInfo.arguments
+                        .contains(StashApp.stillArgument)
                 )
             }
         }

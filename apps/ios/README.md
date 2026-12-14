@@ -203,8 +203,10 @@ of it once the team is set):
 
 ## Check by hand (simulator first, then a device)
 
-- [ ] The app opens on the sign-in screen: the Stash mark, **Sign in with passkey** (glass,
-      monochrome) and **No passkey yet? Make one on the web**.
+- [ ] The app opens on the sign-in screen, dark in light and dark mode: the mark with copper
+      rings turning slowly around it (still with Reduce Motion), **Continue with Google** (white;
+      "Coming soon" until the app passes `signInWithGoogle`), **Sign in with passkey** (glass) and
+      **No account yet? Open SeeLater on the web**.
 - [ ] Sign in with a passkey made on the web (iCloud Keychain): Face ID, then the account screen.
       Settings → Devices on the web lists a new **iPhone** device; Settings → Developer lists its
       token. No session is left behind (`auth/logout` ran).

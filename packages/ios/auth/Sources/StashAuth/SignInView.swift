@@ -2,68 +2,129 @@ import StashPlatform
 import StashUI
 import SwiftUI
 
-/// The first screen: what the app does, then one button that signs in with the passkey made on
-/// the web.
+/// The first screen, the brand's moment: the mark in the upper third with its turned steps
+/// carried out over the screen as rings, the promise under it, and the ways in at the bottom:
+/// Google, the passkey made on the web, and the web app for someone without an account. It is
+/// dark in light and dark mode alike.
 public struct SignInView: View {
+    /// Starts the Google sign-in. The app passes it once that flow exists; until then the
+    /// button says it is coming soon.
+    public typealias GoogleSignIn = @MainActor () async -> Void
+
+    /// The side of the mark on this screen.
+    private static let markSize: CGFloat = 112
+    /// The mark's top edge sits this share of the free height below the top of the screen.
+    private static let markTopShare: CGFloat = 0.14
+    /// The buttons stay at the bottom of the screen; past this size they and the link would fill
+    /// it, so their words stop growing here while the words above keep growing and scroll.
+    private static let largestActionTextSize: DynamicTypeSize = .accessibility2
+
     @Environment(\.authorizationController) private var authorizationController
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let account: AccountModel
     let deviceName: String
     let webURL: URL
+    let signInWithGoogle: GoogleSignIn?
+    /// Whether the rings behind the mark drift. The app turns it off for UI automation.
+    let animatesBackground: Bool
 
-    /// Drives the entrance: the mark, the headline and each feature row rise in turn.
+    /// Drives the entrance: the mark, the words and the buttons arrive in turn.
     @State private var appeared = false
+    /// The mark's centre on screen, where the rings of the background turn around.
+    @State private var markCenter: CGPoint?
+    @State private var isSigningInWithGoogle = false
+    @State private var showsGoogleComingSoon = false
+    /// Counts the taps that start a sign-in, for their haptic.
+    @State private var signInTaps = 0
 
-    public init(account: AccountModel, deviceName: String, webURL: URL) {
+    public init(
+        account: AccountModel,
+        deviceName: String,
+        webURL: URL,
+        signInWithGoogle: GoogleSignIn? = nil,
+        animatesBackground: Bool = true
+    ) {
         self.account = account
         self.deviceName = deviceName
         self.webURL = webURL
+        self.signInWithGoogle = signInWithGoogle
+        self.animatesBackground = animatesBackground
     }
 
     public var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 32) {
-                    hero
-                    features
+        GeometryReader { proxy in
+            VStack(spacing: 0) {
+                ScrollView {
+                    hero(topSpace: proxy.size.height * Self.markTopShare)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, 32)
                 }
-                .padding(.horizontal, 28)
-                .padding(.top, 56)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollIndicators(.hidden)
+                actions
             }
-            .scrollBounceBehavior(.basedOnSize)
-            actions
+        }
+        .background {
+            TurnedStepsBackground(
+                center: markCenter,
+                markSize: Self.markSize,
+                drifts: animatesBackground
+            )
+                .ignoresSafeArea()
+        }
+        .preferredColorScheme(.dark)
+        .sensoryFeedback(.impact(weight: .light), trigger: signInTaps)
+        .sensoryFeedback(trigger: account.lastError) { _, error in
+            error == nil ? nil : .error
+        }
+        .alert("Coming soon", isPresented: $showsGoogleComingSoon) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Signing in with Google is on its way. Use your passkey for now.")
         }
         .onAppear(perform: playEntrance)
     }
 
-    private var hero: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            AppMark(size: 88)
-                .shadow(color: .black.opacity(0.18), radius: 16, y: 8)
+    private func hero(topSpace: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            Color.clear.frame(height: topSpace)
+            AppMark(size: Self.markSize)
+                .shadow(color: .black.opacity(0.5), radius: 24, y: 14)
+                .onGeometryChange(for: CGPoint.self) { proxy in
+                    let frame = proxy.frame(in: .global)
+                    return CGPoint(x: frame.midX, y: frame.midY)
+                } action: { center in
+                    markCenter = center
+                }
+                .scaleEffect(appeared || reduceMotion ? 1 : 0.92)
                 .entrance(appeared, step: 0, reduceMotion: reduceMotion)
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(spacing: 12) {
                 Text("Save it now.\nSee it later.")
                     .font(.system(.largeTitle, weight: .bold))
-                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(.white)
                     .accessibilityIdentifier("sign-in-headline")
                 Text("Links and tabs from every device, in one calm place.")
-                    .font(.title3)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .font(.body)
+                    .foregroundStyle(.white.opacity(0.68))
             }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .background { textBackdrop }
+            .padding(.top, 44)
             .entrance(appeared, step: 1, reduceMotion: reduceMotion)
         }
     }
 
-    private var features: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            ForEach(Array(Self.featureList.enumerated()), id: \.offset) { index, feature in
-                FeatureRow(feature: feature)
-                    .entrance(appeared, step: index + 2, reduceMotion: reduceMotion)
-            }
-        }
+    /// The field's own dark under the words, soft at the edges, so no ring line runs through a
+    /// letter while the rings still show around the text.
+    private var textBackdrop: some View {
+        Ellipse()
+            .fill(BrandPalette.fieldBottom.opacity(0.85))
+            .padding(.horizontal, -28)
+            .padding(.vertical, -20)
+            .blur(radius: 24)
+            .accessibilityHidden(true)
     }
 
     private var actions: some View {
@@ -71,30 +132,82 @@ public struct SignInView: View {
             if let error = account.lastError {
                 Text(error.message)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.white.opacity(0.75))
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 4)
+                    .transition(.opacity)
                     .accessibilityIdentifier("sign-in-error")
             }
-            Button(action: signIn) {
-                Label(
-                    account.isSigningIn ? "Signing in…" : "Sign in with passkey",
-                    systemImage: "person.badge.key"
-                )
-            }
-            .buttonStyle(.solid)
-            .disabled(account.isSigningIn)
-            .accessibilityIdentifier("sign-in")
-            Link(destination: webURL.appending(path: "settings/account")) {
-                Text("No passkey yet? Make one on the web")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.glass)
-            .controlSize(.large)
+            googleButton
+            passkeyButton
+            webLink
         }
-        .tint(.primary)
         .padding(.horizontal, 24)
         .padding(.top, 12)
-        .padding(.bottom, 16)
+        .padding(.bottom, 8)
+        .dynamicTypeSize(...Self.largestActionTextSize)
+        .animation(.smooth(duration: 0.3), value: account.lastError)
+        .entrance(appeared, step: 2, reduceMotion: reduceMotion)
+    }
+
+    private var googleButton: some View {
+        Button(action: continueWithGoogle) {
+            HStack(spacing: 10) {
+                Image("GoogleG", bundle: .module)
+                    .resizable()
+                    .frame(width: 18, height: 18)
+                    .accessibilityHidden(true)
+                Text(isSigningInWithGoogle ? "Signing in…" : "Continue with Google")
+                    .multilineTextAlignment(.center)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 6)
+        }
+        .buttonStyle(LightCapsuleButtonStyle())
+        .disabled(isBusy)
+        .accessibilityIdentifier("sign-in-google")
+    }
+
+    private var passkeyButton: some View {
+        Button(action: signInWithPasskey) {
+            Label(
+                account.isSigningIn ? "Signing in…" : "Sign in with passkey",
+                systemImage: "person.badge.key"
+            )
+            .font(.body.weight(.semibold))
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.glass)
+        .controlSize(.large)
+        .tint(.white)
+        .disabled(isBusy)
+        .accessibilityIdentifier("sign-in")
+    }
+
+    /// For someone without an account: accounts are made on the web, by the owner's invite.
+    private var webLink: some View {
+        Link(destination: webURL) {
+            // One paragraph, so it wraps as a sentence at large text sizes.
+            Text("No account yet? \(webLinkAction)")
+                .foregroundStyle(.white.opacity(0.68))
+                .multilineTextAlignment(.center)
+                .font(.subheadline.weight(.medium))
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.borderless)
+        .accessibilityIdentifier("sign-in-web")
+    }
+
+    private var webLinkAction: Text {
+        Text("Open SeeLater on the web \(Image(systemName: "arrow.up.forward"))")
+            .foregroundStyle(BrandPalette.copper)
+    }
+
+    private var isBusy: Bool {
+        account.isSigningIn || isSigningInWithGoogle
     }
 
     private func playEntrance() {
@@ -102,72 +215,38 @@ public struct SignInView: View {
         appeared = true
     }
 
-    private func signIn() {
+    private func signInWithPasskey() {
+        signInTaps += 1
         let authenticator = SystemPasskeyAuthenticator(controller: authorizationController)
         Task {
             await account.signIn(deviceName: deviceName, using: authenticator)
         }
     }
 
-    private static let featureList: [Feature] = [
-        Feature(
-            symbol: "square.and.arrow.up",
-            title: "Save from any app",
-            detail: "Share a page from Safari or any app. It uploads in the background."
-        ),
-        Feature(
-            symbol: "macbook.and.iphone",
-            title: "Open now, everywhere",
-            detail: "The tabs open on your Mac and iPhone, in one list."
-        ),
-        Feature(
-            symbol: "text.magnifyingglass",
-            title: "Find it again",
-            detail: "Every link gets a summary, and search reads them all."
-        ),
-    ]
-}
-
-private struct Feature {
-    let symbol: String
-    let title: String
-    let detail: String
-}
-
-private struct FeatureRow: View {
-    let feature: Feature
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 16) {
-            Image(systemName: feature.symbol)
-                .font(.title3)
-                .foregroundStyle(.primary)
-                .frame(width: 44, height: 44)
-                .background(.quaternary, in: .rect(cornerRadius: 12, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(feature.title)
-                    .font(.headline)
-                Text(feature.detail)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+    private func continueWithGoogle() {
+        signInTaps += 1
+        guard let signInWithGoogle else {
+            showsGoogleComingSoon = true
+            return
         }
-        .accessibilityElement(children: .combine)
+        isSigningInWithGoogle = true
+        Task {
+            await signInWithGoogle()
+            isSigningInWithGoogle = false
+        }
     }
 }
 
 private extension View {
     /// Rises and fades in after the steps before it. With Reduce Motion it only fades.
     func entrance(_ appeared: Bool, step: Int, reduceMotion: Bool) -> some View {
-        let stagger = 0.07
-        let rise: CGFloat = reduceMotion ? 0 : 14
+        let stagger = 0.12
+        let rise: CGFloat = reduceMotion ? 0 : 16
         return self
             .opacity(appeared ? 1 : 0)
             .offset(y: appeared ? 0 : rise)
             .animation(
-                .spring(duration: 0.6, bounce: 0.15).delay(Double(step) * stagger),
+                .spring(duration: 0.7, bounce: 0).delay(0.1 + Double(step) * stagger),
                 value: appeared
             )
     }
