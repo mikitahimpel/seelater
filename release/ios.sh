@@ -81,6 +81,9 @@ if [[ "$asc_values" == "3" ]]; then
     -authenticationKeyID "$ASC_KEY_ID"
     -authenticationKeyIssuerID "$ASC_ISSUER_ID"
   )
+  # xcodebuild writes its whole environment into the build log, so the key leaves the
+  # environment once it is in the file and the arguments.
+  unset ASC_KEY_P8
 else
   echo "No App Store Connect API key: signing with the Apple account in Xcode."
 fi
