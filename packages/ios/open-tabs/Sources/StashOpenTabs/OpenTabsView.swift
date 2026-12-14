@@ -37,6 +37,8 @@ public struct OpenTabsView: View {
             .overlay { emptyState }
             .refreshable { await model.reload() }
             .navigationTitle("Open now")
+            .sensoryFeedback(.success, trigger: model.succeededActions)
+            .sensoryFeedback(.error, trigger: model.failedActions)
             .task {
                 if !model.board.isLoaded {
                     await model.reload()
@@ -87,6 +89,8 @@ struct DeviceHeader: View {
             } else {
                 Text(section.rows.count, format: .number)
                     .monospacedDigit()
+                    .contentTransition(.numericText(value: Double(section.rows.count)))
+                    .animation(.spring(duration: 0.3, bounce: 0), value: section.rows.count)
                     .accessibilityLabel("\(section.rows.count) tabs")
             }
         }

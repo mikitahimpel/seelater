@@ -1,4 +1,5 @@
 import StashAuth
+import StashLinks
 import StashPlatform
 import SwiftUI
 
@@ -7,6 +8,15 @@ struct StashApp: App {
     /// The launch argument that starts the app on invented links and tabs, signed in and with no
     /// server: for simulator screenshots and the UI tests (`-demo`).
     static let demoArgument = "-demo"
+    /// With `-demo`: dark mode whatever the simulator's setting, for the UI tests' dark
+    /// screenshots (setting the simulator's appearance from a test does not reach the app).
+    static let darkArgument = "-dark"
+    /// With `-demo`: Undo stays 30 seconds, so a UI test on a slow simulator can still reach it.
+    static let longUndoArgument = "-long-undo"
+    /// With `-demo`: 200 links in the Inbox, to check that a long list scrolls smoothly.
+    static let manyArgument = "-many"
+    /// With `-demo`: an empty Inbox, for its well.
+    static let emptyArgument = "-empty"
     /// The launch argument that keeps the sign-in screen's rings still, for the UI tests and
     /// agent-device: XCTest waits for an idle app, and the drifting rings never are (`-still`).
     static let stillArgument = "-still"
@@ -17,6 +27,11 @@ struct StashApp: App {
 
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model = AppModel.make()
+
+    init() {
+        // The lists draw their own well for pull to refresh.
+        SystemRefreshIndicator.hide()
+    }
 
     private var isDemo: Bool {
         ProcessInfo.processInfo.arguments.contains(Self.demoArgument)
@@ -59,7 +74,24 @@ struct StashApp: App {
 
 /// The signed-in screens on the demo session. Its Account tab only says what this launch is.
 struct DemoRootView: View {
-    @State private var session = SignedInSession.demo()
+    /// How long Undo stays with `-long-undo`.
+    private static let longUndoWindow: Duration = .seconds(30)
+    /// How many links `-many` shows.
+    private static let manyLinks = 200
+
+    @State private var session = SignedInSession.demo(
+        undoWindow: Self.has(StashApp.longUndoArgument)
+            ? Self.longUndoWindow
+            : LinksModel.defaultUndoWindow,
+        linkCount: Self.linkCount
+    )
+
+    private static var linkCount: Int? {
+        if has(StashApp.emptyArgument) {
+            return 0
+        }
+        return has(StashApp.manyArgument) ? manyLinks : nil
+    }
 
     var body: some View {
         SignedInView(session: session) {
@@ -69,6 +101,11 @@ struct DemoRootView: View {
                 description: Text("Invented links and tabs. Launch without -demo to sign in.")
             )
         }
+        .preferredColorScheme(Self.has(StashApp.darkArgument) ? .dark : nil)
+    }
+
+    private static func has(_ argument: String) -> Bool {
+        ProcessInfo.processInfo.arguments.contains(argument)
     }
 }
 

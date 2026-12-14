@@ -13,6 +13,9 @@ public final class OpenTabsModel {
     public private(set) var isLoading = false
     /// The last thing that failed, for a line over the list. Cleared by the next success.
     public private(set) var failure: OpenTabsFailure?
+    /// How many Done and Save the api took, and how many it refused: a haptic for each.
+    public private(set) var succeededActions = 0
+    public private(set) var failedActions = 0
 
     @ObservationIgnored private let service: any OpenTabsService
     @ObservationIgnored private let onUnauthorized: @MainActor () async -> Void
@@ -77,8 +80,10 @@ public final class OpenTabsModel {
                 board.markSaved(row, as: link.id)
             }
             failure = nil
+            succeededActions += 1
         } catch {
             board.reveal(row)
+            failedActions += 1
             await handle(error)
         }
     }
@@ -98,7 +103,9 @@ public final class OpenTabsModel {
             let linkID = try await service.save(request)
             board.markSaved(row, as: linkID)
             failure = nil
+            succeededActions += 1
         } catch {
+            failedActions += 1
             await handle(error)
         }
     }

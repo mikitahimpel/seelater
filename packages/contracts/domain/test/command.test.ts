@@ -14,6 +14,7 @@ const command = {
 describe("CommandKind", () => {
   it("matches the kinds of the payload union", () => {
     expect(Schema.is(Command.CommandKind)("close-tab")).toBe(true);
+    expect(Schema.is(Command.CommandKind)("open-url")).toBe(true);
     expect(Schema.is(Command.CommandKind)("reboot")).toBe(false);
   });
 });
@@ -34,7 +35,20 @@ describe("Command", () => {
     expect(Schema.encodeSync(Command.Command)(decoded)).toEqual(command);
   });
 
+  it("round-trips an open-url payload with and without a space", () => {
+    for (const payload of [
+      { kind: "open-url", url: "https://example.com/read" },
+      { kind: "open-url", url: "https://example.com/read", space: { name: "Work", color: "blue" } },
+    ]) {
+      const encoded = { ...command, payload };
+      const decoded = Schema.decodeUnknownSync(Command.Command)(encoded);
+      expect(decoded.payload.kind).toBe("open-url");
+      expect(Schema.encodeSync(Command.Command)(decoded)).toEqual(encoded);
+    }
+  });
+
   it.each([
+    ["an open-url payload without url", { payload: { kind: "open-url" } }],
     ["an unknown payload kind", { payload: { kind: "reboot" } }],
     ["a close-tab payload without url", { payload: { kind: "close-tab" } }],
     ["an unknown status", { status: "running" }],

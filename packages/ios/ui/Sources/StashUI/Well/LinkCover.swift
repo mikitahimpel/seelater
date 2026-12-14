@@ -1,0 +1,203 @@
+import SwiftUI
+
+/// The app's one cover for a link or a site: its picture when `image` loads, otherwise the
+/// mark's well, turned copper hairline steps on dark slate falling toward a small lit core.
+/// Pass the site's host as the seed: it turns, shifts and scales the steps, so sites differ and
+/// all of them belong together. It fills its frame, from a 28 pt favicon to a full-width header.
+///
+/// The well is alive unless `.coverMotion(.still)` or Reduce Motion says otherwise: in a scroll
+/// view its steps turn with the scroll and its core burns brightest at the middle of the screen;
+/// it leans with the device when a `CoverTilt` is in the environment; and it tightens while a
+/// `.coverPress` button around it is held.
+public struct LinkCover: View {
+    /// Degrees the steps turn per point the cover moves on screen.
+    private static let turnPerPoint: Double = 0.06
+
+    let seed: String
+    let image: URL?
+
+    @Environment(\.coverMotion) private var motion
+    @Environment(\.coverPressed) private var pressed
+    @Environment(\.coverTurn) private var extraTurn
+    @Environment(CoverTilt.self) private var tilt: CoverTilt?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var placement = CoverPlacement.unplaced
+
+    public init(seed: String, image: URL? = nil) {
+        self.seed = seed
+        self.image = image
+    }
+
+    public var body: some View {
+        ZStack {
+            WellCanvas(seed: seed, steps: nil, pose: pose)
+                .animation(.spring(duration: 0.3, bounce: 0), value: pressed)
+            if let image {
+                // The picture fades in over the well rather than popping in when it arrives.
+                let arrival = Transaction(animation: .easeOut(duration: 0.2))
+                AsyncImage(url: image, transaction: arrival) { phase in
+                    if let picture = phase.image {
+                        picture
+                            .resizable()
+                            .scaledToFill()
+                    }
+                }
+            }
+        }
+        .onGeometryChange(for: CoverPlacement.self) { proxy in
+            CoverPlacement(proxy: proxy)
+        } action: { newPlacement in
+            if isAlive {
+                placement = newPlacement
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var isAlive: Bool {
+        motion == .alive && !reduceMotion
+    }
+
+    private var pose: WellPose {
+        guard isAlive else {
+            return WellPose(turn: extraTurn)
+        }
+        let tiltShift = tilt?.shift ?? .zero
+        return WellPose(
+            turn: extraTurn + placement.offset * Self.turnPerPoint,
+            tighten: pressed ? 1 : 0,
+            glow: placement.centredness,
+            shift: tiltShift
+        )
+    }
+}
+
+/// Where a cover sits in its scroll view, rounded so scrolling a point does not redraw it.
+struct CoverPlacement: Equatable {
+    /// Points from the scroll view's middle, positive below it.
+    var offset: Double
+    /// 1 at the scroll view's middle, 0 at its edges and beyond.
+    var centredness: Double
+
+    static let unplaced = CoverPlacement(offset: 0, centredness: 0.5)
+
+    init(offset: Double, centredness: Double) {
+        self.offset = offset
+        self.centredness = centredness
+    }
+
+    /// Half a phone screen's height, for lists that report no scroll view bounds (a `List`
+    /// is a collection view underneath, and its cells see only the window).
+    private static let fallbackHalfHeight: CGFloat = 430
+
+    init(proxy: GeometryProxy) {
+        let distance: CGFloat
+        let half: CGFloat
+        if let visible = proxy.bounds(of: .scrollView) {
+            distance = proxy.frame(in: .scrollView).midY - visible.midY
+            half = max(visible.height / 2, 1)
+        } else {
+            distance = proxy.frame(in: .global).midY - Self.fallbackHalfHeight
+            half = Self.fallbackHalfHeight
+        }
+        offset = distance.rounded()
+        centredness = (max(0, 1 - abs(distance) / half) * 50).rounded() / 50
+    }
+}
+
+/// Whether covers move.
+public enum CoverMotion: Sendable {
+    /// Scroll turn, tilt, press and core light.
+    case alive
+    /// The seeded well only, as in a widget or a screenshot.
+    case still
+}
+
+/// The device's lean, smoothed, for covers to follow. The app feeds it from the motion sensors
+/// (`StashPlatform.DeviceTilt`) and puts it in the environment; covers read only `shift`, so
+/// only they redraw as it changes.
+@MainActor @Observable
+public final class CoverTilt {
+    /// -1 to 1 on each axis.
+    public var shift: CGSize = .zero
+
+    public init() {}
+}
+
+/// A button style for a card with a cover: the card sinks 2.5% while held and the well inside
+/// it tightens, then both spring back on release.
+public struct CoverPressStyle: ButtonStyle {
+    /// How far the card sinks while held.
+    private static let pressedScale: CGFloat = 0.975
+
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .environment(\.coverPressed, configuration.isPressed)
+            .scaleEffect(configuration.isPressed ? Self.pressedScale : 1)
+            .animation(.spring(duration: 0.3, bounce: 0), value: configuration.isPressed)
+    }
+}
+
+public extension ButtonStyle where Self == CoverPressStyle {
+    static var coverPress: CoverPressStyle { CoverPressStyle() }
+}
+
+public extension View {
+    /// Whether the covers inside move.
+    func coverMotion(_ motion: CoverMotion) -> some View {
+        environment(\.coverMotion, motion)
+    }
+
+    /// Turns the covers inside by `degrees` more, for motion the cover can't see itself (a
+    /// header's own scroll, a pull).
+    func coverTurn(_ degrees: Double) -> some View {
+        environment(\.coverTurn, degrees)
+    }
+
+    /// Holds the covers inside pressed, for a card whose press is not a `CoverPressStyle`.
+    func coverPressed(_ pressed: Bool) -> some View {
+        environment(\.coverPressed, pressed)
+    }
+
+    /// A cover's rim: a faint light edge, so a dark cover keeps its shape on a black screen.
+    /// Clip the view to `shape` first.
+    func coverRim(_ shape: some InsettableShape) -> some View {
+        overlay {
+            shape.strokeBorder(.white.opacity(0.08), lineWidth: 0.5)
+        }
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var coverMotion: CoverMotion = .alive
+    @Entry var coverPressed = false
+    @Entry var coverTurn: Double = 0
+}
+
+#Preview("Covers") {
+    let hosts = [
+        "example.com",
+        "video.example.org",
+        "code.example.net",
+        "app.example.org",
+        "maps.example.org",
+        "docs.example.com",
+    ]
+    ScrollView {
+        VStack(spacing: 16) {
+            LinkCover(seed: hosts[0])
+                .aspectRatio(4 / 3, contentMode: .fit)
+                .clipShape(.rect(cornerRadius: 28, style: .continuous))
+            HStack {
+                ForEach(hosts, id: \.self) { host in
+                    LinkCover(seed: host)
+                        .frame(width: 44, height: 44)
+                        .clipShape(.rect(cornerRadius: 10, style: .continuous))
+                }
+            }
+        }
+        .padding()
+    }
+}

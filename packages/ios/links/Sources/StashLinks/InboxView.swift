@@ -1,10 +1,14 @@
 import StashAPI
+import StashUI
 import SwiftUI
 
-/// The Inbox: the links that are not done, newest first, with the New and Done feeds one menu
-/// away. Pull to refresh; the next page loads as the last row comes on screen.
+/// The Inbox: the links that are not done, newest first, with the New and Done feeds, one space
+/// and where links open one menu away. Pull to refresh winds the well; the next page loads as
+/// the last row comes on screen. A row zooms open into the link's screen.
 public struct InboxView: View {
     let model: LinksModel
+
+    @Namespace private var covers
 
     public init(model: LinksModel) {
         self.model = model
@@ -13,11 +17,12 @@ public struct InboxView: View {
     public var body: some View {
         NavigationStack {
             List {
-                if let failure = model.failure, !model.feed.links.isEmpty {
+                if let failure = model.failure, !model.feed.links.isEmpty, model.notice == nil {
                     FailureLine(failure: failure)
                 }
-                ForEach(model.feed.links, id: \.id) { link in
+                ForEach(Array(model.feed.links.enumerated()), id: \.element.id) { order, link in
                     LinkListRow(link: link, model: model)
+                        .wellDropIn(order: order)
                         .onAppear { loadMoreIfLast(link) }
                 }
                 if model.feed.hasMore {
@@ -29,19 +34,23 @@ public struct InboxView: View {
             .listStyle(.plain)
             .animation(.default, value: model.feed.links.map(\.id))
             .overlay { emptyState }
-            .refreshable { await model.reload() }
+            .wellRefresh { await model.reload() }
             .navigationTitle(model.feed.kind.title)
+            .navigationSubtitle(model.feed.space ?? "")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     feedMenu
                 }
             }
+            .linkDestinations(model: model, zoom: covers)
+            .linkNotices(model)
             .task {
                 if !model.feed.isLoaded {
                     await model.reload()
                 }
             }
         }
+        .linkBrowser()
     }
 
     /// Where the next page comes in: a spinner that asks for it when it comes on screen, or
@@ -61,6 +70,8 @@ public struct InboxView: View {
         }
     }
 
+    /// The feed, the space and where links open. The button fills in while a space is chosen,
+    /// so a filtered Inbox never passes for the whole one.
     private var feedMenu: some View {
         Menu {
             Picker("Show", selection: feedSelection) {
@@ -69,10 +80,42 @@ public struct InboxView: View {
                         .tag(kind)
                 }
             }
+            if !model.spaces.isEmpty {
+                Picker(selection: spaceSelection) {
+                    Label("All spaces", systemImage: "square.stack")
+                        .tag(SpaceName?.none)
+                    ForEach(model.spaces, id: \.name) { space in
+                        Text(space.name)
+                            .tag(SpaceName?.some(space.name))
+                    }
+                } label: {
+                    Label("Space", systemImage: "square.on.square")
+                    Text(model.feed.space ?? "All spaces")
+                }
+                .pickerStyle(.menu)
+                .accessibilityIdentifier("space-menu")
+            }
+            Divider()
+            LinkOpeningPicker()
         } label: {
-            Label("Show", systemImage: "line.3.horizontal.decrease")
+            Label("Show", systemImage: filterSymbol)
         }
         .accessibilityIdentifier("feed-menu")
+    }
+
+    private var filterSymbol: String {
+        model.feed.space == nil
+            ? "line.3.horizontal.decrease"
+            : "line.3.horizontal.decrease.circle.fill"
+    }
+
+    private var spaceSelection: Binding<SpaceName?> {
+        Binding(
+            get: { model.feed.space },
+            set: { space in
+                Task { await model.show(space: space) }
+            }
+        )
     }
 
     private var feedSelection: Binding<FeedKind> {
@@ -98,11 +141,7 @@ public struct InboxView: View {
                     .buttonStyle(.bordered)
                 }
             } else if model.feed.isLoaded {
-                ContentUnavailableView(
-                    emptyTitle,
-                    systemImage: model.feed.kind.systemImage,
-                    description: Text(emptyDetail)
-                )
+                EmptyWell(title: emptyTitle, detail: emptyDetail)
             } else {
                 ProgressView()
             }
@@ -110,7 +149,10 @@ public struct InboxView: View {
     }
 
     private var emptyTitle: String {
-        switch model.feed.kind {
+        if let space = model.feed.space {
+            return "Nothing in \(space)"
+        }
+        return switch model.feed.kind {
         case .inbox:
             "Inbox is empty"
         case .new:
@@ -137,6 +179,34 @@ public struct InboxView: View {
     }
 }
 
+/// An empty feed: a well to play with while there is nothing to read, then what to do next.
+struct EmptyWell: View {
+    /// The well's side: large enough to turn with a thumb.
+    private static let side: CGFloat = 168
+
+    let title: String
+    let detail: String
+
+    var body: some View {
+        VStack(spacing: 24) {
+            RingRipple(seed: "SeeLater", steps: 6)
+                .frame(width: Self.side, height: Self.side)
+                .clipShape(.rect(cornerRadius: Self.side * 0.3, style: .continuous))
+                .coverRim(RoundedRectangle(cornerRadius: Self.side * 0.3, style: .continuous))
+            VStack(spacing: 8) {
+                Text(title)
+                    .font(.title2.bold())
+                Text(detail)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .padding(.horizontal, 40)
+        .accessibilityElement(children: .contain)
+    }
+}
+
 /// One quiet line over a list that still shows what it had: the last request failed.
 struct FailureLine: View {
     let failure: LinksFailure
@@ -150,7 +220,7 @@ struct FailureLine: View {
 }
 
 #Preview("Inbox") {
-    InboxView(model: LinksModel(service: SampleLinksService()))
+    InboxView(model: LinksModel(service: SampleLinksService(), devices: SampleDevicesService()))
 }
 
 #Preview("Inbox, empty") {

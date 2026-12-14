@@ -1,4 +1,5 @@
 import type * as Command from "@stash/contracts-domain/command";
+import * as Spaces from "@stash/ext-platform/browser-spaces";
 import * as Tabs from "@stash/ext-platform/browser-tabs";
 import * as Effect from "effect/Effect";
 
@@ -35,12 +36,31 @@ export const closeTab = (
     ),
   );
 
+/**
+ * Opens the URL in a new tab: in its space when the command names one (as the popup opens a
+ * saved link), else in the current window. `failed` when the browser refuses to open it.
+ */
+export const openUrl = (
+  payload: Command.OpenUrlPayload,
+): Effect.Effect<Outcome, never, Spaces.OpenInSpace> =>
+  Effect.gen(function* () {
+    const spaces = yield* Spaces.OpenInSpace;
+    yield* spaces.open(payload.url, payload.space ?? null);
+    return "done" as const;
+  }).pipe(
+    Effect.catchTag("BrowserError", (error) =>
+      Effect.as(Effect.logWarning("open-url failed", error), "failed" as const),
+    ),
+  );
+
 /** Runs a command on this device. Never fails: every problem becomes `failed`. */
 export const execute = (
   payload: Command.CommandPayload,
-): Effect.Effect<Outcome, never, Tabs.Tabs> => {
+): Effect.Effect<Outcome, never, Tabs.Tabs | Spaces.OpenInSpace> => {
   switch (payload.kind) {
     case "close-tab":
       return closeTab(payload);
+    case "open-url":
+      return openUrl(payload);
   }
 };

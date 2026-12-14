@@ -11,18 +11,18 @@ tested on a Mac with `swift test` and `xcodebuild` (no macOS CI job for now).
 | Package | Module | Contents |
 |---|---|---|
 | `api/` | `StashAPI` | the API client, generated from `openapi.json` by `pnpm codegen` (see its README) |
-| `platform/` | `StashPlatform` | `AppConfiguration` (from the Info.plist), `KeychainStore` / `SecretStore`, `SharedContainer` (App Group folders), `BackgroundTransfer` (background `URLSession` uploads), `SystemPasskeyAuthenticator` (passkeys via SwiftUI's `AuthorizationController`), `SystemWebAuthenticator` (`ASWebAuthenticationSession`, for Google), `SharedItemReader` (the share sheet's items), `WebExtensionRequest` (a native message from the Safari extension), `DeviceInfo` |
+| `platform/` | `StashPlatform` | `AppConfiguration` (from the Info.plist), `KeychainStore` / `SecretStore`, `SharedContainer` (App Group folders), `BackgroundTransfer` (background `URLSession` uploads), `SystemPasskeyAuthenticator` (passkeys via SwiftUI's `AuthorizationController`), `SystemWebAuthenticator` (`ASWebAuthenticationSession`, for Google), `SharedItemReader` (the share sheet's items), `WebExtensionRequest` (a native message from the Safari extension), `DeviceInfo`, `SafariView` (the in-app browser), `Clipboard`, `DeviceTilt` (CoreMotion lean for covers), `SystemRefreshIndicator` |
 | `auth/` | `StashAuth` | `SignInFlow` (passkey → web session → `ios` device and token → logout), `GoogleSignInFlow` (web sheet with PKCE → one-time code → `ios` device and token), `CredentialStore` (the token in the shared Keychain), `WebExtensionConfig` (the token's answer to the Safari extension), `AccountModel`, `SignInView` (its mark a toy: tap to ripple, drag to turn), `SignInGate` (sign-in until signed in, then the app out of the core's light), `AccountView` |
 | `capture/` | `StashCapture` | `CaptureQueue` (one request body per file in the App Group), `CaptureUploader` (background upload, what each status means), `CaptureService` (save = queue + upload), `ShareView` |
-| `links/` | `StashLinks` | `LinksService` (live and `SampleLinksService`), `LinkFeed` (a feed with changes laid over it), `LinksModel` (Inbox, search, Done, Delete), `LiveUpdates` (`GET /events` while in the foreground, catch-up with `updatedSince`), `InboxView`, `SearchView` |
+| `links/` | `StashLinks` | `LinksService` (live and `SampleLinksService`), `DevicesService` (the devices and `open-url` commands, live and `SampleDevicesService`), `LinkFeed` (a feed with changes laid over it, one space), `LinksModel` (Inbox, search, a link's screen, Done, Delete with Undo, edit, Open on another device, notices and haptics), `LiveUpdates` (`GET /events` while in the foreground, catch-up with `updatedSince`), `InboxView`, `SearchView`, `Details/` (`LinkDetailView`, `LinkEditView`), `LinkOpening` (in-app Safari or Safari) |
 | `open-tabs/` | `StashOpenTabs` | `OpenTabsService` (live and `SampleOpenTabsService`), `OpenTabsBoard` (every device's tabs, laid over by `tabs.updated`), `OpenTabsModel` (Done, Save), `OpenTabsView` |
-| `ui/` | `StashUI` | shared views: `AppMark`, `StashMark`, `StatusMessage`, `FloatingGlassBar`, `RemoteThumbnail`, `SolidButtonStyle`; the brand: `BrandPalette` (the mark's colours, `copper` the one accent) `TurnedStepsBackground` (the mark's turned steps as rings over a screen, with a dial, a touch ripple and a collapse into the core) and `CoreBloom` (the core's light opening over a screen, only in passing); `Typography` (`StashTextStyle` and `.stashText(_:)`: the app's type styles, font with tracking and leading) |
+| `ui/` | `StashUI` | shared views: `AppMark`, `StashMark`, `StatusMessage`, `FloatingGlassBar`, `RemoteThumbnail`, `SolidButtonStyle`; the brand: `BrandPalette` (the mark's colours, `copper` the one accent) `TurnedStepsBackground` (the mark's turned steps as rings over a screen, with a dial, a touch ripple and a collapse into the core) and `CoreBloom` (the core's light opening over a screen, only in passing); `Well/`: the motion kit (`LinkCover`, the one cover, alive with scroll, tilt and press; `.sinkIntoWell`; `RingRipple`; `.wellRefresh`; `.wellDropIn`; `CoverTilt`, `.coverPress`), `Typography` (the one type system in SF text styles, the sign-in's `display` / `lead` / `action` / `fine` too: `.stashText(.rowTitle)` and friends, `Font.stash`, `MetaLine`; `WholeWordsText` cuts at a word), `RemoteThumbnail` and `RemotePicture` (over `LinkCover`), the `.solid` and `.glassCapsule` button styles, `Color.copper` |
 
 ## May depend on
 
 - Each other, through `Package.swift` path dependencies (`.package(path: "../api")`), never by a
   relative path into another package's sources. No cycles: `ui` and `platform` depend on nothing,
-  `auth` and `capture` on `api`, `platform` and `ui`; `links` and `open-tabs` on `api` and `ui`.
+  `auth`, `capture` and `links` on `api`, `platform` and `ui`; `open-tabs` on `api` and `ui`.
 - Apple's frameworks. No third-party packages unless there is no reasonable way without one.
 - Nothing from `apps/ios`: features never know the app.
 
@@ -39,12 +39,16 @@ the live versions.
 
 ## Rules
 
+- Text is set with `StashUI`'s named styles (`.stashText(_:)`, `.textStyle(_:)`, `Font.stash`), all
+  SF text styles; meta lines are one style with monospaced digits (`MetaLine.text`).
 - SwiftUI with the system font and system controls; iOS 26 Liquid Glass (`.glass`,
   `.glassProminent`, `GlassEffectContainer`) for floating controls only. Calm and monochrome:
-  `.tint(.primary)`, no colour gradients. The one exception is the sign-in screen, the brand's
-  moment: dark in both modes, the mark's steps as hairline rings (no coloured light), and
-  `BrandPalette.copper` as its accent. A control looks like a control: a tappable thing is a button or a link with a button
-  style, never plain text.
+  `.tint(.primary)`, no colour gradients, no system blue. The one accent is the mark's
+  copper (`Color.copper` in the lists, `BrandPalette.copper` on the sign-in), used rarely (a set
+  state, the Open on <device> swipe). A missing picture gets `LinkCover`, never a symbol. The
+  sign-in screen is the brand's moment: dark in both modes, the mark's steps as hairline rings.
+  A control looks like a control: a tappable thing is a button or a link with a button style,
+  never plain text.
 - Swift 6.2 language mode with strict concurrency. Types that cross actors are `Sendable`; UI
   state is `@MainActor @Observable`.
 - Typed throws (`throws(SomeError)`) for the errors a caller handles, as the generated client does.

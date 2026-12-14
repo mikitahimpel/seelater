@@ -4128,8 +4128,65 @@
         "anyOf": [
           {
             "$ref": "#/components/schemas/CloseTabPayload"
+          },
+          {
+            "$ref": "#/components/schemas/OpenUrlPayload"
           }
         ]
+      },
+      "OpenUrlPayload": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "open-url"
+            ]
+          },
+          "url": {
+            "$ref": "#/components/schemas/Url"
+          },
+          "space": {
+            "$ref": "#/components/schemas/Space"
+          }
+        },
+        "required": [
+          "kind",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "Space": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/SpaceName"
+          },
+          "color": {
+            "$ref": "#/components/schemas/SpaceColor"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "SpaceColor": {
+        "type": "string",
+        "enum": [
+          "grey",
+          "blue",
+          "red",
+          "yellow",
+          "green",
+          "pink",
+          "purple",
+          "cyan",
+          "orange"
+        ]
+      },
+      "SpaceName": {
+        "type": "string"
       },
       "CloseTabPayload": {
         "type": "object",
@@ -4432,38 +4489,6 @@
           "enrichedAt"
         ],
         "additionalProperties": false
-      },
-      "Space": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "$ref": "#/components/schemas/SpaceName"
-          },
-          "color": {
-            "$ref": "#/components/schemas/SpaceColor"
-          }
-        },
-        "required": [
-          "name"
-        ],
-        "additionalProperties": false
-      },
-      "SpaceColor": {
-        "type": "string",
-        "enum": [
-          "grey",
-          "blue",
-          "red",
-          "yellow",
-          "green",
-          "pink",
-          "purple",
-          "cyan",
-          "orange"
-        ]
-      },
-      "SpaceName": {
-        "type": "string"
       },
       "LinkPost": {
         "anyOf": [

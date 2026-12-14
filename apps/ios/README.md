@@ -9,10 +9,10 @@ packages under `packages/ios/` (see [packages/ios/CLAUDE.md](../../packages/ios/
 | Package | Job |
 |---|---|
 | `packages/ios/api` | the generated API client (`pnpm codegen`, see its README) |
-| `packages/ios/platform` | Keychain, App Group folder, background `URLSession`, passkeys, the web sign-in sheet, shared items, the Safari extension's native messages |
+| `packages/ios/platform` | Keychain, App Group folder, background `URLSession`, passkeys, the web sign-in sheet, shared items, the Safari extension's native messages, the in-app Safari view, the clipboard, the device's tilt |
 | `packages/ios/auth` | passkey and Google sign-in, the `ios` device and its token, the sign-in and account screens, the token's answer to the Safari extension (`WebExtensionConfig`) |
 | `packages/ios/capture` | the save queue in the App Group, its background upload, the share sheet's view |
-| `packages/ios/links` | the Inbox (New, Done), search, Done and Delete, the live stream and its catch-up |
+| `packages/ios/links` | the Inbox (New, Done, one space), search, a link's screen (open, edit, Open on another device), Done and Delete with Undo, the live stream and its catch-up |
 | `packages/ios/open-tabs` | Open now: every device's tabs, Done and Save |
 | `packages/ios/ui` | shared SwiftUI views: system controls, Liquid Glass for floating ones |
 
@@ -27,7 +27,8 @@ apps/ios/
   Intents/                    SaveToStashIntent and the App Shortcut
   Shared/                     CaptureWiring, compiled into the app and the extension
   e2e/                        UI tests that launch the built app (XCUIApplication), the app's only tests:
-                              StashUITests (sign-in), StashDemoUITests (the screens, with screenshots)
+                              StashUITests (sign-in), StashDemoUITests (the screens, with screenshots,
+                              a link's screen, Delete and Undo, the space filter)
 ```
 
 This code was written on a Linux host without a Swift toolchain and has **not been compiled
@@ -73,13 +74,36 @@ most likely to.
   any device. An iPhone device is never marked silent, so when Safari is not running Open now keeps
   showing the last tabs it reported (to be confirmed on a device, see below).
 - **Screens.** Signed in, the app is a tab view: **Inbox** (the links that are not done, with
-  New and Done in its menu), **Open now** (the tabs of every device that reports, one section per
-  device), **Account**, and **search** as the tab bar's own search button. Tapping a link opens it
-  in the browser and makes a new link seen; swipe right for Done (Not done on a done link), left
-  for Delete; on a tab, right for Done (saved as done; on a Zen in control mode it also closes
-  there and the row leaves, elsewhere the tab stays open and its row says Saved) and left for
-  Save. Touch and hold gives the same and Share. A failed next page shows **Try again** at the
-  end of the list; a failed search says so only in search.
+  New and Done, one space (`GET /spaces`) and where links open in its menu), **Open now** (the tabs
+  of every device that reports, one section per device), **Account**, and **search** as the tab
+  bar's own search button. Tapping a link opens its screen (`GET /links/:id`), laid out to be
+  read: the cover, the site, the title, one line with the space and when and from which device it
+  was saved, the AI summary and the tags. Open (the in-app Safari, `SFSafariViewController`, or the
+  Safari app, as chosen under **Open links in** in the Inbox's menu), Done and Share float at the
+  bottom; Done fills with copper while the link is done, and tapping it then brings the link back
+  to the Inbox. The "…" menu holds Edit (title and tags, `PATCH /links/:id`), Open on <device>,
+  Copy link and Delete (with the system confirmation). A link or tab without a picture gets an
+  abstract cover in the mark's slate and copper, drawn from its host (`LinkCover` in
+  `StashUI`), never a symbol. Open on <device> lists the browsers in control mode
+  (`GET /devices`: `zen` and `control`) and sends `POST /devices/:id/commands` with an `open-url`
+  command and the link's space; the extension opens it in that space's tab group. Swipe a link
+  right for Done (Back to Inbox on a done link) and Open on the first such device, left for Delete
+  and Share; touch and hold for all of them, Open and Copy link. Delete takes the row away at once
+  and offers **Undo** for 4 seconds before the api is asked. On a tab, swipe right for Done (saved
+  as done; on a Zen in control mode it also closes there and the row leaves, elsewhere the tab
+  stays open and its row says Saved) and left for Save. Each action gives a haptic. A failed next
+  page shows **Try again** at the end of the list; a failed search says so only in search.
+- **Motion: the well.** Everything moves like the mark's well of steps turned 7° each (the kit
+  is in `packages/ios/ui/Sources/StashUI/Well/`). Covers turn with the scroll, lean with the
+  device (CoreMotion through `StashPlatform.DeviceTilt`), burn brightest at the middle of the
+  screen and tighten while pressed. A link's screen zooms out of the row's cover, its edge-to-edge
+  header unwinds as it opens, stretches when pulled and turns as it scrolls, and its title moves
+  into the bar. Done and Delete sink the row down the well a step at a time with a tick per
+  step and a core flash; Undo brings it back up. Pulling to refresh winds the well with
+  detents, the core lights while it runs, and new rows drop in one after another. The empty
+  Inbox's well can be tapped (a ripple) and turned like a dial. More like this, under a link's
+  tags, is a row of links that share its tags (search), sliding to the screen's edges. Reduce
+  Motion turns all of it into fades or nothing.
 - **Live updates.** While the app is in the foreground it holds `GET /events` (`LiveUpdates` in
   `packages/ios/links`), the web app's rules: each event is laid over the rows in place (a new link
   comes in at its place by the time it was saved); the stream replays nothing, so each time it
@@ -90,7 +114,11 @@ most likely to.
   the socket is closed.
 - **Demo launch.** `-demo` starts the app signed in on invented links and tabs, with no server
   and no Keychain (`SampleLinksService`, `SampleOpenTabsService`): for simulator screenshots and
-  `StashDemoUITests`. The same samples feed the SwiftUI previews. `-sign-in-demo` starts on the
+  `StashDemoUITests`. The same samples feed the SwiftUI previews. With it, `-dark` forces dark
+  mode (a UI test's `XCUIDevice.shared.appearance` does not reach the app), `-long-undo`
+  keeps Undo for 30 seconds instead of 4, for a slow simulator, `-many` fills the Inbox to 200
+  links for checking that a long list scrolls smoothly, and `-empty` starts on an empty Inbox
+  (its well). In the demo each refresh after the first brings in one new link. `-sign-in-demo` starts on the
   sign-in screen of an invented account whose Google button signs in at once into the same demo,
   to walk the sign-in's departure without a passkey. `-still` stops the sign-in rings' drift, so
   XCTest and agent-device see an idle app.
@@ -154,7 +182,9 @@ xcodebuild -project Stash.xcodeproj -scheme Stash \
   -derivedDataPath build -resultBundlePath build/StashUITests.xcresult \
   CODE_SIGN_IDENTITY=- test
 
-# The screenshots StashDemoUITests kept (inbox, open-now, search; -light and -dark)
+# The screenshots StashDemoUITests kept (inbox, link-detail, link-detail-menu, link-detail-sent,
+# open-now, search; -light and -dark; inbox-undo, inbox-menu, inbox-space, link-edit,
+# link-detail-done)
 xcrun xcresulttool export attachments --path build/StashUITests.xcresult \
   --output-path build/screens
 
@@ -264,6 +294,17 @@ of it once the team is set):
       top within seconds. Mark it done on the web: it leaves the Inbox here. Edit nothing on the
       phone, lock it for a minute, change something on the web, unlock: the change is there
       (catch-up), without pulling to refresh.
+- [ ] Tap a link: its screen shows the cover (the page's picture, or an abstract cover), the
+      site's favicon, the summary, the space, tags and "… from <device>". **Open** shows
+      the page in the in-app Safari (Done returns); with Inbox menu → Open links in → Safari it
+      opens the Safari app. "…" → Edit the title and a tag: the row and the web app show the
+      change. Done fills with copper; tap it again and the link is back in the Inbox.
+- [ ] With a Zen in control mode, "…" → **Open on <its name>**: "Opening on …", and within a minute the
+      page opens in that browser, in the link's space. A view-only Zen is not offered.
+- [ ] Delete from the list or the link's screen: "Deleted" with **Undo**; Undo brings the row back
+      and nothing changes on the web; without Undo the link is gone on the web after 4 seconds.
+- [ ] Inbox menu → Space → a space: only its links, the space under the title, the menu button
+      filled; All spaces shows every link again.
 - [ ] Search: type a topic, results after a short pause, done links included; tapping a result
       opens it; clearing the field shows the "Search your Stash" hint.
 - [ ] Open now: one section per device that reports, a count per device, Saved marks. Open a tab

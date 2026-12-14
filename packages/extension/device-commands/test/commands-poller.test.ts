@@ -248,6 +248,29 @@ describe("pollOnce", () => {
     }).pipe(Effect.provide(Testing.make({ config, tabs, handler: api.handler })));
   });
 
+  it.effect("opens an open-url in a new tab, or in its space's group, and acks done", () => {
+    const api = fakeApi({
+      pending: [
+        command("command-1", { kind: "open-url", url: "https://example.com/plain" }),
+        command("command-2", {
+          kind: "open-url",
+          url: "https://example.com/in-space",
+          space: { name: "Reading" },
+        }),
+      ],
+    });
+    return Effect.gen(function* () {
+      expect(yield* CommandsPoller.pollOnce).toEqual([
+        { id: "command-1", status: "done" },
+        { id: "command-2", status: "done" },
+      ]);
+      const open = yield* Effect.flatMap(Testing.TestTabs, (test) => test.all);
+      expect(open.map((tab) => tab.url)).toContain("https://example.com/plain");
+      const opened = yield* Effect.flatMap(Testing.TestTabGroups, (test) => test.opened);
+      expect(opened.map((it) => it.url)).toEqual(["https://example.com/in-space"]);
+    }).pipe(Effect.provide(Testing.make({ config, tabs, handler: api.handler })));
+  });
+
   it.effect("does nothing before a config is saved", () => {
     const api = fakeApi();
     return Effect.gen(function* () {
