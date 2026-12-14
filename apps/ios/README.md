@@ -1,6 +1,6 @@
 # Stash for iPhone (apps/ios)
 
-The iPhone app: sign-in with the web app's passkey, the Inbox, search and Open now (kept current
+The iPhone app: sign-in with the web app's passkey or with Google, the Inbox, search and Open now (kept current
 by the live stream while the app is in the foreground), the **Stash** share extension, the
 **Save to Stash** App Intent and the **Stash** Safari Web Extension, which reports the phone's open
 Safari tabs. This folder is the composition root only. The code lives in Swift
@@ -9,8 +9,8 @@ packages under `packages/ios/` (see [packages/ios/CLAUDE.md](../../packages/ios/
 | Package | Job |
 |---|---|
 | `packages/ios/api` | the generated API client (`pnpm codegen`, see its README) |
-| `packages/ios/platform` | Keychain, App Group folder, background `URLSession`, passkeys, shared items, the Safari extension's native messages |
-| `packages/ios/auth` | passkey sign-in, the `ios` device and its token, the sign-in and account screens, the token's answer to the Safari extension (`WebExtensionConfig`) |
+| `packages/ios/platform` | Keychain, App Group folder, background `URLSession`, passkeys, the web sign-in sheet, shared items, the Safari extension's native messages |
+| `packages/ios/auth` | passkey and Google sign-in, the `ios` device and its token, the sign-in and account screens, the token's answer to the Safari extension (`WebExtensionConfig`) |
 | `packages/ios/capture` | the save queue in the App Group, its background upload, the share sheet's view |
 | `packages/ios/links` | the Inbox (New, Done), search, Done and Delete, the live stream and its catch-up |
 | `packages/ios/open-tabs` | Open now: every device's tabs, Done and Save |
@@ -44,6 +44,16 @@ most likely to.
   session cookie only ever lives in an ephemeral `URLSession`. The device token goes to the shared
   Keychain group `<Team ID>.link.seelater.ios.shared`, where the extension reads it. No api change was
   needed for this.
+- **Sign in with Google.** The app makes a PKCE verifier (kept in memory) and opens
+  `GET /api/auth/google/start?app=ios&codeChallenge=<S256 of it>` in the system web sheet
+  (`ASWebAuthenticationSession`, `SystemWebAuthenticator` in `platform`). That is the web's Google
+  flow, but its callback starts no web session: it redirects to `seelater://auth/google?code=…`, a
+  one-time code that works for 2 minutes, which ends the sheet. The app sends the code and the
+  verifier to `POST /api/auth/google/exchange`, which registers the `ios` device and answers its
+  token, kept like a passkey sign-in's. A Google account signs in only if it already has a user
+  (or is `OWNER_EMAIL` on a new deploy); otherwise the callback carries
+  `?signin=google_not_allowed` and the sign-in screen says so. The `seelater` scheme is not in the
+  Info.plist: the sheet catches the URL itself, and the code is useless without the verifier.
 - **Saving.** The share extension and the App Intent write the body of `POST /api/links` as one
   JSON file per link into `capture-queue/` in the App Group `group.link.seelater.ios`, then upload the
   files with a background `URLSession` (`<bundle id>.capture`). A file is deleted on 2xx or 400 and
@@ -207,8 +217,7 @@ of it once the team is set):
 ## Check by hand (simulator first, then a device)
 
 - [ ] The app opens on the sign-in screen, dark in light and dark mode: the mark with copper
-      rings turning slowly around it (still with Reduce Motion), **Continue with Google** (white;
-      "Coming soon" until the app passes `signInWithGoogle`), **Sign in with passkey** (glass) and
+      rings turning slowly around it (still with Reduce Motion), **Continue with Google** (white), **Sign in with passkey** (glass) and
       **No account yet? Open SeeLater on the web**.
 - [ ] Tap the mark: a ripple of light runs out through the rings, with a soft haptic. Drag a
       finger around it: the rings turn like a dial, a tick every 7°, and stay where let go.
@@ -219,6 +228,10 @@ of it once the team is set):
       Settings → Devices on the web lists a new **iPhone** device; Settings → Developer lists its
       token. No session is left behind (`auth/logout` ran).
 - [ ] Cancel the passkey sheet: no error text. A passkey of another site: the "can't sign in" text.
+- [ ] **Continue with Google**: the system asks to use the site to sign in, Google's page opens in
+      the sheet; pick the account: the sheet closes and the app is signed in, with a new **iPhone**
+      device on the web. Close the sheet: no error text. A Google account without a user: the
+      "isn't on SeeLater yet" text.
 - [ ] Safari → Share → **Stash**: "Saved to Stash", the sheet closes by itself, and the link shows
       in the web Inbox within seconds, attributed to the iPhone.
 - [ ] Airplane mode, share a page: still "Saved to Stash"; the account screen shows "1 save

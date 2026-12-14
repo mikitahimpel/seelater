@@ -798,6 +798,9 @@ importers:
       '@stash/backend-platform':
         specifier: workspace:*
         version: link:../platform
+      '@stash/backend-tabs':
+        specifier: workspace:*
+        version: link:../tabs
       '@stash/backend-users':
         specifier: workspace:*
         version: link:../users

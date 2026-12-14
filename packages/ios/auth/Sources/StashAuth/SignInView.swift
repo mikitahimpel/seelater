@@ -12,8 +12,8 @@ import SwiftUI
 /// the rings sink into the core and the core's light opens over the screen; `SignInGate` then
 /// brings the app up out of it.
 public struct SignInView: View {
-    /// Starts the Google sign-in. The app passes it once that flow exists; until then the
-    /// button says it is coming soon.
+    /// Starts the Google sign-in. Without one (an app that offers none) the button says it is
+    /// coming soon.
     public typealias GoogleSignIn = @MainActor () async -> Void
 
     /// The side of the mark on this screen.

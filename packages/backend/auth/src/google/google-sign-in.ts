@@ -9,14 +9,15 @@ import * as Invite from "@stash/contracts-domain/invite";
 import type * as User from "@stash/contracts-domain/user";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
-import * as Base64Url from "effect/encoding/Base64Url";
 import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
 import * as Result from "effect/Result";
 import * as ReturnPath from "../sign-in/return-path.ts";
 import * as StartSession from "../sessions/start-session.ts";
+import * as AppHandoffsStore from "./app-handoffs-store.ts";
 import * as GoogleClient from "./google-client.ts";
 import * as GoogleFlowsStore from "./google-flows-store.ts";
+import * as Pkce from "./pkce.ts";
 
 // Sign in with Google on the web origin: `start` sends the browser to Google with a fresh state,
 // PKCE challenge and nonce, and binds the flow to that browser with a cookie; Google sends it
@@ -24,7 +25,9 @@ import * as GoogleFlowsStore from "./google-flows-store.ts";
 // token, and then signs the account's user in (or links the account, when a signed-in user asked
 // for that). A Google account without a user signs up only with an invite, except the owner's on
 // a new deploy (`claimOwner`). Every outcome is a redirect: to the page the user wanted, or back
-// with `?signin=<GoogleCallbackError>`.
+// with `?signin=<GoogleCallbackError>`. A flow the iPhone app started (in its own web sheet, with
+// its PKCE challenge) starts no session: it ends at the app's callback URL with a one-time
+// handoff code (`app-exchange.ts`), or with the same error codes.
 
 /** The cookie that binds a started flow to its browser. */
 export const bindingCookieName = "stash_google";
@@ -35,18 +38,15 @@ export const redirectUri = (webOrigin: string) => `${webOrigin}/api/auth/google/
 /** Enough to know the account and show its address. */
 export const scope = "openid email";
 
-const random = () => Base64Url.encode(crypto.getRandomValues(new Uint8Array(32)));
-
-const sha256 = (value: string) =>
-  Effect.promise(() => crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))).pipe(
-    Effect.map((digest) => Base64Url.encode(new Uint8Array(digest))),
-  );
+const random = Pkce.randomSecret;
 
 /** What a started flow is for. */
 export interface StartOptions {
   readonly redirect?: string | undefined;
   readonly invite?: Invite.InviteToken | undefined;
   readonly linkUserId?: User.UserId | undefined;
+  /** The iPhone app's S256 challenge: the flow ends in a handoff code for the app. */
+  readonly appChallenge?: string | undefined;
 }
 
 /** Starts a flow: the Google URL to open, and the binding cookie's value to set. */
@@ -69,6 +69,7 @@ export const start = Effect.fn("googleStart")(function* (options: StartOptions) 
     redirect: redirect === "/" ? fallback : redirect,
     ...(options.invite === undefined ? {} : { invite: options.invite }),
     ...(options.linkUserId === undefined ? {} : { linkUserId: options.linkUserId }),
+    ...(options.appChallenge === undefined ? {} : { appChallenge: options.appChallenge }),
   });
   const url = new URL(config.endpoints.authorization);
   url.search = new URLSearchParams({
@@ -78,7 +79,7 @@ export const start = Effect.fn("googleStart")(function* (options: StartOptions) 
     scope,
     state,
     nonce,
-    code_challenge: yield* sha256(verifier),
+    code_challenge: yield* Pkce.challengeOf(verifier),
     code_challenge_method: "S256",
     prompt: "select_account",
   }).toString();
@@ -91,11 +92,21 @@ export interface Outcome {
   readonly session?: Effect.Success<ReturnType<typeof StartSession.startSession>>;
 }
 
-const withError = (page: string, code: SignInGroup.GoogleCallbackError) =>
-  ReturnPath.withParam(page, SignInGroup.callbackErrorParam, code);
+/** `SignInGroup.appCallbackUrl` with one query parameter: the app's end of every app flow. */
+export const appLocation = (name: string, value: string) =>
+  `${SignInGroup.appCallbackUrl}?${new URLSearchParams({ [name]: value })}`;
 
-/** The page a failed flow returns to: Settings for a link, the invite or login page otherwise. */
+const withError = (page: string, code: SignInGroup.GoogleCallbackError) =>
+  page === SignInGroup.appCallbackUrl
+    ? appLocation(SignInGroup.callbackErrorParam, code)
+    : ReturnPath.withParam(page, SignInGroup.callbackErrorParam, code);
+
+/**
+ * The page a failed flow returns to: the app for the app's flow, Settings for a link, the invite
+ * or login page otherwise.
+ */
 const pageFor = (flow: GoogleFlowsStore.StoredGoogleFlow | undefined) => {
+  if (flow?.appChallenge !== undefined) return SignInGroup.appCallbackUrl;
   if (flow?.linkUserId !== undefined) return "/settings";
   if (flow?.invite !== undefined) return `${Invite.invitePath}${flow.invite}`;
   if (flow !== undefined && flow.redirect !== "/") {
@@ -154,6 +165,18 @@ const resolveUser = (account: GoogleClient.GoogleAccount, invite: Invite.InviteT
     return Option.map(created, (user) => ({ id: user.id, role: user.role }));
   });
 
+/**
+ * Mints the one-time code the app trades for its device token. The app's flow leaves no web
+ * session behind: the code is the only thing that reaches the app.
+ */
+const handOffToApp = (userId: User.UserId, codeChallenge: string) =>
+  Effect.gen(function* () {
+    const handoffs = yield* AppHandoffsStore.AppHandoffsStore;
+    const code = random();
+    yield* handoffs.put({ codeHash: yield* SecretHash.hash(code), userId, codeChallenge });
+    return code;
+  });
+
 /** Finishes a flow. Never fails: every outcome is a redirect. */
 export const callback = Effect.fn("googleCallback")(function* (
   query: SignInGroup.GoogleCallback,
@@ -208,6 +231,10 @@ export const callback = Effect.fn("googleCallback")(function* (
 
   const user = yield* resolveUser(account.success, flow.invite).pipe(Effect.orDie);
   if (Option.isNone(user)) return failed("google_not_allowed");
+  if (flow.appChallenge !== undefined) {
+    const code = yield* handOffToApp(user.value.id, flow.appChallenge);
+    return { location: appLocation(SignInGroup.appCodeParam, code) } satisfies Outcome;
+  }
   const session = yield* StartSession.startSession(user.value.id, { method: "google" }).pipe(
     Effect.orDie,
   );

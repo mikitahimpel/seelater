@@ -8,15 +8,27 @@ import StashPlatform
 @Observable
 public final class AccountModel {
     public private(set) var credentials: DeviceCredentials?
+    /// A passkey sign-in is running. The sign-in screen shows a Google sign-in's progress on
+    /// its own button, so this stays false for one.
     public private(set) var isSigningIn = false
     public private(set) var lastError: SignInError?
+    /// Either sign-in is running: one at a time.
+    @ObservationIgnored private var isBusy = false
 
     @ObservationIgnored private let flow: SignInFlow
+    @ObservationIgnored private let googleFlow: GoogleSignInFlow?
     @ObservationIgnored private let store: CredentialStore
     @ObservationIgnored private let apiBaseURL: URL
 
-    public init(flow: SignInFlow, store: CredentialStore, apiBaseURL: URL) {
+    /// `googleFlow` is `nil` where Sign in with Google is not offered (`canSignInWithGoogle`).
+    public init(
+        flow: SignInFlow,
+        googleFlow: GoogleSignInFlow? = nil,
+        store: CredentialStore,
+        apiBaseURL: URL
+    ) {
         self.flow = flow
+        self.googleFlow = googleFlow
         self.store = store
         self.apiBaseURL = apiBaseURL
         self.credentials = store.load()
@@ -26,15 +38,46 @@ public final class AccountModel {
         credentials != nil
     }
 
+    public var canSignInWithGoogle: Bool {
+        googleFlow != nil
+    }
+
     public func signIn(deviceName: String, using authenticator: some PasskeyAuthenticating) async {
-        guard !isSigningIn else {
+        await signingIn(showsProgress: true) { () async throws(SignInError) in
+            try await flow.signIn(deviceName: deviceName, using: authenticator)
+        }
+    }
+
+    /// Signs in with Google in a system web sheet. Does nothing where Google is not offered.
+    public func signInWithGoogle(
+        deviceName: String,
+        using authenticator: some WebAuthenticating
+    ) async {
+        guard let googleFlow else {
             return
         }
-        isSigningIn = true
+        await signingIn(showsProgress: false) { () async throws(SignInError) in
+            try await googleFlow.signIn(deviceName: deviceName, using: authenticator)
+        }
+    }
+
+    /// Runs one sign-in at a time and keeps its outcome. A cancel shows no error.
+    private func signingIn(
+        showsProgress: Bool,
+        _ attempt: () async throws(SignInError) -> DeviceCredentials
+    ) async {
+        guard !isBusy else {
+            return
+        }
+        isBusy = true
+        isSigningIn = showsProgress
         lastError = nil
-        defer { isSigningIn = false }
+        defer {
+            isBusy = false
+            isSigningIn = false
+        }
         do {
-            credentials = try await flow.signIn(deviceName: deviceName, using: authenticator)
+            credentials = try await attempt()
         } catch {
             lastError = error == .cancelled ? nil : error
         }

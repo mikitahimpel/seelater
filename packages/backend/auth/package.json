@@ -30,6 +30,8 @@
     "./passkey-challenges": "./src/passkeys/passkey-challenges.ts",
     "./passkey-ceremonies": "./src/passkeys/passkey-ceremonies.ts",
     "./relying-party": "./src/passkeys/relying-party.ts",
+    "./app-exchange": "./src/google/app-exchange.ts",
+    "./app-handoffs-store": "./src/google/app-handoffs-store.ts",
     "./google-client": "./src/google/google-client.ts",
     "./google-flows-store": "./src/google/google-flows-store.ts",
     "./google-sign-in": "./src/google/google-sign-in.ts",
@@ -49,6 +51,7 @@
   "dependencies": {
     "@simplewebauthn/server": "catalog:",
     "@stash/backend-platform": "workspace:*",
+    "@stash/backend-tabs": "workspace:*",
     "@stash/backend-users": "workspace:*",
     "@stash/contracts-api": "workspace:*",
     "@stash/contracts-domain": "workspace:*",

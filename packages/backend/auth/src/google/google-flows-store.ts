@@ -23,6 +23,11 @@ export const StoredGoogleFlow = Schema.Struct({
   invite: Schema.optionalKey(Invite.InviteToken),
   /** Set when a signed-in user links their Google account instead of signing in. */
   linkUserId: Schema.optionalKey(User.UserId),
+  /**
+   * Set when the iPhone app started the flow: the S256 challenge of its verifier. The flow then
+   * ends in a handoff code for the app, not in a web session.
+   */
+  appChallenge: Schema.optionalKey(Schema.String),
 });
 export type StoredGoogleFlow = typeof StoredGoogleFlow.Type;
 

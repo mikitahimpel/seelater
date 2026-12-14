@@ -2353,6 +2353,22 @@
               "$ref": "#/components/schemas/ReturnPath"
             },
             "required": false
+          },
+          {
+            "name": "app",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/GoogleApp"
+            },
+            "required": false
+          },
+          {
+            "name": "codeChallenge",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AppCodeChallenge"
+            },
+            "required": false
           }
         ],
         "security": [],
@@ -2410,6 +2426,58 @@
           "302": {
             "description": "<No Content>"
           }
+        }
+      }
+    },
+    "/auth/google/exchange": {
+      "post": {
+        "tags": [
+          "signIn"
+        ],
+        "operationId": "signIn.googleExchange",
+        "parameters": [],
+        "security": [],
+        "responses": {
+          "201": {
+            "description": "CreatedApiToken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedApiToken"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NotFound",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RateLimited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimited"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleExchange"
+              }
+            }
+          },
+          "required": true
         }
       }
     },
@@ -3148,6 +3216,124 @@
         ],
         "additionalProperties": false
       },
+      "CreatedApiToken": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/ApiTokenId"
+          },
+          "deviceId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeviceId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "revokedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastUsedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "token": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "deviceId",
+          "name",
+          "createdAt",
+          "revokedAt",
+          "token"
+        ],
+        "additionalProperties": false
+      },
+      "DeviceId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "ApiTokenId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "GoogleExchange": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/AppHandoffCode"
+          },
+          "codeVerifier": {
+            "$ref": "#/components/schemas/AppCodeVerifier"
+          },
+          "deviceName": {
+            "$ref": "#/components/schemas/DeviceName"
+          }
+        },
+        "required": [
+          "code",
+          "codeVerifier",
+          "deviceName"
+        ],
+        "additionalProperties": false
+      },
+      "DeviceName": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$"
+      },
+      "AppCodeVerifier": {
+        "type": "string"
+      },
+      "AppHandoffCode": {
+        "type": "string"
+      },
+      "AppCodeChallenge": {
+        "type": "string"
+      },
+      "GoogleApp": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "ios"
+            ]
+          }
+        ]
+      },
       "InviteToken": {
         "type": "string"
       },
@@ -3548,79 +3734,6 @@
         ],
         "additionalProperties": false
       },
-      "CreatedApiToken": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/ApiTokenId"
-          },
-          "deviceId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/DeviceId"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "name": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "createdAt": {
-            "$ref": "#/components/schemas/Timestamp"
-          },
-          "revokedAt": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "lastUsedAt": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "token": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "required": [
-          "id",
-          "deviceId",
-          "name",
-          "createdAt",
-          "revokedAt",
-          "token"
-        ],
-        "additionalProperties": false
-      },
-      "DeviceId": {
-        "type": "string",
-        "minLength": 1
-      },
-      "ApiTokenId": {
-        "type": "string",
-        "minLength": 1
-      },
       "ClaimPairing": {
         "type": "object",
         "properties": {
@@ -3678,12 +3791,6 @@
           "ios",
           "mac-agent"
         ]
-      },
-      "DeviceName": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 100,
-        "pattern": "^\\S[\\s\\S]*\\S$|^\\S$|^$"
       },
       "ApprovePairing": {
         "type": "object",

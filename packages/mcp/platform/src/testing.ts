@@ -390,6 +390,7 @@ const groups = (state: State) => {
       .handle("passkeySignUp", () => unsupported("signIn.passkeySignUp"))
       .handle("googleStart", () => unsupported("signIn.googleStart"))
       .handle("googleCallback", () => unsupported("signIn.googleCallback"))
+      .handle("googleExchange", () => unsupported("signIn.googleExchange"))
       .handle("methods", () => unsupported("signIn.methods"))
       .handle("passkeyAddOptions", () => unsupported("signIn.passkeyAddOptions"))
       .handle("passkeyAdd", () => unsupported("signIn.passkeyAdd"))
