@@ -20,9 +20,6 @@ struct SignedInView<Account: View>: View {
     @State private var tilt = CoverTilt()
     @State private var deviceTilt = DeviceTilt()
     @Environment(\.openURL) private var openURL
-    /// How far the phone leans; covers lean a little with it.
-    @State private var tilt = CoverTilt()
-    @State private var deviceTilt = DeviceTilt()
 
     init(
         session: SignedInSession,
@@ -55,7 +52,6 @@ struct SignedInView<Account: View>: View {
         .tint(.primary)
         .environment(tilt)
         .linkHaptics(session.links)
-        .environment(tilt)
         .environment(\.showAccount, ShowAccountAction { router.isShowingAccount = true })
         .sheet(isPresented: $router.isShowingAccount) {
             accountSheet
@@ -66,11 +62,7 @@ struct SignedInView<Account: View>: View {
         }
         .task(id: scenePhase) {
             guard scenePhase == .active else {
-                deviceTilt.stop()
                 return
-            }
-            deviceTilt.start { x, y in
-                tilt.shift = CGSize(width: x, height: y)
             }
             await session.runLiveUpdates()
         }

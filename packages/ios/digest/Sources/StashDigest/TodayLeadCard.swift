@@ -1,7 +1,8 @@
 import StashUI
 import SwiftUI
 
-/// The first pick: a large cover on top, then the line with the site, the title and the summary.
+/// The first pick: a large cover on top, then the meta line, the title in the card style and the
+/// summary, all on the cover's left edge.
 struct TodayLeadCard: View {
     /// The cover's height, in points: a wide picture that leads the screen.
     private static var coverHeight: CGFloat { 190 }
@@ -9,7 +10,7 @@ struct TodayLeadCard: View {
 
     let pick: TodayPick
     let isNewSinceYesterday: Bool
-    /// Where a link's screen zooms out of: this card's cover.
+    /// Where a link's screen zooms out of: this card, so its title grows into the screen's.
     var zoom: Namespace.ID?
 
     var body: some View {
@@ -20,22 +21,22 @@ struct TodayLeadCard: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: Self.coverHeight)
                 .clipShape(.rect(cornerRadius: Self.coverRadius, style: .continuous))
-                .zoomSource(pick.id, in: zoom)
             VStack(alignment: .leading, spacing: 6) {
                 TodayMeta(pick: pick, isNewSinceYesterday: isNewSinceYesterday)
                 Text(pick.title)
-                    .font(.title2.weight(.bold))
+                    .textStyle(.cardTitle)
                     .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let summary = pick.summary {
-                    Text(summary)
-                        .font(.body)
+                    WordFitText(summary, lines: 2, style: .summary)
                         .foregroundStyle(.secondary)
-                        .lineLimit(3)
+                        .padding(.top, 2)
                 }
             }
-            .padding(.horizontal, 4)
+            .frame(maxWidth: ReadingMeasure.maxWidth, alignment: .leading)
         }
         .contentShape(.rect)
+        .zoomSource(pick.id, in: zoom)
         .accessibilityElement(children: .combine)
     }
 }

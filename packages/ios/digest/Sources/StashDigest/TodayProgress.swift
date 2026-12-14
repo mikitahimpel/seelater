@@ -11,9 +11,10 @@ struct TodayProgress: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(today.progressLine ?? "")
-                .font(.subheadline.weight(.semibold))
+                .textStyle(.sectionHeader)
+                .monospacedDigit()
                 .foregroundStyle(.secondary)
-                .contentTransition(.numericText())
+                .contentTransition(.numericText(value: Double(today.finished)))
             Capsule()
                 .fill(.quaternary)
                 .frame(height: Self.lineHeight)

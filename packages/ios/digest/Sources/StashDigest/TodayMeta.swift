@@ -1,32 +1,29 @@
+import StashUI
 import SwiftUI
 
-/// "example.com · 4 min", led by a grey "New" when the link came in since yesterday. Links
-/// that are merely unopened carry no mark: when most of them are, a mark on each is noise.
+/// "New · example.com · 4 min": the app's one meta line, in the meta style and the secondary
+/// colour. "New" leads only for a link saved since yesterday; links that are merely unopened carry
+/// no mark, which would be noise when most of them are.
 struct TodayMeta: View {
     let pick: TodayPick
     var isNewSinceYesterday = false
-    var font: Font = .footnote
+    var style = StashTextStyle.meta
 
     var body: some View {
-        HStack(spacing: 5) {
-            if isNewSinceYesterday {
-                Text("New")
-                    .fontWeight(.semibold)
-                separator
-            }
-            Text(pick.site)
-                .lineLimit(1)
-            separator
-            Text("\(pick.minutes) min")
-                .lineLimit(1)
-                .accessibilityLabel("about \(pick.minutes) minutes")
-        }
-        .font(font)
-        .foregroundStyle(.secondary)
+        Text(MetaLine.text(parts))
+            .textStyle(style)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .truncationMode(.middle)
+            .accessibilityLabel(accessibilityText)
     }
 
-    private var separator: some View {
-        Text("·")
-            .accessibilityHidden(true)
+    private var parts: [String] {
+        [isNewSinceYesterday ? "New" : "", pick.site, "\(pick.minutes) min"]
+    }
+
+    private var accessibilityText: String {
+        let new = isNewSinceYesterday ? "New, " : ""
+        return "\(new)\(pick.site), about \(pick.minutes) minutes"
     }
 }

@@ -25,8 +25,9 @@ public struct TodayView<Detail: View>: View {
         self.detail = detail
     }
 
-    /// The space at either side of the cards, as a large title's own margin.
-    private static var sideMargin: CGFloat { 20 }
+    /// The space at either side of the cards: the large title's own margin, so the title, the
+    /// progress line, the covers and their text share one left edge.
+    private static var sideMargin: CGFloat { 16 }
     /// The space under the last row, in points: about the floating tab bar's height.
     private static var bottomMargin: CGFloat { 72 }
 
@@ -97,10 +98,9 @@ public struct TodayView<Detail: View>: View {
 
     private var footer: some View {
         Text("Picked from this week's digest and your Inbox.")
-            .font(.footnote)
+            .textStyle(.meta)
             .foregroundStyle(.tertiary)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 4)
             .listRowInsets(rowInsets(top: 12, bottom: 24))
             .listRowSeparator(.hidden)
             .accessibilityIdentifier("today-footer")
@@ -116,7 +116,7 @@ public struct TodayView<Detail: View>: View {
         } icon: {
             Image(systemName: "wifi.slash")
         }
-        .font(.footnote)
+        .textStyle(.meta)
         .foregroundStyle(.secondary)
         .listRowInsets(rowInsets(top: 4, bottom: 8))
         .listRowSeparator(.hidden)

@@ -91,7 +91,7 @@ public struct NextToReadView: View {
     /// The most rows a medium widget fits without crowding.
     private static var mediumRows: Int { 3 }
     /// A small widget's cover, in points: a wide band over the title.
-    private static var smallCoverHeight: CGFloat { 56 }
+    private static var smallCoverHeight: CGFloat { 48 }
     /// A medium row's cover, in points: three of them fill the widget's height.
     private static var rowCoverSide: CGFloat { 38 }
 
@@ -157,15 +157,15 @@ public struct NextToReadView: View {
                     .frame(height: Self.smallCoverHeight)
                     .coverShape(12)
                 Text(pick.title)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(2)
-                    // The title takes its two lines before the gap above the site gives way.
+                    .textStyle(.compactTitle)
+                    .lineLimit(3)
+                    // The title takes its lines before the gap above the site gives way.
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 if let today = entry.today, today.finished > 0 {
                     WidgetProgress(today: today)
                 } else {
-                    TodayMeta(pick: pick, font: .caption2)
+                    TodayMeta(pick: pick)
                 }
             } else if let today = entry.today, today.isCaughtUp {
                 well
@@ -224,10 +224,8 @@ public struct NextToReadView: View {
                 .frame(width: Self.rowCoverSide, height: Self.rowCoverSide)
                 .coverShape(9)
             VStack(alignment: .leading, spacing: 1) {
-                Text(pick.title)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                TodayMeta(pick: pick, font: .caption)
+                WordFitText(pick.title, lines: 1, style: .compactTitle)
+                TodayMeta(pick: pick)
             }
             Spacer(minLength: 0)
         }
@@ -261,7 +259,7 @@ public struct NextToReadView: View {
         guard let today = entry.today, !today.isEmpty else {
             return Text("Nothing waiting")
         }
-        return Text("\(today.picks.count) to read · \(today.minutes) min")
+        return Text(MetaLine.text(["\(today.picks.count) to read", "\(today.minutes) min"]))
     }
 
     /// The well at the end of the day: the mark's steps around a lit core.
@@ -275,7 +273,7 @@ public struct NextToReadView: View {
             Text("All caught up")
                 .font(.subheadline.weight(.semibold))
             Text(today.finished == 1 ? "1 read today" : "\(today.finished) read today")
-                .font(.caption)
+                .textStyle(.meta)
                 .foregroundStyle(.secondary)
         }
     }
@@ -285,7 +283,7 @@ public struct NextToReadView: View {
             Text("Nothing waiting")
                 .font(.subheadline.weight(.semibold))
             Text("Share a page to SeeLater.")
-                .font(.caption)
+                .textStyle(.meta)
                 .foregroundStyle(.secondary)
         }
     }
@@ -299,6 +297,7 @@ private struct WidgetProgress: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(today.progressLine ?? "")
                 .font(.caption2.weight(.semibold))
+                .monospacedDigit()
                 .foregroundStyle(.secondary)
             Capsule()
                 .fill(.quaternary)
