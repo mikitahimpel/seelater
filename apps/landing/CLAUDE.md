@@ -23,7 +23,9 @@ oxlint enforces this.
 
 The page follows the product's tokens (docs/design.md, "Tokens": the light and dark colours, Geist
 and Geist Mono), with the dark theme under `prefers-color-scheme`. No gradients, glows or drawn
-device hardware: screenshots sit in a plain rounded frame.
+device hardware: screenshots sit in a plain rounded frame. The logo is the one exception: the
+small mark of the web kit (`packages/web/ui/src/logo/stash-mark-sm.svg`), copied as
+`public/favicon.svg` and inline in the header with its ids prefixed `landing-mark-`.
 
 - **Screenshots.** `public/screens/*.webp` are the iPhone app's Inbox, Open now and Search, light
   and dark, from #217, scaled to 640 px wide. Each `<picture>` picks the dark one under

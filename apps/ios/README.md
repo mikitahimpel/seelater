@@ -80,7 +80,10 @@ most likely to.
   the socket is closed.
 - **Demo launch.** `-demo` starts the app signed in on invented links and tabs, with no server
   and no Keychain (`SampleLinksService`, `SampleOpenTabsService`): for simulator screenshots and
-  `StashDemoUITests`. The same samples feed the SwiftUI previews.
+  `StashDemoUITests`. The same samples feed the SwiftUI previews. `-sign-in-demo` starts on the
+  sign-in screen of an invented account whose Google button signs in at once into the same demo,
+  to walk the sign-in's departure without a passkey. `-still` stops the sign-in rings' drift, so
+  XCTest and agent-device see an idle app.
 - **Signed out.** The app checks the token with `GET /api/auth/me` when it becomes active, and
   again when a screen gets a 401. A 401 there (token revoked, device removed in Settings →
   Devices) signs it out, and the screens' session is dropped with it. Sign out revokes the token.
@@ -203,8 +206,15 @@ of it once the team is set):
 
 ## Check by hand (simulator first, then a device)
 
-- [ ] The app opens on the sign-in screen: the Stash mark, **Sign in with passkey** (glass,
-      monochrome) and **No passkey yet? Make one on the web**.
+- [ ] The app opens on the sign-in screen, dark in light and dark mode: the mark with copper
+      rings turning slowly around it (still with Reduce Motion), **Continue with Google** (white;
+      "Coming soon" until the app passes `signInWithGoogle`), **Sign in with passkey** (glass) and
+      **No account yet? Open SeeLater on the web**.
+- [ ] Tap the mark: a ripple of light runs out through the rings, with a soft haptic. Drag a
+      finger around it: the rings turn like a dial, a tick every 7°, and stay where let go.
+- [ ] After a sign-in the rings sink into the core, its light opens over the screen and the
+      Inbox comes up out of it (with Reduce Motion: a crossfade). To walk it without a passkey,
+      launch with `-sign-in-demo`: its Google button signs in at once into the demo links.
 - [ ] Sign in with a passkey made on the web (iCloud Keychain): Face ID, then the account screen.
       Settings → Devices on the web lists a new **iPhone** device; Settings → Developer lists its
       token. No session is left behind (`auth/logout` ran).
