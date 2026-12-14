@@ -8,6 +8,8 @@
 // - `public/icons/icon-maskable-512.png`: the same with the mark inside the maskable safe zone
 // - the iPhone app's 1024 px icon in `apps/ios/App/Assets.xcassets/AppIcon.appiconset`, opaque
 //   like the home screen icons, because App Store Connect refuses an icon with transparency
+// - the iPhone app's `AppMark` (512 px, in `packages/ios/ui`), the mark its screens draw: opaque
+//   too, because SwiftUI cuts the corners with the home screen's shape
 // - `docs/screenshots/brand-icons.png`: every size side by side, and the 16 px favicon in a drawn
 //   browser tab on dark and light, to check by eye
 //
@@ -22,6 +24,10 @@ const appDir = Path.resolve(import.meta.dirname, "..");
 const publicDir = Path.join(appDir, "public");
 const sheetFile = Path.resolve(appDir, "../../docs/screenshots/brand-icons.png");
 const iosAppIcon = Path.resolve(appDir, "../ios/App/Assets.xcassets/AppIcon.appiconset/icon.png");
+const iosAppMark = Path.resolve(
+  appDir,
+  "../../packages/ios/ui/Sources/StashUI/Resources/Media.xcassets/AppMark.imageset/app-mark.png",
+);
 
 const read = (specifier: string) =>
   Fs.readFileSync(fileURLToPath(import.meta.resolve(specifier)), "utf8");
@@ -30,8 +36,8 @@ const small = read("@stash/web-ui/stash-mark-sm.svg");
 
 const dataUrl = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 
-/** The body gradient of the mark (`w-body`), as the opaque square behind a home screen icon. */
-const body = "linear-gradient(180deg,#32343a,#17181b)";
+/** The body gradient of the mark (`stash-well-body`), as the opaque square behind an icon. */
+const body = "linear-gradient(180deg,#34363c,#16171a)";
 
 interface Icon {
   /** Relative to `public/`, or an absolute path. */
@@ -51,6 +57,7 @@ const icons: ReadonlyArray<Icon> = [
   // A maskable icon may lose everything outside the central 80% circle.
   { file: "icons/icon-maskable-512.png", size: 512, svg: full, opaque: { scale: 0.72 } },
   { file: iosAppIcon, size: 1024, svg: full, opaque: { scale: 1 } },
+  { file: iosAppMark, size: 512, svg: full, opaque: { scale: 1 } },
 ];
 
 const iconHtml = (icon: Icon) => {

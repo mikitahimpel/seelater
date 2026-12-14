@@ -15,8 +15,6 @@
   --primary-fg: #ffffff;
   --primary-hover: #2a2a2d;
   --phone-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 32px rgb(0 0 0 / 0.1);
-  --mark-body: #161618;
-  --mark-ribbon: #ededed;
 
   --font-sans: "Geist Variable", system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
@@ -40,8 +38,6 @@
     --primary-fg: #111113;
     --primary-hover: #ffffff;
     --phone-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 12px 32px rgb(0 0 0 / 0.45);
-    --mark-body: #ededed;
-    --mark-ribbon: #161618;
   }
 }
 
@@ -159,18 +155,9 @@ a {
   height: 22px;
 }
 
-.mark-body {
-  fill: var(--mark-body);
-}
-
-.mark-ribbon {
-  fill: var(--mark-ribbon);
-}
-
-.mark-dot {
-  fill: var(--accent);
-  stroke: var(--mark-body);
-  stroke-width: 2;
+/* The logo is dark in both themes; its glow lightens the steps under it. */
+.mark-glow {
+  mix-blend-mode: screen;
 }
 
 .bar-nav {

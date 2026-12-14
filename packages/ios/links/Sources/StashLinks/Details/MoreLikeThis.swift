@@ -60,7 +60,7 @@ struct MoreLikeThis: View {
                     .coverRim(shape)
                     .zoomSource(id: link.id, in: coverZoom)
                 Text(StashTypography.title(LinkDisplay.title(link)))
-                    .stashText(.compactTitle)
+                    .stashText(.compactTitle, tone: .primary)
                     .lineLimit(2, reservesSpace: true)
                 Text(LinkDisplay.host(link.url))
                     .stashText(.meta, tone: .secondary)

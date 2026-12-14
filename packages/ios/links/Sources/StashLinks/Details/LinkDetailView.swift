@@ -120,7 +120,7 @@ struct LinkDetailView: View {
         VStack(alignment: .leading, spacing: 0) {
             site(link)
             Text(StashTypography.title(LinkDisplay.title(link)))
-                .stashText(.detailTitle)
+                .stashText(.detailTitle, tone: .primary)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 8)
@@ -180,7 +180,7 @@ struct LinkDetailView: View {
     @ViewBuilder private func summary(_ link: StashAPI.Link) -> some View {
         if let summary = link.summary, !summary.isEmpty {
             Text(summary)
-                .stashText(.reading)
+                .stashText(.reading, tone: .primary)
                 .fixedSize(horizontal: false, vertical: true)
         } else if link.enrichedAt == nil {
             Text("The summary is on its way.")

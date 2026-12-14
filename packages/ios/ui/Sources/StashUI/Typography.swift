@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The app's one type system, in SF, the system font: a few text styles with clear steps between
-/// them, each scaling with Dynamic Type. Use these named styles for text, not ad-hoc fonts.
+/// them, each a font with its tracking and leading, each scaling with Dynamic Type. Screens use
+/// these named styles for text, not ad-hoc fonts.
 ///
 /// Set text with `.stashText(_:tone:)` (face, leading and colour) or `.textStyle(_:)` (the same
 /// without the colour). Where only a font fits (a `Label`, a `Text` concatenation, a widget),
@@ -26,6 +27,15 @@ public enum StashTextStyle: CaseIterable, Sendable {
     case meta
     /// A section header over content ("More like this") (Title 3, bold).
     case sectionHeader
+    /// A screen's one big promise, such as the sign-in headline: Large Title bold, tracked tight
+    /// and set close, as display type is.
+    case display
+    /// The sentence or two under a display line: Body, with room between lines.
+    case lead
+    /// A button's label (Body, semibold).
+    case action
+    /// A quiet line under the actions, such as a link for people without an account (Footnote).
+    case fine
 
     var spec: Spec {
         switch self {
@@ -47,6 +57,17 @@ public enum StashTextStyle: CaseIterable, Sendable {
             Spec(textStyle: .footnote, weight: .regular)
         case .sectionHeader:
             Spec(textStyle: .title3, weight: .bold)
+        case .display:
+            // Display lines sit about 1.1× their size apart, as close as descenders and the next
+            // line's capitals allow; large type looks loose at its drawn tracking, so it closes up.
+            Spec(textStyle: .largeTitle, weight: .bold, tracking: -0.6, lineHeight: 1.1)
+        case .lead:
+            // About 1.35× between lines, so two short lines read as one paragraph, not a list.
+            Spec(textStyle: .body, weight: .regular, lineHeight: 1.35)
+        case .action:
+            Spec(textStyle: .body, weight: .semibold)
+        case .fine:
+            Spec(textStyle: .footnote, weight: .regular)
         }
     }
 
@@ -56,12 +77,25 @@ public enum StashTextStyle: CaseIterable, Sendable {
         return self == .meta ? face.monospacedDigit() : face
     }
 
+    /// Points of tracking: only display type closes up.
+    public var tracking: CGFloat {
+        spec.tracking
+    }
+
+    /// The line height as a multiple of the font's size; `nil` keeps the font's own.
+    var lineHeight: AttributedString.LineHeight? {
+        spec.lineHeight.map { .multiple(factor: $0) }
+    }
+
     /// One style's numbers.
     struct Spec {
         let textStyle: Font.TextStyle
         let weight: Font.Weight
-        /// Points between lines on top of the font's own leading: only reading text gets more.
+        var tracking: CGFloat = 0
+        /// Points between lines on top of the font's own leading: reading text gets more.
         var lineSpacing: CGFloat = 0
+        /// A line height as a multiple of the size, for display and lead text.
+        var lineHeight: CGFloat?
     }
 }
 
@@ -81,6 +115,10 @@ public struct StashFonts: Sendable {
     public var reading: Font { StashTextStyle.reading.font }
     public var meta: Font { StashTextStyle.meta.font }
     public var sectionHeader: Font { StashTextStyle.sectionHeader.font }
+    public var display: Font { StashTextStyle.display.font }
+    public var lead: Font { StashTextStyle.lead.font }
+    public var action: Font { StashTextStyle.action.font }
+    public var fine: Font { StashTextStyle.fine.font }
 }
 
 /// The colour a style is set in, on top of the font.
@@ -99,7 +137,9 @@ struct StashTextModifier: ViewModifier {
     func body(content: Content) -> some View {
         let set = content
             .font(style.font)
+            .tracking(style.tracking)
             .lineSpacing(style.spec.lineSpacing)
+            .lineHeight(style.lineHeight)
         if let tone {
             set.foregroundStyle(Self.foreground(tone))
         } else {
@@ -118,13 +158,14 @@ struct StashTextModifier: ViewModifier {
 }
 
 public extension View {
-    /// Sets text in one of the app's styles, in its colour.
-    func stashText(_ style: StashTextStyle, tone: StashTextTone = .primary) -> some View {
+    /// Sets text in one of the app's styles, in `tone` when one is given; without, the colour is
+    /// left to the view around it (the sign-in sets its own).
+    func stashText(_ style: StashTextStyle, tone: StashTextTone? = nil) -> some View {
         modifier(StashTextModifier(style: style, tone: tone))
     }
 
-    /// Sets text in one of the app's styles (face and leading) and leaves its colour to the view
-    /// around it.
+    /// Sets text in one of the app's styles (face, tracking and leading) and leaves its colour to
+    /// the view around it.
     func textStyle(_ style: StashTextStyle) -> some View {
         modifier(StashTextModifier(style: style, tone: nil))
     }

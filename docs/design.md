@@ -561,11 +561,13 @@ scrolls sideways or a button has no accessible name. Chromium needs its system l
 ### Logo
 
 The logo is the **Well**: a dark tactile squircle with three steps sinking toward a glowing orange
-core, next to the wordmark `stash` in Geist 600 with letter-spacing -0.05em. The mark is dark in
-both themes.
+core, each step turned 7° further clockwise than the one above it (time passes, the light waits),
+next to the wordmark `stash` in Geist 600 with letter-spacing -0.05em. The mark is dark in both
+themes.
 
 - **Sources:** two SVGs in the kit, `packages/web/ui/src/logo/stash-mark.svg` (full, three steps)
-  and `stash-mark-sm.svg` (one step and the core, drawn for 32 and 16 px). Each stands alone (no
+  and `stash-mark-sm.svg` (two steps turned 12° apart and the core, with thick rims, drawn for 32
+  and 16 px). Each stands alone (no
   external references), and their ids carry different prefixes (`stash-well-…`,
   `stash-well-sm-…`), so both can be inlined in one page.
 - **In the web app:** `<LogoMark>` (an `<img>`; `sm` 28 and `md` 44 use the small mark, `lg` 96 the
@@ -574,13 +576,15 @@ both themes.
   (`apps/web/scripts/brand-icons.ts`) writes `favicon.svg`, the 32/16 favicons, the 180 px
   `apple-touch-icon` and the 192/512 manifest icons (the full mark on an opaque square of its body
   colour, plus a maskable 512 with the mark inside the safe zone), and
-  `docs/screenshots/brand-icons.png` to check the small sizes by eye.
+  `docs/screenshots/brand-icons.png` to check the small sizes by eye. It also writes the iPhone
+  app's icon (`AppIcon`, 1024 px) and the mark its screens draw (`AppMark` in `StashUI`, 512 px).
   `pnpm --filter @stash/extension icons` writes the extension's 16/32 (small mark) and 48/96/128
   (full mark).
 - **Copies:** contexts share no code, so the extension keeps copies of both SVGs
   (`packages/extension/popup/src/`) and the MCP sign-in pages an inline copy of the small one
-  (`packages/mcp/auth/src/stash-mark.ts`). After changing a mark, update the copies and run both
-  scripts.
+  (`packages/mcp/auth/src/stash-mark.ts`), and the landing page has the small one as its favicon
+  and inline in its header (`apps/landing`). After changing a mark, update the copies and run
+  both scripts.
 
 ## Layout audit
 
