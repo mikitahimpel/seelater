@@ -10,6 +10,10 @@ struct StashApp: App {
     /// The launch argument that keeps the sign-in screen's rings still, for the UI tests and
     /// agent-device: XCTest waits for an idle app, and the drifting rings never are (`-still`).
     static let stillArgument = "-still"
+    /// The launch argument that opens the sign-in screen on an invented account whose Google
+    /// button signs in at once, into the demo links: to walk the sign-in's departure in the
+    /// simulator without a passkey (`-sign-in-demo`).
+    static let signInDemoArgument = "-sign-in-demo"
 
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model = AppModel.make()
@@ -18,10 +22,21 @@ struct StashApp: App {
         ProcessInfo.processInfo.arguments.contains(Self.demoArgument)
     }
 
+    private var isSignInDemo: Bool {
+        ProcessInfo.processInfo.arguments.contains(Self.signInDemoArgument)
+    }
+
+    /// Whether the sign-in screen's rings drift: not for the UI tests and agent-device.
+    static var animatesSignIn: Bool {
+        !ProcessInfo.processInfo.arguments.contains(stillArgument)
+    }
+
     var body: some Scene {
         WindowGroup {
             if isDemo {
                 DemoRootView()
+            } else if isSignInDemo {
+                DemoSignInRootView()
             } else {
                 appRoot
             }
@@ -57,34 +72,56 @@ struct DemoRootView: View {
     }
 }
 
+/// The sign-in screen on an invented account with no server. Its Google button signs in at
+/// once, so the departure and the demo links behind it can be walked; the passkey button fails,
+/// as there is no server.
+struct DemoSignInRootView: View {
+    private static let webURL = URL(string: "https://example.com")!
+
+    @State private var isSignedIn = false
+    @State private var account = AccountModel(
+        flow: SignInFlow(
+            apiBaseURL: URL(string: "https://example.com/api")!,
+            relyingPartyID: "example.com",
+            credentials: CredentialStore(secrets: InMemorySecretStore())
+        ),
+        store: CredentialStore(secrets: InMemorySecretStore()),
+        apiBaseURL: URL(string: "https://example.com/api")!
+    )
+
+    var body: some View {
+        SignInGate(isSignedIn: isSignedIn) { isLeaving in
+            SignInView(
+                account: account,
+                deviceName: "Demo iPhone",
+                webURL: Self.webURL,
+                signInWithGoogle: { isSignedIn = true },
+                animatesBackground: StashApp.animatesSignIn,
+                isLeaving: isLeaving
+            )
+        } app: {
+            DemoRootView()
+        }
+    }
+}
+
 /// Sign-in until this iPhone has a device token, then the Inbox, Open now, Account and search.
 struct RootView: View {
     let model: AppModel
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        Group {
-            if model.account.isSignedIn, let session = model.session {
-                SignedInView(session: session) {
-                    AccountView(
-                        account: model.account,
-                        waitingUploads: model.waitingUploads,
-                        webURL: model.configuration.webURL
-                    )
-                }
-            } else if model.account.isSignedIn {
-                ProgressView()
-            } else {
-                SignInView(
-                    account: model.account,
-                    deviceName: DeviceInfo.defaultName,
-                    webURL: model.configuration.webURL,
-                    animatesBackground: !ProcessInfo.processInfo.arguments
-                        .contains(StashApp.stillArgument)
-                )
-            }
+        SignInGate(isSignedIn: model.account.isSignedIn) { isLeaving in
+            SignInView(
+                account: model.account,
+                deviceName: DeviceInfo.defaultName,
+                webURL: model.configuration.webURL,
+                animatesBackground: StashApp.animatesSignIn,
+                isLeaving: isLeaving
+            )
+        } app: {
+            signedIn
         }
-        .animation(.default, value: model.account.isSignedIn)
         .task(id: model.account.credentials?.tokenID) {
             await model.refresh()
         }
@@ -93,6 +130,20 @@ struct RootView: View {
                 return
             }
             Task { await model.refresh() }
+        }
+    }
+
+    @ViewBuilder private var signedIn: some View {
+        if let session = model.session {
+            SignedInView(session: session) {
+                AccountView(
+                    account: model.account,
+                    waitingUploads: model.waitingUploads,
+                    webURL: model.configuration.webURL
+                )
+            }
+        } else {
+            ProgressView()
         }
     }
 }

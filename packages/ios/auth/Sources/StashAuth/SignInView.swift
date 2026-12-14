@@ -6,6 +6,11 @@ import SwiftUI
 /// screen as rings, the promise under it as one block above the buttons, and the ways in:
 /// Google, the passkey made on the web, and the web app for someone without an account. It is
 /// dark in light and dark mode alike.
+///
+/// The mark is a toy: a tap sends a ripple of light out through the rings, and a finger dragged
+/// around it turns them like a dial, with a tick every 7°. When the sign-in succeeds (`isLeaving`)
+/// the rings sink into the core and the core's light opens over the screen; `SignInGate` then
+/// brings the app up out of it.
 public struct SignInView: View {
     /// Starts the Google sign-in. The app passes it once that flow exists; until then the
     /// button says it is coming soon.
@@ -20,6 +25,17 @@ public struct SignInView: View {
     /// The buttons stay at the bottom of the screen; past this size they and the link would fill
     /// it, so their words stop growing here while the words above keep growing and scroll.
     private static let largestActionTextSize: DynamicTypeSize = .accessibility2
+    /// The finger turns the dial once it has moved this far; less is a tap.
+    private static let dialStartDistance: CGFloat = 8
+    /// Room around the mark that still catches the finger, so the dial is easy to take hold of.
+    private static let markTouchMargin: CGFloat = 32
+    /// While pressed, the mark sinks this much into the screen.
+    private static let markPressedScale: CGFloat = 0.97
+    /// The departure: the rings sink into the core, and as they reach it the core's light opens.
+    private static let lightDelay: TimeInterval = 0.3
+    private static let lightDuration: TimeInterval = 0.4
+    /// How long the departure takes, until the screen is full of the core's light.
+    public static let departureDuration: TimeInterval = lightDelay + lightDuration
 
     @Environment(\.authorizationController) private var authorizationController
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -31,6 +47,8 @@ public struct SignInView: View {
     let signInWithGoogle: GoogleSignIn?
     /// Whether the rings behind the mark drift. The app turns it off for UI automation.
     let animatesBackground: Bool
+    /// The sign-in has succeeded and the screen plays its departure.
+    let isLeaving: Bool
 
     /// Drives the entrance: the mark, the words and the buttons arrive in turn.
     @State private var appeared = false
@@ -40,19 +58,29 @@ public struct SignInView: View {
     @State private var showsGoogleComingSoon = false
     /// Counts the taps that start a sign-in, for their haptic.
     @State private var signInTaps = 0
+    @State private var dial = MarkDial()
+    @State private var isTouchingMark = false
+    /// When the last tap on the mark sent its ripple; `nil` once the ripple has crossed.
+    @State private var touchRippleStartedAt: Date?
+    /// Counts the taps on the mark, for their haptic.
+    @State private var markTaps = 0
+    /// When the departure started; `nil` until the sign-in succeeds.
+    @State private var departedAt: Date?
 
     public init(
         account: AccountModel,
         deviceName: String,
         webURL: URL,
         signInWithGoogle: GoogleSignIn? = nil,
-        animatesBackground: Bool = true
+        animatesBackground: Bool = true,
+        isLeaving: Bool = false
     ) {
         self.account = account
         self.deviceName = deviceName
         self.webURL = webURL
         self.signInWithGoogle = signInWithGoogle
         self.animatesBackground = animatesBackground
+        self.isLeaving = isLeaving
     }
 
     public var body: some View {
@@ -74,12 +102,34 @@ public struct SignInView: View {
             TurnedStepsBackground(
                 center: markCenter,
                 markSize: Self.markSize,
-                drifts: animatesBackground
+                drifts: animatesBackground,
+                dial: dial.turn,
+                touchRippleStartedAt: touchRippleStartedAt,
+                collapseStartedAt: departedAt
+            )
+                .ignoresSafeArea()
+        }
+        .overlay {
+            CoreBloom(
+                center: markCenter,
+                startedAt: departedAt,
+                delay: Self.lightDelay,
+                duration: Self.lightDuration
             )
                 .ignoresSafeArea()
         }
         .preferredColorScheme(.dark)
         .sensoryFeedback(.impact(weight: .light), trigger: signInTaps)
+        .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.8), trigger: markTaps)
+        .sensoryFeedback(.selection, trigger: dial.tick)
+        .sensoryFeedback(trigger: isLeaving) { _, leaving in
+            leaving ? .success : nil
+        }
+        .onChange(of: isLeaving) { _, leaving in
+            if leaving {
+                playDeparture()
+            }
+        }
         .sensoryFeedback(trigger: account.lastError) { _, error in
             error == nil ? nil : .error
         }
@@ -101,6 +151,12 @@ public struct SignInView: View {
                 } action: { center in
                     markCenter = center
                 }
+                .scaleEffect(isTouchingMark ? Self.markPressedScale : 1)
+                .animation(.spring(duration: 0.25, bounce: 0), value: isTouchingMark)
+                .padding(Self.markTouchMargin)
+                .contentShape(.rect)
+                .gesture(markGesture)
+                .padding(-Self.markTouchMargin)
                 .scaleEffect(appeared || reduceMotion ? 1 : 0.92)
                 .entrance(appeared, step: 0, reduceMotion: reduceMotion)
             VStack(spacing: 10) {
@@ -117,6 +173,7 @@ public struct SignInView: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 40)
             .entrance(appeared, step: 1, reduceMotion: reduceMotion)
+            .leaving(isLeaving)
         }
     }
 
@@ -142,6 +199,7 @@ public struct SignInView: View {
         .dynamicTypeSize(...Self.largestActionTextSize)
         .animation(.smooth(duration: 0.3), value: account.lastError)
         .entrance(appeared, step: 2, reduceMotion: reduceMotion)
+        .leaving(isLeaving)
     }
 
     private var googleButton: some View {
@@ -202,6 +260,56 @@ public struct SignInView: View {
         account.isSigningIn || isSigningInWithGoogle
     }
 
+    /// A finger on the mark: a tap ripples the rings, a drag around it turns them.
+    private var markGesture: some Gesture {
+        DragGesture(minimumDistance: 0, coordinateSpace: .global)
+            .onChanged(touchMark)
+            .onEnded(releaseMark)
+    }
+
+    private func touchMark(_ value: DragGesture.Value) {
+        isTouchingMark = true
+        guard let markCenter, distance(of: value) >= Self.dialStartDistance else {
+            return
+        }
+        dial.drag(to: value.location, around: markCenter)
+    }
+
+    private func releaseMark(_ value: DragGesture.Value) {
+        isTouchingMark = false
+        dial.release()
+        if distance(of: value) < Self.dialStartDistance {
+            rippleThroughRings()
+        }
+    }
+
+    private func distance(of value: DragGesture.Value) -> CGFloat {
+        hypot(value.translation.width, value.translation.height)
+    }
+
+    /// Starts a ripple and clears it once it has crossed the rings, so a still screen goes idle
+    /// again.
+    private func rippleThroughRings() {
+        markTaps += 1
+        let start = Date.now
+        touchRippleStartedAt = start
+        Task {
+            try? await Task.sleep(for: .seconds(TurnedStepsBackground.touchRippleDuration))
+            if touchRippleStartedAt == start {
+                touchRippleStartedAt = nil
+            }
+        }
+    }
+
+    /// The rings sink into the core, and the core's light opens over the screen. With Reduce
+    /// Motion nothing moves; the gate crossfades to the app.
+    private func playDeparture() {
+        guard !reduceMotion else {
+            return
+        }
+        departedAt = .now
+    }
+
     private func playEntrance() {
         guard !appeared else { return }
         appeared = true
@@ -230,6 +338,13 @@ public struct SignInView: View {
 }
 
 private extension View {
+    /// Fades out quickly when the screen leaves, so only the mark and its light remain.
+    func leaving(_ isLeaving: Bool) -> some View {
+        self
+            .opacity(isLeaving ? 0 : 1)
+            .animation(.easeOut(duration: 0.2), value: isLeaving)
+    }
+
     /// Rises and fades in after the steps before it. With Reduce Motion it only fades.
     func entrance(_ appeared: Bool, step: Int, reduceMotion: Bool) -> some View {
         let stagger = 0.12

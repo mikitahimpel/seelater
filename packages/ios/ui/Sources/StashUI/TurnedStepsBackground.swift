@@ -7,6 +7,10 @@ import SwiftUI
 /// patch behind the mark, and no coloured light. The rings ripple out on
 /// appearance and then drift a few degrees back and forth over a minute; with Reduce Motion, or
 /// when `drifts` is off, they only fade in and stand still.
+///
+/// The screen that shows it can play with the rings: `dial` turns them (the inner rings most,
+/// like a well wound from its core), `touchRippleStartedAt` sends a wave of light outward through
+/// them, and `collapseStartedAt` draws them down into the core, for the moment the screen leaves.
 public struct TurnedStepsBackground: View {
     /// The turn between two neighbouring steps, as in the mark.
     private static let turnPerStep: Angle = .degrees(7)
@@ -37,8 +41,22 @@ public struct TurnedStepsBackground: View {
     private static let driftAmplitude = 3.0
     private static let driftPeriod: TimeInterval = 60
     /// The rings ripple out on first appearance, one after another.
-    private static let rippleDelay: TimeInterval = 0.09
-    private static let rippleDuration: TimeInterval = 1.1
+    private static let entranceDelay: TimeInterval = 0.09
+    private static let entranceDuration: TimeInterval = 1.1
+    /// How much less each ring outward follows the dial than the one inside it.
+    private static let dialFollow = 0.85
+    /// A touch ripple crosses every ring in this time, as a wave about one ring wide that lights
+    /// each ring as it passes and, with motion, pushes it out a little.
+    public static let touchRippleDuration: TimeInterval = 0.8
+    private static let touchRippleWidth = 0.7
+    private static let touchRippleBrightening = 2.5
+    private static let touchRipplePush: CGFloat = 0.07
+    /// How long the rings take to sink into the core.
+    public static let collapseDuration: TimeInterval = 0.5
+    /// Collapsed, every ring has the size of the mark's core, as a share of the mark's side.
+    private static let collapsedScale: CGFloat = 0.1
+    /// Sinking, the rings wind one more step each, and brighten before they go out in the core.
+    private static let collapseBrightening = 1.5
 
     /// The centre of the rings, in global coordinates (where the mark is on screen).
     let center: CGPoint?
@@ -47,6 +65,12 @@ public struct TurnedStepsBackground: View {
     /// Off for UI automation: XCTest waits for an idle app, and a screen that redraws all the
     /// time never is.
     let drifts: Bool
+    /// The dial's turn in degrees, added to the innermost ring and less to each one outward.
+    let dial: Double
+    /// When the last touch ripple started; `nil` when none is running.
+    let touchRippleStartedAt: Date?
+    /// When the rings started to sink into the core; `nil` at rest.
+    let collapseStartedAt: Date?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.displayScale) private var displayScale
@@ -54,18 +78,34 @@ public struct TurnedStepsBackground: View {
     @State private var appearedAt: Date?
     @State private var shown = false
 
-    public init(center: CGPoint?, markSize: CGFloat, drifts: Bool = true) {
+    public init(
+        center: CGPoint?,
+        markSize: CGFloat,
+        drifts: Bool = true,
+        dial: Double = 0,
+        touchRippleStartedAt: Date? = nil,
+        collapseStartedAt: Date? = nil
+    ) {
         self.center = center
         self.markSize = markSize
         self.drifts = drifts
+        self.dial = dial
+        self.touchRippleStartedAt = touchRippleStartedAt
+        self.collapseStartedAt = collapseStartedAt
     }
 
     private var isStill: Bool {
         reduceMotion || !drifts
     }
 
+    /// The timeline runs while the rings drift, a touch ripple crosses them or they sink. A
+    /// still screen otherwise draws only when `dial` changes.
+    private var isPaused: Bool {
+        isStill && touchRippleStartedAt == nil && collapseStartedAt == nil
+    }
+
     public var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: isStill)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 120, paused: isPaused)) { timeline in
             Canvas { context, size in
                 draw(in: &context, size: size, at: timeline.date)
             }
@@ -111,17 +151,65 @@ public struct TurnedStepsBackground: View {
         at date: Date
     ) {
         let radii = ringRadii()
+        let sink = sinkProgress(at: date)
         for (index, radius) in radii.enumerated() {
-            let rippled = isStill ? 1 : ripple(ring: index, at: date)
-            guard rippled > 0 else {
+            let entered = isStill ? 1 : entrance(ring: index, at: date)
+            guard entered > 0 else {
                 continue
             }
-            let share = Double(index + 1) / Double(radii.count)
-            let turn = -Self.turnPerStep.degrees * Double(index + 1) + drift * share
+            let wave = touchWave(ring: index, of: radii.count, at: date)
+            let steps = Double(index + 1)
+            let share = steps / Double(radii.count)
+            let turn = -Self.turnPerStep.degrees * steps
+                + drift * share
+                + dial * pow(Self.dialFollow, Double(index))
+                - Self.turnPerStep.degrees * steps * sink
             let fade = pow(1 - Double(index) / Double(radii.count), Self.fadeExponent)
-            drawRing(in: &context, center: center, radius: radius, turn: .degrees(turn),
-                     opacity: Self.innerRingOpacity * fade * rippled)
+            let opacity = Self.innerRingOpacity * fade * entered
+                * (1 + Self.touchRippleBrightening * wave)
+                * collapseLight(sink)
+            drawRing(in: &context, center: center,
+                     radius: ringRadius(radius, wave: wave, sink: sink), turn: .degrees(turn),
+                     opacity: min(opacity, 1))
         }
+    }
+
+    /// A ring's size with a touch wave pushing it out and the collapse drawing it into the core.
+    private func ringRadius(_ radius: CGFloat, wave: Double, sink: Double) -> CGFloat {
+        let push = reduceMotion ? 1 : 1 + Self.touchRipplePush * CGFloat(wave)
+        let core = markSize * Self.collapsedScale
+        return (radius * push) + (core - radius * push) * CGFloat(sink)
+    }
+
+    /// How far the rings have sunk, eased in, so they start slowly and fall the last part fast.
+    private func sinkProgress(at date: Date) -> Double {
+        guard let collapseStartedAt else {
+            return 0
+        }
+        let progress = date.timeIntervalSince(collapseStartedAt) / Self.collapseDuration
+        let clamped = min(max(progress, 0), 1)
+        return clamped * clamped
+    }
+
+    /// While sinking the rings brighten, then go out as they reach the core.
+    private func collapseLight(_ sink: Double) -> Double {
+        let goingOut = max(0, (sink - 0.8) / 0.2)
+        return (1 + Self.collapseBrightening * sink) * (1 - goingOut)
+    }
+
+    /// How strongly the touch wave lights a ring now: 1 where its front is, falling off over
+    /// about one ring either side, 0 with no ripple running.
+    private func touchWave(ring index: Int, of count: Int, at date: Date) -> Double {
+        guard let touchRippleStartedAt else {
+            return 0
+        }
+        let progress = date.timeIntervalSince(touchRippleStartedAt) / Self.touchRippleDuration
+        guard progress >= 0, progress <= 1 else {
+            return 0
+        }
+        let front = progress * Double(count + 1) - 0.5
+        let distance = Double(index) - front
+        return exp(-(distance * distance) / Self.touchRippleWidth)
     }
 
     /// Erases the rings from just under the mark downward, so whatever sits below it (a headline,
@@ -185,12 +273,12 @@ public struct TurnedStepsBackground: View {
     }
 
     /// 0 before the ring's turn in the entrance, rising to 1 with an ease-out.
-    private func ripple(ring index: Int, at date: Date) -> Double {
+    private func entrance(ring index: Int, at date: Date) -> Double {
         guard let appearedAt else {
             return 0
         }
-        let start = Self.rippleDelay * Double(index)
-        let progress = (date.timeIntervalSince(appearedAt) - start) / Self.rippleDuration
+        let start = Self.entranceDelay * Double(index)
+        let progress = (date.timeIntervalSince(appearedAt) - start) / Self.entranceDuration
         let clamped = min(max(progress, 0), 1)
         return 1 - pow(1 - clamped, 3)
     }
