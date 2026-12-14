@@ -1,7 +1,9 @@
 # Stash for iPhone (apps/ios)
 
-The iPhone app: sign-in with the web app's passkey or with Google, the Inbox, search and Open now (kept current
-by the live stream while the app is in the foreground), the **Stash** share extension, the
+The iPhone app: sign-in with the web app's passkey or with Google, Today (a few links picked for the
+evening, with an optional evening reminder and the **Next to read** widget), the Inbox, search and
+Open now (kept current by the live stream while the app is in the foreground), the **Stash** share
+extension, the
 **Save to Stash** App Intent and the **Stash** Safari Web Extension, which reports the phone's open
 Safari tabs. This folder is the composition root only. The code lives in Swift
 packages under `packages/ios/` (see [packages/ios/CLAUDE.md](../../packages/ios/CLAUDE.md)):
@@ -14,6 +16,7 @@ packages under `packages/ios/` (see [packages/ios/CLAUDE.md](../../packages/ios/
 | `packages/ios/capture` | the save queue in the App Group, its background upload, the share sheet's view |
 | `packages/ios/links` | the Inbox (New, Done, one space), search, a link's screen (open, edit, Open on another device), Done and Delete with Undo, the live stream and its catch-up |
 | `packages/ios/open-tabs` | Open now: every device's tabs, Done and Save |
+| `packages/ios/digest` | Today, the evening reminder, the Next to read widget's views |
 | `packages/ios/ui` | shared SwiftUI views: system controls, Liquid Glass for floating ones |
 
 ```
@@ -25,6 +28,7 @@ apps/ios/
   SafariExtension/            SafariWebExtensionHandler (the token for the extension) and
                               build-web-extension.sh (the Safari build of apps/extension into the bundle)
   Intents/                    SaveToStashIntent and the App Shortcut
+  Widget/                     StashWidgetBundle: the widget extension's @main (Next to read)
   Shared/                     CaptureWiring, compiled into the app and the extension
   e2e/                        UI tests that launch the built app (XCUIApplication), the app's only tests:
                               StashUITests (sign-in), StashDemoUITests (the screens, with screenshots,
@@ -73,10 +77,36 @@ most likely to.
   signing out in the app stops them at the next call. Open now groups them under the iPhone like
   any device. An iPhone device is never marked silent, so when Safari is not running Open now keeps
   showing the last tabs it reported (to be confirmed on a device, see below).
-- **Screens.** Signed in, the app is a tab view: **Inbox** (the links that are not done, with
-  New and Done, one space (`GET /spaces`) and where links open in its menu), **Open now** (the tabs
-  of every device that reports, one section per device), **Account**, and **search** as the tab
-  bar's own search button. Tapping a link opens its screen (`GET /links/:id`), laid out to be
+- **Today.** The first tab, and where the app opens. It asks `GET /digest/latest` (the weekly
+  digest, `404` until the first one is built), the digest's highlights as they are now
+  (`GET /links?ids=`) and the newest 100 links that are not done. It shows three picks: the
+  highlights that are not done, in the digest's order, then the Inbox's links, unopened ones and
+  ones with a summary first. The first pick is a card with a large cover, the others rows with a
+  cover at the side (the link's picture, else StashUI's `LinkCover`). Each has its rough
+  reading time (by type, `ReadingTime`) and a grey "New" when it was saved in the last 24 hours;
+  the line under the title says "3 links · about 16 min · 2 new since yesterday". Tap opens the
+  link (a new one becomes seen), swipe right for Done. Every load writes the result as a snapshot,
+  `today/today.json` in the App Group, which Today shows while offline ("Offline. Picked 2 hours
+  ago."). Signing out deletes it.
+- **Evening reminder.** Off until turned on in Account; turning it on is the only moment the
+  system asks for notification permission. At the chosen time (19:00 by default) one local
+  notification says "3 links are waiting" and "About 16 minutes of reading, starting with …",
+  counted from the snapshot; nothing is sent when nothing waits. It is scheduled once, for the
+  next time, after every Today load, so it never repeats a stale count. A `BGAppRefreshTask`
+  (`<bundle id>.today-refresh`) asks to run an hour before the reminder (every few hours while it
+  is off), loads Today with the device token and moves the snapshot and the reminder. Tapping the
+  notification opens Today. No push server.
+- **Widget.** `StashWidget` (`<bundle id>.widget`) shows **Next to read**: the first pick (small,
+  Lock Screen rectangular), the three picks (medium) or "3 to read · 16 min" (Lock Screen inline),
+  each with its cover. It reads only the snapshot in the App Group, never the network or the
+  Keychain: the app saves the picks' pictures next to it (`today/covers/`, at most 480 px), and a
+  pick without one gets its `LinkCover`. The app reloads its timeline after each write. A tap opens
+  `seelater://today?id=…&url=…`: the app switches to Today, opens the link and marks it seen.
+- **Screens.** Signed in, the app is a tab view: **Today**, **Inbox** (the links that are not
+  done, with New and Done, one space (`GET /spaces`) and where links open in its menu), **Open
+  now** (the tabs of every device that reports, one section per device), and **search** as the tab
+  bar's search tab. **Account** is a sheet from the person button at the top right of Today and
+  the Inbox. Tapping a link opens its screen (`GET /links/:id`), laid out to be
   read: the cover, the site, the title, one line with the space and when and from which device it
   was saved, the AI summary and the tags. Open (the in-app Safari, `SFSafariViewController`, or the
   Safari app, as chosen under **Open links in** in the Inbox's menu), Done and Share float at the
@@ -146,6 +176,8 @@ Identifiers (change them in `project.yml` settings and in the Worker's `APPLE_BU
 | App bundle id | `link.seelater.ios` (`STASH_BUNDLE_ID`) |
 | Share extension | `link.seelater.ios.share` |
 | Safari Web Extension | `link.seelater.ios.safari` |
+| Widget extension | `link.seelater.ios.widget` |
+| URL scheme | `seelater` (the widget's links) |
 | App Group | `group.link.seelater.ios` |
 | Keychain group | `$(AppIdentifierPrefix)link.seelater.ios.shared` |
 | Associated domain | `webcredentials:app.seelater.link` (`STASH_HOST`) |
@@ -163,6 +195,7 @@ swift test --package-path packages/ios/auth
 swift test --package-path packages/ios/capture
 swift test --package-path packages/ios/links
 swift test --package-path packages/ios/open-tabs
+swift test --package-path packages/ios/digest
 swift build --package-path packages/ios/ui     # no tests
 
 # The Safari extension's web part (the StashSafari target also runs this before it compiles)
@@ -182,9 +215,9 @@ xcodebuild -project Stash.xcodeproj -scheme Stash \
   -derivedDataPath build -resultBundlePath build/StashUITests.xcresult \
   CODE_SIGN_IDENTITY=- test
 
-# The screenshots StashDemoUITests kept (inbox, link-detail, link-detail-menu, link-detail-sent,
-# open-now, search; -light and -dark; inbox-undo, inbox-menu, inbox-space, link-edit,
-# link-detail-done)
+# The screenshots StashDemoUITests kept (today, inbox, link-detail, link-detail-menu,
+# link-detail-sent, open-now, search; -light and -dark; account-reminder, inbox-undo, inbox-menu,
+# inbox-space, link-edit, link-detail-done)
 xcrun xcresulttool export attachments --path build/StashUITests.xcresult \
   --output-path build/screens
 
@@ -237,6 +270,8 @@ of it once the team is set):
 1. App IDs `link.seelater.ios` and `link.seelater.ios.share`, both with **App Groups**
    (`group.link.seelater.ios`) and **Keychain Sharing**; the app also with **Associated Domains**.
    `link.seelater.ios.safari` (the Safari extension) with **Keychain Sharing** only.
+   `link.seelater.ios.widget` (the widget) with **App Groups** only. Automatic signing creates
+   it on the first archive with `-allowProvisioningUpdates`, as `release-ios` runs it.
 2. An App Store Connect record for `link.seelater.ios`, for TestFlight.
 3. Deploy the web Worker with `APPLE_TEAM_ID` set (docs/deploy.md), then check the file:
    `curl -s https://app.seelater.link/.well-known/apple-app-site-association` answers the
@@ -282,7 +317,7 @@ of it once the team is set):
 - [ ] While `mac-agent` runs on a Mac, the iPhone shows twice in Open now: its own device and the
       iCloud copy `mac-agent` registered. Remove the iCloud one in Settings → Devices if you like;
       deduplicating them is a follow-up.
-- [ ] Signed in, the tab bar shows Inbox, Open now, Account and the separate search button, in
+- [ ] Signed in, the tab bar shows Today, Inbox, Open now and Search, in
       Liquid Glass, monochrome (no blue tint), and it shrinks when the Inbox scrolls down.
 - [ ] Inbox: the links that are not done, newest first, a dot on new ones. Tap one: Safari opens
       it, and back in the app its dot is gone (and in the web app it is Seen). Pull to refresh.
@@ -314,6 +349,16 @@ of it once the team is set):
       A device that stopped reporting is listed last, "Last seen …", without Done.
 - [ ] Empty states: a new account's Inbox says "Inbox is empty"; offline on first launch says
       "Can't load links" with **Try again** (a bordered button).
+- [ ] Today: the app opens on it; a lead card and two rows with covers and reading times, the
+      title beside the Account button and "3 links · about 16 min · N new since yesterday" under
+      it; tap opens; swipe right is Done; the footer scrolls clear of the tab bar. Airplane mode and pull to
+      refresh: the picks stay with "Offline. Picked …". A new account: "Nothing waiting".
+- [ ] Account (the person button) → Evening reminder: off at first. Turn it on: the permission prompt, then a time
+      (19:00). Set it two minutes ahead and lock the phone: the notification counts Today's
+      picks; tapping it opens Today. Deny the prompt: the row says notifications are off and
+      offers Open Settings.
+- [ ] Add the widget (small, medium, Lock Screen): it shows Today's first picks within seconds of
+      opening Today, with the links' pictures; tap a row: the link opens. Sign out: the widget says "Nothing waiting".
 - [ ] Dark mode, Dynamic Type at the largest size, VoiceOver labels on every button and row (a row
       reads as one element: title, summary, "New", site, time).
 

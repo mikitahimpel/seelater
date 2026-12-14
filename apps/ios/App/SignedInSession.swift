@@ -1,5 +1,6 @@
 import Foundation
 import StashAPI
+import StashDigest
 import StashLinks
 import StashOpenTabs
 
@@ -8,6 +9,7 @@ import StashOpenTabs
 @MainActor
 final class SignedInSession {
     let tokenID: ApiTokenID?
+    let today: TodayModel
     let links: LinksModel
     let openTabs: OpenTabsModel
     /// `nil` in the demo launch, which has no server to stream from.
@@ -15,11 +17,13 @@ final class SignedInSession {
 
     private init(
         tokenID: ApiTokenID?,
+        today: TodayModel,
         links: LinksModel,
         openTabs: OpenTabsModel,
         stream: LiveUpdates?
     ) {
         self.tokenID = tokenID
+        self.today = today
         self.links = links
         self.openTabs = openTabs
         self.stream = stream
@@ -31,12 +35,20 @@ final class SignedInSession {
         tokenID: ApiTokenID,
         apiBaseURL: URL,
         token: @escaping @Sendable () async -> String?,
+        todayWiring: TodayWiring,
         onUnauthorized: @escaping @MainActor () async -> Void
     ) -> SignedInSession {
         let client = StashClient(baseURL: apiBaseURL, token: token)
         let linksService = StashLinksService(client: client)
+        let today = TodayModel(
+            service: StashDigestService(client: client),
+            cached: todayWiring.cached(),
+            onUnauthorized: onUnauthorized,
+            onUpdate: { await todayWiring.publish($0) }
+        )
         return SignedInSession(
             tokenID: tokenID,
+            today: today,
             links: LinksModel(
                 service: linksService,
                 devices: StashDevicesService(client: client),
@@ -52,7 +64,9 @@ final class SignedInSession {
 
     /// Invented links and tabs, no server: for simulator screenshots and UI tests. `linkCount`
     /// fills the Inbox up to that many links, for scrolling a long list; 0 leaves it empty.
+    /// Today's snapshot still goes to the App Group, so the widget shows the samples.
     static func demo(
+        todayWiring: TodayWiring,
         undoWindow: Duration = LinksModel.defaultUndoWindow,
         linkCount: Int? = nil
     ) -> SignedInSession {
@@ -66,6 +80,10 @@ final class SignedInSession {
         }
         return SignedInSession(
             tokenID: nil,
+            today: TodayModel(
+                service: SampleDigestService(),
+                onUpdate: { await todayWiring.publish($0) }
+            ),
             links: LinksModel(
                 service: SampleLinksService(links: links, arrivals: SampleDemoLinks.arrivals),
                 devices: SampleDevicesService(),
@@ -91,6 +109,7 @@ final class SignedInSession {
         switch change {
         case .event(let event):
             links.apply(event)
+            // Today is a few picks, not a feed: the next load or pull to refresh brings changes.
             openTabs.apply(event)
         case .reconnected:
             // Tabs have no catch-up by time: Open now asks for all of them again.

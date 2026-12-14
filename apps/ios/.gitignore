@@ -8,3 +8,5 @@ SafariExtension/Info.plist
 SafariExtension/StashSafari.entitlements
 # xcodebuild -derivedDataPath build
 build/
+Widget/Info.plist
+Widget/StashWidget.entitlements

@@ -42,6 +42,8 @@ packages:
     path: ../../packages/ios/links
   StashOpenTabs:
     path: ../../packages/ios/open-tabs
+  StashDigest:
+    path: ../../packages/ios/digest
 targets:
   Stash:
     type: application
@@ -53,6 +55,7 @@ targets:
     dependencies:
       - target: StashShare
       - target: StashSafari
+      - target: StashWidget
       - package: StashAPI
       - package: StashPlatform
       - package: StashAuth
@@ -60,6 +63,7 @@ targets:
       - package: StashUI
       - package: StashLinks
       - package: StashOpenTabs
+      - package: StashDigest
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(STASH_BUNDLE_ID)
@@ -87,6 +91,16 @@ targets:
         StashHost: $(STASH_HOST)
         StashAppGroup: group.$(STASH_BUNDLE_ID)
         StashKeychainGroup: $(AppIdentifierPrefix)$(STASH_BUNDLE_ID).shared
+        # The widget's links (`seelater://today…`, `TodayLink` in packages/ios/digest).
+        CFBundleURLTypes:
+          - CFBundleURLName: $(STASH_BUNDLE_ID)
+            CFBundleURLSchemes:
+              - seelater
+        # Today's background refresh before the evening reminder (`TodayWiring`).
+        UIBackgroundModes:
+          - fetch
+        BGTaskSchedulerPermittedIdentifiers:
+          - $(STASH_BUNDLE_ID).today-refresh
     entitlements:
       path: App/Stash.entitlements
       properties:
@@ -177,6 +191,38 @@ targets:
       properties:
         keychain-access-groups:
           - $(AppIdentifierPrefix)$(STASH_BUNDLE_ID).shared
+  # The Home Screen and Lock Screen widget "Next to read". It reads the Today snapshot the app
+  # writes into the App Group and never the network or the token, so it needs no Keychain group.
+  StashWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+    dependencies:
+      - package: StashDigest
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(STASH_BUNDLE_ID).widget
+        PRODUCT_NAME: StashWidget
+        APPLICATION_EXTENSION_API_ONLY: YES
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: SeeLater
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        StashHost: $(STASH_HOST)
+        StashAppGroup: group.$(STASH_BUNDLE_ID)
+        StashKeychainGroup: $(AppIdentifierPrefix)$(STASH_BUNDLE_ID).shared
+    entitlements:
+      path: Widget/StashWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.$(STASH_BUNDLE_ID)
   # The only tests of the app itself: UI tests that launch the built app (XCUIApplication).
   # Library code is tested in packages/ios/<package>/Tests (pnpm check:app-tests enforces it).
   StashUITests:
@@ -198,6 +244,7 @@ schemes:
         Stash: all
         StashShare: all
         StashSafari: all
+        StashWidget: all
         StashUITests: [test]
       # The Swift client is generated, not committed: write it before Xcode resolves and builds
       # the packages. A scheme pre-action runs before the package build; a target's script phase
