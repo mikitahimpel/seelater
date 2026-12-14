@@ -39,6 +39,7 @@ public struct TodayView<Detail: View>: View {
                 }
             }
             .listStyle(.plain)
+            .softScrollEdges()
             // Room below the last row, so the footer scrolls clear of the floating tab bar.
             .contentMargins(.bottom, Self.bottomMargin, for: .scrollContent)
             .animation(.spring(duration: 0.4, bounce: 0), value: model.today?.picks.map(\.id))

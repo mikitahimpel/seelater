@@ -53,6 +53,10 @@ the live versions.
   sign-in screen is the brand's moment: dark in both modes, the mark's steps as hairline rings.
   A control looks like a control: a tappable thing is a button or a link with a button style,
   never plain text.
+- The top and bottom edges of a screen are the system's: a real navigation bar, and
+  `.softScrollEdges()` (`StashUI`, the soft scroll edge effect) on every scroll view, never a
+  solid bar background, a drawn scrim or a header pinned above the scroll view. A custom bar at
+  the bottom is a `safeAreaBar`, so the effect covers it too.
 - Swift 6.2 language mode with strict concurrency. Types that cross actors are `Sendable`; UI
   state is `@MainActor @Observable`.
 - Typed throws (`throws(SomeError)`) for the errors a caller handles, as the generated client does.
