@@ -1,7 +1,7 @@
 import StashAPI
 
 /// What can go wrong when the Inbox or search asks the api, reduced to what a screen does about
-/// it: sign out, drop the row, or say that Stash can't be reached.
+/// it: sign out, drop the row, say what the api refused, or say that Stash can't be reached.
 public enum LinksFailure: Error, Sendable, Equatable {
     /// The token no longer works (revoked, device removed): the app signs out.
     case unauthorized
@@ -9,6 +9,8 @@ public enum LinksFailure: Error, Sendable, Equatable {
     case notFound
     /// No answer: offline, timed out.
     case unreachable
+    /// The api refused, with a message worded for the person (a device that takes no commands).
+    case refused(String)
     /// Anything else, with a description for the log.
     case unexpected(String)
 
@@ -20,6 +22,8 @@ public enum LinksFailure: Error, Sendable, Equatable {
             "This link was deleted."
         case .unreachable:
             "SeeLater can't be reached. Check the connection and try again."
+        case .refused(let message):
+            message
         case .unexpected:
             "Something went wrong. Try again."
         }
@@ -38,6 +42,48 @@ public enum LinksFailure: Error, Sendable, Equatable {
         switch error {
         case .unauthorized:
             self = .unauthorized
+        case .unexpected(let failure):
+            self.init(failure)
+        }
+    }
+
+    init(_ error: LinksGetError) {
+        switch error {
+        case .unauthorized:
+            self = .unauthorized
+        case .notFound:
+            self = .notFound
+        case .unexpected(let failure):
+            self.init(failure)
+        }
+    }
+
+    init(_ error: LinksSpacesError) {
+        switch error {
+        case .unauthorized:
+            self = .unauthorized
+        case .unexpected(let failure):
+            self.init(failure)
+        }
+    }
+
+    init(_ error: DevicesListError) {
+        switch error {
+        case .unauthorized:
+            self = .unauthorized
+        case .unexpected(let failure):
+            self.init(failure)
+        }
+    }
+
+    init(_ error: DevicesSendCommandError) {
+        switch error {
+        case .unauthorized:
+            self = .unauthorized
+        case .notFound:
+            self = .notFound
+        case .conflict(let conflict):
+            self = .refused(conflict.message)
         case .unexpected(let failure):
             self.init(failure)
         }

@@ -40,6 +40,7 @@ struct SignedInView<Account: View>: View {
         }
         .tabBarMinimizeBehavior(.onScrollDown)
         .tint(.primary)
+        .linkHaptics(session.links)
         .task(id: scenePhase) {
             guard scenePhase == .active else {
                 return

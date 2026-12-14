@@ -2,12 +2,15 @@ import Foundation
 import Observation
 import StashAPI
 
-/// The state of the Inbox and of search, and what a person does to a link from either. Both
-/// screens read this one model, so a link marked done in search leaves the Inbox too, and a
-/// change from the live stream reaches both.
+/// The state of the Inbox, of search and of a link's screen, and what a person does to a link
+/// from any of them. The screens read this one model, so a link marked done on its screen leaves
+/// the Inbox too, and a change from the live stream reaches all of them.
 @MainActor
 @Observable
 public final class LinksModel {
+    /// How long Undo stays on screen after Delete before the link is deleted on the api.
+    public static let defaultUndoWindow: Duration = .seconds(4)
+
     public private(set) var feed = LinkFeed(kind: .inbox)
     public private(set) var isLoading = false
     public private(set) var isLoadingMore = false
@@ -17,6 +20,11 @@ public final class LinksModel {
     /// The next page failed to load: the list offers Try again where the page would be.
     public private(set) var loadMoreFailed = false
 
+    /// The spaces that hold links, for the Inbox's filter; empty until they load.
+    public private(set) var spaces: [SpaceSummary] = []
+    /// Every device of the person, for "saved from" and "Open on …"; empty until they load.
+    public private(set) var devices: [Device] = []
+
     /// What search asks for; the search field binds to it.
     public var query = ""
     /// The hits of the last finished search, best first; `nil` before any search.
@@ -25,45 +33,91 @@ public final class LinksModel {
     /// The last search failed; kept apart from `failure` so neither screen shows the other's.
     public private(set) var searchFailure: LinksFailure?
 
+    /// The short message over the screen after an action (Deleted with Undo, sent to a device,
+    /// a failure). It goes by itself after `undoWindow`.
+    public private(set) var notice: LinkNotice?
+    /// The latest action's outcome, for a haptic; a new value each time.
+    public private(set) var feedback: LinkFeedback?
+
+    /// The links whose screen was opened, as last known: a link's screen keeps showing it when it
+    /// is in no loaded feed (search hit, another space, a page not loaded).
+    private var opened: [LinkID: Link] = [:]
+    /// The link deleted on screen whose Undo is still offered; the api has not been asked yet.
+    private var pendingDeletion: Link?
+    /// Where that link was in the search results, so Undo puts it back there.
+    private var pendingSearchPosition: Int?
+    private var feedbackCount = 0
+    private var noticeCount = 0
+
     @ObservationIgnored private let service: any LinksService
+    @ObservationIgnored private let devicesService: any DevicesService
     @ObservationIgnored private let onUnauthorized: @MainActor () async -> Void
+    @ObservationIgnored private let undoWindow: Duration
 
     public init(
         service: any LinksService,
+        devices: any DevicesService = SampleDevicesService(devices: []),
+        undoWindow: Duration = LinksModel.defaultUndoWindow,
         onUnauthorized: @escaping @MainActor () async -> Void = {}
     ) {
         self.service = service
+        self.devicesService = devices
+        self.undoWindow = undoWindow
         self.onUnauthorized = onUnauthorized
+    }
+
+    /// The devices a link can be sent to ("Open on …").
+    public var commandTargets: [Device] {
+        CommandTargets.of(devices)
+    }
+
+    public func device(_ id: DeviceID?) -> Device? {
+        guard let id else {
+            return nil
+        }
+        return devices.first { $0.id == id }
     }
 
     // MARK: Feed
 
-    /// Switches to `kind` and loads its first page.
+    /// Switches to `kind` in the same space and loads its first page.
     public func show(_ kind: FeedKind) async {
         guard kind != feed.kind else {
             return
         }
-        feed = LinkFeed(kind: kind)
+        feed = LinkFeed(kind: kind, space: feed.space)
         await reload()
     }
 
-    /// Loads the first page of the current feed again (pull to refresh, the app coming back).
+    /// Keeps the feed to `space` (`nil`: every space) and loads its first page.
+    public func show(space: SpaceName?) async {
+        guard space != feed.space else {
+            return
+        }
+        feed = LinkFeed(kind: feed.kind, space: space)
+        await reload()
+    }
+
+    /// Loads the first page of the current feed again (pull to refresh, the app coming back),
+    /// and the spaces and devices with it.
     public func reload() async {
         let kind = feed.kind
+        let space = feed.space
         isLoading = true
         defer { isLoading = false }
+        async let extras: Void = loadSpacesAndDevices()
         do {
-            let page = try await service.feedPage(kind, cursor: nil)
+            let page = try await service.feedPage(kind, space: space, cursor: nil)
             // The person may have switched feeds while this page was on its way.
-            guard feed.kind == kind else {
-                return
+            if feed.kind == kind, feed.space == space {
+                feed.replace(with: page)
+                loadMoreFailed = false
+                failure = nil
             }
-            feed.replace(with: page)
-            loadMoreFailed = false
-            failure = nil
         } catch {
             await handle(error)
         }
+        await extras
     }
 
     /// Loads the next page, once, when the last row comes on screen.
@@ -72,11 +126,12 @@ public final class LinksModel {
             return
         }
         let kind = feed.kind
+        let space = feed.space
         isLoadingMore = true
         defer { isLoadingMore = false }
         do {
-            let page = try await service.feedPage(kind, cursor: cursor)
-            guard feed.kind == kind, feed.nextCursor == cursor else {
+            let page = try await service.feedPage(kind, space: space, cursor: cursor)
+            guard feed.kind == kind, feed.space == space, feed.nextCursor == cursor else {
                 return
             }
             feed.append(page)
@@ -88,11 +143,60 @@ public final class LinksModel {
         }
     }
 
+    /// The spaces and the devices change rarely, and a screen still works without them, so a
+    /// failure here only leaves the last ones in place.
+    private func loadSpacesAndDevices() async {
+        if let loaded = try? await service.spaces() {
+            spaces = loaded
+        }
+        if let loaded = try? await devicesService.devices() {
+            devices = loaded
+        }
+    }
+
+    // MARK: A link's screen
+
+    /// The link as this iPhone knows it now, from wherever it is loaded.
+    public func link(_ id: LinkID) -> Link? {
+        if let link = feed.link(id) {
+            return link
+        }
+        if let link = searchResults?.first(where: { $0.id == id }) {
+            return link
+        }
+        return opened[id]
+    }
+
+    /// The person opened `link`'s screen: it shows what the row had at once, then the link as
+    /// stored (`GET /links/:id`), and the devices for "saved from" if they are not loaded yet.
+    public func openDetails(_ link: Link) async {
+        if opened[link.id] == nil {
+            opened[link.id] = link
+        }
+        if devices.isEmpty, let loaded = try? await devicesService.devices() {
+            devices = loaded
+        }
+        do {
+            let stored = try await service.link(link.id)
+            apply(stored)
+        } catch {
+            if error == .notFound {
+                applyDeleted(link.id)
+                return
+            }
+            await handle(error)
+        }
+    }
+
     // MARK: Actions
 
     /// Done, or Not done on a done link. The row moves at once and comes back if the api says no.
     public func toggleDone(_ link: Link) async {
-        await setStatus(LinkStatusChange.toggledDone(link), of: link)
+        let status = LinkStatusChange.toggledDone(link)
+        let saved = await setStatus(status, of: link)
+        if saved {
+            signal(.success)
+        }
     }
 
     /// The person opened `link`: a new link becomes seen.
@@ -103,8 +207,118 @@ public final class LinksModel {
         await setStatus(status, of: link)
     }
 
+    /// Takes the link off every screen at once and offers Undo for `undoWindow`; only then is it
+    /// deleted on the api. A second Delete in that time deletes the first link right away.
     public func delete(_ link: Link) async {
+        await commitPendingDeletion()
+        pendingSearchPosition = searchResults?.firstIndex { $0.id == link.id }
         applyDeleted(link.id)
+        pendingDeletion = link
+        signal(.warning)
+        show(LinkNotice(message: "Deleted", systemImage: "trash", offersUndo: true))
+        try? await Task.sleep(for: undoWindow)
+        // Undone, or already deleted by a later Delete.
+        guard pendingDeletion?.id == link.id else {
+            return
+        }
+        await commitPendingDeletion()
+    }
+
+    /// Brings back the link Delete just took away.
+    public func undoDelete() {
+        guard let link = pendingDeletion else {
+            return
+        }
+        pendingDeletion = nil
+        notice = nil
+        apply(link)
+        if let position = pendingSearchPosition, var results = searchResults {
+            results.insert(link, at: min(position, results.count))
+            searchResults = results
+        }
+        pendingSearchPosition = nil
+        signal(.selection)
+    }
+
+    /// Changes the title and the tags. A blank title keeps the one the link has. Answers whether
+    /// the api took the change.
+    @discardableResult
+    public func edit(_ link: Link, title: String, tags: [String]) async -> Bool {
+        let change = LinkEdit(title: title, tags: tags, of: link)
+        guard change.changesAnything else {
+            return true
+        }
+        do {
+            let saved = try await service.edit(link.id, title: change.title, tags: change.tags)
+            apply(saved)
+            failure = nil
+            signal(.success)
+            return true
+        } catch {
+            if error == .notFound {
+                applyDeleted(link.id)
+            }
+            await report(error)
+            return false
+        }
+    }
+
+    /// Opens `link` on another device, in its space, and says it was sent.
+    public func open(_ link: Link, on device: Device) async {
+        do {
+            try await devicesService.open(link.url, space: link.space, on: device.id)
+            signal(.success)
+            show(LinkNotice(message: "Opening on \(device.name)", systemImage: "arrow.up.forward"))
+        } catch {
+            await report(error)
+        }
+    }
+
+    /// The person copied a link: say so, since the clipboard shows nothing.
+    public func copied() {
+        signal(.success)
+        show(LinkNotice(message: "Link copied", systemImage: "doc.on.doc"))
+    }
+
+    /// Hides the notice `id`, if it is still the one shown.
+    public func dismissNotice(_ id: Int) {
+        guard notice?.id == id else {
+            return
+        }
+        notice = nil
+    }
+
+    /// Answers whether the api took the change.
+    @discardableResult
+    private func setStatus(_ status: LinkStatus, of link: Link) async -> Bool {
+        var changed = link
+        changed.status = status
+        apply(changed)
+        do {
+            let saved = try await service.setStatus(LinkStatusChange.input(status), of: link.id)
+            apply(saved)
+            failure = nil
+            return true
+        } catch {
+            if error == .notFound {
+                applyDeleted(link.id)
+                return false
+            }
+            apply(link)
+            await report(error)
+            return false
+        }
+    }
+
+    private func commitPendingDeletion() async {
+        guard let link = pendingDeletion else {
+            return
+        }
+        pendingDeletion = nil
+        pendingSearchPosition = nil
+        if notice?.offersUndo == true {
+            notice = nil
+        }
         do {
             try await service.remove(link.id)
             failure = nil
@@ -113,25 +327,7 @@ public final class LinksModel {
                 return
             }
             apply(link)
-            await handle(error)
-        }
-    }
-
-    private func setStatus(_ status: LinkStatus, of link: Link) async {
-        var changed = link
-        changed.status = status
-        apply(changed)
-        do {
-            let saved = try await service.setStatus(LinkStatusChange.input(status), of: link.id)
-            apply(saved)
-            failure = nil
-        } catch {
-            if error == .notFound {
-                applyDeleted(link.id)
-                return
-            }
-            apply(link)
-            await handle(error)
+            await report(error)
         }
     }
 
@@ -153,7 +349,7 @@ public final class LinksModel {
             guard query.trimmingCharacters(in: .whitespacesAndNewlines) == text else {
                 return
             }
-            searchResults = hits
+            searchResults = hits.filter { $0.id != pendingDeletion?.id }
             searchFailure = nil
         } catch {
             searchFailure = error
@@ -169,6 +365,9 @@ public final class LinksModel {
     /// catch-up after a gap.
     public func apply(_ link: Link) {
         feed.apply(link)
+        if opened[link.id] != nil {
+            opened[link.id] = link
+        }
         guard var results = searchResults else {
             return
         }
@@ -181,6 +380,7 @@ public final class LinksModel {
     public func applyDeleted(_ id: LinkID) {
         feed.remove(id)
         searchResults?.removeAll { $0.id == id }
+        opened[id] = nil
     }
 
     /// The link events of the live stream; the others are for Open now.
@@ -190,15 +390,54 @@ public final class LinksModel {
             apply(update.link)
         case .linkDeleted(let deletion):
             applyDeleted(deletion.id)
-        case .tabsUpdated, .deviceUpdated, .streamReady:
+        case .tabsUpdated, .streamReady:
             break
+        case .deviceUpdated(let update):
+            apply(update.device)
         }
     }
 
+    /// A device changed elsewhere (its mode in Settings): "Open on …" follows.
+    private func apply(_ device: Device) {
+        if let index = devices.firstIndex(where: { $0.id == device.id }) {
+            devices[index] = device
+        } else {
+            devices.append(device)
+        }
+    }
+
+    /// A failure of the feed: the list says it in place.
     private func handle(_ error: LinksFailure) async {
         failure = error
         if error == .unauthorized {
             await onUnauthorized()
+        }
+    }
+
+    /// A failure of an action the person took: a haptic and a notice over the screen, which may
+    /// be a link's screen with no list behind it.
+    private func report(_ error: LinksFailure) async {
+        signal(.failure)
+        show(LinkNotice(message: error.message, systemImage: "exclamationmark.triangle"))
+        await handle(error)
+    }
+
+    private func signal(_ kind: LinkFeedback.Kind) {
+        feedbackCount += 1
+        feedback = LinkFeedback(id: feedbackCount, kind: kind)
+    }
+
+    /// Shows `notice` and takes it away after `undoWindow`, unless another took its place.
+    private func show(_ notice: LinkNotice) {
+        noticeCount += 1
+        var numbered = notice
+        numbered.id = noticeCount
+        self.notice = numbered
+        let id = noticeCount
+        let window = undoWindow
+        Task { [weak self] in
+            try? await Task.sleep(for: window)
+            self?.dismissNotice(id)
         }
     }
 }

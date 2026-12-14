@@ -11,10 +11,10 @@ tested on a Mac with `swift test` and `xcodebuild` (no macOS CI job for now).
 | Package | Module | Contents |
 |---|---|---|
 | `api/` | `StashAPI` | the API client, generated from `openapi.json` by `pnpm codegen` (see its README) |
-| `platform/` | `StashPlatform` | `AppConfiguration` (from the Info.plist), `KeychainStore` / `SecretStore`, `SharedContainer` (App Group folders), `BackgroundTransfer` (background `URLSession` uploads), `SystemPasskeyAuthenticator` (passkeys via SwiftUI's `AuthorizationController`), `SharedItemReader` (the share sheet's items), `WebExtensionRequest` (a native message from the Safari extension), `DeviceInfo` |
+| `platform/` | `StashPlatform` | `AppConfiguration` (from the Info.plist), `KeychainStore` / `SecretStore`, `SharedContainer` (App Group folders), `BackgroundTransfer` (background `URLSession` uploads), `SystemPasskeyAuthenticator` (passkeys via SwiftUI's `AuthorizationController`), `SharedItemReader` (the share sheet's items), `WebExtensionRequest` (a native message from the Safari extension), `DeviceInfo`, `SafariView` (the in-app browser), `Clipboard` |
 | `auth/` | `StashAuth` | `SignInFlow` (passkey → web session → `ios` device and token → logout), `CredentialStore` (the token in the shared Keychain), `WebExtensionConfig` (the token's answer to the Safari extension), `AccountModel`, `SignInView`, `AccountView` |
 | `capture/` | `StashCapture` | `CaptureQueue` (one request body per file in the App Group), `CaptureUploader` (background upload, what each status means), `CaptureService` (save = queue + upload), `ShareView` |
-| `links/` | `StashLinks` | `LinksService` (live and `SampleLinksService`), `LinkFeed` (a feed with changes laid over it), `LinksModel` (Inbox, search, Done, Delete), `LiveUpdates` (`GET /events` while in the foreground, catch-up with `updatedSince`), `InboxView`, `SearchView` |
+| `links/` | `StashLinks` | `LinksService` (live and `SampleLinksService`), `DevicesService` (the devices and `open-url` commands, live and `SampleDevicesService`), `LinkFeed` (a feed with changes laid over it, one space), `LinksModel` (Inbox, search, a link's screen, Done, Delete with Undo, edit, Open on another device, notices and haptics), `LiveUpdates` (`GET /events` while in the foreground, catch-up with `updatedSince`), `InboxView`, `SearchView`, `Details/` (`LinkDetailView`, `LinkEditView`), `LinkOpening` (in-app Safari or Safari) |
 | `open-tabs/` | `StashOpenTabs` | `OpenTabsService` (live and `SampleOpenTabsService`), `OpenTabsBoard` (every device's tabs, laid over by `tabs.updated`), `OpenTabsModel` (Done, Save), `OpenTabsView` |
 | `ui/` | `StashUI` | shared views: `StashMark`, `StatusMessage`, `FloatingGlassBar`, `RemoteThumbnail` |
 
@@ -22,7 +22,7 @@ tested on a Mac with `swift test` and `xcodebuild` (no macOS CI job for now).
 
 - Each other, through `Package.swift` path dependencies (`.package(path: "../api")`), never by a
   relative path into another package's sources. No cycles: `ui` and `platform` depend on nothing,
-  `auth` and `capture` on `api`, `platform` and `ui`; `links` and `open-tabs` on `api` and `ui`.
+  `auth`, `capture` and `links` on `api`, `platform` and `ui`; `open-tabs` on `api` and `ui`.
 - Apple's frameworks. No third-party packages unless there is no reasonable way without one.
 - Nothing from `apps/ios`: features never know the app.
 

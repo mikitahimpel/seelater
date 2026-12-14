@@ -1,8 +1,9 @@
 import StashAPI
 import SwiftUI
 
-/// The Inbox: the links that are not done, newest first, with the New and Done feeds one menu
-/// away. Pull to refresh; the next page loads as the last row comes on screen.
+/// The Inbox: the links that are not done, newest first, with the New and Done feeds, one space
+/// and where links open one menu away. Pull to refresh; the next page loads as the last row comes
+/// on screen. A row opens the link's screen.
 public struct InboxView: View {
     let model: LinksModel
 
@@ -13,7 +14,7 @@ public struct InboxView: View {
     public var body: some View {
         NavigationStack {
             List {
-                if let failure = model.failure, !model.feed.links.isEmpty {
+                if let failure = model.failure, !model.feed.links.isEmpty, model.notice == nil {
                     FailureLine(failure: failure)
                 }
                 ForEach(model.feed.links, id: \.id) { link in
@@ -31,17 +32,23 @@ public struct InboxView: View {
             .overlay { emptyState }
             .refreshable { await model.reload() }
             .navigationTitle(model.feed.kind.title)
+            .navigationSubtitle(model.feed.space ?? "")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     feedMenu
                 }
             }
+            .navigationDestination(for: LinkRoute.self) { route in
+                LinkDetailView(id: route.id, model: model)
+            }
+            .linkNotices(model)
             .task {
                 if !model.feed.isLoaded {
                     await model.reload()
                 }
             }
         }
+        .linkBrowser()
     }
 
     /// Where the next page comes in: a spinner that asks for it when it comes on screen, or
@@ -61,6 +68,8 @@ public struct InboxView: View {
         }
     }
 
+    /// The feed, the space and where links open. The button fills in while a space is chosen,
+    /// so a filtered Inbox never passes for the whole one.
     private var feedMenu: some View {
         Menu {
             Picker("Show", selection: feedSelection) {
@@ -69,10 +78,42 @@ public struct InboxView: View {
                         .tag(kind)
                 }
             }
+            if !model.spaces.isEmpty {
+                Picker(selection: spaceSelection) {
+                    Label("All spaces", systemImage: "square.stack")
+                        .tag(SpaceName?.none)
+                    ForEach(model.spaces, id: \.name) { space in
+                        Text(space.name)
+                            .tag(SpaceName?.some(space.name))
+                    }
+                } label: {
+                    Label("Space", systemImage: "square.on.square")
+                    Text(model.feed.space ?? "All spaces")
+                }
+                .pickerStyle(.menu)
+                .accessibilityIdentifier("space-menu")
+            }
+            Divider()
+            LinkOpeningPicker()
         } label: {
-            Label("Show", systemImage: "line.3.horizontal.decrease")
+            Label("Show", systemImage: filterSymbol)
         }
         .accessibilityIdentifier("feed-menu")
+    }
+
+    private var filterSymbol: String {
+        model.feed.space == nil
+            ? "line.3.horizontal.decrease"
+            : "line.3.horizontal.decrease.circle.fill"
+    }
+
+    private var spaceSelection: Binding<SpaceName?> {
+        Binding(
+            get: { model.feed.space },
+            set: { space in
+                Task { await model.show(space: space) }
+            }
+        )
     }
 
     private var feedSelection: Binding<FeedKind> {
@@ -110,7 +151,10 @@ public struct InboxView: View {
     }
 
     private var emptyTitle: String {
-        switch model.feed.kind {
+        if let space = model.feed.space {
+            return "Nothing in \(space)"
+        }
+        return switch model.feed.kind {
         case .inbox:
             "Inbox is empty"
         case .new:
@@ -150,7 +194,7 @@ struct FailureLine: View {
 }
 
 #Preview("Inbox") {
-    InboxView(model: LinksModel(service: SampleLinksService()))
+    InboxView(model: LinksModel(service: SampleLinksService(), devices: SampleDevicesService()))
 }
 
 #Preview("Inbox, empty") {

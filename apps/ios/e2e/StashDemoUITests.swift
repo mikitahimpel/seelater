@@ -1,8 +1,9 @@
 import XCTest
 
 /// Launches the built app on its demo session (`-demo`: invented links and tabs, signed in, no
-/// server) and walks the Inbox, Open now and search in light and dark mode. Each screen is kept
-/// as a screenshot attachment of the test result; apps/ios/README.md says how to export them.
+/// server) and walks the Inbox, a link's screen, Open now and search in light and dark mode. Each
+/// screen is kept as a screenshot attachment of the test result; apps/ios/README.md says how to
+/// export them.
 @MainActor
 final class StashDemoUITests: XCTestCase {
     /// Long enough for a cold launch on a busy simulator.
@@ -28,6 +29,18 @@ final class StashDemoUITests: XCTestCase {
             let firstLink = element(app, "link-link-1")
             XCTAssertTrue(firstLink.waitForExistence(timeout: Self.launchTimeout))
             keepScreenshot(app, "inbox-\(name)")
+
+            firstLink.tap()
+            let openOnLaptop = element(app, "open-on-device-laptop")
+            XCTAssertTrue(openOnLaptop.waitForExistence(timeout: Self.stepTimeout))
+            keepScreenshot(app, "link-detail-\(name)")
+            openOnLaptop.tap()
+            XCTAssertTrue(app.staticTexts["Opening on Work laptop"].waitForExistence(
+                timeout: Self.stepTimeout
+            ))
+            keepScreenshot(app, "link-detail-sent-\(name)")
+            app.navigationBars.buttons.firstMatch.tap()
+            XCTAssertTrue(firstLink.waitForExistence(timeout: Self.stepTimeout))
 
             app.tabBars.buttons["Open now"].tap()
             let laptop = app.staticTexts["Work laptop"]
@@ -61,6 +74,43 @@ final class StashDemoUITests: XCTestCase {
         let gone = NSPredicate(format: "exists == false")
         expectation(for: gone, evaluatedWith: firstLink)
         waitForExpectations(timeout: Self.stepTimeout)
+    }
+
+    func testDeleteOffersUndoThatBringsTheLinkBack() {
+        let app = launchDemo()
+        let firstLink = element(app, "link-link-1")
+        XCTAssertTrue(firstLink.waitForExistence(timeout: Self.launchTimeout))
+
+        firstLink.press(forDuration: 1)
+        let delete = app.buttons["Delete"]
+        XCTAssertTrue(delete.waitForExistence(timeout: Self.stepTimeout))
+        delete.tap()
+
+        let undo = element(app, "undo-delete")
+        XCTAssertTrue(undo.waitForExistence(timeout: Self.stepTimeout))
+        keepScreenshot(app, "inbox-undo")
+        XCTAssertFalse(firstLink.exists)
+        undo.tap()
+        XCTAssertTrue(firstLink.waitForExistence(timeout: Self.stepTimeout))
+    }
+
+    func testASpaceKeepsTheInboxToItsLinks() {
+        let app = launchDemo()
+        XCTAssertTrue(element(app, "link-link-1").waitForExistence(timeout: Self.launchTimeout))
+
+        element(app, "feed-menu").tap()
+        let space = app.buttons["Space"]
+        XCTAssertTrue(space.waitForExistence(timeout: Self.stepTimeout))
+        space.tap()
+        let work = app.buttons["Work"]
+        XCTAssertTrue(work.waitForExistence(timeout: Self.stepTimeout))
+        work.tap()
+
+        XCTAssertTrue(element(app, "link-link-3").waitForExistence(timeout: Self.stepTimeout))
+        let readingLink = element(app, "link-link-1")
+        expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: readingLink)
+        waitForExpectations(timeout: Self.stepTimeout)
+        keepScreenshot(app, "inbox-space")
     }
 
     private func launchDemo() -> XCUIApplication {

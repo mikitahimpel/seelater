@@ -16,7 +16,8 @@ public struct SearchView: View {
     public var body: some View {
         NavigationStack {
             List {
-                if let failure = model.searchFailure, model.searchResults?.isEmpty == false {
+                let showsFailure = model.searchResults?.isEmpty == false && model.notice == nil
+                if let failure = model.searchFailure, showsFailure {
                     FailureLine(failure: failure)
                 }
                 ForEach(model.searchResults ?? [], id: \.id) { link in
@@ -26,6 +27,10 @@ public struct SearchView: View {
             .listStyle(.plain)
             .overlay { emptyState }
             .navigationTitle("Search")
+            .navigationDestination(for: LinkRoute.self) { route in
+                LinkDetailView(id: route.id, model: model)
+            }
+            .linkNotices(model)
             .searchable(text: $model.query, prompt: "Links, topics, sites")
             .task(id: model.query) {
                 try? await Task.sleep(for: Self.typingPause)
@@ -35,6 +40,7 @@ public struct SearchView: View {
                 await model.search()
             }
         }
+        .linkBrowser()
     }
 
     @ViewBuilder private var emptyState: some View {

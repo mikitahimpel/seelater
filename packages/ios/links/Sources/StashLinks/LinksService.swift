@@ -1,14 +1,22 @@
 import Foundation
 import StashAPI
 
-/// What the Inbox, search and the live catch-up ask of the api. `StashLinksService` is the live
-/// one; tests, SwiftUI previews and the app's demo launch use `SampleLinksService`.
+/// What the Inbox, search, a link's screen and the live catch-up ask of the api.
+/// `StashLinksService` is the live one; tests, SwiftUI previews and the app's demo launch use
+/// `SampleLinksService`.
 public protocol LinksService: Sendable {
-    /// One page of `feed`, newest first, after `cursor`.
-    func feedPage(_ feed: FeedKind, cursor: String?) async throws(LinksFailure) -> LinksPage
+    /// One page of `feed`, newest first, after `cursor`; only the links in `space` when it is set.
+    func feedPage(_ feed: FeedKind, space: SpaceName?, cursor: String?) async throws(LinksFailure)
+        -> LinksPage
     /// One page of the links changed since `date` (`updatedAt`), after `cursor`.
     func changedPage(since date: Date, cursor: String?) async throws(LinksFailure) -> LinksPage
+    /// The link as stored now (`GET /links/:id`).
+    func link(_ id: LinkID) async throws(LinksFailure) -> Link
     func setStatus(_ status: LinkStatusInput, of id: LinkID) async throws(LinksFailure) -> Link
+    /// Changes the title and the tags (`PATCH /links/:id`); `nil` leaves a field as it is.
+    func edit(_ id: LinkID, title: LinkTitle?, tags: [TagName]?) async throws(LinksFailure) -> Link
+    /// The spaces that hold links, the most links first (`GET /spaces`).
+    func spaces() async throws(LinksFailure) -> [SpaceSummary]
     func remove(_ id: LinkID) async throws(LinksFailure)
     func search(_ text: String) async throws(LinksFailure) -> [Link]
 }
@@ -26,12 +34,13 @@ public struct StashLinksService: LinksService {
         self.client = client
     }
 
-    public func feedPage(_ feed: FeedKind, cursor: String?) async throws(LinksFailure)
-        -> LinksPage
+    public func feedPage(_ feed: FeedKind, space: SpaceName?, cursor: String?)
+        async throws(LinksFailure) -> LinksPage
     {
         do {
             return try await client.links.list(
                 status: feed.statusFilter,
+                space: space,
                 done: feed.doneFilter,
                 cursor: cursor,
                 limit: Self.feedPageSize,
@@ -56,11 +65,37 @@ public struct StashLinksService: LinksService {
         }
     }
 
+    public func link(_ id: LinkID) async throws(LinksFailure) -> Link {
+        do {
+            return try await client.links.get(id: id)
+        } catch {
+            throw LinksFailure(error)
+        }
+    }
+
     public func setStatus(_ status: LinkStatusInput, of id: LinkID) async throws(LinksFailure)
         -> Link
     {
         do {
             return try await client.links.update(id: id, LinkPatch(status: status))
+        } catch {
+            throw LinksFailure(error)
+        }
+    }
+
+    public func edit(_ id: LinkID, title: LinkTitle?, tags: [TagName]?) async throws(LinksFailure)
+        -> Link
+    {
+        do {
+            return try await client.links.update(id: id, LinkPatch(title: title, tags: tags))
+        } catch {
+            throw LinksFailure(error)
+        }
+    }
+
+    public func spaces() async throws(LinksFailure) -> [SpaceSummary] {
+        do {
+            return try await client.links.spaces().spaces
         } catch {
             throw LinksFailure(error)
         }

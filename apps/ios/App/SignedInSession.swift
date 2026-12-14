@@ -37,7 +37,11 @@ final class SignedInSession {
         let linksService = StashLinksService(client: client)
         return SignedInSession(
             tokenID: tokenID,
-            links: LinksModel(service: linksService, onUnauthorized: onUnauthorized),
+            links: LinksModel(
+                service: linksService,
+                devices: StashDevicesService(client: client),
+                onUnauthorized: onUnauthorized
+            ),
             openTabs: OpenTabsModel(
                 service: StashOpenTabsService(client: client),
                 onUnauthorized: onUnauthorized
@@ -50,7 +54,7 @@ final class SignedInSession {
     static func demo() -> SignedInSession {
         SignedInSession(
             tokenID: nil,
-            links: LinksModel(service: SampleLinksService()),
+            links: LinksModel(service: SampleLinksService(), devices: SampleDevicesService()),
             openTabs: OpenTabsModel(service: SampleOpenTabsService()),
             stream: nil
         )

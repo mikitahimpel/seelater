@@ -32,6 +32,18 @@ enum LinkDisplay {
         }
     }
 
+    /// The status as the web app names it: Done is the Inbox's opposite.
+    static func status(_ status: LinkStatus) -> String {
+        switch status {
+        case .new:
+            "New"
+        case .seen:
+            "In Inbox"
+        case .done:
+            "Done"
+        }
+    }
+
     static func url(_ link: Link) -> URL? {
         URL(string: link.url)
     }

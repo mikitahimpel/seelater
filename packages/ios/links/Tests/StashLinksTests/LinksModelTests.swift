@@ -120,7 +120,7 @@ struct LinksModelTests {
     }
 
     @Test func deleteRemovesTheRow() async {
-        let model = LinksModel(service: SampleLinksService(links: links))
+        let model = LinksModel(service: SampleLinksService(links: links), undoWindow: .zero)
         await model.reload()
 
         await model.delete(model.feed.links[1])

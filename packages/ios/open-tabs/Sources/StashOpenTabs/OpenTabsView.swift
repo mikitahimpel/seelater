@@ -37,6 +37,8 @@ public struct OpenTabsView: View {
             .overlay { emptyState }
             .refreshable { await model.reload() }
             .navigationTitle("Open now")
+            .sensoryFeedback(.success, trigger: model.succeededActions)
+            .sensoryFeedback(.error, trigger: model.failedActions)
             .task {
                 if !model.board.isLoaded {
                     await model.reload()
