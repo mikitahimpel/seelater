@@ -1,3 +1,4 @@
+import StashUI
 import SwiftUI
 
 /// The sign-in screen's two buttons, one capsule shape and height so they line up as a pair:
@@ -26,7 +27,7 @@ struct SignInButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.semibold))
+            .stashText(.action)
             .multilineTextAlignment(.center)
             .padding(.vertical, Self.verticalPadding)
             .padding(.horizontal, Self.horizontalPadding)

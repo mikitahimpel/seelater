@@ -25,6 +25,13 @@ public struct SignInView: View {
     /// The buttons stay at the bottom of the screen; past this size they and the link would fill
     /// it, so their words stop growing here while the words above keep growing and scroll.
     private static let largestActionTextSize: DynamicTypeSize = .accessibility2
+    /// The gap between the headline and the lead under it: closer than the headline's own
+    /// lines are apart would merge them, wider would split the block.
+    private static let headlineToLead: CGFloat = 12
+    /// At the largest text sizes the words scroll; their top and bottom fade over this height
+    /// instead of being cut. It matches the padding around the words, so nothing fades while
+    /// they fit.
+    private static let scrollFadeHeight: CGFloat = 24
     /// The finger turns the dial once it has moved this far; less is a tap.
     private static let dialStartDistance: CGFloat = 8
     /// Room around the mark that still catches the finger, so the dial is easy to take hold of.
@@ -40,6 +47,9 @@ public struct SignInView: View {
     @Environment(\.authorizationController) private var authorizationController
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// The widest the words get: about 34 ems of body text, so on a wide screen they never run
+    /// edge to edge. It grows with the text size.
+    @ScaledMetric(relativeTo: .body) private var readingMeasure: CGFloat = 34 * 17
 
     let account: AccountModel
     let deviceName: String
@@ -96,6 +106,7 @@ public struct SignInView: View {
             .defaultScrollAnchor(.center, for: .alignment)
             .scrollBounceBehavior(.basedOnSize)
             .scrollIndicators(.hidden)
+            .mask { scrollEdgeFade }
             actions
         }
         .background {
@@ -141,6 +152,17 @@ public struct SignInView: View {
         .onAppear(perform: playEntrance)
     }
 
+    /// Opaque in the middle, fading to clear at the scroll area's top and bottom edges.
+    private var scrollEdgeFade: some View {
+        VStack(spacing: 0) {
+            LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
+                .frame(height: Self.scrollFadeHeight)
+            Color.black
+            LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                .frame(height: Self.scrollFadeHeight)
+        }
+    }
+
     private var hero: some View {
         VStack(spacing: 0) {
             AppMark(size: Self.markSize)
@@ -159,18 +181,19 @@ public struct SignInView: View {
                 .padding(-Self.markTouchMargin)
                 .scaleEffect(appeared || reduceMotion ? 1 : 0.92)
                 .entrance(appeared, step: 0, reduceMotion: reduceMotion)
-            VStack(spacing: 10) {
+            VStack(spacing: Self.headlineToLead) {
+                // Both broken by hand into two even lines; at large text sizes each wraps again.
                 Text("Save it now.\nSee it later.")
-                    .font(.system(.largeTitle, weight: .bold))
+                    .stashText(.display)
                     .foregroundStyle(.white)
                     .accessibilityIdentifier("sign-in-headline")
-                // Broken by hand into two even lines; at large text sizes each wraps again.
                 Text("Links and tabs from every device,\nin one calm place.")
-                    .font(.body)
+                    .stashText(.lead)
                     .foregroundStyle(.white.opacity(0.6))
             }
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: readingMeasure)
             .padding(.top, 40)
             .entrance(appeared, step: 1, reduceMotion: reduceMotion)
             .leaving(isLeaving)
@@ -181,7 +204,7 @@ public struct SignInView: View {
         VStack(spacing: 12) {
             if let error = account.lastError {
                 Text(error.message)
-                    .font(.footnote)
+                    .stashText(.fine)
                     .foregroundStyle(.white.opacity(0.75))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -236,7 +259,7 @@ public struct SignInView: View {
             Text("No account yet? \(webLinkAction)")
                 .foregroundStyle(.white.opacity(0.5))
                 .multilineTextAlignment(.center)
-                .font(.footnote)
+                .stashText(.fine)
                 .lineLimit(isAccessibilitySize ? nil : 1)
                 .frame(maxWidth: .infinity, minHeight: 44)
             .contentShape(.rect)
