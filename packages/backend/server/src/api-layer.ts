@@ -1,6 +1,7 @@
 import * as ApiTokensRepo from "@stash/backend-auth/api-tokens-repo";
 import * as AuthorizationLive from "@stash/backend-auth/authorization-live";
 import * as GoogleClient from "@stash/backend-auth/google-client";
+import * as AppHandoffsStore from "@stash/backend-auth/app-handoffs-store";
 import * as GoogleFlowsStore from "@stash/backend-auth/google-flows-store";
 import * as PasskeyChallenges from "@stash/backend-auth/passkey-challenges";
 import * as PasskeysRepo from "@stash/backend-auth/passkeys-repo";
@@ -90,6 +91,7 @@ export const layer: Layer.Layer<never, never, HttpRouter.HttpRouter | Requiremen
           PasskeysRepo.layer,
           PasskeyChallenges.layer,
           GoogleFlowsStore.layer,
+          AppHandoffsStore.layer,
           SignInRateLimiter.layer(),
         ),
       ),

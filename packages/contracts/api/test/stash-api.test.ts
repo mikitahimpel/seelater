@@ -49,6 +49,7 @@ const routes = [
   ["signIn", "passkeySignUp", "POST", "/auth/passkey/sign-up"],
   ["signIn", "googleStart", "GET", "/auth/google/start"],
   ["signIn", "googleCallback", "GET", "/auth/google/callback"],
+  ["signIn", "googleExchange", "POST", "/auth/google/exchange"],
   ["signIn", "methods", "GET", "/auth/methods"],
   ["signIn", "passkeyAddOptions", "POST", "/auth/passkeys/options"],
   ["signIn", "passkeyAdd", "POST", "/auth/passkeys"],
@@ -138,6 +139,7 @@ describe("StashApi", () => {
       "signIn.passkeySignUp",
       "signIn.googleStart",
       "signIn.googleCallback",
+      "signIn.googleExchange",
     ]);
   });
 
@@ -170,6 +172,7 @@ describe("StashApi", () => {
     ["signIn", "passkeySignUp", ["200", "403", "404", "429"]],
     ["signIn", "googleStart", ["302", "429"]],
     ["signIn", "googleCallback", ["302"]],
+    ["signIn", "googleExchange", ["201", "404", "429"]],
     ["signIn", "passkeyAdd", ["201", "401", "403", "409"]],
     ["signIn", "passkeyRemove", ["204", "401", "403", "404", "409"]],
     ["signIn", "accountRemove", ["204", "401", "403", "404", "409"]],

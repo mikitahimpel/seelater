@@ -463,6 +463,19 @@ const cases: Record<string, Case> = {
     input: (_, attacker) => ({ query: { code: "synthetic-code", state: `${attacker.mark}State` } }),
     status: [302],
   },
+  "signIn.googleExchange": {
+    kind: "open",
+    // A handoff code nobody minted: the code is the credential, and only Google's callback for
+    // the code's own user makes one.
+    input: (_, attacker) => ({
+      body: {
+        code: `${attacker.mark}Unknown`.padEnd(43, "y"),
+        codeVerifier: "v".repeat(43),
+        deviceName: "Attacker iPhone",
+      },
+    }),
+    status: [404],
+  },
   "signIn.methods": { kind: "own", status: [200, 403] },
   "signIn.passkeyAddOptions": { kind: "own", status: [200, 403] },
   "signIn.passkeyAdd": {

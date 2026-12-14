@@ -71,9 +71,10 @@ for Xcode, a command before `swift test`. So a Swift build needs Node and `pnpm 
 - **Sign-in.** Native passkeys (`ASAuthorization`) with the web app's RP id, which needs an
   `apple-app-site-association` file on the web origin. The Team ID in it comes from env (public
   repo hygiene). After sign-in the app registers an `ios` device and keeps its token in the
-  shared Keychain, where the extensions read it. A user who signs in only with Google first adds
-  a passkey on the web (Settings → Account); signing the app in through the web, like the
-  extension's pairing, is a possible later addition.
+  shared Keychain, where the extensions read it. Sign in with Google runs the web's Google flow in
+  `ASWebAuthenticationSession` with `app=ios` and a PKCE challenge; its callback leaves no web
+  session but redirects to `seelater://auth/google` with a one-time code, which the app trades
+  with its verifier for the device and its token (`POST /auth/google/exchange`).
 - **Saving.** The share extension puts the link into a queue in the App Group and uploads it with
   a background `URLSession`, so nothing is lost offline. The App Intent reuses `capture` and shows
   up in Shortcuts, Spotlight and on the Action button. It replaces the hand-built Shortcut.

@@ -11,7 +11,7 @@ import * as Option from "effect/Option";
 // atomic increment, so concurrent calls near the limit may each pass.
 
 /** What is counted, each on its own. */
-export type Action = "passkey" | "passkey-sign-up" | "google";
+export type Action = "passkey" | "passkey-sign-up" | "google" | "google-exchange";
 
 export interface Options {
   /** Calls of one action one IP may make per window. */

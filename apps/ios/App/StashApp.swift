@@ -153,6 +153,7 @@ struct RootView: View {
                 account: model.account,
                 deviceName: DeviceInfo.defaultName,
                 webURL: model.configuration.webURL,
+                signInWithGoogle: signInWithGoogle,
                 animatesBackground: StashApp.animatesSignIn,
                 isLeaving: isLeaving
             )
@@ -167,6 +168,20 @@ struct RootView: View {
                 return
             }
             Task { await model.refresh() }
+        }
+    }
+
+    /// `nil` where the account offers no Google sign-in, so the button says it is coming soon.
+    private var signInWithGoogle: SignInView.GoogleSignIn? {
+        guard model.account.canSignInWithGoogle else {
+            return nil
+        }
+        let account = model.account
+        return {
+            await account.signInWithGoogle(
+                deviceName: DeviceInfo.defaultName,
+                using: SystemWebAuthenticator()
+            )
         }
     }
 

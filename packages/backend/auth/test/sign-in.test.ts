@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import * as D1Database from "@stash/backend-platform/d1-database";
+import * as DevicesRepo from "@stash/backend-tabs/devices-repo";
 import * as Testing from "@stash/backend-platform/testing";
 import * as CreateInvite from "@stash/backend-users/create-invite";
 import * as InvitesRepo from "@stash/backend-users/invites-repo";
@@ -23,6 +24,7 @@ import * as Redacted from "effect/Redacted";
 import * as ApiTokenSecret from "../src/api-tokens/api-token-secret.ts";
 import * as ApiTokensRepo from "../src/api-tokens/api-tokens-repo.ts";
 import * as AuthorizationLive from "../src/authorization/authorization-live.ts";
+import * as AppHandoffsStore from "../src/google/app-handoffs-store.ts";
 import * as GoogleClient from "../src/google/google-client.ts";
 import * as GoogleFlowsStore from "../src/google/google-flows-store.ts";
 import * as GoogleSignIn from "../src/google/google-sign-in.ts";
@@ -147,6 +149,8 @@ const app = (
         PasskeysRepo.layer,
         PasskeyChallenges.layer,
         GoogleFlowsStore.layer,
+        AppHandoffsStore.layer,
+        DevicesRepo.layer,
         SignInRateLimiter.layer({ limit: options.limit ?? 100, windowSeconds: 60 }),
       ),
     ),
@@ -817,6 +821,155 @@ describe("the owner of a new deploy", () => {
         );
         expect(locationOf(response)).toBe("/login?signin=google_not_allowed");
       }),
+    ),
+  );
+});
+
+/** A PKCE pair as the iPhone app makes it: a random verifier and its S256 challenge. */
+const pkcePair = async () => {
+  const verifier = b64(crypto.getRandomValues(new Uint8Array(32)));
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+  return { verifier, challenge: b64(new Uint8Array(digest)) };
+};
+
+const appCallback = (response: Response) => new URL(locationOf(response));
+
+const exchange = (send: Send, code: string, codeVerifier: string) =>
+  send(post("/auth/google/exchange", { code, codeVerifier, deviceName: "Synthetic iPhone" }));
+
+/** Signs a new member up on the web with an invite and the Google account `sub`. */
+const signUpWithGoogle = (send: Send, sub: string) =>
+  Effect.gen(function* () {
+    const invite = yield* newInvite;
+    const response = yield* googleFlow(
+      send,
+      yield* send(get(`/auth/google/start?invite=${invite}`)),
+      googleClaims(sub),
+    );
+    expect(locationOf(response)).toBe("/");
+  });
+
+/** Runs the app's Google sign-in up to its callback URL. */
+const appFlow = (send: Send, sub: string, challenge: string) =>
+  Effect.gen(function* () {
+    const start = yield* send(get(`/auth/google/start?app=ios&codeChallenge=${challenge}`));
+    return yield* googleFlow(send, start, googleClaims(sub));
+  });
+
+describe("Sign in with Google in the iPhone app", () => {
+  it.live("ends in a handoff code, which registers an ios device with its token once", () =>
+    withServer((send) =>
+      Effect.gen(function* () {
+        yield* signUpWithGoogle(send, "google-sub-app");
+        const { verifier, challenge } = yield* Effect.promise(pkcePair);
+        const callback = yield* appFlow(send, "google-sub-app", challenge);
+        const url = appCallback(callback);
+        expect(`${url.protocol}//${url.host}${url.pathname}`).toBe(SignInGroup.appCallbackUrl);
+        const code = url.searchParams.get(SignInGroup.appCodeParam)!;
+        expect(code).toMatch(/^[A-Za-z0-9_-]{43}$/);
+        // No web session is left behind in the app's web sheet.
+        expect(setCookies(callback)[Security.sessionCookieName]).toBeUndefined();
+        expect(setCookies(callback)[GoogleSignIn.bindingCookieName]?.attributes).toContain(
+          "Max-Age=0",
+        );
+        const db = yield* D1Database.Database;
+        // Only the code's hash is stored.
+        const stored = yield* db.all(D1Database.sql`SELECT code_hash FROM google_app_handoffs`);
+        expect(JSON.stringify(stored)).not.toContain(code);
+
+        const exchanged = yield* exchange(send, code, verifier);
+        expect(exchanged.status).toBe(201);
+        const token = yield* body(exchanged);
+        const devices = yield* db.all(
+          D1Database.sql`SELECT d.kind, d.name, u.user_id FROM devices d
+            JOIN user_identities u ON u.user_id = d.user_id
+            WHERE d.id = ${token.deviceId} AND u.subject = ${"google-sub-app"}`,
+        );
+        expect(devices).toEqual([
+          { kind: "ios", name: "Synthetic iPhone", user_id: expect.any(String) },
+        ]);
+        const me = yield* send(
+          HttpClientRequest.get(`${base}/auth/me`).pipe(HttpClientRequest.bearerToken(token.token)),
+        );
+        expect(me.status).toBe(200);
+
+        // A code works once.
+        expect((yield* exchange(send, code, verifier)).status).toBe(404);
+        const registered = yield* db.all(
+          D1Database.sql`SELECT COUNT(*) AS n FROM devices WHERE kind = 'ios'`,
+        );
+        expect(registered).toEqual([{ n: 1 }]);
+      }),
+    ),
+  );
+
+  it.live("burns a code sent with another verifier", () =>
+    withServer((send) =>
+      Effect.gen(function* () {
+        yield* signUpWithGoogle(send, "google-sub-app-2");
+        const { verifier, challenge } = yield* Effect.promise(pkcePair);
+        const other = yield* Effect.promise(pkcePair);
+        const callback = yield* appFlow(send, "google-sub-app-2", challenge);
+        const code = appCallback(callback).searchParams.get(SignInGroup.appCodeParam)!;
+        const wrong = yield* exchange(send, code, other.verifier);
+        expect(wrong.status).toBe(404);
+        expect(JSON.stringify(yield* body(wrong))).not.toContain("verifier");
+        // The right verifier comes too late: the code is gone.
+        expect((yield* exchange(send, code, verifier)).status).toBe(404);
+        const db = yield* D1Database.Database;
+        expect(
+          yield* db.all(D1Database.sql`SELECT COUNT(*) AS n FROM devices WHERE kind = 'ios'`),
+        ).toEqual([{ n: 0 }]);
+      }),
+    ),
+  );
+
+  it.live("sends an account without a user back to the app, with no code", () =>
+    withServer((send) =>
+      Effect.gen(function* () {
+        const { challenge } = yield* Effect.promise(pkcePair);
+        const callback = yield* appFlow(send, "google-sub-stranger", challenge);
+        expect(locationOf(callback)).toBe("seelater://auth/google?signin=google_not_allowed");
+        expect(setCookies(callback)[Security.sessionCookieName]).toBeUndefined();
+        const db = yield* D1Database.Database;
+        expect(
+          yield* db.all(D1Database.sql`SELECT COUNT(*) AS n FROM google_app_handoffs`),
+        ).toEqual([{ n: 0 }]);
+      }),
+    ),
+  );
+
+  it.live("sends a cancel and a start without a challenge back to the app", () =>
+    withServer((send) =>
+      Effect.gen(function* () {
+        const { challenge } = yield* Effect.promise(pkcePair);
+        const start = yield* send(get(`/auth/google/start?app=ios&codeChallenge=${challenge}`));
+        const state = new URL(locationOf(start)).searchParams.get("state")!;
+        const denied = yield* send(
+          get(`/auth/google/callback?error=access_denied&state=${state}`, {
+            [GoogleSignIn.bindingCookieName]:
+              setCookies(start)[GoogleSignIn.bindingCookieName]!.value,
+          }),
+        );
+        expect(locationOf(denied)).toBe("seelater://auth/google?signin=google_denied");
+
+        const noChallenge = yield* send(get("/auth/google/start?app=ios"));
+        expect(locationOf(noChallenge)).toBe("seelater://auth/google?signin=google_failed");
+      }),
+    ),
+  );
+
+  it.live("refuses an unknown code, and rate limits the exchange per client", () =>
+    withServer(
+      (send) =>
+        Effect.gen(function* () {
+          const { verifier } = yield* Effect.promise(pkcePair);
+          const unknown = "synthetic-unknown-code-0123456789abcdef0123";
+          expect((yield* exchange(send, unknown, verifier)).status).toBe(404);
+          expect((yield* exchange(send, unknown, verifier)).status).toBe(404);
+          expect((yield* exchange(send, unknown, verifier)).status).toBe(429);
+        }),
+      { limit: 2 },
     ),
   );
 });
