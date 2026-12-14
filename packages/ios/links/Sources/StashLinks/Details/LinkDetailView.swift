@@ -90,12 +90,14 @@ struct LinkDetailView: View {
     // MARK: The page
 
     private func cover(_ link: StashAPI.Link) -> some View {
-        Color.clear
+        let shape = RoundedRectangle(cornerRadius: Self.coverRadius, style: .continuous)
+        return Color.clear
             .aspectRatio(Self.coverAspect, contentMode: .fit)
             .overlay {
-                RemotePicture(url: LinkDisplay.imageURL(link), seed: link.url)
+                RemotePicture(url: LinkDisplay.imageURL(link), seed: LinkDisplay.host(link.url))
             }
-            .clipShape(.rect(cornerRadius: Self.coverRadius, style: .continuous))
+            .clipShape(shape)
+            .coverRim(shape)
     }
 
     private func article(_ link: StashAPI.Link) -> some View {

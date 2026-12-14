@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A picture from the web (a link's preview image, a tab's favicon) that fills its frame, with
-/// the seed's `AbstractCover` while it loads, when there is none, or when it fails.
+/// the seed's `LinkCover` while it loads, when there is none, or when it fails.
 public struct RemotePicture: View {
     let url: URL?
     let seed: String
@@ -20,7 +20,7 @@ public struct RemotePicture: View {
                     .resizable()
                     .scaledToFill()
             } else {
-                AbstractCover(seed: seed)
+                LinkCover(seed: seed)
             }
         }
         .accessibilityHidden(true)
@@ -43,8 +43,10 @@ public struct RemoteThumbnail: View {
     }
 
     public var body: some View {
+        let shape = RoundedRectangle(cornerRadius: side * Self.cornerShare, style: .continuous)
         RemotePicture(url: url, seed: seed)
             .frame(width: side, height: side)
-            .clipShape(.rect(cornerRadius: side * Self.cornerShare, style: .continuous))
+            .clipShape(shape)
+            .coverRim(shape)
     }
 }

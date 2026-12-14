@@ -73,7 +73,7 @@ most likely to.
   bottom; Done fills with copper while the link is done, and tapping it then brings the link back
   to the Inbox. The "…" menu holds Edit (title and tags, `PATCH /links/:id`), Open on <device>,
   Copy link and Delete (with the system confirmation). A link or tab without a picture gets an
-  abstract cover in the mark's slate and copper, drawn from its url (`AbstractCover` in
+  abstract cover in the mark's slate and copper, drawn from its host (`LinkCover` in
   `StashUI`), never a symbol. Open on <device> lists the browsers in control mode
   (`GET /devices`: `zen` and `control`) and sends `POST /devices/:id/commands` with an `open-url`
   command and the link's space; the extension opens it in that space's tab group. Swipe a link

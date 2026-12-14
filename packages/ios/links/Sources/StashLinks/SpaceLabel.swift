@@ -23,24 +23,25 @@ struct SpaceLabel: View {
         }
     }
 
-    /// The tab group's colour, softened to sit in quiet text in light and dark. These are the
-    /// space's own colours, not the system's accent tints (no `.blue` as a link would draw).
+    /// The tab group's colour, softened into the app's calm palette for light and dark. The app
+    /// draws no blue anywhere, so the cool colours become slate, sage and plum: still told
+    /// apart, never read as a link or a system tint.
     static func tone(_ color: SpaceColor) -> Color {
         switch color {
         case .blue:
-            Self.rgb(0x5B7FB0)
+            Self.rgb(0x7D8592)
+        case .cyan:
+            Self.rgb(0x7FA39A)
+        case .purple:
+            Self.rgb(0x9C7E96)
         case .red:
             Self.rgb(0xC0574F)
         case .yellow:
             Self.rgb(0xC9A23C)
         case .green:
-            Self.rgb(0x5E9A6B)
+            Self.rgb(0x6E9A6E)
         case .pink:
-            Self.rgb(0xC2668F)
-        case .purple:
-            Self.rgb(0x8B6DB5)
-        case .cyan:
-            Self.rgb(0x4E9AA6)
+            Self.rgb(0xC27387)
         case .orange:
             .copper
         case .grey:
