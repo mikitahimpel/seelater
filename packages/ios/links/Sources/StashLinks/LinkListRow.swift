@@ -1,5 +1,6 @@
 import StashAPI
 import StashPlatform
+import StashUI
 import SwiftUI
 
 /// The way to a link's screen in a navigation stack.
@@ -30,7 +31,7 @@ struct LinkListRow: View {
                 .tint(.gray)
             if let device = model.commandTargets.first {
                 OpenOnDeviceButton(link: link, device: device, model: model)
-                    .tint(.orange)
+                    .tint(.copper)
             }
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {

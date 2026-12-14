@@ -1,43 +1,50 @@
 import SwiftUI
 
-/// A small square picture from the web (a link's preview image, a tab's favicon), with a symbol
-/// on a quiet fill while it loads, when there is none, or when it fails.
-public struct RemoteThumbnail: View {
-    /// The corner radius of a thumbnail as a share of its side, close to an app icon's.
-    private static var cornerShare: CGFloat { 0.22 }
-
+/// A picture from the web (a link's preview image, a tab's favicon) that fills its frame, with
+/// the seed's `AbstractCover` while it loads, when there is none, or when it fails.
+public struct RemotePicture: View {
     let url: URL?
-    let systemImage: String
-    let side: CGFloat
+    let seed: String
 
-    public init(url: URL?, systemImage: String, side: CGFloat) {
+    public init(url: URL?, seed: String) {
         self.url = url
-        self.systemImage = systemImage
-        self.side = side
+        self.seed = seed
     }
 
     public var body: some View {
-        AsyncImage(url: url) { phase in
+        // The picture fades in over the cover rather than popping in when it arrives.
+        let arrival = Transaction(animation: .easeOut(duration: 0.2))
+        return AsyncImage(url: url, transaction: arrival) { phase in
             if let image = phase.image {
                 image
                     .resizable()
                     .scaledToFill()
             } else {
-                placeholder
+                AbstractCover(seed: seed)
             }
         }
-        .frame(width: side, height: side)
-        .clipShape(.rect(cornerRadius: side * Self.cornerShare, style: .continuous))
         .accessibilityHidden(true)
     }
+}
 
-    private var placeholder: some View {
-        ZStack {
-            Rectangle()
-                .fill(.quaternary)
-            Image(systemName: systemImage)
-                .font(.system(size: side * 0.4))
-                .foregroundStyle(.secondary)
-        }
+/// A small square `RemotePicture` with an app icon's corners, for rows.
+public struct RemoteThumbnail: View {
+    /// The corner radius of a thumbnail as a share of its side, close to an app icon's.
+    private static var cornerShare: CGFloat { 0.22 }
+
+    let url: URL?
+    let seed: String
+    let side: CGFloat
+
+    public init(url: URL?, seed: String, side: CGFloat) {
+        self.url = url
+        self.seed = seed
+        self.side = side
+    }
+
+    public var body: some View {
+        RemotePicture(url: url, seed: seed)
+            .frame(width: side, height: side)
+            .clipShape(.rect(cornerRadius: side * Self.cornerShare, style: .continuous))
     }
 }

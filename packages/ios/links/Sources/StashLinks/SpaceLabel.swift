@@ -1,45 +1,58 @@
 import StashAPI
+import StashUI
 import SwiftUI
 
-/// A space's name with a small dot in its browser colour, as the browser shows its tab group.
+/// A space's name, after a small dot in the colour of its tab group in the browser. A space
+/// without a colour gets no dot: a grey stand-in would look like a colour it doesn't have.
 struct SpaceLabel: View {
     /// The side of the colour dot, in points.
-    private static var dotSide: CGFloat { 8 }
+    private static var dotSide: CGFloat { 7 }
 
     let name: String
     let color: SpaceColor?
 
     var body: some View {
-        HStack(spacing: 6) {
-            Circle()
-                .fill(Self.tint(color))
-                .frame(width: Self.dotSide, height: Self.dotSide)
-                .accessibilityHidden(true)
+        HStack(spacing: 5) {
+            if let color {
+                Circle()
+                    .fill(Self.tone(color))
+                    .frame(width: Self.dotSide, height: Self.dotSide)
+                    .accessibilityHidden(true)
+            }
             Text(name)
         }
     }
 
-    /// The browser's colour of a tab group; a space without one gets a quiet grey.
-    static func tint(_ color: SpaceColor?) -> Color {
+    /// The tab group's colour, softened to sit in quiet text in light and dark. These are the
+    /// space's own colours, not the system's accent tints (no `.blue` as a link would draw).
+    static func tone(_ color: SpaceColor) -> Color {
         switch color {
         case .blue:
-            .blue
+            Self.rgb(0x5B7FB0)
         case .red:
-            .red
+            Self.rgb(0xC0574F)
         case .yellow:
-            .yellow
+            Self.rgb(0xC9A23C)
         case .green:
-            .green
+            Self.rgb(0x5E9A6B)
         case .pink:
-            .pink
+            Self.rgb(0xC2668F)
         case .purple:
-            .purple
+            Self.rgb(0x8B6DB5)
         case .cyan:
-            .cyan
+            Self.rgb(0x4E9AA6)
         case .orange:
-            .orange
-        case .grey, nil:
-            .gray
+            .copper
+        case .grey:
+            Self.rgb(0x8E8E93)
         }
+    }
+
+    private static func rgb(_ hex: UInt32) -> Color {
+        Color(
+            red: Double((hex >> 16) & 0xFF) / 255,
+            green: Double((hex >> 8) & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255
+        )
     }
 }

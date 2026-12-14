@@ -66,11 +66,15 @@ most likely to.
 - **Screens.** Signed in, the app is a tab view: **Inbox** (the links that are not done, with
   New and Done, one space (`GET /spaces`) and where links open in its menu), **Open now** (the tabs
   of every device that reports, one section per device), **Account**, and **search** as the tab
-  bar's own search button. Tapping a link opens its screen (`GET /links/:id`): the site, title,
-  AI summary, space, tags, when and from which device it was saved, and Open (the in-app Safari,
-  `SFSafariViewController`, or the Safari app, as chosen under **Open links in** in the Inbox's
-  menu), Done or Back to Inbox, Share, Open on <device>, Copy link, Edit (title and tags,
-  `PATCH /links/:id`) and Delete. Open on <device> lists the browsers in control mode
+  bar's own search button. Tapping a link opens its screen (`GET /links/:id`), laid out to be
+  read: the cover, the site, the title, one line with the space and when and from which device it
+  was saved, the AI summary and the tags. Open (the in-app Safari, `SFSafariViewController`, or the
+  Safari app, as chosen under **Open links in** in the Inbox's menu), Done and Share float at the
+  bottom; Done fills with copper while the link is done, and tapping it then brings the link back
+  to the Inbox. The "…" menu holds Edit (title and tags, `PATCH /links/:id`), Open on <device>,
+  Copy link and Delete (with the system confirmation). A link or tab without a picture gets an
+  abstract cover in the mark's slate and copper, drawn from its url (`AbstractCover` in
+  `StashUI`), never a symbol. Open on <device> lists the browsers in control mode
   (`GET /devices`: `zen` and `control`) and sends `POST /devices/:id/commands` with an `open-url`
   command and the link's space; the extension opens it in that space's tab group. Swipe a link
   right for Done (Back to Inbox on a done link) and Open on the first such device, left for Delete
@@ -152,8 +156,9 @@ xcodebuild -project Stash.xcodeproj -scheme Stash \
   -derivedDataPath build -resultBundlePath build/StashUITests.xcresult \
   CODE_SIGN_IDENTITY=- test
 
-# The screenshots StashDemoUITests kept (inbox, link-detail, link-detail-sent, open-now, search;
-# -light and -dark; inbox-undo, inbox-space)
+# The screenshots StashDemoUITests kept (inbox, link-detail, link-detail-menu, link-detail-sent,
+# open-now, search; -light and -dark; inbox-undo, inbox-menu, inbox-space, link-edit,
+# link-detail-done)
 xcrun xcresulttool export attachments --path build/StashUITests.xcresult \
   --output-path build/screens
 
@@ -253,10 +258,12 @@ of it once the team is set):
       top within seconds. Mark it done on the web: it leaves the Inbox here. Edit nothing on the
       phone, lock it for a minute, change something on the web, unlock: the change is there
       (catch-up), without pulling to refresh.
-- [ ] Tap a link: its screen shows the summary, space, tags and "… from <device>". **Open** shows
+- [ ] Tap a link: its screen shows the cover (the page's picture, or an abstract cover), the
+      site's favicon, the summary, the space, tags and "… from <device>". **Open** shows
       the page in the in-app Safari (Done returns); with Inbox menu → Open links in → Safari it
-      opens the Safari app. Edit the title and a tag: the row and the web app show the change.
-- [ ] With a Zen in control mode, **Open on <its name>**: "Opening on …", and within a minute the
+      opens the Safari app. "…" → Edit the title and a tag: the row and the web app show the
+      change. Done fills with copper; tap it again and the link is back in the Inbox.
+- [ ] With a Zen in control mode, "…" → **Open on <its name>**: "Opening on …", and within a minute the
       page opens in that browser, in the link's space. A view-only Zen is not offered.
 - [ ] Delete from the list or the link's screen: "Deleted" with **Undo**; Undo brings the row back
       and nothing changes on the web; without Undo the link is gone on the web after 4 seconds.

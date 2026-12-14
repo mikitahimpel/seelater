@@ -58,7 +58,7 @@ struct TabListRow: View {
         HStack(spacing: 12) {
             RemoteThumbnail(
                 url: row.tab.faviconUrl.flatMap { URL(string: $0) },
-                systemImage: "globe",
+                seed: Self.host(row.tab.url),
                 side: Self.iconSide
             )
             VStack(alignment: .leading, spacing: 2) {

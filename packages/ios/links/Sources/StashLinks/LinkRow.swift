@@ -16,7 +16,7 @@ struct LinkRow: View {
         HStack(alignment: .top, spacing: 12) {
             RemoteThumbnail(
                 url: LinkDisplay.imageURL(link),
-                systemImage: LinkDisplay.symbol(link.type),
+                seed: link.url,
                 side: Self.thumbnailSide
             )
             VStack(alignment: .leading, spacing: 4) {

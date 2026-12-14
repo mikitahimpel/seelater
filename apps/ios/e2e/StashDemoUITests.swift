@@ -31,9 +31,13 @@ final class StashDemoUITests: XCTestCase {
             keepScreenshot(app, "inbox-\(name)")
 
             firstLink.tap()
-            let openOnLaptop = element(app, "open-on-device-laptop")
-            XCTAssertTrue(openOnLaptop.waitForExistence(timeout: Self.stepTimeout))
+            let more = element(app, "detail-more")
+            XCTAssertTrue(more.waitForExistence(timeout: Self.stepTimeout))
             keepScreenshot(app, "link-detail-\(name)")
+            more.tap()
+            let openOnLaptop = app.buttons["Open on Work laptop"]
+            XCTAssertTrue(openOnLaptop.waitForExistence(timeout: Self.stepTimeout))
+            keepScreenshot(app, "link-detail-menu-\(name)")
             openOnLaptop.tap()
             XCTAssertTrue(app.staticTexts["Opening on Work laptop"].waitForExistence(
                 timeout: Self.stepTimeout
@@ -121,6 +125,9 @@ final class StashDemoUITests: XCTestCase {
         XCTAssertTrue(firstLink.waitForExistence(timeout: Self.launchTimeout))
         firstLink.tap()
 
+        let more = element(app, "detail-more")
+        XCTAssertTrue(more.waitForExistence(timeout: Self.stepTimeout))
+        more.tap()
         let edit = element(app, "detail-edit")
         XCTAssertTrue(edit.waitForExistence(timeout: Self.stepTimeout))
         edit.tap()
@@ -131,8 +138,15 @@ final class StashDemoUITests: XCTestCase {
         newTag.typeText("Slow")
         element(app, "edit-save").tap()
 
-        let tags = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'slow'")).firstMatch
+        let tags = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS 'slow'"))
+            .firstMatch
         XCTAssertTrue(tags.waitForExistence(timeout: Self.stepTimeout))
+        let done = element(app, "detail-done")
+        XCTAssertTrue(done.waitForExistence(timeout: Self.stepTimeout))
+        done.tap()
+        XCTAssertTrue(app.buttons["Back to Inbox"].waitForExistence(timeout: Self.stepTimeout))
+        keepScreenshot(app, "link-detail-done")
     }
 
     private func launchDemo(_ arguments: [String] = []) -> XCUIApplication {
