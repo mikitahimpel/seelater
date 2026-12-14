@@ -28,8 +28,7 @@ struct TodayLeadCard: View {
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
                 if let summary = pick.summary {
-                    WordFitText(summary, lines: 3, style: .summary)
-                        .foregroundStyle(.secondary)
+                    WholeWordsText(summary, lines: 3, style: .body, tone: .secondary)
                 }
             }
             .frame(maxWidth: ReadingMeasure.maxWidth, alignment: .leading)

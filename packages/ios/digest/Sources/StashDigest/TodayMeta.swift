@@ -14,6 +14,8 @@ struct TodayMeta: View {
             .textStyle(style)
             .foregroundStyle(.secondary)
             .lineLimit(1)
+            // A narrow place (the small widget) shrinks the line a little before it cuts it.
+            .minimumScaleFactor(0.85)
             .truncationMode(.middle)
             .accessibilityLabel(accessibilityText)
     }

@@ -224,7 +224,7 @@ public struct NextToReadView: View {
                 .frame(width: Self.rowCoverSide, height: Self.rowCoverSide)
                 .coverShape(9)
             VStack(alignment: .leading, spacing: 1) {
-                WordFitText(pick.title, lines: 1, style: .compactTitle)
+                WholeWordsText(pick.title, lines: 1, style: .compactTitle)
                 TodayMeta(pick: pick)
             }
             Spacer(minLength: 0)
