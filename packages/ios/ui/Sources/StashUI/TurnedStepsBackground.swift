@@ -12,17 +12,17 @@ public struct TurnedStepsBackground: View {
     private static let turnPerStep: Angle = .degrees(7)
     /// The squircle exponent of the mark's steps (`n` in `|x|ⁿ + |y|ⁿ = 1`).
     private static let squircleExponent = 4.6
-    /// Enough rings to reach the screen's nearest edge around a mark on a phone.
-    private static let ringCount = 5
-    /// One geometric progression from the mark's own edge: ring `k` (from 1) has the half-size
-    /// of the mark times `ringGrowth^k`, so every gap is this much wider than the one inside it,
-    /// the first one included, like the steps of a well seen from above.
-    private static let ringGrowth = 1.3
-    /// The copper of the innermost ring; each ring outward is a step fainter.
-    private static let innerRingOpacity = 0.45
-    /// Outward the rings fade from full, at this many mark half-sizes from its centre, to nothing
-    /// at the screen's nearest edge, so no ring is cut off by an edge or a corner.
-    private static let edgeFadeStartScale: CGFloat = 1.8
+    /// Enough rings to reach past the screen's edges around a mark in the upper half.
+    private static let ringCount = 6
+    /// The first ring's half-size, as a share of the mark's half-size: one step out from its edge.
+    private static let firstRingScale = 1.4
+    /// Each ring is this much larger than the one inside it, so the gaps grow evenly outward,
+    /// like the steps of a well seen from above.
+    private static let ringGrowth = 1.36
+    /// The copper of the innermost ring; the rings fade from it to nothing at the outermost, by
+    /// a curve steep enough that the rings behind the headline are barely there.
+    private static let innerRingOpacity = 0.5
+    private static let fadeExponent = 2.5
     /// Below the mark the rings fade out between these two depths under its centre (as shares
     /// of its side): from about its lower edge to about where words under it would start.
     private static let fadeStartScale: CGFloat = 0.35
@@ -100,7 +100,6 @@ public struct TurnedStepsBackground: View {
         let drift = isStill ? 0 : driftDegrees(at: date)
         context.drawLayer { layer in
             drawRings(in: &layer, center: local, drift: drift, at: date)
-            fadeTowardEdges(in: &layer, center: local, size: size)
             fadeBelowMark(in: &layer, center: local, size: size)
         }
     }
@@ -119,27 +118,10 @@ public struct TurnedStepsBackground: View {
             }
             let share = Double(index + 1) / Double(radii.count)
             let turn = -Self.turnPerStep.degrees * Double(index + 1) + drift * share
-            let fade = 1 - Double(index) / Double(radii.count)
+            let fade = pow(1 - Double(index) / Double(radii.count), Self.fadeExponent)
             drawRing(in: &context, center: center, radius: radius, turn: .degrees(turn),
                      opacity: Self.innerRingOpacity * fade * rippled)
         }
-    }
-
-    /// Fades the rings out with their distance from the mark, to nothing before the nearest edge.
-    private func fadeTowardEdges(in context: inout GraphicsContext, center: CGPoint, size: CGSize) {
-        let nearestEdge = min(center.x, size.width - center.x, center.y)
-        let fadeStart = markSize / 2 * Self.edgeFadeStartScale
-        let fadeEnd = max(nearestEdge, fadeStart + 1)
-        context.blendMode = .destinationIn
-        context.fill(
-            Path(CGRect(origin: .zero, size: size)),
-            with: .radialGradient(
-                Gradient(colors: [.black, .clear]),
-                center: center,
-                startRadius: fadeStart,
-                endRadius: fadeEnd
-            )
-        )
     }
 
     /// Erases the rings from just under the mark downward, so whatever sits below it (a headline,
@@ -191,9 +173,9 @@ public struct TurnedStepsBackground: View {
 
     /// Half-sizes of the rings from the inside out.
     private func ringRadii() -> [CGFloat] {
-        let markHalfSize = markSize / 2
-        return (1...Self.ringCount).map { step in
-            markHalfSize * pow(Self.ringGrowth, CGFloat(step))
+        let first = markSize / 2 * Self.firstRingScale
+        return (0..<Self.ringCount).map { index in
+            first * pow(Self.ringGrowth, CGFloat(index))
         }
     }
 
