@@ -61,10 +61,10 @@ struct TabListRow: View {
                 seed: Self.host(row.tab.url),
                 side: Self.iconSide
             )
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(StashTypography.title(title))
-                    .stashText(.rowTitle)
-                    .lineLimit(3)
+                    .stashText(.body)
+                    .lineLimit(2)
                 Text(Self.host(row.tab.url))
                     .stashText(.meta, tone: .secondary)
                     .lineLimit(1)

@@ -13,9 +13,9 @@ struct TypographyTests {
         #expect(StashTypography.title(title) == title)
     }
 
-    @Test func metaPartsJoinWithAThinSpacedDot() {
-        #expect(StashTypography.meta(["example.com", "", "2 hours ago"])
-            == "example.com\u{2009}·\u{2009}2 hours ago")
+    @Test func metaPartsJoinWithASpacedDot() {
+        #expect(MetaLine.text(["example.com", "", "2 hours ago"])
+            == "example.com\u{2002}·\u{2002}2 hours ago")
     }
 
     @Test func cutsEndOnAWholeWordWithoutTrailingPunctuation() {

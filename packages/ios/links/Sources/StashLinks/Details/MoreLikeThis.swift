@@ -24,7 +24,7 @@ struct MoreLikeThis: View {
         VStack(alignment: .leading, spacing: 14) {
             if !related.isEmpty {
                 Text("More like this")
-                    .stashText(.section)
+                    .stashText(.sectionHeader)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.horizontal, margin)
                 ScrollView(.horizontal) {
@@ -60,9 +60,8 @@ struct MoreLikeThis: View {
                     .coverRim(shape)
                     .zoomSource(id: link.id, in: coverZoom)
                 Text(StashTypography.title(LinkDisplay.title(link)))
-                    .stashText(.cardTitle)
-                    .lineLimit(3)
-                    .truncationMode(.tail)
+                    .stashText(.compactTitle)
+                    .lineLimit(2, reservesSpace: true)
                 Text(LinkDisplay.host(link.url))
                     .stashText(.meta, tone: .secondary)
                     .lineLimit(1)

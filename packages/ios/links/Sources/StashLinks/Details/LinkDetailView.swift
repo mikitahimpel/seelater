@@ -8,8 +8,8 @@ import SwiftUI
 /// this. The title moves into the bar as it scrolls away. Open, Done and Share float at the
 /// bottom; Done's fill is the link's status. Everything else is in the "…" menu.
 struct LinkDetailView: View {
-    /// The page's one left edge: the bar's back button, the text and More like this share it.
-    private static var textMargin: CGFloat { 20 }
+    /// The page's one left edge: the text and More like this share it.
+    private static var textMargin: CGFloat { 24 }
     /// Points of scroll over which the title fades into the bar once the big one is gone.
     private static var titleHandoff: CGFloat { 36 }
     private static var faviconSide: CGFloat { 18 }
@@ -123,11 +123,11 @@ struct LinkDetailView: View {
                 .stashText(.detailTitle)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.top, 10)
+                .padding(.top, 8)
             savedLine(link)
                 .padding(.top, 10)
             summary(link)
-                .padding(.top, 22)
+                .padding(.top, 20)
             if !link.tags.isEmpty {
                 TagCapsules(tags: link.tags)
                     .padding(.top, 24)
@@ -145,7 +145,7 @@ struct LinkDetailView: View {
                 side: Self.faviconSide
             )
             Text(siteName(link))
-                .stashText(.meta, tone: .secondary)
+                .stashText(.compactTitle, tone: .secondary)
                 .lineLimit(1)
         }
     }
@@ -169,7 +169,7 @@ struct LinkDetailView: View {
             SpaceLabel(name: space.name, color: space.color)
                 .fixedSize(horizontal: separated, vertical: false)
             if separated {
-                Text(StashTypography.separator)
+                Text(MetaLine.separator)
                     .accessibilityHidden(true)
             }
         }
@@ -259,7 +259,7 @@ struct LinkDetailView: View {
         guard let author = link.author, !author.isEmpty else {
             return host
         }
-        return StashTypography.meta([host, author])
+        return MetaLine.text([host, author])
     }
 
     private func saved(_ link: StashAPI.Link) -> String {

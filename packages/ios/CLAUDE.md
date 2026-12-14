@@ -16,7 +16,7 @@ tested on a Mac with `swift test` and `xcodebuild` (no macOS CI job for now).
 | `capture/` | `StashCapture` | `CaptureQueue` (one request body per file in the App Group), `CaptureUploader` (background upload, what each status means), `CaptureService` (save = queue + upload), `ShareView` |
 | `links/` | `StashLinks` | `LinksService` (live and `SampleLinksService`), `DevicesService` (the devices and `open-url` commands, live and `SampleDevicesService`), `LinkFeed` (a feed with changes laid over it, one space), `LinksModel` (Inbox, search, a link's screen, Done, Delete with Undo, edit, Open on another device, notices and haptics), `LiveUpdates` (`GET /events` while in the foreground, catch-up with `updatedSince`), `InboxView`, `SearchView`, `Details/` (`LinkDetailView`, `LinkEditView`), `LinkOpening` (in-app Safari or Safari) |
 | `open-tabs/` | `StashOpenTabs` | `OpenTabsService` (live and `SampleOpenTabsService`), `OpenTabsBoard` (every device's tabs, laid over by `tabs.updated`), `OpenTabsModel` (Done, Save), `OpenTabsView` |
-| `ui/` | `StashUI` | shared views: `StashMark`, `StatusMessage`, `FloatingGlassBar`, `Well/`: the motion kit (`LinkCover`, the one cover, alive with scroll, tilt and press; `.sinkIntoWell`; `RingRipple`; `.wellRefresh`; `.wellDropIn`; `CoverTilt`, `.coverPress`), `Typography` (the one type system: `.stashText(.rowTitle)` and friends, New York for reading text, SF for UI; `WholeWordsText`), `RemoteThumbnail` and `RemotePicture` (over `LinkCover`), the `.solid` and `.glassCapsule` button styles, `Color.copper` |
+| `ui/` | `StashUI` | shared views: `StashMark`, `StatusMessage`, `FloatingGlassBar`, `Well/`: the motion kit (`LinkCover`, the one cover, alive with scroll, tilt and press; `.sinkIntoWell`; `RingRipple`; `.wellRefresh`; `.wellDropIn`; `CoverTilt`, `.coverPress`), `Typography` (the one type system in SF text styles: `.stashText(.rowTitle)` and friends, `Font.stash`, `MetaLine`; `WholeWordsText` cuts at a word), `RemoteThumbnail` and `RemotePicture` (over `LinkCover`), the `.solid` and `.glassCapsule` button styles, `Color.copper` |
 
 ## May depend on
 
@@ -39,8 +39,8 @@ the live versions.
 
 ## Rules
 
-- Text is set only with `StashUI`'s `.stashText(_:)` styles: New York (the system serif) for
-  link titles and summaries, SF for everything that works the app.
+- Text is set with `StashUI`'s named styles (`.stashText(_:)`, `.textStyle(_:)`, `Font.stash`), all
+  SF text styles; meta lines are one style with monospaced digits (`MetaLine.text`).
 - SwiftUI with the system font and system controls; iOS 26 Liquid Glass (`.glass`,
   `.glassProminent`, `GlassEffectContainer`) for floating controls only. Calm and monochrome:
   `.tint(.primary)`, no colour gradients, no system blue. The one accent is the mark's

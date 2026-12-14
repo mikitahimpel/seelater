@@ -1,109 +1,116 @@
 import SwiftUI
 
-/// The app's one type system. Reading text (link titles, AI summaries) is New York, the system
-/// serif, so the app reads like a calm magazine; everything that works the app (buttons, tabs,
-/// meta, nav titles) stays SF. A few sizes with clear steps between them, each scaling with
-/// Dynamic Type from its text style. Use `.stashText(_:)` and nothing else for these roles.
+/// The app's one type system, in SF, the system font: a few text styles with clear steps between
+/// them, each scaling with Dynamic Type. Use these named styles for text, not ad-hoc fonts.
+///
+/// Set text with `.stashText(_:tone:)` (face, leading and colour) or `.textStyle(_:)` (the same
+/// without the colour). Where only a font fits (a `Label`, a `Text` concatenation, a widget),
+/// `Font.stash` has the faces.
 public enum StashTextStyle: CaseIterable, Sendable {
-    /// A link's screen: the title over the summary.
+    /// A link's screen: the title over the summary (Title, bold).
     case detailTitle
-    /// A hero card's title (Today).
-    case heroTitle
-    /// A row's title in the Inbox, search and Open now.
-    case rowTitle
-    /// A small card's title (More like this).
+    /// A lead card's title, as Today's first pick (Title 2, semibold).
     case cardTitle
-    /// A row's or a card's summary.
+    /// A row's title in a list: Inbox, search (Headline).
+    case rowTitle
+    /// A title where room is short: a small card, a widget's rows, a dense list (Subheadline,
+    /// semibold).
+    case compactTitle
+    /// A plain list item's title, as an open tab's (Body).
+    case body
+    /// A row's or a card's summary (Subheadline).
     case summary
-    /// The summary on a link's screen: the text the person came to read.
+    /// The summary on a link's screen: the text the person came to read (Body, with air).
     case reading
-    /// Site, time, counts: `example.com · 2 hours ago`.
+    /// The line of facts under a title: site · 4 min · 2 hours ago (Footnote, monospaced digits).
     case meta
-    /// A section's heading inside a screen ("More like this"): calmer than the titles under it.
-    case section
+    /// A section header over content ("More like this") (Title 3, bold).
+    case sectionHeader
 
     var spec: Spec {
         switch self {
         case .detailTitle:
-            Spec(size: 30, relativeTo: .title, weight: .semibold, serif: true, tracking: -0.6)
-        case .heroTitle:
-            Spec(size: 24, relativeTo: .title2, weight: .semibold, serif: true, tracking: -0.4)
-        case .rowTitle:
-            Spec(size: 18, relativeTo: .body, weight: .medium, serif: true, tracking: -0.15)
+            Spec(textStyle: .title, weight: .bold)
         case .cardTitle:
-            Spec(size: 15, relativeTo: .subheadline, weight: .medium, serif: true, tracking: -0.1)
+            Spec(textStyle: .title2, weight: .semibold)
+        case .rowTitle:
+            Spec(textStyle: .headline, weight: .semibold)
+        case .compactTitle:
+            Spec(textStyle: .subheadline, weight: .semibold)
+        case .body:
+            Spec(textStyle: .body, weight: .regular)
         case .summary:
-            Spec(size: 16, relativeTo: .callout, weight: .regular, serif: true, leading: 1.35)
+            Spec(textStyle: .subheadline, weight: .regular)
         case .reading:
-            Spec(size: 18, relativeTo: .body, weight: .regular, serif: true, leading: 1.4)
+            Spec(textStyle: .body, weight: .regular, lineSpacing: 4)
         case .meta:
-            Spec(size: 13, relativeTo: .footnote, weight: .regular, serif: false)
-        case .section:
-            Spec(size: 17, relativeTo: .headline, weight: .semibold, serif: false)
+            Spec(textStyle: .footnote, weight: .regular)
+        case .sectionHeader:
+            Spec(textStyle: .title3, weight: .bold)
         }
+    }
+
+    /// The face, scaling with its text style.
+    public var font: Font {
+        let face = Font.system(spec.textStyle, weight: spec.weight)
+        return self == .meta ? face.monospacedDigit() : face
     }
 
     /// One style's numbers.
     struct Spec {
-        let size: CGFloat
-        let relativeTo: Font.TextStyle
+        let textStyle: Font.TextStyle
         let weight: Font.Weight
-        let serif: Bool
-        /// Points; negative pulls big titles together.
-        var tracking: CGFloat = 0
-        /// Line height as a multiple of the size. The font's own leading is about 1.2×; titles
-        /// keep it, body text gets more air.
-        var leading: CGFloat = 1.2
+        /// Points between lines on top of the font's own leading: only reading text gets more.
+        var lineSpacing: CGFloat = 0
     }
+}
+
+public extension Font {
+    /// The faces of `StashTextStyle`, for where only a font fits.
+    static let stash = StashFonts()
+}
+
+/// `Font.stash.cardTitle` and the rest: the faces of the app's text styles.
+public struct StashFonts: Sendable {
+    public var detailTitle: Font { StashTextStyle.detailTitle.font }
+    public var cardTitle: Font { StashTextStyle.cardTitle.font }
+    public var rowTitle: Font { StashTextStyle.rowTitle.font }
+    public var compactTitle: Font { StashTextStyle.compactTitle.font }
+    public var body: Font { StashTextStyle.body.font }
+    public var summary: Font { StashTextStyle.summary.font }
+    public var reading: Font { StashTextStyle.reading.font }
+    public var meta: Font { StashTextStyle.meta.font }
+    public var sectionHeader: Font { StashTextStyle.sectionHeader.font }
 }
 
 /// The colour a style is set in, on top of the font.
 public enum StashTextTone: Sendable {
     /// Titles and reading text.
     case primary
-    /// Summaries in rows: the text, quieter.
-    case quiet
     /// Meta lines and section notes.
     case secondary
 }
 
 struct StashTextModifier: ViewModifier {
-    /// The font's own line height, as a share of its size, that `leading` adds to.
-    private static let naturalLeading: CGFloat = 1.2
-
     let style: StashTextStyle
-    let tone: StashTextTone
-
-    @ScaledMetric private var size: CGFloat
-
-    init(style: StashTextStyle, tone: StashTextTone) {
-        self.style = style
-        self.tone = tone
-        let spec = style.spec
-        _size = ScaledMetric(wrappedValue: spec.size, relativeTo: spec.relativeTo)
-    }
+    /// Nil leaves the colour to the view around it.
+    let tone: StashTextTone?
 
     func body(content: Content) -> some View {
-        let spec = style.spec
-        content
-            .font(font(spec))
-            .tracking(spec.tracking)
-            .lineSpacing(max(0, (spec.leading - Self.naturalLeading) * size))
-            .foregroundStyle(foreground)
+        let set = content
+            .font(style.font)
+            .lineSpacing(style.spec.lineSpacing)
+        if let tone {
+            set.foregroundStyle(Self.foreground(tone))
+        } else {
+            set
+        }
     }
 
-    private func font(_ spec: StashTextStyle.Spec) -> Font {
-        let design: Font.Design = spec.serif ? .serif : .default
-        let base = Font.system(size: size, weight: spec.weight, design: design)
-        return style == .meta ? base.monospacedDigit() : base
-    }
-
-    private var foreground: AnyShapeStyle {
+    private static func foreground(_ tone: StashTextTone) -> AnyShapeStyle {
         switch tone {
         case .primary:
             AnyShapeStyle(.primary)
-        case .quiet:
-            AnyShapeStyle(.primary.opacity(0.6))
         case .secondary:
             AnyShapeStyle(.secondary)
         }
@@ -111,31 +118,42 @@ struct StashTextModifier: ViewModifier {
 }
 
 public extension View {
-    /// Sets text in one of the app's styles.
+    /// Sets text in one of the app's styles, in its colour.
     func stashText(_ style: StashTextStyle, tone: StashTextTone = .primary) -> some View {
         modifier(StashTextModifier(style: style, tone: tone))
     }
 
-    /// Caps a reading column at about 34 em of its text, so lines never run the full width of a
-    /// large phone or an iPad.
+    /// Sets text in one of the app's styles (face and leading) and leaves its colour to the view
+    /// around it.
+    func textStyle(_ style: StashTextStyle) -> some View {
+        modifier(StashTextModifier(style: style, tone: nil))
+    }
+
+    /// Caps a reading column at `ReadingMeasure.maxWidth`, so lines never run the full width of
+    /// a large phone or an iPad.
     func readingMeasure(alignment: Alignment = .leading) -> some View {
-        frame(maxWidth: StashTypography.readingWidth, alignment: alignment)
+        frame(maxWidth: ReadingMeasure.maxWidth, alignment: alignment)
+    }
+}
+
+/// The reading column's widest measure, in points: about 34 em of the summary's size.
+public enum ReadingMeasure {
+    public static let maxWidth: CGFloat = 560
+}
+
+/// "example.com · 4 min · 2 hours ago": one meta line for every screen, the parts joined by a
+/// middle dot between en spaces. Set it in `.meta`, secondary.
+public enum MetaLine {
+    /// The separator: a middle dot set off by en spaces, as far from its words as v3 set it.
+    public static let separator = "\u{2002}·\u{2002}"
+
+    public static func text(_ parts: [String]) -> String {
+        parts.filter { !$0.isEmpty }.joined(separator: separator)
     }
 }
 
 /// Text helpers that go with the styles.
 public enum StashTypography {
-    /// About 34 em of 18 pt reading text.
-    public static let readingWidth: CGFloat = 612
-
-    /// The separator of a meta line: a middle dot between thin spaces.
-    public static let separator = "\u{2009}·\u{2009}"
-
-    /// Joins meta parts (`example.com`, `2 hours ago`) with the separator.
-    public static func meta(_ parts: [String]) -> String {
-        parts.filter { !$0.isEmpty }.joined(separator: separator)
-    }
-
     /// Binds the last two words of a title with a no-break space, so a title never ends on a
     /// lonely word on its own line.
     public static func title(_ text: String) -> String {

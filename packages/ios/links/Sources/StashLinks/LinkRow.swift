@@ -14,7 +14,7 @@ struct LinkRow: View {
     /// Where the new dot hangs: on the title's first line, at its leading edge.
     private static let dotAlignment = Alignment(horizontal: .leading, vertical: .firstTextBaseline)
     /// Between the cover and the text; the new dot hangs in it.
-    private static var textGap: CGFloat { 16 }
+    private static var textGap: CGFloat { 12 }
 
     let link: StashAPI.Link
 
@@ -37,17 +37,17 @@ struct LinkRow: View {
                 Spacer(minLength: 0)
             }
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, 4)
         .contentShape(.rect)
         .zoomSource(id: link.id, in: coverZoom)
         .accessibilityElement(children: .combine)
     }
 
     private var text: some View {
-        VStack(alignment: .leading, spacing: 5) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(StashTypography.title(LinkDisplay.title(link)))
                 .stashText(.rowTitle, tone: titleTone)
-                .lineLimit(typeSize.isAccessibilitySize ? nil : 3)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                 // The title takes the lines it needs first; the summary gets what is left.
                 .fixedSize(horizontal: false, vertical: true)
                 .overlay(alignment: Self.dotAlignment) {
@@ -56,10 +56,9 @@ struct LinkRow: View {
                     }
                 }
             if let summary = link.summary, !summary.isEmpty {
-                WholeWordsText(summary, lines: summaryLines, style: .summary, tone: .quiet)
+                WholeWordsText(summary, lines: summaryLines, style: .summary, tone: .secondary)
             }
             meta
-                .padding(.top, 1)
         }
     }
 
@@ -90,7 +89,7 @@ struct LinkRow: View {
 
     private var meta: some View {
         let when = link.createdAt.formatted(.relative(presentation: .named))
-        return Text(StashTypography.meta([LinkDisplay.host(link.url), when]))
+        return Text(MetaLine.text([LinkDisplay.host(link.url), when]))
             .stashText(.meta, tone: .secondary)
             .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
     }
