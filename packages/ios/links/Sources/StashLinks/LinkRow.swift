@@ -2,8 +2,8 @@ import StashAPI
 import StashUI
 import SwiftUI
 
-/// What a row of the Inbox or of search shows: the picture, the title, the summary, and a line
-/// with a dot for a new link, the site and when it was saved.
+/// What a row of the Inbox or of search shows: the picture, the title (after a small copper dot
+/// while the link is new), the summary, and a line with the site and when it was saved.
 struct LinkRow: View {
     /// The side of the thumbnail, in points.
     private static var thumbnailSide: CGFloat { 56 }
@@ -23,10 +23,15 @@ struct LinkRow: View {
             )
             .zoomSource(id: link.id, in: coverZoom)
             VStack(alignment: .leading, spacing: 4) {
-                Text(LinkDisplay.title(link))
-                    .font(.headline)
-                    .foregroundStyle(titleStyle)
-                    .lineLimit(2)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    if link.status == .new {
+                        newDot
+                    }
+                    Text(LinkDisplay.title(link))
+                        .font(.headline)
+                        .foregroundStyle(titleStyle)
+                        .lineLimit(2)
+                }
                 if let summary = link.summary, !summary.isEmpty {
                     Text(summary)
                         .font(.subheadline)
@@ -46,14 +51,20 @@ struct LinkRow: View {
         link.status == .done ? .secondary : .primary
     }
 
+    /// Unread, in the mark's copper, centred on the title's first line.
+    private var newDot: some View {
+        Circle()
+            .fill(Color.copper)
+            .frame(width: Self.newDotSide, height: Self.newDotSide)
+            // Its middle sits half an x-height above the title's baseline.
+            .alignmentGuide(.firstTextBaseline) { dimensions in
+                dimensions[.bottom] + 1.5
+            }
+            .accessibilityLabel("New")
+    }
+
     private var meta: some View {
         HStack(spacing: 6) {
-            if link.status == .new {
-                Circle()
-                    .fill(.primary)
-                    .frame(width: Self.newDotSide, height: Self.newDotSide)
-                    .accessibilityLabel("New")
-            }
             Text(LinkDisplay.host(link.url))
                 .lineLimit(1)
             Text("·")
