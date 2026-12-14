@@ -20,6 +20,9 @@ struct LinkDetailView: View {
 
     let id: LinkID
     let model: LinksModel
+    /// What to show while the model has not got the link yet, for a screen opened from outside
+    /// the Inbox (Today).
+    var fallback: StashAPI.Link?
 
     @Environment(\.openLink) private var openLink
     @Environment(\.dismiss) private var dismiss
@@ -29,7 +32,7 @@ struct LinkDetailView: View {
 
     var body: some View {
         Group {
-            if let link = model.link(id) {
+            if let link = model.link(id) ?? fallback {
                 content(link)
             } else {
                 ContentUnavailableView(
@@ -43,7 +46,7 @@ struct LinkDetailView: View {
         .navigationBarTitleDisplayModeInline()
         .hidesTabBar()
         .task(id: id) {
-            if let link = model.link(id) {
+            if let link = model.link(id) ?? fallback {
                 await model.openDetails(link)
             }
         }

@@ -1,9 +1,9 @@
 import XCTest
 
 /// Launches the built app on its demo session (`-demo`: invented links and tabs, signed in, no
-/// server) and walks the Inbox, a link's screen, Open now and search in light and dark mode. Each
-/// screen is kept as a screenshot attachment of the test result; apps/ios/README.md says how to
-/// export them.
+/// server) and walks Today, the Inbox, a link's screen, Open now and search in light and dark
+/// mode. Each screen is kept as a screenshot attachment of the test result; apps/ios/README.md
+/// says how to export them.
 @MainActor
 final class StashDemoUITests: XCTestCase {
     /// Long enough for a cold launch on a busy simulator.
@@ -26,8 +26,15 @@ final class StashDemoUITests: XCTestCase {
             XCUIDevice.shared.appearance = appearance
             let app = launchDemo(appearance == .dark ? ["-dark"] : [])
 
+            // The app opens on Today: the digest's highlight first, then the Inbox's newest.
+            let firstPick = element(app, "today-link-4")
+            XCTAssertTrue(firstPick.waitForExistence(timeout: Self.launchTimeout))
+            XCTAssertTrue(element(app, "account-button").exists)
+            keepScreenshot(app, "today-\(name)")
+
+            app.tabBars.buttons["Inbox"].tap()
             let firstLink = element(app, "link-link-1")
-            XCTAssertTrue(firstLink.waitForExistence(timeout: Self.launchTimeout))
+            XCTAssertTrue(firstLink.waitForExistence(timeout: Self.stepTimeout))
             keepScreenshot(app, "inbox-\(name)")
 
             firstLink.tap()
@@ -63,17 +70,80 @@ final class StashDemoUITests: XCTestCase {
         }
     }
 
+    func testDoneTakesALinkOutOfToday() {
+        let app = launchDemo()
+        let firstPick = element(app, "today-link-4")
+        XCTAssertTrue(firstPick.waitForExistence(timeout: Self.launchTimeout))
+        swipeDone(app, firstPick)
+
+        let gone = NSPredicate(format: "exists == false")
+        expectation(for: gone, evaluatedWith: firstPick)
+        waitForExpectations(timeout: Self.stepTimeout)
+    }
+
+    func testReadingTheDayEndsAllCaughtUp() {
+        let app = launchDemo()
+        let lead = element(app, "today-link-4")
+        XCTAssertTrue(lead.waitForExistence(timeout: Self.launchTimeout))
+        // Pull to refresh winds the well; the picks come back.
+        lead.swipeDown(velocity: .slow)
+        XCTAssertTrue(lead.waitForExistence(timeout: Self.stepTimeout))
+
+        // A pick opens its link's screen, zooming out of the cover, and Back returns to Today.
+        lead.tap()
+        XCTAssertTrue(element(app, "detail-more").waitForExistence(timeout: Self.stepTimeout))
+        keepScreenshot(app, "today-detail")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(lead.waitForExistence(timeout: Self.stepTimeout))
+
+        let picks = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH 'today-link-'"))
+        // Each Done sinks its pick into the well and fills the day's progress line.
+        for read in 1...2 {
+            let pick = picks.firstMatch
+            XCTAssertTrue(pick.waitForExistence(timeout: Self.stepTimeout))
+            swipeDone(app, pick)
+            let progress = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label BEGINSWITH %@", "\(read) of 3 read"))
+                .firstMatch
+            XCTAssertTrue(progress.waitForExistence(timeout: Self.stepTimeout))
+        }
+        keepScreenshot(app, "today-progress")
+        let last = picks.firstMatch
+        XCTAssertTrue(last.waitForExistence(timeout: Self.stepTimeout))
+        swipeDone(app, last)
+
+        let caughtUp = element(app, "today-caught-up")
+        XCTAssertTrue(caughtUp.waitForExistence(timeout: Self.stepTimeout))
+        keepScreenshot(app, "today-caught-up")
+        // The well turns like a dial under a drag.
+        let well = caughtUp.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.3))
+        well.press(
+            forDuration: 0.05,
+            thenDragTo: caughtUp.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.3))
+        )
+    }
+
+    func testAccountOpensFromTodayWithTheEveningReminder() {
+        let app = launchDemo()
+        let account = element(app, "account-button")
+        XCTAssertTrue(account.waitForExistence(timeout: Self.launchTimeout))
+        account.tap()
+        let toggle = element(app, "reminder-toggle")
+        XCTAssertTrue(toggle.waitForExistence(timeout: Self.launchTimeout))
+        // Off until the person turns it on: no permission prompt on the way here.
+        XCTAssertFalse(element(app, "reminder-time").exists)
+        keepScreenshot(app, "account-reminder")
+        element(app, "account-done").tap()
+        XCTAssertTrue(element(app, "today-link-4").waitForExistence(timeout: Self.stepTimeout))
+    }
+
     func testDoneTakesALinkOutOfTheInbox() {
         let app = launchDemo()
+        app.tabBars.buttons["Inbox"].tap()
         let firstLink = element(app, "link-link-1")
         XCTAssertTrue(firstLink.waitForExistence(timeout: Self.launchTimeout))
-
-        // A swipe may run Done itself (a full swipe) or only reveal the button; tap it then.
-        firstLink.swipeRight()
-        let revealedDone = app.buttons["Done"]
-        if firstLink.exists, revealedDone.waitForExistence(timeout: Self.revealTimeout) {
-            revealedDone.tap()
-        }
+        swipeDone(app, firstLink)
 
         let gone = NSPredicate(format: "exists == false")
         expectation(for: gone, evaluatedWith: firstLink)
@@ -82,6 +152,7 @@ final class StashDemoUITests: XCTestCase {
 
     func testDeleteOffersUndoThatBringsTheLinkBack() {
         let app = launchDemo(["-long-undo"])
+        app.tabBars.buttons["Inbox"].tap()
         let firstLink = element(app, "link-link-1")
         XCTAssertTrue(firstLink.waitForExistence(timeout: Self.launchTimeout))
 
@@ -100,6 +171,7 @@ final class StashDemoUITests: XCTestCase {
 
     func testASpaceKeepsTheInboxToItsLinks() {
         let app = launchDemo()
+        app.tabBars.buttons["Inbox"].tap()
         XCTAssertTrue(element(app, "link-link-1").waitForExistence(timeout: Self.launchTimeout))
 
         element(app, "feed-menu").tap()
@@ -121,6 +193,7 @@ final class StashDemoUITests: XCTestCase {
 
     func testEditChangesTheTagsOnTheLinksScreen() {
         let app = launchDemo()
+        app.tabBars.buttons["Inbox"].tap()
         let firstLink = element(app, "link-link-1")
         XCTAssertTrue(firstLink.waitForExistence(timeout: Self.launchTimeout))
         firstLink.tap()
@@ -147,6 +220,15 @@ final class StashDemoUITests: XCTestCase {
         done.tap()
         XCTAssertTrue(app.buttons["Back to Inbox"].waitForExistence(timeout: Self.stepTimeout))
         keepScreenshot(app, "link-detail-done")
+    }
+
+    /// A swipe may run Done itself (a full swipe) or only reveal the button; tap it then.
+    private func swipeDone(_ app: XCUIApplication, _ row: XCUIElement) {
+        row.swipeRight()
+        let revealedDone = app.buttons["Done"]
+        if row.exists, revealedDone.waitForExistence(timeout: Self.revealTimeout) {
+            revealedDone.tap()
+        }
     }
 
     private func launchDemo(_ arguments: [String] = []) -> XCUIApplication {

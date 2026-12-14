@@ -16,25 +16,29 @@ tested on a Mac with `swift test` and `xcodebuild` (no macOS CI job for now).
 | `capture/` | `StashCapture` | `CaptureQueue` (one request body per file in the App Group), `CaptureUploader` (background upload, what each status means), `CaptureService` (save = queue + upload), `ShareView` |
 | `links/` | `StashLinks` | `LinksService` (live and `SampleLinksService`), `DevicesService` (the devices and `open-url` commands, live and `SampleDevicesService`), `LinkFeed` (a feed with changes laid over it, one space), `LinksModel` (Inbox, search, a link's screen, Done, Delete with Undo, edit, Open on another device, notices and haptics), `LiveUpdates` (`GET /events` while in the foreground, catch-up with `updatedSince`), `InboxView`, `SearchView`, `Details/` (`LinkDetailView`, `LinkEditView`), `LinkOpening` (in-app Safari or Safari) |
 | `open-tabs/` | `StashOpenTabs` | `OpenTabsService` (live and `SampleOpenTabsService`), `OpenTabsBoard` (every device's tabs, laid over by `tabs.updated`), `OpenTabsModel` (Done, Save), `OpenTabsView` |
-| `ui/` | `StashUI` | shared views: `AppMark`, `StashMark`, `StatusMessage`, `FloatingGlassBar`, `RemoteThumbnail`, `SolidButtonStyle`; the brand: `BrandPalette` (the mark's colours, `copper` the one accent) `TurnedStepsBackground` (the mark's turned steps as rings over a screen, with a dial, a touch ripple and a collapse into the core) and `CoreBloom` (the core's light opening over a screen, only in passing); `Well/`: the motion kit (`LinkCover`, the one cover, alive with scroll, tilt and press; `.sinkIntoWell`; `RingRipple`; `.wellRefresh`; `.wellDropIn`; `CoverTilt`, `.coverPress`), `Typography` (the one type system in SF text styles, the sign-in's `display` / `lead` / `action` / `fine` too: `.stashText(.rowTitle)` and friends, `Font.stash`, `MetaLine`; `WholeWordsText` cuts at a word), `RemoteThumbnail` and `RemotePicture` (over `LinkCover`), the `.solid` and `.glassCapsule` button styles, `Color.copper` |
+| `digest/` | `StashDigest` | `DigestService` (live and `SampleDigestService`), `Today` (the day's picks from the digest and the Inbox), `TodayModel`, `TodayStore` (the snapshot in the App Group), `TodayCovers` (the picks' pictures beside it), `EveningReminder` and `ReminderModel`, `TodayLink` (the widget's URLs), `TodayView`, `ReminderSettingsView`, `NextToReadWidget` |
+| `ui/` | `StashUI` | shared views: `AppMark`, `StashMark`, `StatusMessage`, `FloatingGlassBar`, `RemoteThumbnail`, `SolidButtonStyle`; the brand: `BrandPalette` (the mark's colours, `copper` the one accent) `TurnedStepsBackground` (the mark's turned steps as rings over a screen, with a dial, a touch ripple and a collapse into the core) and `CoreBloom` (the core's light opening over a screen, only in passing); `Well/`: the motion kit (`LinkCover`, the one cover, alive with scroll, tilt and press; `.sinkIntoWell`; `RingRipple`; `.wellRefresh`; `.wellDropIn`; `CoverTilt`, `.coverPress`), `Typography` (the one type system in SF text styles, the sign-in's `display` / `lead` / `action` / `fine` too: `.stashText(.rowTitle)` and friends, `Font.stash`, `MetaLine`; `WholeWordsText` cuts at a word), `RemoteThumbnail` and `RemotePicture` (over `LinkCover`), the `.solid` and `.glassCapsule` button styles, `Color.copper`, `AccountButton` (the person button that opens Account, from the `showAccount` environment action) |
 
 ## May depend on
 
 - Each other, through `Package.swift` path dependencies (`.package(path: "../api")`), never by a
   relative path into another package's sources. No cycles: `ui` and `platform` depend on nothing,
-  `auth`, `capture` and `links` on `api`, `platform` and `ui`; `open-tabs` on `api` and `ui`.
+  `auth`, `capture` and `links` on `api`, `platform` and `ui`; `open-tabs` on `api` and `ui`;
+  `digest` on `api`, `platform` and `ui`.
 - Apple's frameworks. No third-party packages unless there is no reasonable way without one.
 - Nothing from `apps/ios`: features never know the app.
 
 ## Platform
 
 Only `platform` touches runtime services: UIKit, Security (Keychain), the App Group container,
-`URLSession` background configurations, AuthenticationServices, `NSExtensionItem`. Features use
-its types and protocols (`SecretStore`, `PasskeyAuthenticating`, `WebAuthenticating`) and tests pass in-memory or fake
-versions (`InMemorySecretStore`). A feature that talks to the api does it through its own
-service protocol (`LinksService`, `OpenTabsService`) with an in-memory `Sample…` version that
-tests, SwiftUI previews and the app's `-demo` launch share. The generated `StashAPI` client does
-plain `URLSession` HTTP and is the exception, as the api context's own client. `apps/ios` wires
+`URLSession` background configurations, AuthenticationServices, `NSExtensionItem`,
+UserNotifications, BackgroundTasks and `WidgetCenter`. Features use its types and protocols
+(`SecretStore`, `PasskeyAuthenticating`, `WebAuthenticating`, `LocalNotifying`) and tests pass
+in-memory or fake versions (`InMemorySecretStore`, `RecordingNotifications`). A feature that talks
+to the api does it through its own service protocol (`LinksService`, `OpenTabsService`) with an
+in-memory `Sample…` version that tests, SwiftUI previews and the app's `-demo` launch share. The
+generated `StashAPI` client does plain `URLSession` HTTP and is the exception, as the api
+context's own client. `apps/ios` wires
 the live versions.
 
 ## Rules

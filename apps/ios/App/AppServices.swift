@@ -6,6 +6,16 @@ import StashCapture
 @MainActor
 enum AppServices {
     static let wiring: Result<CaptureWiring, any Error> = Result { try CaptureWiring.make() }
+    /// Today's snapshot, the widget and the evening reminder; the background refresh uses it too.
+    static let today = TodayWiring.make(isDemo: isDemo)
+    /// The launch argument that starts the app on invented links and tabs, signed in and with no
+    /// server: for simulator screenshots and the UI tests (`-demo`).
+    static let demoArgument = "-demo"
+    static var isDemo: Bool {
+        ProcessInfo.processInfo.arguments.contains(demoArgument)
+    }
+    /// The tab on screen; the notification's tap and the widget's links switch it.
+    static let router = AppRouter()
 
     private static var otherUploaders: [String: CaptureUploader] = [:]
 

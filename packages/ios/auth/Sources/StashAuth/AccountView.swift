@@ -3,18 +3,26 @@ import SwiftUI
 
 /// The Account tab of a signed-in iPhone: that sharing works, how to turn on the Safari
 /// extension that reports the phone's tabs, what still waits to upload, and the way to the web
-/// app and to sign out.
-public struct AccountView: View {
+/// app and to sign out. `settings` adds the app's own settings under the messages (the evening
+/// reminder), so this package needs to know none of them.
+public struct AccountView<Settings: View>: View {
     let account: AccountModel
     let waitingUploads: Int
     let webURL: URL
+    let settings: Settings
 
     @State private var confirmsSignOut = false
 
-    public init(account: AccountModel, waitingUploads: Int, webURL: URL) {
+    public init(
+        account: AccountModel,
+        waitingUploads: Int,
+        webURL: URL,
+        @ViewBuilder settings: () -> Settings
+    ) {
         self.account = account
         self.waitingUploads = waitingUploads
         self.webURL = webURL
+        self.settings = settings()
     }
 
     public var body: some View {
@@ -40,6 +48,7 @@ public struct AccountView: View {
                     detail: "They upload as soon as SeeLater can be reached."
                 )
             }
+            settings
             Spacer()
         }
         .padding(.horizontal, 24)
@@ -74,5 +83,13 @@ public struct AccountView: View {
 
     private var waitingTitle: String {
         waitingUploads == 1 ? "1 save waiting" : "\(waitingUploads) saves waiting"
+    }
+}
+
+extension AccountView where Settings == EmptyView {
+    public init(account: AccountModel, waitingUploads: Int, webURL: URL) {
+        self.init(account: account, waitingUploads: waitingUploads, webURL: webURL) {
+            EmptyView()
+        }
     }
 }

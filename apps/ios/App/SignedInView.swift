@@ -1,52 +1,65 @@
+import StashDigest
 import StashLinks
 import StashOpenTabs
 import StashPlatform
 import StashUI
 import SwiftUI
 
-/// The tabs of the app once signed in. Search is the tab bar's own search button (iOS 26 puts
-/// it apart, in glass). The live stream runs while the app is in the foreground.
+/// The tabs of the app once signed in: Today, the Inbox, Open now and Search, which is the tab
+/// bar's own search tab (iOS 26 sets it apart, in glass). Account is a sheet from the person
+/// button of Today and the Inbox. The live stream runs while the app is in the foreground.
+/// The router switches tabs for the evening reminder and the widget, and hands over the link a
+/// widget row asked to open.
 struct SignedInView<Account: View>: View {
-    enum Screen: Hashable {
-        case inbox
-        case openNow
-        case account
-        case search
-    }
-
     let session: SignedInSession
+    @Bindable var router: AppRouter
     let account: () -> Account
 
     @Environment(\.scenePhase) private var scenePhase
-    @State private var screen = Screen.inbox
     /// The device's lean, for covers to follow while the app is in front.
     @State private var tilt = CoverTilt()
     @State private var deviceTilt = DeviceTilt()
+    @Environment(\.openURL) private var openURL
 
-    init(session: SignedInSession, @ViewBuilder account: @escaping () -> Account) {
+    init(
+        session: SignedInSession,
+        router: AppRouter,
+        @ViewBuilder account: @escaping () -> Account
+    ) {
         self.session = session
+        self.router = router
         self.account = account
     }
 
     var body: some View {
-        TabView(selection: $screen) {
-            Tab("Inbox", systemImage: "tray", value: Screen.inbox) {
+        TabView(selection: $router.screen) {
+            Tab("Today", systemImage: "sun.horizon", value: AppRouter.Screen.today) {
+                TodayView(model: session.today) { pick in
+                    LinkScreen(link: pick.link, model: session.links)
+                }
+            }
+            Tab("Inbox", systemImage: "tray", value: AppRouter.Screen.inbox) {
                 InboxView(model: session.links)
             }
-            Tab("Open now", systemImage: "macbook.and.iphone", value: Screen.openNow) {
+            Tab("Open now", systemImage: "macbook.and.iphone", value: AppRouter.Screen.openNow) {
                 OpenTabsView(model: session.openTabs)
             }
-            Tab("Account", systemImage: "person.crop.circle", value: Screen.account) {
-                account()
-            }
-            Tab(value: Screen.search, role: .search) {
+            Tab(value: AppRouter.Screen.search, role: .search) {
                 SearchView(model: session.links)
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
         .tint(.primary)
-        .linkHaptics(session.links)
         .environment(tilt)
+        .linkHaptics(session.links)
+        .environment(\.showAccount, ShowAccountAction { router.isShowingAccount = true })
+        .sheet(isPresented: $router.isShowingAccount) {
+            accountSheet
+        }
+        .onDisappear {
+            // Signing out from the sheet ends these screens; the next sign-in starts on Today.
+            router.showToday()
+        }
         .task(id: scenePhase) {
             guard scenePhase == .active else {
                 return
@@ -56,6 +69,36 @@ struct SignedInView<Account: View>: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             followTilt(phase == .active)
         }
+        .task(id: router.pendingLink?.id) {
+            openPendingLink()
+        }
+    }
+
+    /// Account over the tabs, with Done at the top as every sheet has.
+    private var accountSheet: some View {
+        NavigationStack {
+            account()
+                .navigationTitle("Account")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done", systemImage: "checkmark") {
+                            router.isShowingAccount = false
+                        }
+                        .accessibilityIdentifier("account-done")
+                    }
+                }
+        }
+        .tint(.primary)
+    }
+
+    /// A widget row's link: open it in the browser, and make it seen as a tap in Today would.
+    private func openPendingLink() {
+        guard let link = router.takePendingLink() else {
+            return
+        }
+        openURL(link.url)
+        Task { await session.today.markOpened(id: link.id) }
     }
 
     /// The sensors run only while the app is in front.

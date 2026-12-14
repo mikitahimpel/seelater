@@ -1,13 +1,12 @@
 import StashAuth
+import StashDigest
 import StashLinks
 import StashPlatform
+import StashUI
 import SwiftUI
 
 @main
 struct StashApp: App {
-    /// The launch argument that starts the app on invented links and tabs, signed in and with no
-    /// server: for simulator screenshots and the UI tests (`-demo`).
-    static let demoArgument = "-demo"
     /// With `-demo`: dark mode whatever the simulator's setting, for the UI tests' dark
     /// screenshots (setting the simulator's appearance from a test does not reach the app).
     static let darkArgument = "-dark"
@@ -28,13 +27,11 @@ struct StashApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model = AppModel.make()
 
+    @Environment(\.scenePhase) private var scenePhase
+
     init() {
         // The lists draw their own well for pull to refresh.
         SystemRefreshIndicator.hide()
-    }
-
-    private var isDemo: Bool {
-        ProcessInfo.processInfo.arguments.contains(Self.demoArgument)
     }
 
     private var isSignInDemo: Bool {
@@ -48,13 +45,25 @@ struct StashApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if isDemo {
-                DemoRootView()
-            } else if isSignInDemo {
-                DemoSignInRootView()
-            } else {
-                appRoot
+            Group {
+                if AppServices.isDemo {
+                    DemoRootView()
+                } else if isSignInDemo {
+                    DemoSignInRootView()
+                } else {
+                    appRoot
+                }
             }
+            .onOpenURL { url in
+                _ = AppServices.router.handle(url)
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // Leaving the front is the last chance to ask for the next background refresh.
+            guard phase == .background else {
+                return
+            }
+            AppServices.today.scheduleRefresh()
         }
     }
 
@@ -72,7 +81,8 @@ struct StashApp: App {
     }
 }
 
-/// The signed-in screens on the demo session. Its Account tab only says what this launch is.
+/// The signed-in screens on the demo session. Its Account tab says what this launch is and has
+/// the evening reminder, which works on the samples.
 struct DemoRootView: View {
     /// How long Undo stays with `-long-undo`.
     private static let longUndoWindow: Duration = .seconds(30)
@@ -80,6 +90,7 @@ struct DemoRootView: View {
     private static let manyLinks = 200
 
     @State private var session = SignedInSession.demo(
+        todayWiring: AppServices.today,
         undoWindow: Self.has(StashApp.longUndoArgument)
             ? Self.longUndoWindow
             : LinksModel.defaultUndoWindow,
@@ -94,12 +105,16 @@ struct DemoRootView: View {
     }
 
     var body: some View {
-        SignedInView(session: session) {
-            ContentUnavailableView(
-                "Demo",
-                systemImage: "person.crop.circle",
-                description: Text("Invented links and tabs. Launch without -demo to sign in.")
-            )
+        SignedInView(session: session, router: AppServices.router) {
+            VStack(spacing: 24) {
+                Spacer()
+                StashMark(
+                    subtitle: "Demo: invented links and tabs. Launch without -demo to sign in."
+                )
+                ReminderSettingsView(model: AppServices.today.reminder)
+                Spacer()
+            }
+            .padding(.horizontal, 24)
         }
         .preferredColorScheme(Self.has(StashApp.darkArgument) ? .dark : nil)
     }
@@ -142,7 +157,8 @@ struct DemoSignInRootView: View {
     }
 }
 
-/// Sign-in until this iPhone has a device token, then the Inbox, Open now, Account and search.
+/// Sign-in until this iPhone has a device token, then Today, the Inbox, Open now, Account and
+/// search.
 struct RootView: View {
     let model: AppModel
     @Environment(\.scenePhase) private var scenePhase
@@ -187,12 +203,14 @@ struct RootView: View {
 
     @ViewBuilder private var signedIn: some View {
         if let session = model.session {
-            SignedInView(session: session) {
+            SignedInView(session: session, router: AppServices.router) {
                 AccountView(
                     account: model.account,
                     waitingUploads: model.waitingUploads,
                     webURL: model.configuration.webURL
-                )
+                ) {
+                    ReminderSettingsView(model: AppServices.today.reminder)
+                }
             }
         } else {
             ProgressView()

@@ -61,6 +61,7 @@ final class AppModel {
         }
         guard let tokenID else {
             session = nil
+            Task { await AppServices.today.clear() }
             return
         }
         let credentials = capture.credentials
@@ -68,6 +69,7 @@ final class AppModel {
             tokenID: tokenID,
             apiBaseURL: configuration.apiBaseURL,
             token: { credentials.load()?.token },
+            todayWiring: AppServices.today,
             onUnauthorized: { [weak self] in
                 await self?.signOutIfRevoked()
             }

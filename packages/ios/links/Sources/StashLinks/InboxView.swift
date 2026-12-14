@@ -9,6 +9,7 @@ public struct InboxView: View {
     let model: LinksModel
 
     @Namespace private var covers
+    @Environment(\.showAccount) private var showAccount
 
     public init(model: LinksModel) {
         self.model = model
@@ -37,6 +38,10 @@ public struct InboxView: View {
             .wellRefresh { await model.reload() }
             .navigationTitle(model.feed.kind.title)
             .navigationSubtitle(model.feed.space ?? "")
+            #if os(iOS)
+            .toolbarTitleDisplayMode(.inlineLarge)
+            #endif
+            .accountToolbarButton(showAccount)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     feedMenu
