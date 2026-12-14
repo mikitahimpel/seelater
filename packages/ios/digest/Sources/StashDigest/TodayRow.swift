@@ -36,7 +36,7 @@ struct TodayRow: View {
     }
 
     private var text: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(pick.title)
                 .textStyle(.rowTitle)
                 .lineLimit(3)

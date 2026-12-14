@@ -28,12 +28,12 @@ struct TodayLeadCard: View {
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
                 if let summary = pick.summary {
-                    WordFitText(summary, lines: 2, style: .summary)
+                    WordFitText(summary, lines: 3, style: .summary)
                         .foregroundStyle(.secondary)
-                        .padding(.top, 2)
                 }
             }
             .frame(maxWidth: ReadingMeasure.maxWidth, alignment: .leading)
+            .padding(.horizontal, 4)
         }
         .contentShape(.rect)
         .zoomSource(pick.id, in: zoom)
