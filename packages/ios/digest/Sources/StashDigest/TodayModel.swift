@@ -45,7 +45,9 @@ public final class TodayModel {
             isLoaded = true
         }
         do {
-            let fresh = try await TodayLoader(service: service).load()
+            let now = Date()
+            let finished = today?.finished(carriedTo: now) ?? 0
+            let fresh = try await TodayLoader(service: service).load(now: now, finished: finished)
             today = fresh
             failure = nil
             await onUpdate(fresh)
@@ -75,12 +77,15 @@ public final class TodayModel {
         await markOpened(pick)
     }
 
-    /// Done: the pick leaves Today at once and comes back if the api says no.
+    /// Done: the pick leaves Today at once, counts toward the day's progress, and comes back if
+    /// the api says no.
     public func markDone(_ pick: TodayPick) async {
         guard let before = today else {
             return
         }
-        await replace(pick.id, with: nil)
+        let finished = before.finishing(pick.id)
+        today = finished
+        await onUpdate(finished)
         do {
             _ = try await service.setStatus(.done, of: pick.id)
         } catch {
@@ -104,7 +109,8 @@ public final class TodayModel {
         let updated = Today(
             picks: picks,
             newSinceYesterday: current.newSinceYesterday,
-            takenAt: current.takenAt
+            takenAt: current.takenAt,
+            finished: current.finished
         )
         today = updated
         await onUpdate(updated)

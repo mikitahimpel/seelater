@@ -20,6 +20,9 @@ struct SignedInView<Account: View>: View {
     @State private var tilt = CoverTilt()
     @State private var deviceTilt = DeviceTilt()
     @Environment(\.openURL) private var openURL
+    /// How far the phone leans; covers lean a little with it.
+    @State private var tilt = CoverTilt()
+    @State private var deviceTilt = DeviceTilt()
 
     init(
         session: SignedInSession,
@@ -34,7 +37,9 @@ struct SignedInView<Account: View>: View {
     var body: some View {
         TabView(selection: $router.screen) {
             Tab("Today", systemImage: "sun.horizon", value: AppRouter.Screen.today) {
-                TodayView(model: session.today)
+                TodayView(model: session.today) { pick in
+                    LinkScreen(link: pick.link, model: session.links)
+                }
             }
             Tab("Inbox", systemImage: "tray", value: AppRouter.Screen.inbox) {
                 InboxView(model: session.links)
@@ -48,6 +53,7 @@ struct SignedInView<Account: View>: View {
         }
         .tabBarMinimizeBehavior(.onScrollDown)
         .tint(.primary)
+        .environment(tilt)
         .linkHaptics(session.links)
         .environment(tilt)
         .environment(\.showAccount, ShowAccountAction { router.isShowingAccount = true })
@@ -60,7 +66,11 @@ struct SignedInView<Account: View>: View {
         }
         .task(id: scenePhase) {
             guard scenePhase == .active else {
+                deviceTilt.stop()
                 return
+            }
+            deviceTilt.start { x, y in
+                tilt.shift = CGSize(width: x, height: y)
             }
             await session.runLiveUpdates()
         }

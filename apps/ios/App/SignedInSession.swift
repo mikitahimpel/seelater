@@ -62,6 +62,17 @@ final class SignedInSession {
         )
     }
 
+    /// Today's demo picks come from the Inbox's sample links, so a pick opens the same link's
+    /// screen: the digest highlights the sourdough schedule and the garden cities.
+    private static func demoDigest(links: [StashAPI.Link]) -> SampleDigestService {
+        let highlighted = links.filter { ["link-4", "link-2"].contains($0.id.rawValue) }
+            .sorted { $0.id.rawValue > $1.id.rawValue }
+        return SampleDigestService(
+            digest: SampleDigestService.digest(highlighting: highlighted),
+            links: links
+        )
+    }
+
     /// Invented links and tabs, no server: for simulator screenshots and UI tests. `linkCount`
     /// fills the Inbox up to that many links, for scrolling a long list; 0 leaves it empty.
     /// Today's snapshot still goes to the App Group, so the widget shows the samples.
@@ -81,7 +92,7 @@ final class SignedInSession {
         return SignedInSession(
             tokenID: nil,
             today: TodayModel(
-                service: SampleDigestService(),
+                service: demoDigest(links: links),
                 onUpdate: { await todayWiring.publish($0) }
             ),
             links: LinksModel(

@@ -55,6 +55,31 @@ struct TodayModelTests {
         #expect(changes.map(\.1) == [.done])
     }
 
+    @Test func doneCountsTowardTheDayAndAReloadKeepsItsThree() async throws {
+        let service = SampleDigestService()
+        let model = TodayModel(service: service)
+        await model.reload()
+        let first = try #require(model.today?.picks.first)
+        await model.markDone(first)
+        #expect(model.today?.finished == 1)
+        #expect(model.today?.progressLine == "1 of 3 read")
+
+        await model.reload()
+        #expect(model.today?.finished == 1)
+        #expect(model.today?.picks.count == Today.pickLimit - 1)
+        #expect(model.today?.picks.contains(where: { $0.id == first.id }) == false)
+    }
+
+    @Test func readingEveryPickIsAllCaughtUp() async throws {
+        let model = TodayModel(service: SampleDigestService())
+        await model.reload()
+        for pick in model.today?.picks ?? [] {
+            await model.markDone(pick)
+        }
+        #expect(model.today?.isCaughtUp == true)
+        #expect(model.today?.progress == 1)
+    }
+
     @Test func aFailedDoneBringsThePickBack() async throws {
         let service = SampleDigestService()
         let model = TodayModel(service: service)

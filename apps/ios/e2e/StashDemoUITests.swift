@@ -27,7 +27,7 @@ final class StashDemoUITests: XCTestCase {
             let app = launchDemo(appearance == .dark ? ["-dark"] : [])
 
             // The app opens on Today: the digest's highlight first, then the Inbox's newest.
-            let firstPick = element(app, "today-link-3")
+            let firstPick = element(app, "today-link-4")
             XCTAssertTrue(firstPick.waitForExistence(timeout: Self.launchTimeout))
             XCTAssertTrue(element(app, "account-button").exists)
             keepScreenshot(app, "today-\(name)")
@@ -72,13 +72,56 @@ final class StashDemoUITests: XCTestCase {
 
     func testDoneTakesALinkOutOfToday() {
         let app = launchDemo()
-        let firstPick = element(app, "today-link-3")
+        let firstPick = element(app, "today-link-4")
         XCTAssertTrue(firstPick.waitForExistence(timeout: Self.launchTimeout))
         swipeDone(app, firstPick)
 
         let gone = NSPredicate(format: "exists == false")
         expectation(for: gone, evaluatedWith: firstPick)
         waitForExpectations(timeout: Self.stepTimeout)
+    }
+
+    func testReadingTheDayEndsAllCaughtUp() {
+        let app = launchDemo()
+        let lead = element(app, "today-link-4")
+        XCTAssertTrue(lead.waitForExistence(timeout: Self.launchTimeout))
+        // Pull to refresh winds the well; the picks come back.
+        lead.swipeDown(velocity: .slow)
+        XCTAssertTrue(lead.waitForExistence(timeout: Self.stepTimeout))
+
+        // A pick opens its link's screen, zooming out of the cover, and Back returns to Today.
+        lead.tap()
+        XCTAssertTrue(element(app, "detail-more").waitForExistence(timeout: Self.stepTimeout))
+        keepScreenshot(app, "today-detail")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(lead.waitForExistence(timeout: Self.stepTimeout))
+
+        let picks = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH 'today-link-'"))
+        // Each Done sinks its pick into the well and fills the day's progress line.
+        for read in 1...2 {
+            let pick = picks.firstMatch
+            XCTAssertTrue(pick.waitForExistence(timeout: Self.stepTimeout))
+            swipeDone(app, pick)
+            let progress = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label BEGINSWITH %@", "\(read) of 3 read"))
+                .firstMatch
+            XCTAssertTrue(progress.waitForExistence(timeout: Self.stepTimeout))
+        }
+        keepScreenshot(app, "today-progress")
+        let last = picks.firstMatch
+        XCTAssertTrue(last.waitForExistence(timeout: Self.stepTimeout))
+        swipeDone(app, last)
+
+        let caughtUp = element(app, "today-caught-up")
+        XCTAssertTrue(caughtUp.waitForExistence(timeout: Self.stepTimeout))
+        keepScreenshot(app, "today-caught-up")
+        // The well turns like a dial under a drag.
+        let well = caughtUp.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.3))
+        well.press(
+            forDuration: 0.05,
+            thenDragTo: caughtUp.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.3))
+        )
     }
 
     func testAccountOpensFromTodayWithTheEveningReminder() {
@@ -92,7 +135,7 @@ final class StashDemoUITests: XCTestCase {
         XCTAssertFalse(element(app, "reminder-time").exists)
         keepScreenshot(app, "account-reminder")
         element(app, "account-done").tap()
-        XCTAssertTrue(element(app, "today-link-3").waitForExistence(timeout: Self.stepTimeout))
+        XCTAssertTrue(element(app, "today-link-4").waitForExistence(timeout: Self.stepTimeout))
     }
 
     func testDoneTakesALinkOutOfTheInbox() {

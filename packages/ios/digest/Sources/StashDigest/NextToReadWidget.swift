@@ -105,6 +105,8 @@ public struct NextToReadView: View {
 
     public var body: some View {
         content
+            // A widget draws once: its covers keep still.
+            .coverMotion(.still)
             .containerBackground(.background, for: .widget)
             .widgetURL(widgetURL)
     }
@@ -160,7 +162,16 @@ public struct NextToReadView: View {
                     // The title takes its two lines before the gap above the site gives way.
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                TodayMeta(pick: pick, font: .caption2)
+                if let today = entry.today, today.finished > 0 {
+                    WidgetProgress(today: today)
+                } else {
+                    TodayMeta(pick: pick, font: .caption2)
+                }
+            } else if let today = entry.today, today.isCaughtUp {
+                well
+                    .frame(height: Self.smallCoverHeight)
+                Spacer(minLength: 0)
+                caughtUp(today)
             } else {
                 LinkCover(seed: "nothing-waiting")
                     .frame(height: Self.smallCoverHeight)
@@ -173,7 +184,14 @@ public struct NextToReadView: View {
     }
 
     @ViewBuilder private var medium: some View {
-        if picks.isEmpty {
+        if let today = entry.today, today.isCaughtUp {
+            HStack(spacing: 14) {
+                well
+                    .frame(width: 96)
+                caughtUp(today)
+                Spacer(minLength: 0)
+            }
+        } else if picks.isEmpty {
             HStack(spacing: 14) {
                 LinkCover(seed: "nothing-waiting")
                     .frame(width: 96)
@@ -189,6 +207,11 @@ public struct NextToReadView: View {
                         Spacer(minLength: 6)
                     }
                     mediumRow(pick)
+                }
+                // A read pick leaves its row; the line at the bottom shows how far the day is.
+                if let today = entry.today, today.finished > 0 {
+                    Spacer(minLength: 6)
+                    WidgetProgress(today: today)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -241,6 +264,22 @@ public struct NextToReadView: View {
         return Text("\(today.picks.count) to read · \(today.minutes) min")
     }
 
+    /// The well at the end of the day: the mark's steps around a lit core.
+    private var well: some View {
+        LinkCover(seed: "all-caught-up")
+            .coverShape(14)
+    }
+
+    private func caughtUp(_ today: Today) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("All caught up")
+                .font(.subheadline.weight(.semibold))
+            Text(today.finished == 1 ? "1 read today" : "\(today.finished) read today")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
     private var nothingWaiting: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("Nothing waiting")
@@ -248,6 +287,30 @@ public struct NextToReadView: View {
             Text("Share a page to SeeLater.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// "1 of 3 read" over a thin copper line: the day's links filling the well.
+private struct WidgetProgress: View {
+    let today: Today
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(today.progressLine ?? "")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.secondary)
+            Capsule()
+                .fill(.quaternary)
+                .frame(height: 3)
+                .overlay(alignment: .leading) {
+                    GeometryReader { proxy in
+                        Capsule()
+                            .fill(Color.copper)
+                            .frame(width: proxy.size.width * today.progress)
+                    }
+                }
+                .widgetAccentable()
         }
     }
 }
@@ -276,6 +339,18 @@ extension View {
 } timeline: {
     NextToReadEntry(date: .now, today: SampleDigestService.today)
     NextToReadEntry(date: .now, today: nil)
+}
+
+#Preview("Halfway and caught up", as: .systemMedium) {
+    NextToReadWidget()
+} timeline: {
+    let today = SampleDigestService.today
+    let halfway = today.finishing(today.picks[0].id)
+    NextToReadEntry(date: .now, today: halfway)
+    NextToReadEntry(
+        date: .now,
+        today: Today(picks: [], newSinceYesterday: 0, takenAt: .now, finished: 3)
+    )
 }
 
 #Preview("Lock Screen", as: .accessoryRectangular) {

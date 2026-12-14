@@ -14,15 +14,58 @@ public struct Today: Codable, Sendable, Hashable {
     public let newSinceYesterday: Int
     /// When this was put together: the snapshot's age, shown when offline.
     public let takenAt: Date
+    /// The picks marked done from Today since the day began: the part of the day's links that is
+    /// read. A reload only fills the places they left, so the day keeps its three.
+    public let finished: Int
 
-    public init(picks: [TodayPick], newSinceYesterday: Int, takenAt: Date) {
+    public init(picks: [TodayPick], newSinceYesterday: Int, takenAt: Date, finished: Int = 0) {
         self.picks = picks
         self.newSinceYesterday = newSinceYesterday
         self.takenAt = takenAt
+        self.finished = finished
     }
 
     public var isEmpty: Bool {
         picks.isEmpty
+    }
+
+    /// The day's links: those still waiting and those read.
+    public var total: Int {
+        picks.count + finished
+    }
+
+    /// How much of the day is read, from 0 to 1.
+    public var progress: Double {
+        total == 0 ? 0 : Double(finished) / Double(total)
+    }
+
+    /// "1 of 3 read", once something is.
+    public var progressLine: String? {
+        finished == 0 ? nil : "\(finished) of \(total) read"
+    }
+
+    /// Everything picked for today is read: the end of the day's list, not an empty Inbox.
+    public var isCaughtUp: Bool {
+        picks.isEmpty && finished > 0
+    }
+
+    /// The same Today with `pick` read: it leaves the list and counts toward the day.
+    public func finishing(_ id: LinkID) -> Today {
+        guard picks.contains(where: { $0.id == id }) else {
+            return self
+        }
+        return Today(
+            picks: picks.filter { $0.id != id },
+            newSinceYesterday: newSinceYesterday,
+            takenAt: takenAt,
+            finished: finished + 1
+        )
+    }
+
+    /// The read count to carry into a Today put together at `now`: the same day keeps it, a new
+    /// day starts at none.
+    public func finished(carriedTo now: Date, calendar: Calendar = .current) -> Int {
+        calendar.isDate(takenAt, inSameDayAs: now) ? finished : 0
     }
 
     /// The picks' rough reading time, in minutes.
@@ -70,7 +113,8 @@ public struct Today: Codable, Sendable, Hashable {
         digest: Digest?,
         current: [Link],
         inbox: [Link],
-        now: Date
+        now: Date,
+        finished: Int = 0
     ) -> Today {
         let byID = Dictionary(current.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var picks: [TodayPick] = []
@@ -93,10 +137,12 @@ public struct Today: Codable, Sendable, Hashable {
         }
         let since = now.addingTimeInterval(-newWindow)
         let newCount = inbox.filter { $0.status != .done && $0.createdAt >= since }.count
+        let free = max(0, pickLimit - finished)
         return Today(
-            picks: Array(picks.prefix(pickLimit)),
+            picks: Array(picks.prefix(free)),
             newSinceYesterday: newCount,
-            takenAt: now
+            takenAt: now,
+            finished: finished
         )
     }
 

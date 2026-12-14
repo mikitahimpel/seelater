@@ -98,19 +98,21 @@ extension SampleDigestService {
     ]
 
     /// The week's digest: two highlights still waiting and one already done.
-    public static let digest = Digest(
-        periodStart: now.addingTimeInterval(-7 * 24 * 3600),
-        periodEnd: now.addingTimeInterval(-3600),
-        generatedAt: now.addingTimeInterval(-3600),
-        totals: DigestTotals(saved: 5, seen: 1, done: 1),
-        topTags: [],
-        topTypes: [],
-        highlights: [
-            highlight(links[2]),
-            highlight(links[4]),
-            highlight(links[1]),
-        ]
-    )
+    public static let digest = digest(highlighting: [links[2], links[4], links[1]])
+
+    /// A week's digest that highlights `links`, in that order: for a demo that shares its links
+    /// with another sample service.
+    public static func digest(highlighting links: [Link]) -> Digest {
+        Digest(
+            periodStart: now.addingTimeInterval(-7 * 24 * 3600),
+            periodEnd: now.addingTimeInterval(-3600),
+            generatedAt: now.addingTimeInterval(-3600),
+            totals: DigestTotals(saved: links.count, seen: 0, done: 0),
+            topTags: [],
+            topTypes: [],
+            highlights: links.map(highlight)
+        )
+    }
 
     /// Today from the samples, as a fresh load would put it together.
     public static let today = Today.make(

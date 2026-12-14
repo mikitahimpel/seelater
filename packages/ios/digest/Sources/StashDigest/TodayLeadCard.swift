@@ -9,6 +9,8 @@ struct TodayLeadCard: View {
 
     let pick: TodayPick
     let isNewSinceYesterday: Bool
+    /// Where a link's screen zooms out of: this card's cover.
+    var zoom: Namespace.ID?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -18,6 +20,7 @@ struct TodayLeadCard: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: Self.coverHeight)
                 .clipShape(.rect(cornerRadius: Self.coverRadius, style: .continuous))
+                .zoomSource(pick.id, in: zoom)
             VStack(alignment: .leading, spacing: 6) {
                 TodayMeta(pick: pick, isNewSinceYesterday: isNewSinceYesterday)
                 Text(pick.title)

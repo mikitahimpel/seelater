@@ -84,8 +84,12 @@ most likely to.
   ones with a summary first. The first pick is a card with a large cover, the others rows with a
   cover at the side (the link's picture, else StashUI's `LinkCover`). Each has its rough
   reading time (by type, `ReadingTime`) and a grey "New" when it was saved in the last 24 hours;
-  the line under the title says "3 links · about 16 min · 2 new since yesterday". Tap opens the
-  link (a new one becomes seen), swipe right for Done. Every load writes the result as a snapshot,
+  the title greets by the time of day ("Good evening") over "3 links · about 16 min · 2 new since
+  yesterday". Tap a pick: its link's screen zooms out of the cover (`LinkScreen`). Swipe right for
+  Done: the pick sinks into the well (StashUI's `sinkIntoWell`) and a copper line fills, "1 of 3
+  read"; a reload only fills the places still free that day (`Today.finished`). Reading all three
+  ends on "All caught up", a well to tap and turn (`RingRipple`). Pull to refresh winds the well
+  (`wellRefresh`), and picks drop in one after another. Every load writes the result as a snapshot,
   `today/today.json` in the App Group, which Today shows while offline ("Offline. Picked 2 hours
   ago."). Signing out deletes it.
 - **Evening reminder.** Off until turned on in Account; turning it on is the only moment the
@@ -350,8 +354,10 @@ of it once the team is set):
 - [ ] Empty states: a new account's Inbox says "Inbox is empty"; offline on first launch says
       "Can't load links" with **Try again** (a bordered button).
 - [ ] Today: the app opens on it; a lead card and two rows with covers and reading times, the
-      title beside the Account button and "3 links · about 16 min · N new since yesterday" under
-      it; tap opens; swipe right is Done; the footer scrolls clear of the tab bar. Airplane mode and pull to
+      greeting beside the Account button and "3 links · about 16 min · N new since yesterday"
+      under it; a tap zooms into the link's screen; swipe right sinks the pick with ticks and fills
+      "1 of 3 read"; three Dones end on "All caught up", whose well ripples and turns; the footer
+      scrolls clear of the tab bar. The widget shows the line and then "All caught up". Airplane mode and pull to
       refresh: the picks stay with "Offline. Picked …". A new account: "Nothing waiting".
 - [ ] Account (the person button) → Evening reminder: off at first. Turn it on: the permission prompt, then a time
       (19:00). Set it two minutes ahead and lock the phone: the notification counts Today's

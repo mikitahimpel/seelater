@@ -55,6 +55,21 @@ public struct TodayPick: Codable, Sendable, Hashable, Identifiable {
         )
     }
 
+    /// The pick as a link, for a link's screen to show at once while it loads the link as stored.
+    public var link: Link {
+        Link(
+            id: id,
+            url: url,
+            title: title,
+            status: isNew ? .new : .seen,
+            type: type,
+            summary: summary,
+            imageUrl: imageURL,
+            tags: [],
+            createdAt: savedAt
+        )
+    }
+
     public var minutes: Int {
         ReadingTime.minutes(type)
     }

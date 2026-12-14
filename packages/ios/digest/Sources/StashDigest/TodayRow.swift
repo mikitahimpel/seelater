@@ -10,6 +10,8 @@ struct TodayRow: View {
 
     let pick: TodayPick
     let isNewSinceYesterday: Bool
+    /// Where a link's screen zooms out of: this row's cover.
+    var zoom: Namespace.ID?
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
@@ -18,6 +20,7 @@ struct TodayRow: View {
                 seed: pick.site,
                 side: Self.coverSide
             )
+            .zoomSource(pick.id, in: zoom)
             VStack(alignment: .leading, spacing: 4) {
                 Text(pick.title)
                     .font(.headline)
@@ -35,19 +38,5 @@ struct TodayRow: View {
         }
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// Pressing a card or a row gives under the finger at once and springs back on release.
-struct TodayPressStyle: ButtonStyle {
-    /// Subtle, as a press should be: the card stays where it is.
-    private static var pressedScale: CGFloat { 0.98 }
-    private static var pressedOpacity: Double { 0.85 }
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? Self.pressedScale : 1)
-            .opacity(configuration.isPressed ? Self.pressedOpacity : 1)
-            .animation(.spring(duration: 0.25, bounce: 0), value: configuration.isPressed)
     }
 }

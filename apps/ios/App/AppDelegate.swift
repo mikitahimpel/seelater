@@ -11,6 +11,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         UNUserNotificationCenter.current().delegate = self
+        // Today and the Inbox draw their own pull-to-refresh well in place of the spinner.
+        SystemRefreshIndicator.hide()
         // The task must be registered before launching ends, or iOS drops its runs.
         BackgroundRefresh.register(identifier: TodayWiring.refreshTaskID) {
             await Self.refreshToday()

@@ -119,7 +119,9 @@ final class TodayWiring {
         )
         let loader = TodayLoader(service: StashDigestService(client: client))
         do {
-            let today = try await loader.load()
+            let now = Date()
+            let finished = cached()?.finished(carriedTo: now) ?? 0
+            let today = try await loader.load(now: now, finished: finished)
             await publish(today)
         } catch {
             // Offline or a revoked token: keep the last snapshot and try again later. The app

@@ -3,18 +3,26 @@ import StashUI
 import SwiftUI
 
 /// Today: a few links picked for today from the week's digest and the Inbox, how long they take,
-/// and how many came in since yesterday. Tap a link to open it in the browser; swipe right for
-/// Done. Offline, it shows the last snapshot and says when it was taken.
-public struct TodayView: View {
+/// how many came in since yesterday and how much of the day is read. A pick opens its link's
+/// screen, zooming out of its cover (or the browser, without `detail`); swipe right for Done,
+/// and it sinks into the well. The motion is StashUI's well kit. Offline, it shows the last
+/// snapshot and says when it was taken.
+public struct TodayView<Detail: View>: View {
     let model: TodayModel
+    let detail: ((TodayPick) -> Detail)?
 
     @Environment(\.openURL) private var openURL
     @Environment(\.showAccount) private var showAccount
-    /// Counts the links marked done here, for the success haptic.
-    @State private var doneCount = 0
+    @Namespace private var zoom
+    /// The pick whose screen is open.
+    @State private var opened: TodayPick?
+    /// Picks on their way into the well: they finish their fall before they leave the list.
+    @State private var sinking: Set<LinkID> = []
 
-    public init(model: TodayModel) {
+    /// `detail` makes a pick's link screen; without it a pick opens in the browser.
+    public init(model: TodayModel, detail: @escaping (TodayPick) -> Detail) {
         self.model = model
+        self.detail = detail
     }
 
     /// The space at either side of the cards, as a large title's own margin.
@@ -25,35 +33,65 @@ public struct TodayView: View {
     public var body: some View {
         NavigationStack {
             List {
-                if let today = model.today, !today.isEmpty {
-                    if model.isShowingSnapshot {
-                        offlineLine(today)
-                    }
-                    ForEach(Array(today.picks.enumerated()), id: \.element.id) { index, pick in
-                        row(pick, isLead: index == 0, isNew: today.isNewSinceYesterday(pick))
-                    }
-                    footer
+                // Caught up, the full progress line stays over the well.
+                if let today = model.today, !today.isEmpty || today.finished > 0 {
+                    content(today)
                 }
             }
             .listStyle(.plain)
             // Room below the last row, so the footer scrolls clear of the floating tab bar.
             .contentMargins(.bottom, Self.bottomMargin, for: .scrollContent)
-            .animation(.default, value: model.today?.picks.map(\.id))
+            .animation(.spring(duration: 0.4, bounce: 0), value: model.today?.picks.map(\.id))
             .overlay { emptyState }
-            .refreshable { await model.reload() }
-            .navigationTitle("Today")
+            .wellRefresh { [model] in
+                await model.reload()
+            }
+            .navigationTitle(TodayGreeting.text(at: Date()))
             .navigationSubtitle(model.today?.subtitle ?? "")
             #if os(iOS)
             // The large title sits in the bar, beside the Account button, not in a row below.
             .toolbarTitleDisplayMode(.inlineLarge)
             #endif
             .accountToolbarButton(showAccount)
-            .sensoryFeedback(.success, trigger: doneCount)
+            .navigationDestination(item: $opened) { pick in
+                detailScreen(pick)
+            }
             .task {
                 if !model.isLoaded {
                     await model.reload()
                 }
             }
+        }
+    }
+
+    @ViewBuilder private func content(_ today: Today) -> some View {
+        if model.isShowingSnapshot {
+            offlineLine(today)
+        }
+        if today.finished > 0 {
+            TodayProgress(today: today)
+                .listRowInsets(rowInsets(top: 4, bottom: 16))
+                .listRowSeparator(.hidden)
+                .transition(.opacity)
+        }
+        ForEach(Array(today.picks.enumerated()), id: \.element.id) { index, pick in
+            row(pick, isLead: index == 0, isNew: today.isNewSinceYesterday(pick))
+                .wellDropIn(order: index)
+        }
+        if !today.isEmpty {
+            footer
+                .wellDropIn(order: today.picks.count)
+        }
+    }
+
+    @ViewBuilder private func detailScreen(_ pick: TodayPick) -> some View {
+        if let detail {
+            #if os(iOS)
+            detail(pick)
+                .navigationTransition(.zoom(sourceID: pick.id, in: zoom))
+            #else
+            detail(pick)
+            #endif
         }
     }
 
@@ -86,16 +124,23 @@ public struct TodayView: View {
     }
 
     private func row(_ pick: TodayPick, isLead: Bool, isNew: Bool) -> some View {
-        Button {
+        let zoomSource = detail == nil ? nil : zoom
+        return Button {
             open(pick)
         } label: {
             if isLead {
-                TodayLeadCard(pick: pick, isNewSinceYesterday: isNew)
+                TodayLeadCard(pick: pick, isNewSinceYesterday: isNew, zoom: zoomSource)
             } else {
-                TodayRow(pick: pick, isNewSinceYesterday: isNew)
+                TodayRow(pick: pick, isNewSinceYesterday: isNew, zoom: zoomSource)
             }
         }
-        .buttonStyle(TodayPressStyle())
+        .buttonStyle(.coverPress)
+        .sinkIntoWell(isPresented: !sinking.contains(pick.id)) {
+            Task {
+                await model.markDone(pick)
+                sinking.remove(pick.id)
+            }
+        }
         .listRowInsets(isLead ? rowInsets(top: 8, bottom: 20) : rowInsets(top: 10, bottom: 10))
         .listRowSeparator(.hidden)
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
@@ -120,11 +165,16 @@ public struct TodayView: View {
 
     private func doneButton(_ pick: TodayPick) -> some View {
         Button {
-            doneCount += 1
-            Task { await model.markDone(pick) }
+            finish(pick)
         } label: {
             Label("Done", systemImage: "checkmark")
         }
+    }
+
+    /// Done: the pick sinks into the well (a tick per step, a success at the bottom), then
+    /// leaves the list and fills its place in the day's progress.
+    private func finish(_ pick: TodayPick) {
+        sinking.insert(pick.id)
     }
 
     @ViewBuilder private var emptyState: some View {
@@ -140,6 +190,9 @@ public struct TodayView: View {
                     }
                     .buttonStyle(.bordered)
                 }
+            } else if let today = model.today, today.isCaughtUp {
+                TodayCaughtUp(finished: today.finished)
+                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
             } else if model.isLoaded || model.today != nil {
                 ContentUnavailableView {
                     Label("Nothing waiting", systemImage: "sun.horizon")
@@ -154,12 +207,25 @@ public struct TodayView: View {
         }
     }
 
+    /// The link's screen when there is one, zooming out of the cover; else the browser.
     private func open(_ pick: TodayPick) {
+        if detail != nil {
+            opened = pick
+            return
+        }
         guard let url = URL(string: pick.url) else {
             return
         }
         openURL(url)
         Task { await model.markOpened(pick) }
+    }
+}
+
+extension TodayView where Detail == EmptyView {
+    /// Today on its own: a pick opens in the browser.
+    public init(model: TodayModel) {
+        self.model = model
+        self.detail = nil
     }
 }
 

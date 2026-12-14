@@ -13,11 +13,21 @@ public struct TodayLoader: Sendable {
         self.service = service
     }
 
-    public func load(now: Date = Date()) async throws(DigestFailure) -> Today {
+    /// `finished` is how many of the day's picks are read already; they keep their places.
+    public func load(
+        now: Date = Date(),
+        finished: Int = 0
+    ) async throws(DigestFailure) -> Today {
         let digest = try await service.latestDigest()
         let highlightIDs = digest?.highlights.map(\.linkId) ?? []
         let current = try await service.links(highlightIDs)
         let inbox = try await service.inbox(limit: Self.inboxLimit)
-        return Today.make(digest: digest, current: current, inbox: inbox, now: now)
+        return Today.make(
+            digest: digest,
+            current: current,
+            inbox: inbox,
+            now: now,
+            finished: finished
+        )
     }
 }

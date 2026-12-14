@@ -103,6 +103,30 @@ struct TodayTests {
         #expect(today.subtitle == "2 links · about \(minutes) min · 1 new since yesterday")
     }
 
+    @Test func readPicksKeepTheirPlacesForTheDay() {
+        let inbox = [Self.link("a"), Self.link("b"), Self.link("c"), Self.link("d")]
+        let today = Today.make(digest: nil, current: [], inbox: inbox, now: Self.now, finished: 2)
+        #expect(today.picks.count == 1)
+        #expect(today.total == Today.pickLimit)
+        #expect(today.progressLine == "2 of 3 read")
+        #expect(!today.isCaughtUp)
+    }
+
+    @Test func theReadCountLastsTheDay() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let today = Today(picks: [], newSinceYesterday: 0, takenAt: Self.now, finished: 2)
+        #expect(today.finished(carriedTo: Self.now.addingTimeInterval(60), calendar: calendar) == 2)
+        let tomorrow = Self.now.addingTimeInterval(24 * 3600)
+        #expect(today.finished(carriedTo: tomorrow, calendar: calendar) == 0)
+    }
+
+    @Test func nothingReadIsNotCaughtUp() {
+        let today = Today.make(digest: nil, current: [], inbox: [], now: Self.now)
+        #expect(!today.isCaughtUp)
+        #expect(today.progressLine == nil)
+    }
+
     @Test func minutesAddUpByType() {
         let inbox = [Self.link("a", type: .article), Self.link("b", type: .video)]
         let today = Today.make(digest: nil, current: [], inbox: inbox, now: Self.now)
