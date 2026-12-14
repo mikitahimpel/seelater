@@ -39,7 +39,6 @@ public struct TodayView<Detail: View>: View {
                 }
             }
             .listStyle(.plain)
-            .softScrollEdges()
             // Room below the last row, so the footer scrolls clear of the floating tab bar.
             .contentMargins(.bottom, Self.bottomMargin, for: .scrollContent)
             .animation(.spring(duration: 0.4, bounce: 0), value: model.today?.picks.map(\.id))
@@ -47,13 +46,14 @@ public struct TodayView<Detail: View>: View {
             .wellRefresh { [model] in
                 await model.reload()
             }
-            .navigationTitle(TodayGreeting.text(at: Date()))
-            .navigationSubtitle(model.today?.subtitle ?? "")
-            #if os(iOS)
-            // The large title sits in the bar, beside the Account button, not in a row below.
-            .toolbarTitleDisplayMode(.inlineLarge)
-            #endif
-            .accountToolbarButton(showAccount)
+            .photosStyleHeader(
+                title: TodayGreeting.text(at: Date()),
+                subtitle: model.today?.subtitle
+            ) {
+                if let showAccount {
+                    AccountButton(action: showAccount)
+                }
+            }
             .navigationDestination(item: $opened) { pick in
                 detailScreen(pick)
             }

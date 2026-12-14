@@ -378,12 +378,14 @@ private struct WrappingStack: Layout {
 }
 
 extension View {
-    /// The cover runs under the navigation bar and dissolves into the system's soft edge, as the
-    /// page text does when it scrolls under it later: one effect, never a bar that switches on.
+    /// The cover runs under the navigation bar, blurred and darkened towards the top like the
+    /// root screens' header, as the page text is when it scrolls under it later: one effect,
+    /// never a bar that switches on.
     @ViewBuilder func coverUnderBar() -> some View {
         #if os(iOS)
         toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-            .softScrollEdges()
+            .scrollEdgeEffectStyle(.soft, for: .top)
+            .topEdgeScrim(reach: 56)
         #else
         self
         #endif

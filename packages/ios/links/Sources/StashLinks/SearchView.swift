@@ -31,9 +31,8 @@ public struct SearchView: View {
                 }
             }
             .listStyle(.plain)
-            .softScrollEdges()
             .overlay { emptyState }
-            .navigationTitle("Search")
+            .photosStyleHeader(title: "Search", keepsSearchField: true)
             .linkDestinations(model: model, zoom: covers)
             .linkNotices(model)
             .searchable(text: $model.query, prompt: "Links, topics, sites")
