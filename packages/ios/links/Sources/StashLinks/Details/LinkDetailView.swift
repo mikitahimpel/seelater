@@ -8,7 +8,8 @@ import SwiftUI
 /// this. The title moves into the bar as it scrolls away. Open, Done and Share float at the
 /// bottom; Done's fill is the link's status. Everything else is in the "…" menu.
 struct LinkDetailView: View {
-    private static var textMargin: CGFloat { 24 }
+    /// The page's one left edge: the bar's back button, the text and More like this share it.
+    private static var textMargin: CGFloat { 20 }
     /// Points of scroll over which the title fades into the bar once the big one is gone.
     private static var titleHandoff: CGFloat { 36 }
     private static var faviconSide: CGFloat { 18 }
@@ -58,7 +59,7 @@ struct LinkDetailView: View {
                 MoreLikeThis(link: link, model: model, margin: Self.textMargin)
                     .padding(.top, 36)
             }
-            // The bar's own height comes from `safeAreaInset`; this keeps the last line clear of it.
+            // The bar's height comes from `safeAreaInset`; this keeps the last line clear of it.
             .padding(.bottom, Self.barSpacing)
         }
         .ignoresSafeArea(edges: .top)
@@ -118,20 +119,21 @@ struct LinkDetailView: View {
     private func article(_ link: StashAPI.Link) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             site(link)
-            Text(LinkDisplay.title(link))
-                .font(.title.bold())
+            Text(StashTypography.title(LinkDisplay.title(link)))
+                .stashText(.detailTitle)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.top, 8)
+                .padding(.top, 10)
             savedLine(link)
                 .padding(.top, 10)
             summary(link)
-                .padding(.top, 20)
+                .padding(.top, 22)
             if !link.tags.isEmpty {
                 TagCapsules(tags: link.tags)
                     .padding(.top, 24)
             }
         }
+        .readingMeasure()
         .textSelection(.enabled)
     }
 
@@ -143,8 +145,7 @@ struct LinkDetailView: View {
                 side: Self.faviconSide
             )
             Text(siteName(link))
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.secondary)
+                .stashText(.meta, tone: .secondary)
                 .lineLimit(1)
         }
     }
@@ -152,40 +153,38 @@ struct LinkDetailView: View {
     /// The space, then when and from where: one quiet line, two when the text is large.
     private func savedLine(_ link: StashAPI.Link) -> some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 6) {
+            HStack(spacing: 0) {
                 savedLineParts(link, separated: true)
             }
             VStack(alignment: .leading, spacing: 4) {
                 savedLineParts(link, separated: false)
             }
         }
-        .font(.footnote)
-        .foregroundStyle(.secondary)
+        .stashText(.meta, tone: .secondary)
     }
 
     @ViewBuilder private func savedLineParts(_ link: StashAPI.Link, separated: Bool) -> some View {
+        // On one line each part keeps its width; stacked, they wrap within the page.
         if let space = link.space {
             SpaceLabel(name: space.name, color: space.color)
-                .fixedSize()
+                .fixedSize(horizontal: separated, vertical: false)
             if separated {
-                Text("·")
+                Text(StashTypography.separator)
                     .accessibilityHidden(true)
             }
         }
         Text(saved(link))
-            .fixedSize()
+            .fixedSize(horizontal: separated, vertical: false)
     }
 
     @ViewBuilder private func summary(_ link: StashAPI.Link) -> some View {
         if let summary = link.summary, !summary.isEmpty {
             Text(summary)
-                .font(.body)
-                .lineSpacing(4)
+                .stashText(.reading)
                 .fixedSize(horizontal: false, vertical: true)
         } else if link.enrichedAt == nil {
             Text("The summary is on its way.")
-                .font(.body)
-                .foregroundStyle(.tertiary)
+                .stashText(.reading, tone: .secondary)
         }
     }
 
@@ -193,6 +192,13 @@ struct LinkDetailView: View {
 
     /// Open first and widest: it is why the person came. Done and Share beside it.
     private func actionBar(_ link: StashAPI.Link) -> some View {
+        floatingButtons(link)
+            // The bar keeps its three buttons on one row: past this size the page grows, the
+            // bar's labels do not (as the system's own bars do).
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
+    private func floatingButtons(_ link: StashAPI.Link) -> some View {
         FloatingGlassBar {
             Button {
                 open(link)
@@ -253,7 +259,7 @@ struct LinkDetailView: View {
         guard let author = link.author, !author.isEmpty else {
             return host
         }
-        return "\(host) · \(author)"
+        return StashTypography.meta([host, author])
     }
 
     private func saved(_ link: StashAPI.Link) -> String {
@@ -304,8 +310,7 @@ private struct TagCapsules: View {
         WrappingStack(spacing: 8) {
             ForEach(tags, id: \.self) { tag in
                 Text(tag)
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(.secondary)
+                    .stashText(.meta, tone: .secondary)
                     .padding(.horizontal, 11)
                     .padding(.vertical, 5)
                     .background(.fill.tertiary, in: .capsule)

@@ -24,7 +24,8 @@ struct MoreLikeThis: View {
         VStack(alignment: .leading, spacing: 14) {
             if !related.isEmpty {
                 Text("More like this")
-                    .font(.title3.bold())
+                    .stashText(.section)
+                    .accessibilityAddTraits(.isHeader)
                     .padding(.horizontal, margin)
                 ScrollView(.horizontal) {
                     LazyHStack(alignment: .top, spacing: 14) {
@@ -58,13 +59,12 @@ struct MoreLikeThis: View {
                     .clipShape(shape)
                     .coverRim(shape)
                     .zoomSource(id: link.id, in: coverZoom)
-                Text(LinkDisplay.title(link))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.primary)
-                    .lineLimit(2, reservesSpace: true)
+                Text(StashTypography.title(LinkDisplay.title(link)))
+                    .stashText(.cardTitle)
+                    .lineLimit(3)
+                    .truncationMode(.tail)
                 Text(LinkDisplay.host(link.url))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .stashText(.meta, tone: .secondary)
                     .lineLimit(1)
             }
             .frame(width: Self.cardWidth, alignment: .leading)

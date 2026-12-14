@@ -89,6 +89,8 @@ struct DeviceHeader: View {
             } else {
                 Text(section.rows.count, format: .number)
                     .monospacedDigit()
+                    .contentTransition(.numericText(value: Double(section.rows.count)))
+                    .animation(.spring(duration: 0.3, bounce: 0), value: section.rows.count)
                     .accessibilityLabel("\(section.rows.count) tabs")
             }
         }

@@ -92,8 +92,8 @@ struct WellRefresh: ViewModifier {
     }
 }
 
-/// A row that drops into place when it arrives with a load or a refresh: down a few points
-/// and in, after the rows above it. Rows that only scroll into view do not move.
+/// A row that settles into place when it arrives with a load or a refresh: its text fades in
+/// and rises 8 pt, after the rows above it. Rows that only scroll into view do not move.
 struct WellDropIn: ViewModifier {
     /// How long after a load a row still counts as arriving with it.
     private static let window: TimeInterval = 0.8
@@ -110,7 +110,7 @@ struct WellDropIn: ViewModifier {
     func body(content: Content) -> some View {
         content
             .opacity(landed ? 1 : 0)
-            .offset(y: landed || reduceMotion ? 0 : -14)
+            .offset(y: landed || reduceMotion ? 0 : 8)
             .onAppear {
                 guard Date().timeIntervalSince(loadDate) < Self.window else {
                     return
