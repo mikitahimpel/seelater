@@ -13,9 +13,18 @@ struct StashApp: App {
     static let darkArgument = "-dark"
     /// With `-demo`: Undo stays 30 seconds, so a UI test on a slow simulator can still reach it.
     static let longUndoArgument = "-long-undo"
+    /// With `-demo`: 200 links in the Inbox, to check that a long list scrolls smoothly.
+    static let manyArgument = "-many"
+    /// With `-demo`: an empty Inbox, for its well.
+    static let emptyArgument = "-empty"
 
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model = AppModel.make()
+
+    init() {
+        // The lists draw their own well for pull to refresh.
+        SystemRefreshIndicator.hide()
+    }
 
     private var isDemo: Bool {
         ProcessInfo.processInfo.arguments.contains(Self.demoArgument)
@@ -49,12 +58,22 @@ struct StashApp: App {
 struct DemoRootView: View {
     /// How long Undo stays with `-long-undo`.
     private static let longUndoWindow: Duration = .seconds(30)
+    /// How many links `-many` shows.
+    private static let manyLinks = 200
 
     @State private var session = SignedInSession.demo(
         undoWindow: Self.has(StashApp.longUndoArgument)
             ? Self.longUndoWindow
-            : LinksModel.defaultUndoWindow
+            : LinksModel.defaultUndoWindow,
+        linkCount: Self.linkCount
     )
+
+    private static var linkCount: Int? {
+        if has(StashApp.emptyArgument) {
+            return 0
+        }
+        return has(StashApp.manyArgument) ? manyLinks : nil
+    }
 
     var body: some View {
         SignedInView(session: session) {

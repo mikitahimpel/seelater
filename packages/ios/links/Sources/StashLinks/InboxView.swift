@@ -1,11 +1,14 @@
 import StashAPI
+import StashUI
 import SwiftUI
 
 /// The Inbox: the links that are not done, newest first, with the New and Done feeds, one space
-/// and where links open one menu away. Pull to refresh; the next page loads as the last row comes
-/// on screen. A row opens the link's screen.
+/// and where links open one menu away. Pull to refresh winds the well; the next page loads as
+/// the last row comes on screen. A row zooms open into the link's screen.
 public struct InboxView: View {
     let model: LinksModel
+
+    @Namespace private var covers
 
     public init(model: LinksModel) {
         self.model = model
@@ -17,8 +20,9 @@ public struct InboxView: View {
                 if let failure = model.failure, !model.feed.links.isEmpty, model.notice == nil {
                     FailureLine(failure: failure)
                 }
-                ForEach(model.feed.links, id: \.id) { link in
+                ForEach(Array(model.feed.links.enumerated()), id: \.element.id) { order, link in
                     LinkListRow(link: link, model: model)
+                        .wellDropIn(order: order)
                         .onAppear { loadMoreIfLast(link) }
                 }
                 if model.feed.hasMore {
@@ -30,7 +34,7 @@ public struct InboxView: View {
             .listStyle(.plain)
             .animation(.default, value: model.feed.links.map(\.id))
             .overlay { emptyState }
-            .refreshable { await model.reload() }
+            .wellRefresh { await model.reload() }
             .navigationTitle(model.feed.kind.title)
             .navigationSubtitle(model.feed.space ?? "")
             .toolbar {
@@ -38,9 +42,7 @@ public struct InboxView: View {
                     feedMenu
                 }
             }
-            .navigationDestination(for: LinkRoute.self) { route in
-                LinkDetailView(id: route.id, model: model)
-            }
+            .linkDestinations(model: model, zoom: covers)
             .linkNotices(model)
             .task {
                 if !model.feed.isLoaded {
@@ -139,11 +141,7 @@ public struct InboxView: View {
                     .buttonStyle(.bordered)
                 }
             } else if model.feed.isLoaded {
-                ContentUnavailableView(
-                    emptyTitle,
-                    systemImage: model.feed.kind.systemImage,
-                    description: Text(emptyDetail)
-                )
+                EmptyWell(title: emptyTitle, detail: emptyDetail)
             } else {
                 ProgressView()
             }
@@ -178,6 +176,34 @@ public struct InboxView: View {
             return
         }
         Task { await model.loadMore() }
+    }
+}
+
+/// An empty feed: a well to play with while there is nothing to read, then what to do next.
+struct EmptyWell: View {
+    /// The well's side: large enough to turn with a thumb.
+    private static let side: CGFloat = 168
+
+    let title: String
+    let detail: String
+
+    var body: some View {
+        VStack(spacing: 24) {
+            RingRipple(seed: "SeeLater", steps: 6)
+                .frame(width: Self.side, height: Self.side)
+                .clipShape(.rect(cornerRadius: Self.side * 0.3, style: .continuous))
+                .coverRim(RoundedRectangle(cornerRadius: Self.side * 0.3, style: .continuous))
+            VStack(spacing: 8) {
+                Text(title)
+                    .font(.title2.bold())
+                Text(detail)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .padding(.horizontal, 40)
+        .accessibilityElement(children: .contain)
     }
 }
 

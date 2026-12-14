@@ -134,6 +134,12 @@ public extension View {
         modifier(WellRefresh(action: action))
     }
 
+    /// Rows inside with `wellDropIn` that appear within a moment of `date` drop in: call it with
+    /// the time a list's items arrived, for a list that loads on its own (not by `wellRefresh`).
+    func wellArrivals(at date: Date) -> some View {
+        environment(\.wellDropInDate, date)
+    }
+
     /// Drops this row in when it arrives with a load or a `wellRefresh`, `order` rows after the
     /// first.
     func wellDropIn(order: Int) -> some View {

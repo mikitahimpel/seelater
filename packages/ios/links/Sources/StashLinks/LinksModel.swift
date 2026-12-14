@@ -245,6 +245,11 @@ public final class LinksModel {
         signal(.selection)
     }
 
+    /// The row Undo brought back has risen; the next time it shows, it shows plainly.
+    public func restoredRowShown() {
+        restoredID = nil
+    }
+
     /// Changes the title and the tags. A blank title keeps the one the link has. Answers whether
     /// the api took the change.
     @discardableResult

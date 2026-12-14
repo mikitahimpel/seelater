@@ -83,6 +83,17 @@ most likely to.
   as done; on a Zen in control mode it also closes there and the row leaves, elsewhere the tab
   stays open and its row says Saved) and left for Save. Each action gives a haptic. A failed next
   page shows **Try again** at the end of the list; a failed search says so only in search.
+- **Motion: the well.** Everything moves like the mark's well of steps turned 7° each (the kit
+  is in `packages/ios/ui/Sources/StashUI/Well/`). Covers turn with the scroll, lean with the
+  device (CoreMotion through `StashPlatform.DeviceTilt`), burn brightest at the middle of the
+  screen and tighten while pressed. A link's screen zooms out of the row's cover, its edge-to-edge
+  header unwinds as it opens, stretches when pulled and turns as it scrolls, and its title moves
+  into the bar. Done and Delete sink the row down the well a step at a time with a tick per
+  step and a core flash; Undo brings it back up. Pulling to refresh winds the well with
+  detents, the core lights while it runs, and new rows drop in one after another. The empty
+  Inbox's well can be tapped (a ripple) and turned like a dial. More like this, under a link's
+  tags, is a row of links that share its tags (search), sliding to the screen's edges. Reduce
+  Motion turns all of it into fades or nothing.
 - **Live updates.** While the app is in the foreground it holds `GET /events` (`LiveUpdates` in
   `packages/ios/links`), the web app's rules: each event is laid over the rows in place (a new link
   comes in at its place by the time it was saved); the stream replays nothing, so each time it
@@ -94,8 +105,10 @@ most likely to.
 - **Demo launch.** `-demo` starts the app signed in on invented links and tabs, with no server
   and no Keychain (`SampleLinksService`, `SampleOpenTabsService`): for simulator screenshots and
   `StashDemoUITests`. The same samples feed the SwiftUI previews. With it, `-dark` forces dark
-  mode (a UI test's `XCUIDevice.shared.appearance` does not reach the app) and `-long-undo`
-  keeps Undo for 30 seconds instead of 4, for a slow simulator.
+  mode (a UI test's `XCUIDevice.shared.appearance` does not reach the app), `-long-undo`
+  keeps Undo for 30 seconds instead of 4, for a slow simulator, `-many` fills the Inbox to 200
+  links for checking that a long list scrolls smoothly, and `-empty` starts on an empty Inbox
+  (its well). In the demo each refresh after the first brings in one new link.
 - **Signed out.** The app checks the token with `GET /api/auth/me` when it becomes active, and
   again when a screen gets a 401. A 401 there (token revoked, device removed in Settings →
   Devices) signs it out, and the screens' session is dropped with it. Sign out revokes the token.

@@ -50,12 +50,24 @@ final class SignedInSession {
         )
     }
 
-    /// Invented links and tabs, no server: for simulator screenshots and UI tests.
-    static func demo(undoWindow: Duration = LinksModel.defaultUndoWindow) -> SignedInSession {
-        SignedInSession(
+    /// Invented links and tabs, no server: for simulator screenshots and UI tests. `linkCount`
+    /// fills the Inbox up to that many links, for scrolling a long list; 0 leaves it empty.
+    static func demo(
+        undoWindow: Duration = LinksModel.defaultUndoWindow,
+        linkCount: Int? = nil
+    ) -> SignedInSession {
+        let links: [StashAPI.Link] = switch linkCount {
+        case nil:
+            SampleDemoLinks.links
+        case 0:
+            []
+        case let count?:
+            SampleDemoLinks.many(count)
+        }
+        return SignedInSession(
             tokenID: nil,
             links: LinksModel(
-                service: SampleLinksService(),
+                service: SampleLinksService(links: links, arrivals: SampleDemoLinks.arrivals),
                 devices: SampleDevicesService(),
                 undoWindow: undoWindow
             ),

@@ -33,8 +33,9 @@ public struct LinkCover: View {
             WellCanvas(seed: seed, steps: nil, pose: pose)
                 .animation(.spring(duration: 0.3, bounce: 0), value: pressed)
             if let image {
-                AsyncImage(url: image, transaction: Transaction(animation: .easeOut(duration: 0.2))) {
-                    phase in
+                // The picture fades in over the well rather than popping in when it arrives.
+                let arrival = Transaction(animation: .easeOut(duration: 0.2))
+                AsyncImage(url: image, transaction: arrival) { phase in
                     if let picture = phase.image {
                         picture
                             .resizable()
@@ -85,14 +86,20 @@ struct CoverPlacement: Equatable {
         self.centredness = centredness
     }
 
+    /// Half a phone screen's height, for lists that report no scroll view bounds (a `List`
+    /// is a collection view underneath, and its cells see only the window).
+    private static let fallbackHalfHeight: CGFloat = 430
+
     init(proxy: GeometryProxy) {
-        guard let visible = proxy.bounds(of: .scrollView) else {
-            self = .unplaced
-            return
+        let distance: CGFloat
+        let half: CGFloat
+        if let visible = proxy.bounds(of: .scrollView) {
+            distance = proxy.frame(in: .scrollView).midY - visible.midY
+            half = max(visible.height / 2, 1)
+        } else {
+            distance = proxy.frame(in: .global).midY - Self.fallbackHalfHeight
+            half = Self.fallbackHalfHeight
         }
-        let frame = proxy.frame(in: .scrollView)
-        let distance = frame.midY - visible.midY
-        let half = max(visible.height / 2, 1)
         offset = distance.rounded()
         centredness = (max(0, 1 - abs(distance) / half) * 50).rounded() / 50
     }

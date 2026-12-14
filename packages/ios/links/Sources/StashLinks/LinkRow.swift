@@ -12,6 +12,8 @@ struct LinkRow: View {
 
     let link: StashAPI.Link
 
+    @Environment(\.coverZoom) private var coverZoom
+
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             RemoteThumbnail(
@@ -19,6 +21,7 @@ struct LinkRow: View {
                 seed: LinkDisplay.host(link.url),
                 side: Self.thumbnailSide
             )
+            .zoomSource(id: link.id, in: coverZoom)
             VStack(alignment: .leading, spacing: 4) {
                 Text(LinkDisplay.title(link))
                     .font(.headline)

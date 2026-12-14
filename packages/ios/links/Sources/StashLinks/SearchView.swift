@@ -1,4 +1,5 @@
 import StashAPI
+import StashUI
 import SwiftUI
 
 /// Search over every link, done ones too, by meaning and by words (`GET /search`). It runs a
@@ -8,6 +9,7 @@ public struct SearchView: View {
     private static let typingPause: Duration = .milliseconds(300)
 
     @Bindable var model: LinksModel
+    @Namespace private var covers
 
     public init(model: LinksModel) {
         _model = Bindable(model)
@@ -20,16 +22,17 @@ public struct SearchView: View {
                 if let failure = model.searchFailure, showsFailure {
                     FailureLine(failure: failure)
                 }
-                ForEach(model.searchResults ?? [], id: \.id) { link in
-                    LinkListRow(link: link, model: model)
+                ForEach(Array((model.searchResults ?? []).enumerated()), id: \.element.id) {
+                    order, link in
+                    // Search shows done links too: Done changes the row, it does not leave.
+                    LinkListRow(link: link, model: model, doneLeaves: false)
+                        .wellDropIn(order: order)
                 }
             }
             .listStyle(.plain)
             .overlay { emptyState }
             .navigationTitle("Search")
-            .navigationDestination(for: LinkRoute.self) { route in
-                LinkDetailView(id: route.id, model: model)
-            }
+            .linkDestinations(model: model, zoom: covers)
             .linkNotices(model)
             .searchable(text: $model.query, prompt: "Links, topics, sites")
             .task(id: model.query) {

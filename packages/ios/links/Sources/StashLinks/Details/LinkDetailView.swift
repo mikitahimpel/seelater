@@ -3,16 +3,14 @@ import StashPlatform
 import StashUI
 import SwiftUI
 
-/// A link's screen, laid out to be read: its cover, the site, the title, one line of where and
-/// when it was saved, the AI summary and the tags. Open, Done and Share float at the bottom;
-/// Done's fill is the link's status. Everything else is in the "…" menu.
+/// A link's screen, laid out to be read: its cover from edge to edge (`CoverHeader`), the site,
+/// the title, one line of where and when it was saved, the AI summary, the tags and More like
+/// this. The title moves into the bar as it scrolls away. Open, Done and Share float at the
+/// bottom; Done's fill is the link's status. Everything else is in the "…" menu.
 struct LinkDetailView: View {
-    /// A photo's 4:3: a cover with presence that still leaves the title and summary in view.
-    private static var coverAspect: CGFloat { 4 / 3 }
-    private static var coverRadius: CGFloat { 28 }
-    /// The cover sits a little wider than the text, as a picture does in a magazine column.
-    private static var coverMargin: CGFloat { 16 }
     private static var textMargin: CGFloat { 24 }
+    /// Points of scroll over which the title fades into the bar once the big one is gone.
+    private static var titleHandoff: CGFloat { 36 }
     private static var faviconSide: CGFloat { 18 }
     /// Room for the floating Open bar under a notice: a large button and its padding.
     private static var actionBarHeight: CGFloat { 64 }
@@ -24,6 +22,7 @@ struct LinkDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var isEditing = false
     @State private var confirmsDelete = false
+    @State private var scroll: CGFloat = 0
 
     var body: some View {
         Group {
@@ -50,21 +49,36 @@ struct LinkDetailView: View {
     private func content(_ link: StashAPI.Link) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                cover(link)
-                    .padding(.horizontal, Self.coverMargin)
+                CoverHeader(link: link, scroll: scroll)
                 article(link)
                     .padding(.horizontal, Self.textMargin)
-                    .padding(.top, 20)
+                    .padding(.top, 22)
+                MoreLikeThis(link: link, model: model, margin: Self.textMargin)
+                    .padding(.top, 36)
             }
             .padding(.bottom, 32)
         }
+        .ignoresSafeArea(edges: .top)
+        .onScrollGeometryChange(for: CGFloat.self) { geometry in
+            geometry.contentOffset.y + geometry.contentInsets.top
+        } action: { _, offset in
+            scroll = offset
+        }
         // On the page only: set on the whole screen, it would replace the bar buttons' own.
         .accessibilityIdentifier("link-detail")
+        .coverUnderBar(showsEdge: scroll > CoverHeader.height - 120)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             actionBar(link)
         }
         .linkNotices(model, clearance: Self.actionBarHeight)
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text(LinkDisplay.title(link))
+                    .font(.headline)
+                    .lineLimit(1)
+                    .opacity(barTitleOpacity)
+                    .accessibilityHidden(barTitleOpacity < 1)
+            }
             ToolbarItem(placement: .primaryAction) {
                 moreMenu(link)
             }
@@ -89,15 +103,10 @@ struct LinkDetailView: View {
 
     // MARK: The page
 
-    private func cover(_ link: StashAPI.Link) -> some View {
-        let shape = RoundedRectangle(cornerRadius: Self.coverRadius, style: .continuous)
-        return Color.clear
-            .aspectRatio(Self.coverAspect, contentMode: .fit)
-            .overlay {
-                RemotePicture(url: LinkDisplay.imageURL(link), seed: LinkDisplay.host(link.url))
-            }
-            .clipShape(shape)
-            .coverRim(shape)
+    /// 0 while the big title is on screen, 1 once it has scrolled under the bar.
+    private var barTitleOpacity: Double {
+        let gone = CoverHeader.height + 40
+        return min(max((scroll - gone) / Self.titleHandoff, 0), 1)
     }
 
     private func article(_ link: StashAPI.Link) -> some View {
@@ -358,6 +367,17 @@ private struct WrappingStack: Layout {
 }
 
 extension View {
+    /// The cover runs under the navigation bar; the bar's blur comes back once the page text
+    /// scrolls under it.
+    @ViewBuilder func coverUnderBar(showsEdge: Bool) -> some View {
+        #if os(iOS)
+        toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+            .scrollEdgeEffectHidden(!showsEdge, for: .top)
+        #else
+        self
+        #endif
+    }
+
     /// No tab bar under a link's screen: its own Open, Done and Share sit at the bottom instead.
     @ViewBuilder func hidesTabBar() -> some View {
         #if os(iOS)
