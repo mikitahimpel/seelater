@@ -24,6 +24,7 @@ public struct InboxView: View {
                 ForEach(Array(model.feed.links.enumerated()), id: \.element.id) { order, link in
                     LinkListRow(link: link, model: model)
                         .wellDropIn(order: order)
+                        .listRowSeparator(.hidden, edges: order == 0 ? .top : [])
                         .onAppear { loadMoreIfLast(link) }
                 }
                 if model.feed.hasMore {
@@ -33,6 +34,7 @@ public struct InboxView: View {
                 }
             }
             .listStyle(.plain)
+            .softScrollEdges()
             .animation(.default, value: model.feed.links.map(\.id))
             .overlay { emptyState }
             .wellRefresh { await model.reload() }

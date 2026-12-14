@@ -73,12 +73,9 @@ struct LinkDetailView: View {
         }
         // On the page only: set on the whole screen, it would replace the bar buttons' own.
         .accessibilityIdentifier("link-detail")
-        .coverUnderBar(showsEdge: scroll > CoverHeader.height - 120)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        .coverUnderBar()
+        .safeAreaBar(edge: .bottom, spacing: 0) {
             actionBar(link)
-                .background(alignment: .bottom) {
-                    BarScrim()
-                }
         }
         .linkNotices(model, clearance: Self.actionBarHeight)
         .toolbar {
@@ -381,12 +378,12 @@ private struct WrappingStack: Layout {
 }
 
 extension View {
-    /// The cover runs under the navigation bar; the bar's blur comes back once the page text
-    /// scrolls under it.
-    @ViewBuilder func coverUnderBar(showsEdge: Bool) -> some View {
+    /// The cover runs under the navigation bar and dissolves into the system's soft edge, as the
+    /// page text does when it scrolls under it later: one effect, never a bar that switches on.
+    @ViewBuilder func coverUnderBar() -> some View {
         #if os(iOS)
         toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-            .scrollEdgeEffectHidden(!showsEdge, for: .top)
+            .softScrollEdges()
         #else
         self
         #endif
@@ -418,31 +415,4 @@ extension View {
     }
     .task { await model.reload() }
     .linkBrowser()
-}
-
-/// The page's own background fading in under the floating bar, so text scrolling beneath it
-/// stays legible. It is the page colour, not a light: it only hides what is behind the bar.
-private struct BarScrim: View {
-    /// How far above the bar the fade begins.
-    private static let reach: CGFloat = 36
-
-    var body: some View {
-        Rectangle()
-            .fill(.background)
-            .mask {
-                LinearGradient(
-                    stops: [
-                        .init(color: .clear, location: 0),
-                        .init(color: .black.opacity(0.85), location: 0.45),
-                        .init(color: .black, location: 1),
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            }
-            .padding(.top, -Self.reach)
-            .ignoresSafeArea(edges: .bottom)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-    }
 }

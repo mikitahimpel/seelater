@@ -33,6 +33,7 @@ public struct OpenTabsView: View {
             #if os(iOS)
             .listStyle(.insetGrouped)
             #endif
+            .softScrollEdges()
             .animation(.default, value: model.board.sections.flatMap { $0.rows.map(\.id) })
             .overlay { emptyState }
             .refreshable { await model.reload() }

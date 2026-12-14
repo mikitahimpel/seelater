@@ -27,9 +27,11 @@ public struct SearchView: View {
                     // Search shows done links too: Done changes the row, it does not leave.
                     LinkListRow(link: link, model: model, doneLeaves: false)
                         .wellDropIn(order: order)
+                        .listRowSeparator(.hidden, edges: order == 0 ? .top : [])
                 }
             }
             .listStyle(.plain)
+            .softScrollEdges()
             .overlay { emptyState }
             .navigationTitle("Search")
             .linkDestinations(model: model, zoom: covers)
