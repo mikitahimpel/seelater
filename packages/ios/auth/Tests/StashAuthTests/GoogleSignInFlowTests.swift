@@ -151,4 +151,28 @@ extension SignInFlowTests {
         )
         #expect(!passkeyOnly.canSignInWithGoogle)
     }
+
+    /// The sign-in screen shows a Google sign-in's progress on the Google button; the passkey
+    /// button keeps its words.
+    @Test func accountModelShowsNoPasskeyProgressDuringGoogle() async {
+        let store = CredentialStore(secrets: InMemorySecretStore())
+        let account = AccountModel(
+            flow: makeFlow(store: store),
+            googleFlow: makeGoogleFlow(store: store),
+            store: store,
+            apiBaseURL: URL(string: "https://stash.example.com/api")!
+        )
+        StubAPI.reset(["POST /api/auth/google/exchange": (201, Self.token)])
+        let passkeyProgress = Mutex<Bool?>(nil)
+        let sheet = FakeWebAuthenticator { _ in
+            let shown = MainActor.assumeIsolated { account.isSigningIn }
+            passkeyProgress.withLock { $0 = shown }
+            return callback("code=synthetic-handoff-code")
+        }
+
+        await account.signInWithGoogle(deviceName: "iPhone", using: sheet)
+
+        #expect(passkeyProgress.withLock { $0 } == false)
+        #expect(account.isSignedIn)
+    }
 }

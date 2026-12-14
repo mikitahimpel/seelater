@@ -8,8 +8,12 @@ import StashPlatform
 @Observable
 public final class AccountModel {
     public private(set) var credentials: DeviceCredentials?
+    /// A passkey sign-in is running. The sign-in screen shows a Google sign-in's progress on
+    /// its own button, so this stays false for one.
     public private(set) var isSigningIn = false
     public private(set) var lastError: SignInError?
+    /// Either sign-in is running: one at a time.
+    @ObservationIgnored private var isBusy = false
 
     @ObservationIgnored private let flow: SignInFlow
     @ObservationIgnored private let googleFlow: GoogleSignInFlow?
@@ -39,7 +43,7 @@ public final class AccountModel {
     }
 
     public func signIn(deviceName: String, using authenticator: some PasskeyAuthenticating) async {
-        await signingIn { () async throws(SignInError) in
+        await signingIn(showsProgress: true) { () async throws(SignInError) in
             try await flow.signIn(deviceName: deviceName, using: authenticator)
         }
     }
@@ -52,21 +56,26 @@ public final class AccountModel {
         guard let googleFlow else {
             return
         }
-        await signingIn { () async throws(SignInError) in
+        await signingIn(showsProgress: false) { () async throws(SignInError) in
             try await googleFlow.signIn(deviceName: deviceName, using: authenticator)
         }
     }
 
     /// Runs one sign-in at a time and keeps its outcome. A cancel shows no error.
     private func signingIn(
+        showsProgress: Bool,
         _ attempt: () async throws(SignInError) -> DeviceCredentials
     ) async {
-        guard !isSigningIn else {
+        guard !isBusy else {
             return
         }
-        isSigningIn = true
+        isBusy = true
+        isSigningIn = showsProgress
         lastError = nil
-        defer { isSigningIn = false }
+        defer {
+            isBusy = false
+            isSigningIn = false
+        }
         do {
             credentials = try await attempt()
         } catch {

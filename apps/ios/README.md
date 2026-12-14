@@ -217,8 +217,7 @@ of it once the team is set):
 ## Check by hand (simulator first, then a device)
 
 - [ ] The app opens on the sign-in screen, dark in light and dark mode: the mark with copper
-      rings turning slowly around it (still with Reduce Motion), **Continue with Google** (white;
-      "Coming soon" until the app passes `signInWithGoogle`), **Sign in with passkey** (glass) and
+      rings turning slowly around it (still with Reduce Motion), **Continue with Google** (white), **Sign in with passkey** (glass) and
       **No account yet? Open SeeLater on the web**.
 - [ ] Tap the mark: a ripple of light runs out through the rings, with a soft haptic. Drag a
       finger around it: the rings turn like a dial, a tick every 7°, and stay where let go.
