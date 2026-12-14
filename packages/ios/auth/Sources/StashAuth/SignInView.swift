@@ -13,10 +13,10 @@ public struct SignInView: View {
 
     /// The side of the mark on this screen.
     private static let markSize: CGFloat = 128
-    /// The mark and the words sit this far below the centre of the space over the buttons. The
-    /// mark is the block's heaviest part and the rings fill the space above it, so centred
-    /// exactly, the block looks high and the gap above the buttons empty.
-    private static let opticalDrop: CGFloat = 24
+    /// Where the mark and the words sit in the space above the buttons, as a share of the free
+    /// height that goes above them. The rings fill the space over the mark, so a block centred
+    /// exactly looks high and leaves the gap above the buttons empty; this sets it lower.
+    private static let blockPosition = UnitPoint(x: 0.5, y: 0.8)
     /// The buttons stay at the bottom of the screen; past this size they and the link would fill
     /// it, so their words stop growing here while the words above keep growing and scroll.
     private static let largestActionTextSize: DynamicTypeSize = .accessibility2
@@ -61,11 +61,10 @@ public struct SignInView: View {
                 hero
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, 32)
-                    .padding(.top, 24 + Self.opticalDrop)
-                    .padding(.bottom, 24)
+                    .padding(.vertical, 24)
             }
-            // Centres the block while it is shorter than the space; it scrolls once it is not.
-            .defaultScrollAnchor(.center, for: .alignment)
+            // Places the block while it is shorter than the space; it scrolls once it is not.
+            .defaultScrollAnchor(Self.blockPosition, for: .alignment)
             .scrollBounceBehavior(.basedOnSize)
             .scrollIndicators(.hidden)
             actions
