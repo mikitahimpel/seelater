@@ -11,6 +11,6 @@ let package = Package(
     ],
     targets: [
         .target(name: "StashUI", resources: [.process("Resources")]),
-        .testTarget(name: "StashUITests", dependencies: ["StashUI"]),
+        .testTarget(name: "StashUIUnitTests", dependencies: ["StashUI"]),
     ]
 )

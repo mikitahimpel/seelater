@@ -12,9 +12,18 @@ public actor SampleLinksService: LinksService {
     public private(set) var changedSinceAsked: [Date] = []
     public private(set) var edits: [(LinkID, LinkTitle?, [TagName]?)] = []
 
-    public init(links: [Link] = SampleLinksService.links, pageSize: Int = 30) {
+    /// Links that arrive one per refresh after the first load, as new saves would.
+    private var arrivals: [Link]
+    private var firstPagesServed = 0
+
+    public init(
+        links: [Link] = SampleLinksService.links,
+        pageSize: Int = 30,
+        arrivals: [Link] = []
+    ) {
         self.links = links.sorted { $0.createdAt > $1.createdAt }
         self.pageSize = pageSize
+        self.arrivals = arrivals
     }
 
     public func fail(with failure: LinksFailure?) {
@@ -25,6 +34,9 @@ public actor SampleLinksService: LinksService {
         async throws(LinksFailure) -> LinksPage
     {
         try check()
+        if cursor == nil {
+            deliverArrival()
+        }
         let matching = links.filter { link in
             feed.shows(link.status) && LinkFeed.isIn(link, space: space)
         }
@@ -110,10 +122,22 @@ public actor SampleLinksService: LinksService {
     public func search(_ text: String) async throws(LinksFailure) -> [Link] {
         try check()
         return links.filter { link in
-            let fields = [link.title, link.summary, link.url].compactMap { $0 }
+            let fields = [link.title, link.summary, link.url].compactMap { $0 } + link.tags
             let haystack = fields.joined(separator: " ")
             return haystack.localizedStandardContains(text)
         }
+    }
+
+    /// From the second first page on, one waiting arrival joins the links, saved just now.
+    private func deliverArrival() {
+        firstPagesServed += 1
+        guard firstPagesServed > 1, !arrivals.isEmpty else {
+            return
+        }
+        var arrival = arrivals.removeFirst()
+        arrival.createdAt = Date()
+        arrival.updatedAt = arrival.createdAt
+        links.insert(arrival, at: 0)
     }
 
     private func check() throws(LinksFailure) {

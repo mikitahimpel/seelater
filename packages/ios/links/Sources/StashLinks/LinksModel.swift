@@ -46,6 +46,10 @@ public final class LinksModel {
     private var pendingDeletion: Link?
     /// Where that link was in the search results, so Undo puts it back there.
     private var pendingSearchPosition: Int?
+    /// The link Undo brought back last, so its row can rise out of the well instead of popping in.
+    public private(set) var restoredID: LinkID?
+    /// How many links More like this shows.
+    private static let relatedLimit = 8
     private var feedbackCount = 0
     private var noticeCount = 0
 
@@ -231,6 +235,7 @@ public final class LinksModel {
         }
         pendingDeletion = nil
         notice = nil
+        restoredID = link.id
         apply(link)
         if let position = pendingSearchPosition, var results = searchResults {
             results.insert(link, at: min(position, results.count))
@@ -329,6 +334,27 @@ public final class LinksModel {
             apply(link)
             await report(error)
         }
+    }
+
+    /// Links like `link` from the person's own Stash: a search by its tags (by its title when it
+    /// has none), without it, the closest first. Empty when nothing is found or the search fails;
+    /// it is an extra on the link's screen, not worth an error.
+    public func related(to link: Link) async -> [Link] {
+        let queries = link.tags.isEmpty ? [LinkDisplay.title(link)] : Array(link.tags.prefix(2))
+        var found: [Link] = []
+        for query in queries {
+            guard let hits = try? await service.search(query) else {
+                continue
+            }
+            for hit in hits where hit.id != link.id && !found.contains(where: { $0.id == hit.id }) {
+                found.append(hit)
+            }
+        }
+        let related = Array(found.prefix(Self.relatedLimit))
+        for link in related where self.link(link.id) == nil {
+            opened[link.id] = link
+        }
+        return related
     }
 
     // MARK: Search
