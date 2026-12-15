@@ -384,7 +384,8 @@ extension View {
     @ViewBuilder func coverUnderBar() -> some View {
         #if os(iOS)
         toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-            .scrollEdgeEffectStyle(.soft, for: .top)
+            // Soft at the bottom too: the automatic style draws a hard line over the Open bar.
+            .scrollEdgeEffectStyle(.soft, for: [.top, .bottom])
             .topEdgeScrim(reach: 56)
         #else
         self

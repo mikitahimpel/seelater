@@ -35,13 +35,20 @@ public struct LinkCover: View {
             if let image {
                 // The picture fades in over the well rather than popping in when it arrives.
                 let arrival = Transaction(animation: .easeOut(duration: 0.2))
-                AsyncImage(url: image, transaction: arrival) { phase in
-                    if let picture = phase.image {
-                        picture
-                            .resizable()
-                            .scaledToFill()
+                // The picture fills the frame it is given and never sizes it: a scaled-to-fill
+                // image reports its own aspect's width, which would stretch a full-width header
+                // (and the page around it) past the screen's edges.
+                Color.clear
+                    .overlay {
+                        AsyncImage(url: image, transaction: arrival) { phase in
+                            if let picture = phase.image {
+                                picture
+                                    .resizable()
+                                    .scaledToFill()
+                            }
+                        }
                     }
-                }
+                    .clipped()
             }
         }
         .onGeometryChange(for: CoverPlacement.self) { proxy in
