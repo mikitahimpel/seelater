@@ -45,6 +45,7 @@ private struct PhotosStyleHeader<Trailing: View, Accessory: View>: ViewModifier 
     let trailing: Trailing
     let accessory: Accessory
 
+    @Environment(\.headerBanner) private var banner
     @State private var headerHeight: CGFloat = 0
 
     func body(content: Content) -> some View {
@@ -81,6 +82,9 @@ private struct PhotosStyleHeader<Trailing: View, Accessory: View>: ViewModifier 
     private var header: some View {
         VStack(alignment: .leading, spacing: 12) {
             titleRow
+            if let banner {
+                banner
+            }
             accessory
         }
         .padding(.horizontal, 20)
@@ -142,4 +146,10 @@ public struct HeaderGlassButtonStyle: ButtonStyle {
 
 extension ButtonStyle where Self == HeaderGlassButtonStyle {
     public static var headerGlass: HeaderGlassButtonStyle { HeaderGlassButtonStyle() }
+}
+
+extension EnvironmentValues {
+    /// A card the screen's header shows under its title, pushing the content down: the copied
+    /// link and the Ask Claude card. The app sets it on the screens that offer one.
+    @Entry public var headerBanner: AnyView?
 }

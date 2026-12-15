@@ -29,6 +29,18 @@ public enum SampleDemoLinks {
         ),
     ]
 
+    /// The link the demo's "+" sheet and copied-link banner save: the address, with a title made
+    /// of its host.
+    public static func saved(url: URL) -> Link {
+        let host = url.host() ?? url.absoluteString
+        return SampleLinksService.sample(
+            900 + url.absoluteString.utf8.reduce(0) { ($0 + Int($1)) % 90 }, url.absoluteString,
+            host, "Saved just now from this iPhone.",
+            .article, .new, minutesAgo: 0, tags: [],
+            space: nil, from: SampleDevicesService.phoneID
+        )
+    }
+
     /// `count` links for scrolling: the demo links, then invented ones across a handful of sites.
     public static func many(_ count: Int) -> [Link] {
         let extra = max(0, count - links.count)

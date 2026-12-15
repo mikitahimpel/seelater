@@ -70,6 +70,7 @@ final class AppModel {
             apiBaseURL: configuration.apiBaseURL,
             token: { credentials.load()?.token },
             todayWiring: AppServices.today,
+            saver: capture.service,
             onUnauthorized: { [weak self] in
                 await self?.signOutIfRevoked()
             }

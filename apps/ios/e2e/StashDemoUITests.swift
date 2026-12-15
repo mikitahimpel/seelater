@@ -281,6 +281,47 @@ final class StashDemoUITests: XCTestCase {
         XCTAssertTrue(element(app, "today-link-4").waitForExistence(timeout: Self.stepTimeout))
     }
 
+    func testThePlusSheetSavesALinkIntoTheInbox() {
+        let app = launchDemo()
+        app.tabBars.buttons["Inbox"].tap()
+        let plus = element(app, "add-link-button")
+        XCTAssertTrue(plus.waitForExistence(timeout: Self.launchTimeout))
+        plus.tap()
+
+        let field = app.textFields["add-link-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: Self.stepTimeout))
+        let save = element(app, "add-link-save")
+        XCTAssertFalse(save.isEnabled, "Save waits for a web address")
+        field.tap()
+        field.typeText("example.com/notes/typed-by-hand")
+        XCTAssertTrue(save.isEnabled)
+        keepScreenshot(app, "add-link-sheet")
+        save.tap()
+
+        let saved = app.buttons.matching(
+            NSPredicate(format: "label CONTAINS %@", "Saved just now")
+        ).firstMatch
+        XCTAssertTrue(saved.waitForExistence(timeout: Self.stepTimeout))
+        XCTAssertFalse(field.exists, "the sheet closes itself")
+        keepScreenshot(app, "inbox-after-add")
+    }
+
+    func testTheAccountCardCopiesTheConnectorAddress() {
+        let app = launchDemo(["-claude-onboarding"])
+        let show = element(app, "claude-onboarding-show")
+        XCTAssertTrue(show.waitForExistence(timeout: Self.launchTimeout))
+        keepScreenshot(app, "claude-onboarding")
+        show.tap()
+        XCTAssertTrue(element(app, "use-with-claude-card").waitForExistence(
+            timeout: Self.stepTimeout
+        ))
+        XCTAssertTrue(app.staticTexts["https://example.com/mcp"].exists)
+        XCTAssertTrue(app.buttons["Copy"].exists)
+        app.buttons["Copy"].tap()
+        XCTAssertTrue(app.buttons["Copied"].waitForExistence(timeout: Self.stepTimeout))
+        keepScreenshot(app, "account-use-with-claude")
+    }
+
     func testDoneTakesALinkOutOfTheInbox() {
         let app = launchDemo()
         app.tabBars.buttons["Inbox"].tap()

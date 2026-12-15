@@ -1,5 +1,7 @@
 import Foundation
 import StashAPI
+import StashAuth
+import StashCapture
 import StashDigest
 import StashLinks
 import StashOpenTabs
@@ -13,6 +15,11 @@ final class SignedInSession {
     let today: TodayModel
     let links: LinksModel
     let openTabs: OpenTabsModel
+    /// Saves the links the "+" sheet and the copied-link banner hand over.
+    let saver: any LinkSaving
+    let copiedLink: CopiedLinkModel
+    /// Today's one-time card that leads to Account's "Use with Claude".
+    let claudeOnboarding: ClaudeOnboarding
     /// `nil` in the demo launch, which has no server to stream from.
     private let stream: LiveUpdates?
 
@@ -21,12 +28,18 @@ final class SignedInSession {
         today: TodayModel,
         links: LinksModel,
         openTabs: OpenTabsModel,
+        saver: any LinkSaving,
+        copiedLink: CopiedLinkModel,
+        claudeOnboarding: ClaudeOnboarding,
         stream: LiveUpdates?
     ) {
         self.tokenID = tokenID
         self.today = today
         self.links = links
         self.openTabs = openTabs
+        self.saver = saver
+        self.copiedLink = copiedLink
+        self.claudeOnboarding = claudeOnboarding
         self.stream = stream
     }
 
@@ -37,6 +50,7 @@ final class SignedInSession {
         apiBaseURL: URL,
         token: @escaping @Sendable () async -> String?,
         todayWiring: TodayWiring,
+        saver: any LinkSaving,
         onUnauthorized: @escaping @MainActor () async -> Void
     ) -> SignedInSession {
         let client = StashClient(baseURL: apiBaseURL, token: token)
@@ -62,6 +76,9 @@ final class SignedInSession {
                 grouping: OnDeviceTabGrouping(),
                 onUnauthorized: onUnauthorized
             ),
+            saver: saver,
+            copiedLink: CopiedLinkModel(pasteboard: SystemPasteboard(), saver: saver),
+            claudeOnboarding: ClaudeOnboarding(),
             stream: LiveUpdates(client: client, service: linksService)
         )
     }
@@ -84,7 +101,9 @@ final class SignedInSession {
         todayWiring: TodayWiring,
         undoWindow: Duration = LinksModel.defaultUndoWindow,
         linkCount: Int? = nil,
-        tabGrouping: any TabGrouping = OnDeviceTabGrouping()
+        tabGrouping: any TabGrouping = OnDeviceTabGrouping(),
+        offersCopiedLink: Bool = false,
+        offersClaudeOnboarding: Bool = false
     ) -> SignedInSession {
         let links: [StashAPI.Link] = switch linkCount {
         case nil:
@@ -94,19 +113,24 @@ final class SignedInSession {
         case let count?:
             SampleDemoLinks.many(count)
         }
+        let linksModel = LinksModel(
+            service: SampleLinksService(links: links, arrivals: SampleDemoLinks.arrivals),
+            devices: SampleDevicesService(),
+            undoWindow: undoWindow,
+            recentSearches: InMemoryRecentSearchesStore(SampleDemoLinks.recentSearches),
+            searchParser: demoSearchParser
+        )
+        // The live stream lays a saved link over the Inbox; the demo does it itself.
+        let saver = SampleLinkSaver { url in
+            await MainActor.run { linksModel.apply(SampleDemoLinks.saved(url: url)) }
+        }
         return SignedInSession(
             tokenID: nil,
             today: TodayModel(
                 service: demoDigest(links: links),
                 onUpdate: { await todayWiring.publish($0) }
             ),
-            links: LinksModel(
-                service: SampleLinksService(links: links, arrivals: SampleDemoLinks.arrivals),
-                devices: SampleDevicesService(),
-                undoWindow: undoWindow,
-                recentSearches: InMemoryRecentSearchesStore(SampleDemoLinks.recentSearches),
-                searchParser: demoSearchParser
-            ),
+            links: linksModel,
             openTabs: OpenTabsModel(
                 service: SampleOpenTabsService(),
                 grouping: tabGrouping,
@@ -114,8 +138,26 @@ final class SignedInSession {
                 // Not the person's own choice: the demo always starts grouped by device.
                 defaults: UserDefaults(suiteName: "demo-\(UUID().uuidString)") ?? .standard
             ),
+            saver: saver,
+            copiedLink: CopiedLinkModel(
+                // The real clipboard when asked for (`simctl pbcopy` fills it); else none.
+                pasteboard: offersCopiedLink ? SystemPasteboard() : FakePasteboard(),
+                saver: saver,
+                defaults: UserDefaults(suiteName: "demo-copied-\(UUID().uuidString)") ?? .standard
+            ),
+            claudeOnboarding: demoOnboarding(offered: offersClaudeOnboarding),
             stream: nil
         )
+    }
+
+    /// Fresh each launch: the card shows only when the launch asks for it.
+    private static func demoOnboarding(offered: Bool) -> ClaudeOnboarding {
+        let defaults = UserDefaults(suiteName: "demo-claude-\(UUID().uuidString)") ?? .standard
+        let onboarding = ClaudeOnboarding(defaults: defaults)
+        if !offered {
+            onboarding.finish()
+        }
+        return onboarding
     }
 
     /// The demo's reading of a phrase in plain words: always the same, so a UI test does not

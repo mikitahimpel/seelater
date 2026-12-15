@@ -10,6 +10,7 @@ public struct InboxView: View {
 
     @Namespace private var covers
     @Environment(\.showAccount) private var showAccount
+    @Environment(\.showAddLink) private var showAddLink
 
     public init(model: LinksModel) {
         self.model = model
@@ -39,6 +40,9 @@ public struct InboxView: View {
             .wellRefresh { await model.reload() }
             .photosStyleHeader(title: model.feed.kind.title, subtitle: subtitle) {
                 feedMenu
+                if let showAddLink {
+                    AddLinkButton(action: showAddLink)
+                }
                 if let showAccount {
                     AccountButton(action: showAccount)
                 }
@@ -182,7 +186,7 @@ public struct InboxView: View {
     private var emptyDetail: String {
         switch model.feed.kind {
         case .inbox, .new:
-            "Share a page to SeeLater from any app and it shows up here."
+            "Share a page to SeeLater from any app, tap + above, or ask Siri to save a link."
         case .done:
             "Swipe a link to the right to mark it done."
         }

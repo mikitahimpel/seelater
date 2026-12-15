@@ -3,8 +3,8 @@
 The iPhone app: sign-in with the web app's passkey or with Google, Today (a few links picked for the
 evening, with an optional evening reminder and the **Next to read** widget), the Inbox, search and
 Open now (kept current by the live stream while the app is in the foreground), the **Stash** share
-extension, the
-**Save to Stash** App Intent and the **Stash** Safari Web Extension, which reports the phone's open
+extension, the "+" sheet and the copied-link banner, the **Use with Claude** card in Account, the
+**Save link to SeeLater** App Intent and the **Stash** Safari Web Extension, which reports the phone's open
 Safari tabs. This folder is the composition root only. The code lives in Swift
 packages under `packages/ios/` (see [packages/ios/CLAUDE.md](../../packages/ios/CLAUDE.md)):
 

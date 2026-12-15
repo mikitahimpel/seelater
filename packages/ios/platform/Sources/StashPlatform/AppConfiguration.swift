@@ -51,6 +51,11 @@ public struct AppConfiguration: Sendable, Equatable {
         webURL.appending(path: "api")
     }
 
+    /// The MCP server Claude connects to, `https://<host>/mcp`.
+    public var mcpURL: URL {
+        webURL.appending(path: "mcp")
+    }
+
     /// The WebAuthn relying party id: the web app's host, so the app uses the site's passkeys.
     public var relyingPartyID: String {
         host
