@@ -28,7 +28,7 @@ struct LinkRow: View {
             : AnyLayout(HStackLayout(alignment: .top, spacing: Self.textGap))
         layout {
             RemoteThumbnail(
-                url: LinkDisplay.imageURL(link),
+                url: LinkDisplay.thumbnailURL(link),
                 seed: LinkDisplay.host(link.url),
                 side: Self.thumbnailSide
             )

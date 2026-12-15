@@ -39,9 +39,9 @@ public struct LinkCover: View {
                 // (and the page around it) past the screen's edges.
                 Color.clear
                     .overlay {
-                        Image(decorative: picture.image, scale: 1)
-                            .resizable()
-                            .aspectRatio(picture.aspect, contentMode: .fill)
+                        GeometryReader { proxy in
+                            PictureInFrame(picture: picture, frame: proxy.size)
+                        }
                     }
                     .clipped()
                     .allowsHitTesting(false)

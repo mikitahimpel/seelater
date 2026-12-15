@@ -42,11 +42,102 @@ struct CoverPicture: Equatable, @unchecked Sendable {
 
     static func decode(_ data: Data) -> CoverPicture? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-            let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
-            CoverPictureRules.accepts(pixelWidth: image.width, pixelHeight: image.height)
+            let decoded = CGImageSourceCreateImageAtIndex(source, 0, nil)
         else {
             return nil
         }
+        let image = Letterbox.trimmed(decoded)
+        guard CoverPictureRules.accepts(pixelWidth: image.width, pixelHeight: image.height) else {
+            return nil
+        }
         return CoverPicture(image: image)
+    }
+}
+
+/// Black bars baked into a picture: YouTube's `hqdefault.jpg` is a 4:3 frame around a 16:9
+/// video, and filled into a card the bars would show as black rectangles.
+enum Letterbox {
+    /// The side of the sample the bars are measured on: enough to find a bar, cheap to scan.
+    private static let sampleSide = 64
+    /// A row or column this dark (0–255, every channel) counts as part of a bar.
+    private static let darkLimit: UInt8 = 24
+    /// Bars thinner than this share of the picture are left: a dark edge is not a letterbox.
+    private static let minimumBarShare = 0.04
+
+    /// The picture without its black bars, or the picture itself when it has none.
+    static func trimmed(_ image: CGImage) -> CGImage {
+        guard let pixels = sample(image) else {
+            return image
+        }
+        let side = sampleSide
+        let isDarkRow = { (y: Int) in (0..<side).allSatisfy { x in pixels.isDark(x: x, y: y) } }
+        let isDarkColumn = { (x: Int) in (0..<side).allSatisfy { y in pixels.isDark(x: x, y: y) } }
+        let top = (0..<side).prefix(while: isDarkRow).count
+        let bottom = (0..<side).reversed().prefix(while: isDarkRow).count
+        let left = (0..<side).prefix(while: isDarkColumn).count
+        let right = (0..<side).reversed().prefix(while: isDarkColumn).count
+        let minimum = Int((Double(side) * minimumBarShare).rounded(.up))
+        let rows = (top >= minimum ? top : 0, bottom >= minimum ? bottom : 0)
+        let columns = (left >= minimum ? left : 0, right >= minimum ? right : 0)
+        guard rows.0 + rows.1 + columns.0 + columns.1 > 0, rows.0 + rows.1 < side,
+            columns.0 + columns.1 < side
+        else {
+            return image
+        }
+        let scaleX = Double(image.width) / Double(side)
+        let scaleY = Double(image.height) / Double(side)
+        // One sample pixel in, so a soft edge of the bar does not stay as a dark line.
+        let inset = 1
+        let crop = CGRect(
+            x: Double(columns.0 + (columns.0 > 0 ? inset : 0)) * scaleX,
+            y: Double(rows.0 + (rows.0 > 0 ? inset : 0)) * scaleY,
+            width: Double(side - columns.0 - columns.1 - (columns.0 > 0 ? inset : 0)
+                - (columns.1 > 0 ? inset : 0)) * scaleX,
+            height: Double(side - rows.0 - rows.1 - (rows.0 > 0 ? inset : 0)
+                - (rows.1 > 0 ? inset : 0)) * scaleY
+        ).integral
+        return image.cropping(to: crop) ?? image
+    }
+
+    /// The picture drawn into a small RGBA buffer.
+    private static func sample(_ image: CGImage) -> Sample? {
+        let side = sampleSide
+        var bytes = [UInt8](repeating: 0, count: side * side * 4)
+        let drawn = bytes.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(
+                data: buffer.baseAddress,
+                width: side,
+                height: side,
+                bitsPerComponent: 8,
+                bytesPerRow: side * 4,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ) else {
+                return false
+            }
+            context.interpolationQuality = .low
+            // Flipped so row 0 is the picture's top, as in `cropping(to:)`.
+            context.translateBy(x: 0, y: CGFloat(side))
+            context.scaleBy(x: 1, y: -1)
+            context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+            return true
+        }
+        return drawn ? Sample(bytes: bytes, side: side, darkLimit: darkLimit) : nil
+    }
+
+    private struct Sample {
+        let bytes: [UInt8]
+        let side: Int
+        let darkLimit: UInt8
+
+        func isDark(x: Int, y: Int) -> Bool {
+            let index = (y * side + x) * 4
+            let alpha = bytes[index + 3]
+            guard alpha > 200 else {
+                return false
+            }
+            return bytes[index] <= darkLimit && bytes[index + 1] <= darkLimit
+                && bytes[index + 2] <= darkLimit
+        }
     }
 }
