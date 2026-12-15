@@ -77,7 +77,7 @@ public struct LinkCover: View {
 
     private var cover: some View {
         ZStack {
-            if let picture {
+            if let picture, !showsWell {
                 // A picture replaces the well, so a transparent one never shows it through.
                 Rectangle().fill(.quaternary)
                 // The picture fills the frame it is given and never sizes it: a scaled-to-fill
@@ -96,12 +96,6 @@ public struct LinkCover: View {
                     }
                     .clipped()
                     .allowsHitTesting(false)
-                if showsTintedWell {
-                    // A card with no site icon: the card's colour, the well faint on it.
-                    WellCanvas(seed: seed, steps: nil, pose: pose)
-                        .opacity(picture.hasLightBackground ? Self.tintOnLight : Self.tintOnDark)
-                        .allowsHitTesting(false)
-                }
             } else {
                 WellCanvas(seed: seed, steps: nil, pose: pose)
                     .animation(.spring(duration: 0.3, bounce: 0), value: pressed)
@@ -128,11 +122,9 @@ public struct LinkCover: View {
         .accessibilityHidden(true)
     }
 
-    /// How strongly the well shows through on a light and on a dark card colour.
-    private static let tintOnLight = 0.18
-    private static let tintOnDark = 0.35
-
-    private var showsTintedWell: Bool {
+    /// A card's thumbnail is its site's icon; until that is found (or when the site has none) it is
+    /// the well, as any link without a picture, never the card shrunk into a square.
+    private var showsWell: Bool {
         wantsSiteIcon && siteIcon == nil
     }
 

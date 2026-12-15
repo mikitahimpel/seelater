@@ -73,7 +73,7 @@ public enum CoverFrame: Sendable, Equatable, CaseIterable {
 /// | | thumbnail | card | hero |
 /// |---|---|---|---|
 /// | photo | fill, around the subject | fill, around the subject | frame takes the aspect, fill |
-/// | card | the site's icon on the card's edge colour | whole, on the edge colour | whole, edge to edge |
+/// | card | the site's icon on the card's edge colour | trimmed, whole, 6% inset | trimmed, whole, 6% inset |
 /// | logo | 60% on its edge colour | 40% | 30%, frame 2:1 |
 /// | none | the well | the well | the well |
 public struct CoverLayout: Equatable, Sendable {
@@ -86,8 +86,8 @@ public struct CoverLayout: Equatable, Sendable {
         /// The picture's longer side is `share` of the frame's shorter side, on its edge colour.
         case centred(share: CGFloat)
         /// The site's own icon, `share` of the frame's shorter side, on the picture's edge
-        /// colour. Without an icon: the edge colour with the well tinted to it, never the card
-        /// shrunk into the square.
+        /// colour. Without an icon: the well, as any link without a picture (never the card
+        /// shrunk into the square).
         case siteIcon(share: CGFloat)
         /// The well (`LinkCover`'s own drawing).
         case well
@@ -99,10 +99,10 @@ public struct CoverLayout: Equatable, Sendable {
     public let frameAspect: CGFloat?
 
     static let logoShare: [CoverFrame: CGFloat] = [.thumbnail: 0.6, .card: 0.4, .hero: 0.3]
-    /// What stays clear round a whole card, as a share of the frame's shorter side. A card has
-    /// its own margins, so the hero (whose frame is the card's own shape) shows it edge to edge;
-    /// the 4:3 card frame keeps a little so text stays off its rounded corners.
-    static let cardInset: [CoverFrame: CGFloat] = [.thumbnail: 0, .card: 0.04, .hero: 0]
+    /// What stays clear round a whole card, as a share of the frame's shorter side. The card's
+    /// own flat margins are trimmed away first (`ContentExtent`), so this one inset is the only
+    /// margin: the same generous size in every frame (but never under `CoverFit.minimumInset`).
+    static let cardInset: [CoverFrame: CGFloat] = [.thumbnail: 0, .card: 0.06, .hero: 0.06]
     /// The site icon's share of a thumbnail.
     static let siteIconShare: CGFloat = 0.55
 
@@ -136,6 +136,21 @@ public struct CoverLayout: Equatable, Sendable {
         }
         let range = CoverFrame.heroAspectRange
         return min(max(pictureAspect, range.lowerBound), range.upperBound)
+    }
+}
+
+/// The box a whole picture may take inside its frame.
+enum CoverFit {
+    /// The least margin in points: the rounded corners (radius 18 and 28) cut off 5 and 8 pt of a
+    /// corner, so a card's text never touches them.
+    static let minimumInset: CGFloat = 10
+
+    /// The frame less `inset` (a share of its shorter side, at least `minimumInset`) on every side.
+    static func room(in frame: CGSize, inset: CGFloat) -> CGSize {
+        let margin = max(min(frame.width, frame.height) * inset, minimumInset)
+        return CGSize(
+            width: max(frame.width - 2 * margin, 0), height: max(frame.height - 2 * margin, 0)
+        )
     }
 }
 

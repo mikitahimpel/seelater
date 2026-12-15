@@ -80,7 +80,7 @@ the live versions.
   | | thumbnail | card | hero |
   |---|---|---|---|
   | photo | fill around the subject | fill around the subject | the frame takes the picture's aspect (1:1 to 2:1), fill around the subject beyond that |
-  | card | the site's own icon (`coverSiteIcon`, `SiteIconLoader`) centred on the card's edge colour; with no icon the edge colour with the well faint on it, never the card shrunk | whole, on its edge colour, 4% inset | the frame takes the card's aspect (1:1 to 2:1) and the card fills it edge to edge |
+  | card | the site's own icon (`coverSiteIcon`, `SiteIconLoader`) centred on the card's edge colour; with no icon the well, as any link without a picture, never the card shrunk | the card trimmed to its content, whole, one inset of 6% of the shorter side (at least 10 pt) on its edge colour | the same; the frame takes the trimmed card's aspect (1:1 to 2:1) |
   | logo | 60% on its edge colour | 40% | 30%, frame 2:1 |
   | none | the well | the well | the well |
 

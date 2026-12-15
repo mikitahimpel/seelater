@@ -123,6 +123,7 @@ enum CoverSamples {
         ("photo-subject-left", CGSize(width: 960, height: 640), photo(subjectX: 0.22)),
         ("photo-wide-16x9", CGSize(width: 1280, height: 720), photo(subjectX: 0.7)),
         ("text-card-2x1-white", CGSize(width: 1200, height: 600), textCard(dark: false)),
+        ("text-card-wide-margins", CGSize(width: 1200, height: 600), marginCard),
         ("text-card-dark", CGSize(width: 1200, height: 630), textCard(dark: true)),
         ("letterboxed-4x3", CGSize(width: 480, height: 360), letterboxed),
         ("logo-on-white", CGSize(width: 600, height: 600), logoOnWhite),
@@ -181,6 +182,23 @@ enum CoverSamples {
             UIColor(red: 0.3, green: 0.5, blue: 0.8, alpha: 1).setFill()
             context.fill(CGRect(x: size.width * 0.7, y: size.height - 16, width: size.width * 0.3, height: 16))
         }
+    }
+
+    /// A white card whose content sits in the middle in wide empty margins, as a repository's
+    /// preview card does.
+    private static let marginCard: Drawing = { context, size in
+        UIColor.white.setFill()
+        context.fill(CGRect(origin: .zero, size: size))
+        UIColor(white: 0.1, alpha: 1).setFill()
+        context.fill(CGRect(x: 300, y: 190, width: 330, height: 48))
+        UIColor(white: 0.5, alpha: 1).setFill()
+        for line in 0..<3 {
+            context.fill(CGRect(x: 300, y: 270 + CGFloat(line) * 34, width: 520, height: 16))
+        }
+        UIColor(red: 0.3, green: 0.5, blue: 0.8, alpha: 1).setFill()
+        context.fill(CGRect(x: 760, y: 190, width: 140, height: 140))
+        UIColor(red: 0.85, green: 0.45, blue: 0.2, alpha: 1).setFill()
+        context.fill(CGRect(x: 300, y: 390, width: 600, height: 14))
     }
 
     /// A 4:3 frame with black bars above and below a 16:9 picture, as a video thumbnail has.

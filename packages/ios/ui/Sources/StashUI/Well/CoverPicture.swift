@@ -39,14 +39,6 @@ struct CoverPicture: Equatable, @unchecked Sendable {
         CGFloat(image.width) / CGFloat(image.height)
     }
 
-    /// Whether the background is closer to white than to black.
-    var hasLightBackground: Bool {
-        guard let components = flatEdge?.components, components.count >= 3 else {
-            return true
-        }
-        return (components[0] + components[1] + components[2]) / 3 > 0.5
-    }
-
     /// Downloads and decodes `url`, or `nil` when it fails or `CoverPictureRules` rejects it.
     static func load(_ url: URL) async -> CoverPicture? {
         guard let (data, response) = try? await URLSession.shared.data(from: url) else {
@@ -83,6 +75,12 @@ struct CoverPicture: Equatable, @unchecked Sendable {
             // A logo is drawn at a share of the frame, so its own empty margin must not count.
             let mark = ContentExtent.crop(image, to: content) ?? image
             return CoverPicture(image: mark, kind: kind, flatEdge: background)
+        }
+        if kind == .card {
+            // A card's own wide margins (GitHub's) are cut, so the layout's one inset is the
+            // only margin and the content sits at the same size whatever the picture.
+            let trimmed = ContentExtent.crop(image, to: content) ?? image
+            return CoverPicture(image: trimmed, kind: kind, flatEdge: edge)
         }
         let focus = kind == .photo ? Subject.focus(in: image) : nil
         return CoverPicture(
@@ -287,8 +285,8 @@ enum ContentExtent {
     /// How far (0–255, per channel) a pixel may be from the edge colour and still be background.
     private static let tolerance = 24.0
 
-    /// Room kept round a mark when it is cut out, as a share of the picture: its soft edge and
-    /// the sample's coarseness.
+    /// Room kept round the content when a picture is trimmed to it, as a share of the picture:
+    /// its soft edge and the sample's coarseness.
     private static let markMargin = 0.03
 
     /// `image` cut to `box` (shares of the picture, top left origin) plus a margin, or `nil`

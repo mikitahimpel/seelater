@@ -29,9 +29,10 @@ struct PictureInFrame: View {
         case .fill:
             fill
         case .fit(let inset):
-            whole(picture.image, in: shorter * (1 - 2 * inset))
+            let room = CoverFit.room(in: frame, inset: inset)
+            whole(picture.image, maxWidth: room.width, maxHeight: room.height)
         case .centred(let share):
-            whole(picture.image, in: shorter * share)
+            whole(picture.image, maxWidth: shorter * share, maxHeight: shorter * share)
         case .siteIcon(let share):
             if let siteIcon {
                 icon(siteIcon, side: shorter * share)
@@ -55,17 +56,17 @@ struct PictureInFrame: View {
             .frame(width: frame.width, height: frame.height, alignment: .topLeading)
     }
 
-    /// The picture whole, its longer side at most `side` (its own pixels, never stretched).
-    private func whole(_ image: CGImage, in side: CGFloat) -> some View {
+    /// The picture whole, inside a `maxWidth` by `maxHeight` box.
+    private func whole(_ image: CGImage, maxWidth: CGFloat, maxHeight: CGFloat) -> some View {
         Image(decorative: image, scale: 1)
             .resizable()
             .interpolation(.high)
             .aspectRatio(CGFloat(image.width) / CGFloat(image.height), contentMode: .fit)
-            .frame(maxWidth: side, maxHeight: side)
+            .frame(maxWidth: maxWidth, maxHeight: maxHeight)
     }
 
     private func icon(_ image: CGImage, side: CGFloat) -> some View {
-        whole(image, in: side)
+        whole(image, maxWidth: side, maxHeight: side)
             .clipShape(.rect(cornerRadius: side * Self.iconCornerShare, style: .continuous))
     }
 }
