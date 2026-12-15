@@ -44,3 +44,18 @@ extension View {
             }
     }
 }
+
+/// The destinations of links screens for a stack this package does not own (Today's): what a
+/// link's screen links to, More like this, opens with the zoom from there too.
+public struct LinkStackDestinations: ViewModifier {
+    let model: LinksModel
+    @Namespace private var covers
+
+    public init(model: LinksModel) {
+        self.model = model
+    }
+
+    public func body(content: Content) -> some View {
+        content.linkDestinations(model: model, zoom: covers)
+    }
+}

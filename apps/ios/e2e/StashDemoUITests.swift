@@ -106,6 +106,39 @@ final class StashDemoUITests: XCTestCase {
         )
     }
 
+    /// A More like this card opens that link's page, from the Inbox and from a Today pick.
+    func testAMoreLikeThisCardOpensItsLink() {
+        let app = launchDemo()
+        XCTAssertTrue(element(app, "today-link-4").waitForExistence(timeout: Self.launchTimeout))
+
+        // Today's stack has no destination of its own: the screen brings it.
+        let pick = element(app, "today-link-1")
+        XCTAssertTrue(pick.waitForExistence(timeout: Self.stepTimeout))
+        pick.tap()
+        openRelatedCard(app, "related-link-20")
+        XCTAssertTrue(app.staticTexts["Tools that last"].waitForExistence(
+            timeout: Self.stepTimeout
+        ))
+        keepScreenshot(app, "related-opened-from-today")
+
+        for _ in 0..<2 {
+            app.navigationBars.buttons.firstMatch.tap()
+        }
+        app.tabBars.buttons["Inbox"].tap()
+        let first = element(app, "link-link-1")
+        XCTAssertTrue(first.waitForExistence(timeout: Self.stepTimeout))
+        first.tap()
+        openRelatedCard(app, "related-link-20")
+        XCTAssertTrue(app.staticTexts["Tools that last"].waitForExistence(
+            timeout: Self.stepTimeout
+        ))
+        // From a page opened by a card, its own cards open pages too.
+        openRelatedCard(app, "related-link-21")
+        XCTAssertTrue(app.staticTexts["Offline first, in practice"].waitForExistence(
+            timeout: Self.stepTimeout
+        ))
+    }
+
     func testDoneTakesALinkOutOfToday() {
         let app = launchDemo()
         let firstPick = element(app, "today-link-4")
@@ -277,6 +310,18 @@ final class StashDemoUITests: XCTestCase {
     /// A row by its accessibility identifier, whatever element type the list exposes it as.
     private func element(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    /// A More like this card, scrolled into view from the foot of the page.
+    private func openRelatedCard(_ app: XCUIApplication, _ identifier: String) {
+        let header = app.staticTexts["More like this"]
+        XCTAssertTrue(header.waitForExistence(timeout: Self.stepTimeout), "no More like this")
+        app.swipeUp()
+        // The card is an "other" element carrying its identifier, not a button, in this tree.
+        let card = element(app, identifier)
+        XCTAssertTrue(card.waitForExistence(timeout: Self.stepTimeout), "\(identifier) is missing")
+        // Its cover, which stays clear of the Open bar at the foot of the page.
+        card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
     }
 
     private func keepScreenshot(_ app: XCUIApplication, _ name: String) {

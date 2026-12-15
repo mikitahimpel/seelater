@@ -22,6 +22,7 @@ public struct LinkCover: View {
     @Environment(CoverTilt.self) private var tilt: CoverTilt?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var placement = CoverPlacement.unplaced
+    @State private var picture: CoverPicture?
 
     public init(seed: String, image: URL? = nil) {
         self.seed = seed
@@ -30,25 +31,30 @@ public struct LinkCover: View {
 
     public var body: some View {
         ZStack {
-            WellCanvas(seed: seed, steps: nil, pose: pose)
-                .animation(.spring(duration: 0.3, bounce: 0), value: pressed)
-            if let image {
-                // The picture fades in over the well rather than popping in when it arrives.
-                let arrival = Transaction(animation: .easeOut(duration: 0.2))
+            if let picture {
+                // A picture replaces the well, so a transparent one never shows it through.
+                Rectangle().fill(.quaternary)
                 // The picture fills the frame it is given and never sizes it: a scaled-to-fill
                 // image reports its own aspect's width, which would stretch a full-width header
                 // (and the page around it) past the screen's edges.
                 Color.clear
                     .overlay {
-                        AsyncImage(url: image, transaction: arrival) { phase in
-                            if let picture = phase.image {
-                                picture
-                                    .resizable()
-                                    .scaledToFill()
-                            }
-                        }
+                        Image(decorative: picture.image, scale: 1)
+                            .resizable()
+                            .aspectRatio(picture.aspect, contentMode: .fill)
                     }
                     .clipped()
+                    .allowsHitTesting(false)
+            } else {
+                WellCanvas(seed: seed, steps: nil, pose: pose)
+                    .animation(.spring(duration: 0.3, bounce: 0), value: pressed)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: picture)
+        .task(id: image) {
+            picture = nil
+            if let image {
+                picture = await CoverPicture.load(image)
             }
         }
         .onGeometryChange(for: CoverPlacement.self) { proxy in

@@ -49,9 +49,16 @@ struct SignedInView<Account: View>: View {
     var body: some View {
         TabView(selection: tabSelection) {
             Tab("Today", systemImage: "sun.horizon", value: AppRouter.Screen.today) {
-                TodayView(model: session.today) { pick in
-                    LinkScreen(link: pick.link, model: session.links)
-                }
+                TodayView(
+                    model: session.today,
+                    detail: { pick in
+                        LinkScreen(link: pick.link, model: session.links)
+                    },
+                    // A link's screen links to others (More like this): Today's stack opens them.
+                    stackDestinations: { stack in
+                        AnyView(stack.modifier(LinkStackDestinations(model: session.links)))
+                    }
+                )
             }
             Tab("Inbox", systemImage: "tray", value: AppRouter.Screen.inbox) {
                 InboxView(model: session.links)
