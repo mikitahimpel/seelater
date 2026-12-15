@@ -60,22 +60,15 @@ extension SampleOpenTabsService {
                 name: "Work laptop",
                 kind: .zen,
                 mode: .control,
-                tabs: [
-                    ("https://example.com/docs/getting-started", "Getting started — Example Docs"),
-                    ("https://code.example.net/tools/tidy-tabs", "tidy-tabs on Example Code"),
-                    ("https://example.org/news/city-trains", "The new city trains, line by line"),
-                ],
-                saved: [("https://code.example.net/tools/tidy-tabs", "link-3")]
+                tabs: SampleTabs.all.filter { $0.device == 0 },
+                saved: [(SampleTabs.all[0].url, "link-3")]
             ),
             device(
                 id: "device-phone",
                 name: "iPhone",
                 kind: .ios,
                 mode: .view,
-                tabs: [
-                    ("https://example.com/recipes/lentil-soup", "Lentil soup in 30 minutes"),
-                    ("https://maps.example.org/place/harbour-cafe", "Harbour Café"),
-                ],
+                tabs: SampleTabs.all.filter { $0.device == 1 },
                 saved: []
             ),
         ],
@@ -87,16 +80,18 @@ extension SampleOpenTabsService {
         name: String,
         kind: DeviceKind,
         mode: DeviceMode,
-        tabs: [(url: String, title: String)],
+        tabs: [SampleTabs.Entry],
         saved: [(url: String, linkID: String)]
     ) -> DeviceTabs {
         let deviceID = DeviceID(id)
-        let openTabs = tabs.enumerated().map { index, tab in
-            OpenTab(
+        let openTabs = tabs.map { tab in
+            let touched = now.addingTimeInterval(-tab.ageDays * 86_400)
+            return OpenTab(
                 url: tab.url,
                 title: tab.title,
-                openedAt: now.addingTimeInterval(-Double(index + 1) * 3600),
-                lastSeenAt: now
+                openedAt: touched.addingTimeInterval(-3600),
+                lastSeenAt: now,
+                lastActiveAt: touched
             )
         }
         return DeviceTabs(

@@ -10,12 +10,15 @@ struct TabListRow: View {
 
     let row: TabRow
     let model: OpenTabsModel
+    /// The device's name, shown when more than one device reports tabs.
+    let deviceName: String?
 
     @Environment(\.openURL) private var openURL
 
-    init(row: TabRow, model: OpenTabsModel) {
+    init(row: TabRow, model: OpenTabsModel, deviceName: String? = nil) {
         self.row = row
         self.model = model
+        self.deviceName = deviceName
     }
 
     var body: some View {
@@ -56,16 +59,16 @@ struct TabListRow: View {
 
     private var content: some View {
         HStack(spacing: 12) {
-            RemoteThumbnail(
-                url: row.tab.faviconUrl.flatMap { URL(string: $0) },
-                seed: Self.host(row.tab.url),
+            SiteIconTile(
+                pageURL: row.tab.url,
+                reportedIcon: row.tab.faviconUrl,
                 side: Self.iconSide
             )
             VStack(alignment: .leading, spacing: 2) {
                 Text(StashTypography.title(title))
                     .stashText(.body)
                     .lineLimit(2)
-                Text(Self.host(row.tab.url))
+                Text(MetaLine.text([Self.host(row.tab.url), deviceName].compactMap { $0 }))
                     .stashText(.meta, tone: .secondary)
                     .lineLimit(1)
             }

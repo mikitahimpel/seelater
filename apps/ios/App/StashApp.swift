@@ -1,6 +1,7 @@
 import StashAuth
 import StashDigest
 import StashLinks
+import StashOpenTabs
 import StashPlatform
 import StashUI
 import SwiftUI
@@ -14,6 +15,11 @@ struct StashApp: App {
     static let longUndoArgument = "-long-undo"
     /// With `-demo`: 200 links in the Inbox, to check that a long list scrolls smoothly.
     static let manyArgument = "-many"
+    /// Open now on a stand-in for the on-device model (it names the demo tabs by topic after a
+    /// moment), for a simulator without Apple Intelligence.
+    static let standInTopicsArgument = "-stand-in-topics"
+    /// Open now without the model, as on an iPhone that has none: groups by site.
+    static let noTopicsArgument = "-no-topics"
     /// With `-demo`: an empty Inbox, for its well.
     static let emptyArgument = "-empty"
     /// The launch argument that keeps the sign-in screen's rings still, for the UI tests and
@@ -94,8 +100,22 @@ struct DemoRootView: View {
         undoWindow: Self.has(StashApp.longUndoArgument)
             ? Self.longUndoWindow
             : LinksModel.defaultUndoWindow,
-        linkCount: Self.linkCount
+        linkCount: Self.linkCount,
+        tabGrouping: Self.tabGrouping
     )
+
+    private static var tabGrouping: any TabGrouping {
+        if has(StashApp.noTopicsArgument) {
+            return UnavailableTabGrouping()
+        }
+        if has(StashApp.standInTopicsArgument) {
+            return SampleTabs.groupingModel(delay: standInDelay)
+        }
+        return OnDeviceTabGrouping()
+    }
+
+    /// How long the stand-in model thinks, long enough to see the list first and the groups arrive.
+    private static let standInDelay: Duration = .seconds(2)
 
     private static var linkCount: Int? {
         if has(StashApp.emptyArgument) {
