@@ -111,7 +111,8 @@ private struct PhotosStyleHeader<Trailing: View, Accessory: View>: ViewModifier 
                 .labelStyle(HeaderIconLabelStyle())
                 .buttonStyle(.glass)
                 .buttonBorderShape(.circle)
-                .controlSize(.large)
+                // Regular, not large: the circles stay small beside the big title, as in Photos.
+                .controlSize(.regular)
             }
         }
     }
@@ -120,7 +121,7 @@ private struct PhotosStyleHeader<Trailing: View, Accessory: View>: ViewModifier 
 /// The header's buttons show their icon alone, in one square, so a tall symbol (a person) and a
 /// flat one (a filter) give glass circles of the same size.
 private struct HeaderIconLabelStyle: LabelStyle {
-    private static var side: CGFloat { 24 }
+    private static var side: CGFloat { 20 }
 
     func makeBody(configuration: Configuration) -> some View {
         // Through `.iconOnly`, so VoiceOver still reads the title.
