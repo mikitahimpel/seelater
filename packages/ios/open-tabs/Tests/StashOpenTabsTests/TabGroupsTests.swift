@@ -4,6 +4,15 @@ import StashPlatform
 import Testing
 @testable import StashOpenTabs
 
+/// A throwaway store with the grouping already chosen, so a test never touches the app's own.
+func ephemeralDefaults(_ groupBy: TabGroupBy? = nil) -> UserDefaults {
+    let defaults = UserDefaults(suiteName: "open-tabs-tests-\(UUID().uuidString)") ?? .standard
+    if let groupBy {
+        defaults.set(groupBy.rawValue, forKey: OpenTabsModel.groupByKey)
+    }
+    return defaults
+}
+
 func tab(_ url: String, title: String? = nil, activeDaysAgo: Double? = nil) -> OpenTab {
     OpenTab(
         url: url,
@@ -90,7 +99,10 @@ struct OpenTabsGroupingModelTests {
     }
 
     @Test func withoutTheModelTheGroupsAreSites() async {
-        let model = OpenTabsModel(service: service(), now: { start })
+        let model = OpenTabsModel(
+            service: service(),
+            defaults: ephemeralDefaults(.topic), now: { start }
+        )
         await model.reload()
         await model.waitForNaming()
 
@@ -100,7 +112,10 @@ struct OpenTabsGroupingModelTests {
 
     @Test func theListShowsAtOnceAndTopicsArriveAfterward() async {
         let grouping = topics(["cos.example": "COS order", "dpd.example": "Parcel tracking"])
-        let model = OpenTabsModel(service: service(), grouping: grouping, now: { start })
+        let model = OpenTabsModel(
+            service: service(), grouping: grouping,
+            defaults: ephemeralDefaults(.topic), now: { start }
+        )
         await model.reload()
         #expect(!model.board.sections.isEmpty)
 
@@ -111,7 +126,10 @@ struct OpenTabsGroupingModelTests {
 
     @Test func onlyNewTabsAreAskedAboutTheSecondTime() async {
         let grouping = topics(["cos.example": "COS order", "dpd.example": "Parcel tracking"])
-        let model = OpenTabsModel(service: service(), grouping: grouping, now: { start })
+        let model = OpenTabsModel(
+            service: service(), grouping: grouping,
+            defaults: ephemeralDefaults(.topic), now: { start }
+        )
         await model.reload()
         await model.waitForNaming()
         let firstAsk = await grouping.requests.count
@@ -140,7 +158,10 @@ struct OpenTabsGroupingModelTests {
 
     @Test func tabsTheModelLeftOutLandInOther() async {
         let grouping = topics(["cos.example": "COS order"])
-        let model = OpenTabsModel(service: service(), grouping: grouping, now: { start })
+        let model = OpenTabsModel(
+            service: service(), grouping: grouping,
+            defaults: ephemeralDefaults(.topic), now: { start }
+        )
         await model.reload()
         await model.waitForNaming()
 
@@ -152,7 +173,10 @@ struct OpenTabsGroupingModelTests {
     @Test func aFailingModelFallsBackToSitesAndIsNotAskedAgain() async {
         let grouping = topics([:])
         await grouping.failNext()
-        let model = OpenTabsModel(service: service(), grouping: grouping, now: { start })
+        let model = OpenTabsModel(
+            service: service(), grouping: grouping,
+            defaults: ephemeralDefaults(.topic), now: { start }
+        )
         await model.reload()
         await model.waitForNaming()
 
@@ -164,7 +188,10 @@ struct OpenTabsGroupingModelTests {
 
     @Test func aModelThatIsNotAvailableIsNeverAsked() async {
         let grouping = FakeTabGrouping(available: false) { _ in [] }
-        let model = OpenTabsModel(service: service(), grouping: grouping, now: { start })
+        let model = OpenTabsModel(
+            service: service(), grouping: grouping,
+            defaults: ephemeralDefaults(.topic), now: { start }
+        )
         await model.reload()
         await model.waitForNaming()
         #expect(await grouping.requests.isEmpty)
@@ -184,15 +211,29 @@ struct OpenTabsFilterTests {
             laptop([tab("https://c.example/1", activeDaysAgo: 30)], device: phone),
         ])
         let service = SampleOpenTabsService(tabs: all)
-        let model = OpenTabsModel(service: service, undoWindow: .milliseconds(60), now: { start })
+        let model = OpenTabsModel(service: service, undoWindow: .milliseconds(60),
+            defaults: ephemeralDefaults(), now: { start }
+        )
         await model.reload()
         return (model, service)
     }
 
-    @Test func aDeviceFilterKeepsOnlyThatDevicesTabs() async {
+    @Test func tabsAreGroupedByDeviceNewestFirstByDefault() async {
         let (model, _) = await model()
-        model.filter.deviceID = DeviceID("b")
-        #expect(model.visibleRows.map(\.tab.url) == ["https://c.example/1"])
+        #expect(model.groupBy == .device)
+        #expect(model.groups.map(\.id) == ["device:a", "device:b"])
+        #expect(model.groups[0].rows.map(\.tab.url) == [
+            "https://a.example/2", "https://a.example/1", "https://b.example/1",
+        ])
+        #expect(model.groups[1].rows.map(\.tab.url) == ["https://c.example/1"])
+    }
+
+    @Test func theChosenGroupingIsKeptForTheNextLaunch() {
+        let defaults = ephemeralDefaults()
+        let first = OpenTabsModel(service: SampleOpenTabsService(), defaults: defaults)
+        first.groupBy = .topic
+        let second = OpenTabsModel(service: SampleOpenTabsService(), defaults: defaults)
+        #expect(second.groupBy == .topic)
     }
 
     @Test func olderThanTwoWeeksUsesTheTabsOwnActivityNotTheReportTime() async {
@@ -200,9 +241,7 @@ struct OpenTabsFilterTests {
         model.filter.olderThanTwoWeeks = true
         #expect(model.visibleRows.map(\.tab.url) == ["https://a.example/1", "https://c.example/1"])
         #expect(model.oldTabCount == 2)
-
-        model.filter.deviceID = DeviceID("a")
-        #expect(model.visibleRows.map(\.tab.url) == ["https://a.example/1"])
+        #expect(model.groups.map(\.count) == [1, 1])
     }
 }
 
@@ -279,7 +318,8 @@ struct OpenTabsBulkTests {
         await model.closeAll(model.visibleRows)
 
         #expect(model.visibleRows.count == 4)
-        #expect(model.failedActions == 4)
+        // One haptic for the whole action, not one per tab.
+        #expect(model.failedActions == 1)
     }
 
     @Test func closeSaysWhatReallyClosedAndWhatWasOnlyMarkedDone() async {
@@ -300,6 +340,7 @@ struct OpenTabsBulkTests {
         let model = OpenTabsModel(
             service: SampleOpenTabsService(),
             grouping: SampleTabs.groupingModel(),
+            defaults: ephemeralDefaults(.topic),
             now: { SampleOpenTabsService.now }
         )
         await model.reload()

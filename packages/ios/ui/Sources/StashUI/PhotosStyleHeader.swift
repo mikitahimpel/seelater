@@ -108,25 +108,38 @@ private struct PhotosStyleHeader<Trailing: View, Accessory: View>: ViewModifier 
                 HStack(spacing: 12) {
                     trailing
                 }
-                .labelStyle(HeaderIconLabelStyle())
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                // Regular, not large: the circles stay small beside the big title, as in Photos.
-                .controlSize(.regular)
+                .labelStyle(.iconOnly)
+                .buttonStyle(.headerGlass)
             }
         }
     }
 }
 
-/// The header's buttons show their icon alone, in one square, so a tall symbol (a person) and a
-/// flat one (a filter) give glass circles of the same size.
-private struct HeaderIconLabelStyle: LabelStyle {
-    private static var side: CGFloat { 20 }
+/// A header button: its icon alone, in a Liquid Glass circle of one fixed size, as the glass
+/// buttons of Photos. A tall symbol (a person) and a flat one (a filter) give the same circle,
+/// and no control size's padding decides it. `.iconOnly` keeps the title for VoiceOver.
+public struct HeaderGlassButtonStyle: ButtonStyle {
+    /// The circle's diameter, the same as the system's own glass bar buttons.
+    public static var side: CGFloat { 44 }
+    /// The icon's point size inside it.
+    private static var iconSize: CGFloat { 20 }
+    private static var pressedScale: CGFloat { 0.94 }
 
-    func makeBody(configuration: Configuration) -> some View {
-        // Through `.iconOnly`, so VoiceOver still reads the title.
-        Label(configuration)
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        configuration.label
             .labelStyle(.iconOnly)
+            .font(.system(size: Self.iconSize, weight: .regular))
+            .foregroundStyle(.primary)
             .frame(width: Self.side, height: Self.side)
+            .contentShape(.circle)
+            .glassEffect(.regular.interactive(), in: .circle)
+            .scaleEffect(configuration.isPressed ? Self.pressedScale : 1)
+            .animation(.spring(duration: 0.25, bounce: 0), value: configuration.isPressed)
     }
+}
+
+extension ButtonStyle where Self == HeaderGlassButtonStyle {
+    public static var headerGlass: HeaderGlassButtonStyle { HeaderGlassButtonStyle() }
 }

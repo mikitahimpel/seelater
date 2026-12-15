@@ -14,6 +14,8 @@ struct TabListRow: View {
     let deviceName: String?
 
     @Environment(\.openURL) private var openURL
+    /// Counts opens, for their haptic.
+    @State private var opens = 0
 
     init(row: TabRow, model: OpenTabsModel, deviceName: String? = nil) {
         self.row = row
@@ -54,6 +56,7 @@ struct TabListRow: View {
                 }
             }
         }
+        .sensoryFeedback(.impact(weight: .light), trigger: opens)
         .accessibilityIdentifier("tab-\(row.id)")
     }
 
@@ -115,6 +118,7 @@ struct TabListRow: View {
         guard let url = URL(string: row.tab.url) else {
             return
         }
+        opens += 1
         openURL(url)
     }
 }

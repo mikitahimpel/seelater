@@ -93,6 +93,7 @@ final class StashDemoUITests: XCTestCase {
     func testOpenNowShowsTabsUnderHeadingsAndClosesAGroupWithUndo() {
         let app = launchDemo(["-stand-in-topics", "-long-undo"])
         app.tabBars.buttons["Open now"].tap()
+        chooseGrouping(app, "Topic")
         let menu = element(app, "group-menu-topic:home renovation")
         XCTAssertTrue(menu.waitForExistence(timeout: Self.launchTimeout))
         // The tabs are on screen without tapping anything.
@@ -122,10 +123,57 @@ final class StashDemoUITests: XCTestCase {
         XCTAssertTrue(firstTab.waitForExistence(timeout: Self.stepTimeout))
     }
 
+    /// Open now starts grouped by device, newest tabs first; the Group by menu switches to topics,
+    /// a device's heading menu closes its tabs, and Undo brings them back.
+    func testOpenNowGroupsByDeviceByDefault() {
+        let app = launchDemo(["-long-undo"])
+        app.tabBars.buttons["Open now"].tap()
+        let laptop = element(app, "group-menu-device:device-laptop")
+        XCTAssertTrue(laptop.waitForExistence(timeout: Self.launchTimeout))
+        XCTAssertTrue(app.staticTexts["Work laptop"].exists)
+        XCTAssertTrue(element(app, "group-by-menu").exists)
+        XCTAssertTrue(element(app, "more-device:device-laptop").exists)
+        keepScreenshot(app, "open-now-by-device")
+
+        let newest = app.buttons.matching(
+            NSPredicate(format: "label CONTAINS 'SwiftUI documentation'")
+        ).firstMatch
+        XCTAssertTrue(newest.exists)
+
+        laptop.tap()
+        let closeAll = app.buttons["Close all"]
+        XCTAssertTrue(closeAll.waitForExistence(timeout: Self.stepTimeout))
+        closeAll.tap()
+        let undo = app.buttons["Undo"]
+        XCTAssertTrue(undo.waitForExistence(timeout: Self.stepTimeout))
+        XCTAssertFalse(newest.exists)
+        undo.tap()
+        XCTAssertTrue(newest.waitForExistence(timeout: Self.stepTimeout))
+
+        chooseGrouping(app, "Topic")
+        XCTAssertFalse(element(app, "group-menu-device:device-laptop").exists)
+        // The choice is kept while the app runs; it comes back to Device the same way.
+        chooseGrouping(app, "Device")
+        XCTAssertTrue(
+            element(app, "group-menu-device:device-laptop").waitForExistence(timeout: Self.stepTimeout)
+        )
+    }
+
+    /// Picks `option` (Device or Topic) in the Group by menu over Open now's list.
+    private func chooseGrouping(_ app: XCUIApplication, _ option: String) {
+        let menu = element(app, "group-by-menu")
+        XCTAssertTrue(menu.waitForExistence(timeout: Self.launchTimeout))
+        menu.tap()
+        let choice = app.buttons[option]
+        XCTAssertTrue(choice.waitForExistence(timeout: Self.stepTimeout))
+        choice.tap()
+    }
+
     /// Without the model the groups are the sites.
     func testOpenNowWithoutTheModelGroupsBySite() {
         let app = launchDemo(["-no-topics"])
         app.tabBars.buttons["Open now"].tap()
+        chooseGrouping(app, "Topic")
         XCTAssertTrue(
             element(app, "group-menu-site:cosstore.example")
                 .waitForExistence(timeout: Self.launchTimeout)

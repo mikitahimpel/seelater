@@ -2,9 +2,8 @@ import StashAPI
 import StashUI
 import SwiftUI
 
-/// The quick filters over the list: every device or one, and tabs untouched for two weeks. Glass
-/// chips in one container so they blend as they move. The row spans the whole screen and the
-/// chips rest on the content margin, so they slide to the screen's edges, never clipped.
+/// Over the list: the Group by menu (Device or Topic) and the filter for tabs untouched for two
+/// weeks, as glass chips. The row spans the whole screen and the chips rest on the content margin, so they slide to the screen's edges, never clipped.
 struct TabFilterChips: View {
     /// Where the first chip rests and the last one stops, as the list's own text does.
     private static var contentMargin: CGFloat { 20 }
@@ -15,24 +14,10 @@ struct TabFilterChips: View {
 
     var body: some View {
         ScrollView(.horizontal) {
-            GlassEffectContainer(spacing: 8) {
-                HStack(spacing: 8) {
-                    chip("All devices", isOn: model.filter.deviceID == nil) {
-                        model.filter.deviceID = nil
-                    }
-                    if devices.count > 1 {
-                        ForEach(devices) { section in
-                            chip(
-                                section.device.name,
-                                isOn: model.filter.deviceID == section.device.id
-                            ) {
-                                model.filter.deviceID = section.device.id
-                            }
-                        }
-                    }
-                    chip("Older than 2 weeks", isOn: model.filter.olderThanTwoWeeks) {
-                        model.filter.olderThanTwoWeeks.toggle()
-                    }
+            HStack(spacing: 8) {
+                groupByMenu
+                chip("Older than 2 weeks", isOn: model.filter.olderThanTwoWeeks) {
+                    model.filter.olderThanTwoWeeks.toggle()
                 }
             }
         }
@@ -42,8 +27,31 @@ struct TabFilterChips: View {
         .accessibilityIdentifier("tab-filters")
     }
 
-    private var devices: [TabSection] {
-        model.board.sections
+    /// A chip that opens a menu of the two groupings, saying which one is on.
+    private var groupByMenu: some View {
+        @Bindable var model = model
+        return Menu {
+            Picker("Group by", selection: $model.groupBy) {
+                ForEach(TabGroupBy.allCases) { option in
+                    Text(option.title).tag(option)
+                }
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Text("Group by: \(model.groupBy.title)")
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption2.weight(.semibold))
+                    .accessibilityHidden(true)
+            }
+            .font(.subheadline.weight(.medium))
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .foregroundStyle(Color.primary)
+            .glassEffect(.regular.interactive(), in: .capsule)
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("group-by-menu")
     }
 
     private func chip(_ title: String, isOn: Bool, action: @escaping () -> Void) -> some View {

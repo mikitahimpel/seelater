@@ -110,7 +110,9 @@ final class SignedInSession {
             openTabs: OpenTabsModel(
                 service: SampleOpenTabsService(),
                 grouping: tabGrouping,
-                undoWindow: undoWindow
+                undoWindow: undoWindow,
+                // Not the person's own choice: the demo always starts grouped by device.
+                defaults: UserDefaults(suiteName: "demo-\(UUID().uuidString)") ?? .standard
             ),
             stream: nil
         )

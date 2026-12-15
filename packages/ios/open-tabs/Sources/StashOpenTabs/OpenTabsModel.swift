@@ -21,8 +21,14 @@ public final class OpenTabsModel {
     public private(set) var succeededActions = 0
     public private(set) var failedActions = 0
 
-    /// Which tabs the list shows: all of them, or one device's, and optionally only the old ones.
+    /// Which tabs the list shows: all of them, or only the old ones.
     public var filter = TabFilter()
+    /// What the sections are; kept between launches.
+    public var groupBy: TabGroupBy {
+        didSet {
+            defaults.set(groupBy.rawValue, forKey: Self.groupByKey)
+        }
+    }
     /// The message over the screen after a bulk action, with Undo while the api has not been asked.
     public private(set) var notice: OpenTabsNotice?
     /// A haptic for starting and undoing a bulk action; each action makes a new value.
@@ -42,6 +48,9 @@ public final class OpenTabsModel {
     @ObservationIgnored private var noticeCount = 0
     @ObservationIgnored private var feedbackCount = 0
 
+    nonisolated static let groupByKey = "openNow.groupBy"
+
+    @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let service: any OpenTabsService
     @ObservationIgnored private let grouping: any TabGrouping
     @ObservationIgnored private let onUnauthorized: @MainActor () async -> Void
@@ -52,9 +61,12 @@ public final class OpenTabsModel {
         service: any OpenTabsService,
         grouping: any TabGrouping = UnavailableTabGrouping(),
         undoWindow: Duration = OpenTabsModel.defaultUndoWindow,
+        defaults: UserDefaults = .standard,
         onUnauthorized: @escaping @MainActor () async -> Void = {},
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
+        self.defaults = defaults
+        self.groupBy = defaults.string(forKey: Self.groupByKey).flatMap(TabGroupBy.init) ?? .device
         self.service = service
         self.grouping = grouping
         self.undoWindow = undoWindow
@@ -103,21 +115,30 @@ public final class OpenTabsModel {
         return allRows.filter { filter.accepts($0, now: current) }
     }
 
-    /// The groups of the visible rows: topics where the model named them, sites for the rest.
+    /// The groups of the visible rows: one per device, or by topic where the model named them and
+    /// by site for the rest.
     public var groups: [TabGroup] {
-        TabGroups.make(rows: visibleRows, topicNames: topicNames)
+        groups(of: visibleRows)
     }
 
     /// How many groups there are with no filter, for the header's subtitle.
     public var totalGroupCount: Int {
-        TabGroups.make(rows: allRows, topicNames: topicNames).count
+        groups(of: allRows).count
     }
 
-    /// How many tabs are old (`filter`'s device still applies).
+    private func groups(of rows: [TabRow]) -> [TabGroup] {
+        switch groupBy {
+        case .device:
+            TabGroups.byDevice(sections: board.sections, rows: rows)
+        case .topic:
+            TabGroups.make(rows: rows, topicNames: topicNames)
+        }
+    }
+
+    /// How many tabs are old.
     public var oldTabCount: Int {
         let current = now()
-        let scope = TabFilter(deviceID: filter.deviceID, olderThanTwoWeeks: true)
-        return allRows.filter { scope.accepts($0, now: current) }.count
+        return allRows.filter { TabFilter.isOld($0.tab, now: current) }.count
     }
 
     /// Asks the model to name the tabs it has not named yet, without holding anything up: the
@@ -214,7 +235,8 @@ public final class OpenTabsModel {
     }
 
     @discardableResult
-    private func sendDone(_ row: TabRow) async -> Bool {
+    /// `hapticFollows` is false inside a bulk action, which has its own single haptic.
+    private func sendDone(_ row: TabRow, hapticFollows: Bool = true) async -> Bool {
         let request = ArchiveTab(
             deviceId: row.deviceID,
             url: row.tab.url,
@@ -227,18 +249,18 @@ public final class OpenTabsModel {
                 board.markSaved(row, as: link.id)
             }
             failure = nil
-            succeededActions += 1
+            if hapticFollows { succeededActions += 1 }
             return true
         } catch {
             board.reveal(row)
-            failedActions += 1
+            if hapticFollows { failedActions += 1 }
             await handle(error)
             return false
         }
     }
 
     @discardableResult
-    private func sendSave(_ row: TabRow) async -> Bool {
+    private func sendSave(_ row: TabRow, hapticFollows: Bool = true) async -> Bool {
         let request = SaveLinkInput(
             url: row.tab.url,
             title: Self.title(of: row),
@@ -249,10 +271,10 @@ public final class OpenTabsModel {
             let linkID = try await service.save(request)
             board.markSaved(row, as: linkID)
             failure = nil
-            succeededActions += 1
+            if hapticFollows { succeededActions += 1 }
             return true
         } catch {
-            failedActions += 1
+            if hapticFollows { failedActions += 1 }
             await handle(error)
             return false
         }
@@ -276,7 +298,7 @@ public final class OpenTabsModel {
             board.hide(row, since: now())
         }
         show(message: Self.closeMessage(for: closable), systemImage: "xmark.circle", id: id)
-        signal(.warning)
+        signal(.success)
         try? await Task.sleep(for: undoWindow)
         guard pending?.id == id else {
             return
@@ -295,7 +317,7 @@ public final class OpenTabsModel {
         pending = PendingBulk(id: id, kind: .save, rows: unsaved)
         let tabs = unsaved.count == 1 ? "1 tab" : "\(unsaved.count) tabs"
         show(message: "Saving \(tabs) to Inbox", systemImage: "tray.and.arrow.down", id: id)
-        signal(.warning)
+        signal(.success)
         try? await Task.sleep(for: undoWindow)
         guard pending?.id == id else {
             return
@@ -329,13 +351,14 @@ public final class OpenTabsModel {
         for row in action.rows {
             let sent = switch action.kind {
             case .close:
-                await sendDone(row)
+                await sendDone(row, hapticFollows: false)
             case .save:
-                await sendSave(row)
+                await sendSave(row, hapticFollows: false)
             }
             failed = failed || !sent
         }
         if failed {
+            failedActions += 1
             show(message: "Some tabs didn't go through", systemImage: "exclamationmark.triangle")
         }
     }
@@ -421,8 +444,8 @@ public struct OpenTabsNotice: Sendable, Equatable, Identifiable {
 /// What a haptic should feel like after a bulk action; each action makes a new `id`.
 public struct OpenTabsFeedback: Sendable, Equatable {
     public enum Kind: Sendable, Equatable {
-        /// A group leaves or is saved: something happened.
-        case warning
+        /// A group is closed or saved: the action went in.
+        case success
         /// Undo.
         case selection
     }
