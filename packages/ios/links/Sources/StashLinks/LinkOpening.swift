@@ -105,6 +105,7 @@ struct LinkOpeningPicker: View {
             Label("Open links in", systemImage: "arrow.up.forward.square")
         }
         .pickerStyle(.menu)
+        .sensoryFeedback(.selection, trigger: opening)
         .accessibilityIdentifier("open-links-in")
     }
 }

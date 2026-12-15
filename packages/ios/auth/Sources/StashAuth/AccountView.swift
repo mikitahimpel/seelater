@@ -68,6 +68,9 @@ public struct AccountView<Settings: View>: View {
             }
         }
         .tint(.primary)
+        .sensoryFeedback(.impact(weight: .light), trigger: confirmsSignOut) { _, asking in
+            asking
+        }
         .confirmationDialog(
             "Sign out of SeeLater on this iPhone?",
             isPresented: $confirmsSignOut,

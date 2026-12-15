@@ -2,14 +2,16 @@ import StashAPI
 import StashUI
 import SwiftUI
 
-/// Open now: the tabs open on every device, one section per group, named by topic (the on-device
-/// model) or, without it, by site. The tabs are rows under the group's heading; a long group
+/// Open now: the tabs open on every device, one section per device (the default), or per topic
+/// (the on-device model) or, without it, per site. The tabs are rows under the group's heading; a long group
 /// shows its first few and opens in place. The heading's menu has Close all and Save all, with
 /// Undo. Tap a tab to open it here; swipe it for Done or Save.
 public struct OpenTabsView: View {
     let model: OpenTabsModel
 
     @State private var expanded: Set<String> = []
+    /// Counts pull-to-refresh starts, for their haptic.
+    @State private var refreshes = 0
 
     public init(model: OpenTabsModel) {
         self.model = model
@@ -37,7 +39,7 @@ public struct OpenTabsView: View {
                     ContentUnavailableView(
                         "No tabs match",
                         systemImage: "line.3.horizontal.decrease",
-                        description: Text("Change the filter to see the other tabs.")
+                        description: Text("Turn off the filter to see the other tabs.")
                     )
                     .listRowBackground(Color.clear)
                 }
@@ -56,15 +58,22 @@ public struct OpenTabsView: View {
             .animation(.snappy(duration: 0.3), value: expanded)
             .animation(.smooth(duration: 0.3), value: model.visibleRows.map(\.id))
             .overlay { emptyState }
-            .refreshable { await model.reload() }
+            .refreshable {
+                refreshes += 1
+                await model.reload()
+            }
             .photosStyleHeader(title: "Open now", subtitle: subtitle)
             .openTabsNotice(model)
+            .sensoryFeedback(.selection, trigger: model.groupBy)
+            .sensoryFeedback(.selection, trigger: model.filter)
+            .sensoryFeedback(.selection, trigger: expanded)
+            .sensoryFeedback(.impact(weight: .light), trigger: refreshes)
             .sensoryFeedback(.success, trigger: model.succeededActions)
             .sensoryFeedback(.error, trigger: model.failedActions)
             .sensoryFeedback(trigger: model.feedback) { _, feedback in
                 switch feedback?.kind {
-                case .warning:
-                    .impact(weight: .medium)
+                case .success:
+                    .success
                 case .selection:
                     .selection
                 case nil:
@@ -119,7 +128,7 @@ public struct OpenTabsView: View {
     }
 
     private var showsDevice: Bool {
-        model.board.sections.count > 1
+        model.groupBy == .topic && model.board.sections.count > 1
     }
 
     private func deviceName(of row: TabRow) -> String? {
@@ -135,6 +144,9 @@ public struct OpenTabsView: View {
         let tabs = sections.reduce(0) { $0 + $1.rows.count }
         let tabsText = tabs == 1 ? "1 tab" : "\(tabs) tabs"
         let devicesText = sections.count == 1 ? "1 device" : "\(sections.count) devices"
+        guard model.groupBy == .topic else {
+            return "\(tabsText) on \(devicesText)"
+        }
         let groups = model.totalGroupCount
         let groupsText = groups == 1 ? "1 group" : "\(groups) groups"
         return "\(tabsText) on \(devicesText) · \(groupsText)"

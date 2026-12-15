@@ -115,6 +115,8 @@ public struct InboxView: View {
         } label: {
             Label("Show", systemImage: filterSymbol)
         }
+        .sensoryFeedback(.selection, trigger: model.feed.kind)
+        .sensoryFeedback(.selection, trigger: model.feed.space)
         .accessibilityIdentifier("feed-menu")
     }
 

@@ -12,6 +12,9 @@ struct LinkDetailView: View {
     private static var textMargin: CGFloat { 24 }
     /// Points of scroll over which the title fades into the bar once the big one is gone.
     private static var titleHandoff: CGFloat { 36 }
+    /// Points of scroll after which the cover's bottom has passed the bar's lower edge (the status
+    /// bar and the glass buttons, about 110 pt), so text is under the bar and the soft edge helps.
+    private static var coverClearsBarAt: CGFloat { CoverHeader.height - 110 }
     private static var faviconSide: CGFloat { 18 }
     /// Room for the floating Open bar under a notice: a large button and its padding.
     private static var actionBarHeight: CGFloat { 64 }
@@ -29,6 +32,11 @@ struct LinkDetailView: View {
     @State private var isEditing = false
     @State private var confirmsDelete = false
     @State private var scroll: CGFloat = 0
+    /// Set once when the page first appears, for the light tap of opening a link from anywhere
+    /// (a row, a Today pick, a More like this card).
+    @State private var hasOpened = false
+    @State private var openTaps = 0
+    @State private var shareTaps = 0
 
     var body: some View {
         Group {
@@ -45,6 +53,10 @@ struct LinkDetailView: View {
         .navigationTitle("")
         .navigationBarTitleDisplayModeInline()
         .hidesTabBar()
+        .onAppear { hasOpened = true }
+        .sensoryFeedback(.impact(weight: .light), trigger: hasOpened)
+        .sensoryFeedback(.impact(weight: .light), trigger: openTaps)
+        .sensoryFeedback(.impact(weight: .light), trigger: shareTaps)
         .task(id: id) {
             if let link = model.link(id) ?? fallback {
                 await model.openDetails(link)
@@ -73,7 +85,7 @@ struct LinkDetailView: View {
         }
         // On the page only: set on the whole screen, it would replace the bar buttons' own.
         .accessibilityIdentifier("link-detail")
-        .coverUnderBar()
+        .coverUnderBar(showsTopEdge: scroll > Self.coverClearsBarAt)
         .safeAreaBar(edge: .bottom, spacing: 0) {
             actionBar(link)
         }
@@ -214,6 +226,7 @@ struct LinkDetailView: View {
                         .labelStyle(.iconOnly)
                 }
                 .buttonStyle(.glassCapsule)
+                .simultaneousGesture(TapGesture().onEnded { shareTaps += 1 })
             }
         }
     }
@@ -274,6 +287,7 @@ struct LinkDetailView: View {
         guard let url = LinkDisplay.url(link) else {
             return
         }
+        openTaps += 1
         openLink(url)
         Task { await model.markOpened(link) }
     }
@@ -380,11 +394,15 @@ private struct WrappingStack: Layout {
 extension View {
     /// The cover runs under the navigation bar with only the system's soft scroll edge blur
     /// over it: a picture stays visible there, never washed with the page colour.
-    @ViewBuilder func coverUnderBar() -> some View {
+    ///
+    /// `showsTopEdge` is false while the cover rests under the bar: the top edge effect would
+    /// blur the picture there, so it is off until the page's text has scrolled up under the bar.
+    @ViewBuilder func coverUnderBar(showsTopEdge: Bool) -> some View {
         #if os(iOS)
         toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             // Soft at the bottom too: the automatic style draws a hard line over the Open bar.
             .scrollEdgeEffectStyle(.soft, for: [.top, .bottom])
+            .scrollEdgeEffectHidden(!showsTopEdge, for: .top)
         #else
         self
         #endif

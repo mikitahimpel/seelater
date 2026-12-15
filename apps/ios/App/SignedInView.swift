@@ -76,6 +76,8 @@ struct SignedInView<Account: View>: View {
         .tint(.primary)
         .environment(tilt)
         .linkHaptics(session.links)
+        // One tick when the tab changes, whether by a tap or by a link that asks for a screen.
+        .sensoryFeedback(.selection, trigger: router.screen)
         .environment(\.showAccount, ShowAccountAction { router.isShowingAccount = true })
         .sheet(isPresented: $router.isShowingAccount) {
             accountSheet
