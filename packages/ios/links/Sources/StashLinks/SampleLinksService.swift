@@ -119,9 +119,15 @@ public actor SampleLinksService: LinksService {
         links.removeAll { $0.id == id }
     }
 
-    public func search(_ text: String) async throws(LinksFailure) -> [Link] {
+    public func search(_ filters: SearchFilters) async throws(LinksFailure) -> [Link] {
         try check()
         return links.filter { link in
+            guard filters.accepts(link) else {
+                return false
+            }
+            guard let text = filters.text else {
+                return true
+            }
             let fields = [link.title, link.summary, link.url].compactMap { $0 } + link.tags
             let haystack = fields.joined(separator: " ")
             return haystack.localizedStandardContains(text)

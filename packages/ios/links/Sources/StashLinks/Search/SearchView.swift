@@ -72,6 +72,15 @@ public struct SearchView: View {
 
     private var results: some View {
         List {
+            if let understood = model.understood, understood.phrase == trimmedQuery {
+                UnderstoodChips(chips: understood.chips) { part in
+                    chipTaps += 1
+                    Task { await model.removeUnderstood(part) }
+                }
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
+            }
             let showsFailure = model.searchResults?.isEmpty == false && model.notice == nil
             if let failure = model.searchFailure, showsFailure {
                 FailureLine(failure: failure)

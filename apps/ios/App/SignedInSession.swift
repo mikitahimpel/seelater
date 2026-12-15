@@ -54,6 +54,7 @@ final class SignedInSession {
                 service: linksService,
                 devices: StashDevicesService(client: client),
                 recentSearches: DefaultsRecentSearchesStore(),
+                searchParser: OnDeviceSearchIntentParser(),
                 onUnauthorized: onUnauthorized
             ),
             openTabs: OpenTabsModel(
@@ -103,7 +104,8 @@ final class SignedInSession {
                 service: SampleLinksService(links: links, arrivals: SampleDemoLinks.arrivals),
                 devices: SampleDevicesService(),
                 undoWindow: undoWindow,
-                recentSearches: InMemoryRecentSearchesStore(SampleDemoLinks.recentSearches)
+                recentSearches: InMemoryRecentSearchesStore(SampleDemoLinks.recentSearches),
+                searchParser: demoSearchParser
             ),
             openTabs: OpenTabsModel(
                 service: SampleOpenTabsService(),
@@ -112,6 +114,16 @@ final class SignedInSession {
             ),
             stream: nil
         )
+    }
+
+    /// The demo's reading of a phrase in plain words: always the same, so a UI test does not
+    /// depend on a model, unless the launch asks for the real one.
+    private static var demoSearchParser: any SearchIntentParsing {
+        if ProcessInfo.processInfo.arguments.contains(AppServices.realSearchModelArgument) {
+            return OnDeviceSearchIntentParser()
+        }
+        let reading = SearchIntent(topic: "software", period: .pastWeek, device: "laptop")
+        return FakeSearchIntentParser(.success(reading))
     }
 
     /// Holds the live stream open until the calling task is cancelled (the app leaves the

@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import StashAPI
+import StashPlatform
 
 /// The state of the Inbox, of search and of a link's screen, and what a person does to a link
 /// from any of them. The screens read this one model, so a link marked done on its screen leaves
@@ -10,6 +11,9 @@ import StashAPI
 public final class LinksModel {
     /// How long Undo stays on screen after Delete before the link is deleted on the api.
     public static let defaultUndoWindow: Duration = .seconds(4)
+    /// How long a phrase waits for the on-device model before the plain search's results stay:
+    /// the first answer of a cold model takes a few seconds, and a search must not hang on it.
+    public static let defaultSearchParseTimeout: Duration = .seconds(6)
 
     public private(set) var feed = LinkFeed(kind: .inbox)
     public private(set) var isLoading = false
@@ -32,6 +36,11 @@ public final class LinksModel {
     public private(set) var isSearching = false
     /// The last search failed; kept apart from `failure` so neither screen shows the other's.
     public private(set) var searchFailure: LinksFailure?
+    /// The query as the on-device model understood it, with its chips; `nil` for a keyword
+    /// search, a phrase the model could not read, or once every chip is removed.
+    public private(set) var understood: UnderstoodSearch?
+    /// The phrase whose chips were all removed: the model is not asked about it again.
+    private var declinedPhrase: String?
 
     /// The searches run lately, for Search's empty state.
     public private(set) var recentSearches: RecentSearches
@@ -61,12 +70,20 @@ public final class LinksModel {
     @ObservationIgnored private let onUnauthorized: @MainActor () async -> Void
     @ObservationIgnored private let undoWindow: Duration
     @ObservationIgnored private let recentSearchesStore: any RecentSearchesStore
+    @ObservationIgnored private let searchParser: any SearchIntentParsing
+    @ObservationIgnored private let searchParseTimeout: Duration
+    @ObservationIgnored private let now: @Sendable () -> Date
+    @ObservationIgnored private let calendar: Calendar
 
     public init(
         service: any LinksService,
         devices: any DevicesService = SampleDevicesService(devices: []),
         undoWindow: Duration = LinksModel.defaultUndoWindow,
         recentSearches store: any RecentSearchesStore = InMemoryRecentSearchesStore(),
+        searchParser: any SearchIntentParsing = NoSearchIntentParser(),
+        searchParseTimeout: Duration = LinksModel.defaultSearchParseTimeout,
+        now: @escaping @Sendable () -> Date = { Date() },
+        calendar: Calendar = .current,
         onUnauthorized: @escaping @MainActor () async -> Void = {}
     ) {
         self.service = service
@@ -74,6 +91,10 @@ public final class LinksModel {
         self.undoWindow = undoWindow
         self.recentSearchesStore = store
         self.recentSearches = store.load()
+        self.searchParser = searchParser
+        self.searchParseTimeout = searchParseTimeout
+        self.now = now
+        self.calendar = calendar
         self.onUnauthorized = onUnauthorized
     }
 
@@ -387,20 +408,106 @@ public final class LinksModel {
         recentSearchesStore.save(recentSearches)
     }
 
+    private var trimmedQuery: String {
+        query.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     /// Runs the search for the current `query`. An empty query clears the results.
+    ///
+    /// A keyword ("sourdough") is searched at once. A phrase is searched unchanged first, so its
+    /// results show while the on-device model reads it; if the model understands it (a time, a
+    /// device, a space, tags), the search runs again with those filters and `understood` holds
+    /// their chips. When the model is missing, slow or fails, the first results stay.
     public func search() async {
-        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = trimmedQuery
         guard !text.isEmpty else {
             searchResults = nil
             searchFailure = nil
+            understood = nil
+            declinedPhrase = nil
             return
         }
         isSearching = true
         defer { isSearching = false }
+        if let understood, understood.phrase == text {
+            await run(understood.filters, for: text)
+            return
+        }
+        understood = nil
+        guard declinedPhrase != text, searchParser.isAvailable, SearchPhrase.needsModel(text) else {
+            await run(SearchFilters(text: text), for: text)
+            return
+        }
+        async let intent = understand(text)
+        await run(SearchFilters(text: text), for: text)
+        guard let intent = await intent, trimmedQuery == text else {
+            return
+        }
+        guard let found = UnderstoodSearch(intent: intent, phrase: text, context: searchContext)
+        else {
+            return
+        }
+        understood = found
+        await run(found.filters, for: text)
+    }
+
+    /// Takes one chip off the understood query and searches again. Without a chip left, the
+    /// phrase is searched unchanged and the model is not asked about it again.
+    public func removeUnderstood(_ part: UnderstoodSearch.Part) async {
+        guard let current = understood else {
+            return
+        }
+        let text = current.phrase
+        isSearching = true
+        defer { isSearching = false }
+        if let rest = current.removing(part) {
+            understood = rest
+            await run(rest.filters, for: text)
+        } else {
+            understood = nil
+            declinedPhrase = text
+            await run(SearchFilters(text: text), for: text)
+        }
+    }
+
+    private var searchContext: UnderstoodSearch.Context {
+        UnderstoodSearch.Context(
+            devices: devices,
+            spaces: spaces,
+            tags: searchSuggestions.tags,
+            now: now(),
+            calendar: calendar
+        )
+    }
+
+    /// The model's reading of `text`, or `nil` when it fails or takes longer than the timeout.
+    private func understand(_ text: String) async -> SearchIntent? {
+        let parser = searchParser
+        let timeout = searchParseTimeout
+        let context = SearchIntentContext(
+            now: now(),
+            calendar: calendar,
+            deviceNames: devices.map(\.name),
+            spaceNames: spaces.map(\.name),
+            tags: searchSuggestions.tags
+        )
+        return await withTaskGroup(of: SearchIntent?.self) { group in
+            group.addTask { try? await parser.parse(text, context: context) }
+            group.addTask {
+                try? await Task.sleep(for: timeout)
+                return nil
+            }
+            let first = await group.next() ?? nil
+            group.cancelAll()
+            return first
+        }
+    }
+
+    private func run(_ filters: SearchFilters, for text: String) async {
         do {
-            let hits = try await service.search(text)
+            let hits = try await service.search(filters)
             // A newer query replaces this one; its own search shows its hits.
-            guard query.trimmingCharacters(in: .whitespacesAndNewlines) == text else {
+            guard trimmedQuery == text else {
                 return
             }
             searchResults = hits.filter { $0.id != pendingDeletion?.id }

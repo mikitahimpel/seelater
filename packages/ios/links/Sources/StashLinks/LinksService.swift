@@ -18,7 +18,15 @@ public protocol LinksService: Sendable {
     /// The spaces that hold links, the most links first (`GET /spaces`).
     func spaces() async throws(LinksFailure) -> [SpaceSummary]
     func remove(_ id: LinkID) async throws(LinksFailure)
-    func search(_ text: String) async throws(LinksFailure) -> [Link]
+    /// The links that pass `filters`, best first (by meaning when it has words, else newest first).
+    func search(_ filters: SearchFilters) async throws(LinksFailure) -> [Link]
+}
+
+extension LinksService {
+    /// A search by words alone.
+    func search(_ text: String) async throws(LinksFailure) -> [Link] {
+        try await search(SearchFilters(text: text))
+    }
 }
 
 /// `LinksService` over the generated client.
@@ -27,6 +35,8 @@ public struct StashLinksService: LinksService {
     public static let maxPageSize = 100
     /// A screen and a half of rows: enough to scroll before the next page is asked for.
     static let feedPageSize = 30
+    /// How many pages a search without words reads: 300 links, the newest the person saved.
+    static let browsePageLimit = 3
 
     let client: StashClient
 
@@ -109,12 +119,58 @@ public struct StashLinksService: LinksService {
         }
     }
 
-    public func search(_ text: String) async throws(LinksFailure) -> [Link] {
+    public func search(_ filters: SearchFilters) async throws(LinksFailure) -> [Link] {
+        if let text = filters.text {
+            do {
+                return try await searchByMeaning(text, filters)
+            } catch {
+                throw LinksFailure(error)
+            }
+        }
         do {
-            let results = try await client.search(q: text)
-            return results.hits.map(\.link)
+            return try await browse(filters)
         } catch {
             throw LinksFailure(error)
         }
+    }
+
+    /// `GET /search` with the filters the api has, then the rest here.
+    private func searchByMeaning(_ text: String, _ filters: SearchFilters)
+        async throws(SearchError) -> [Link]
+    {
+        let results = try await client.search(
+            q: text,
+            status: filters.status,
+            tag: filters.tags.first,
+            space: filters.space,
+            deviceId: filters.deviceID,
+            since: filters.since
+        )
+        return results.hits.map(\.link).filter(filters.accepts)
+    }
+
+    /// Without words there is nothing to rank by: pages of `GET /links`, newest first, checked
+    /// here, until they pass `since` or `browsePageLimit` pages are read.
+    private func browse(_ filters: SearchFilters) async throws(LinksListError) -> [Link] {
+        var found: [Link] = []
+        var cursor: String?
+        for _ in 0..<Self.browsePageLimit {
+            let page = try await client.links.list(
+                status: filters.status,
+                tag: filters.tags.first,
+                space: filters.space,
+                cursor: cursor,
+                limit: Self.maxPageSize,
+                sort: .recent
+            )
+            found += page.items.filter(filters.accepts)
+            let oldest = page.items.last?.createdAt
+            let passedSince = oldest.map { $0 < (filters.since ?? .distantPast) } ?? true
+            guard let next = page.nextCursor, !passedSince else {
+                break
+            }
+            cursor = next
+        }
+        return found
     }
 }
