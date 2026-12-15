@@ -109,7 +109,11 @@ most likely to.
 - **Screens.** Signed in, the app is a tab view: **Today**, **Inbox** (the links that are not
   done, with New and Done, one space (`GET /spaces`) and where links open in its menu), **Open
   now** (the tabs of every device that reports, one section per device), and **search** as the tab
-  bar's search tab. **Account** is a sheet from the person button at the top right of Today and
+  bar's search tab. Search has the large title at the top left like the other root screens and
+  a glass field under it (Clear, and Cancel while it has focus; a second tap on the tab focuses
+  it). Before anything is typed it offers recent searches (the last six, kept on the iPhone,
+  with Clear), the person's most used tags, the newest saves and two links never opened, all
+  from the Inbox already loaded (the api has no tags endpoint). **Account** is a sheet from the person button at the top right of Today and
   the Inbox. Tapping a link opens its screen (`GET /links/:id`), laid out to be
   read: the cover, the site, the title, one line with the space and when and from which device it
   was saved, the AI summary and the tags. Open (the in-app Safari, `SFSafariViewController`, or the

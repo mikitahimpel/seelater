@@ -59,7 +59,11 @@ final class StashDemoUITests: XCTestCase {
             keepScreenshot(app, "open-now-\(name)")
 
             app.tabBars.buttons["Search"].tap()
-            let field = app.searchFields.firstMatch
+            // Before typing, Search is a place to start from, with its field under the title.
+            XCTAssertTrue(element(app, "search-home").waitForExistence(timeout: Self.stepTimeout))
+            XCTAssertTrue(element(app, "chip-garden cities").exists)
+            keepScreenshot(app, "search-empty-\(name)")
+            let field = element(app, "search-field")
             XCTAssertTrue(field.waitForExistence(timeout: Self.stepTimeout))
             field.tap()
             field.typeText("garden")

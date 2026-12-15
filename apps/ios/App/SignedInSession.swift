@@ -52,6 +52,7 @@ final class SignedInSession {
             links: LinksModel(
                 service: linksService,
                 devices: StashDevicesService(client: client),
+                recentSearches: DefaultsRecentSearchesStore(),
                 onUnauthorized: onUnauthorized
             ),
             openTabs: OpenTabsModel(
@@ -98,7 +99,8 @@ final class SignedInSession {
             links: LinksModel(
                 service: SampleLinksService(links: links, arrivals: SampleDemoLinks.arrivals),
                 devices: SampleDevicesService(),
-                undoWindow: undoWindow
+                undoWindow: undoWindow,
+                recentSearches: InMemoryRecentSearchesStore(SampleDemoLinks.recentSearches)
             ),
             openTabs: OpenTabsModel(service: SampleOpenTabsService()),
             stream: nil

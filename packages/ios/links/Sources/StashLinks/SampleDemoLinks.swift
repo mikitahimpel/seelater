@@ -8,6 +8,9 @@ public enum SampleDemoLinks {
     /// The samples and their neighbours.
     public static let links: [Link] = SampleLinksService.links + related
 
+    /// What Search remembers in the demo, newest first.
+    public static let recentSearches = ["garden cities", "sourdough", "offline"]
+
     /// Saves that come in with the first refreshes.
     public static let arrivals: [Link] = [
         SampleLinksService.sample(
@@ -33,6 +36,20 @@ public enum SampleDemoLinks {
     }
 
     private static let related: [Link] = [
+        SampleLinksService.sample(
+            30, "https://example.org/field-notes/moss-and-stone",
+            "Moss and stone: a slow field guide",
+            "How to read an old wall by what grows on it.",
+            .article, .new, minutesAgo: 60 * 24 * 21, tags: ["nature"],
+            space: SampleLinksService.reading
+        ),
+        SampleLinksService.sample(
+            31, "https://example.net/essays/map-without-a-phone",
+            "Finding your way without a phone",
+            "Paper maps, landmarks and the pleasure of being briefly lost.",
+            .article, .new, minutesAgo: 60 * 24 * 12, tags: ["travel", "essays"],
+            space: SampleLinksService.home
+        ),
         SampleLinksService.sample(
             20, "https://example.net/essays/tools-that-last",
             "Tools that last",
