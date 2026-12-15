@@ -33,11 +33,10 @@ public struct OpenTabsView: View {
             #if os(iOS)
             .listStyle(.insetGrouped)
             #endif
-            .softScrollEdges()
             .animation(.default, value: model.board.sections.flatMap { $0.rows.map(\.id) })
             .overlay { emptyState }
             .refreshable { await model.reload() }
-            .navigationTitle("Open now")
+            .photosStyleHeader(title: "Open now", subtitle: subtitle)
             .sensoryFeedback(.success, trigger: model.succeededActions)
             .sensoryFeedback(.error, trigger: model.failedActions)
             .task {
@@ -46,6 +45,18 @@ public struct OpenTabsView: View {
                 }
             }
         }
+    }
+
+    /// How many tabs are open and on how many devices, once the board has loaded.
+    private var subtitle: String? {
+        let sections = model.board.sections
+        guard !sections.isEmpty else {
+            return nil
+        }
+        let tabs = sections.reduce(0) { $0 + $1.rows.count }
+        let tabsText = tabs == 1 ? "1 tab" : "\(tabs) tabs"
+        let devicesText = sections.count == 1 ? "1 device" : "\(sections.count) devices"
+        return "\(tabsText) on \(devicesText)"
     }
 
     @ViewBuilder private var emptyState: some View {

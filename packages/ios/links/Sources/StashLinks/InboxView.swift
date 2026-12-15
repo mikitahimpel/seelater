@@ -34,19 +34,13 @@ public struct InboxView: View {
                 }
             }
             .listStyle(.plain)
-            .softScrollEdges()
             .animation(.default, value: model.feed.links.map(\.id))
             .overlay { emptyState }
             .wellRefresh { await model.reload() }
-            .navigationTitle(model.feed.kind.title)
-            .navigationSubtitle(model.feed.space ?? "")
-            #if os(iOS)
-            .toolbarTitleDisplayMode(.inlineLarge)
-            #endif
-            .accountToolbarButton(showAccount)
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    feedMenu
+            .photosStyleHeader(title: model.feed.kind.title, subtitle: subtitle) {
+                feedMenu
+                if let showAccount {
+                    AccountButton(action: showAccount)
                 }
             }
             .linkDestinations(model: model, zoom: covers)
@@ -58,6 +52,20 @@ public struct InboxView: View {
             }
         }
         .linkBrowser()
+    }
+
+    /// What the header says under the title: the space and how many links are loaded ("24+" while
+    /// more pages wait), or nothing before the first page.
+    private var subtitle: String? {
+        guard model.feed.isLoaded else {
+            return model.feed.space
+        }
+        let count = model.feed.links.count
+        let links = "\(count)\(model.feed.hasMore ? "+" : "") \(count == 1 ? "link" : "links")"
+        guard let space = model.feed.space else {
+            return links
+        }
+        return "\(space) · \(links)"
     }
 
     /// Where the next page comes in: a spinner that asks for it when it comes on screen, or
