@@ -48,7 +48,9 @@ struct SignedInView<Account: View>: View {
                 SearchView(model: session.links)
             }
         }
-        .tabBarMinimizeBehavior(.onScrollDown)
+        // The tab bar stays whole: minimized on scroll, it came back only at the very top of a
+        // list, which reads as the bar being lost.
+        .tabBarMinimizeBehavior(.never)
         .tint(.primary)
         .environment(tilt)
         .linkHaptics(session.links)
