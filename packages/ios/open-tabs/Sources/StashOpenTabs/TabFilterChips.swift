@@ -52,7 +52,7 @@ struct TabFilterChips: View {
                 .font(.subheadline.weight(isOn ? .semibold : .medium))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
-                .foregroundStyle(isOn ? Color.primary : Color.secondary)
+                .foregroundStyle(Color.primary)
                 .glassEffect(
                     isOn
                         ? .regular.tint(Color.primary.opacity(Self.selectedFill)).interactive()
