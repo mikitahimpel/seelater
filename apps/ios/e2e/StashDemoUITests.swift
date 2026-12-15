@@ -54,8 +54,7 @@ final class StashDemoUITests: XCTestCase {
             XCTAssertTrue(firstLink.waitForExistence(timeout: Self.stepTimeout))
 
             app.tabBars.buttons["Open now"].tap()
-            let laptop = app.staticTexts["Work laptop"]
-            XCTAssertTrue(laptop.waitForExistence(timeout: Self.stepTimeout))
+            XCTAssertTrue(element(app, "tab-filters").waitForExistence(timeout: Self.stepTimeout))
             keepScreenshot(app, "open-now-\(name)")
 
             app.tabBars.buttons["Search"].tap()
@@ -72,6 +71,39 @@ final class StashDemoUITests: XCTestCase {
 
             app.terminate()
         }
+    }
+
+    /// Open now groups the demo's tabs; Close all on a group hides its tabs, and Undo brings them
+    /// back.
+    func testOpenNowClosesAGroupAndUndoBringsItBack() {
+        let app = launchDemo(["-stand-in-topics", "-long-undo"])
+        app.tabBars.buttons["Open now"].tap()
+        let group = element(app, "group-topic:cos order")
+        XCTAssertTrue(group.waitForExistence(timeout: Self.launchTimeout))
+        group.tap()
+        let firstTab = app.buttons.matching(
+            NSPredicate(format: "label CONTAINS 'COS order #48213'")
+        ).firstMatch
+        XCTAssertTrue(firstTab.waitForExistence(timeout: Self.stepTimeout))
+        keepScreenshot(app, "open-now-group-expanded")
+
+        element(app, "close-all-topic:cos order").tap()
+        let undo = app.buttons["Undo"]
+        XCTAssertTrue(undo.waitForExistence(timeout: Self.stepTimeout))
+        XCTAssertFalse(firstTab.exists)
+        keepScreenshot(app, "open-now-close-all-undo")
+
+        undo.tap()
+        XCTAssertTrue(firstTab.waitForExistence(timeout: Self.stepTimeout))
+    }
+
+    /// Without the model the groups are the sites.
+    func testOpenNowWithoutTheModelGroupsBySite() {
+        let app = launchDemo(["-no-topics"])
+        app.tabBars.buttons["Open now"].tap()
+        XCTAssertTrue(
+            element(app, "group-site:cosstore.example").waitForExistence(timeout: Self.launchTimeout)
+        )
     }
 
     func testDoneTakesALinkOutOfToday() {

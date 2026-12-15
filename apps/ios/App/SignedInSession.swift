@@ -3,6 +3,7 @@ import StashAPI
 import StashDigest
 import StashLinks
 import StashOpenTabs
+import StashPlatform
 
 /// The screens' models of one signed-in account, and the live stream that keeps them current.
 /// A new sign-in gets a new session, so nothing of the previous account stays on screen.
@@ -57,6 +58,7 @@ final class SignedInSession {
             ),
             openTabs: OpenTabsModel(
                 service: StashOpenTabsService(client: client),
+                grouping: OnDeviceTabGrouping(),
                 onUnauthorized: onUnauthorized
             ),
             stream: LiveUpdates(client: client, service: linksService)
@@ -80,7 +82,8 @@ final class SignedInSession {
     static func demo(
         todayWiring: TodayWiring,
         undoWindow: Duration = LinksModel.defaultUndoWindow,
-        linkCount: Int? = nil
+        linkCount: Int? = nil,
+        tabGrouping: any TabGrouping = OnDeviceTabGrouping()
     ) -> SignedInSession {
         let links: [StashAPI.Link] = switch linkCount {
         case nil:
@@ -102,7 +105,11 @@ final class SignedInSession {
                 undoWindow: undoWindow,
                 recentSearches: InMemoryRecentSearchesStore(SampleDemoLinks.recentSearches)
             ),
-            openTabs: OpenTabsModel(service: SampleOpenTabsService()),
+            openTabs: OpenTabsModel(
+                service: SampleOpenTabsService(),
+                grouping: tabGrouping,
+                undoWindow: undoWindow
+            ),
             stream: nil
         )
     }

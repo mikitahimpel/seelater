@@ -11,6 +11,7 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../api"),
+        .package(path: "../platform"),
         .package(path: "../ui"),
     ],
     targets: [
@@ -18,6 +19,7 @@ let package = Package(
             name: "StashOpenTabs",
             dependencies: [
                 .product(name: "StashAPI", package: "api"),
+                .product(name: "StashPlatform", package: "platform"),
                 .product(name: "StashUI", package: "ui"),
             ]
         ),
