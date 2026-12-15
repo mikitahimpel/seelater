@@ -178,7 +178,8 @@ public extension View {
     /// Clip the view to `shape` first.
     func coverRim(_ shape: some InsettableShape) -> some View {
         overlay {
-            shape.strokeBorder(.white.opacity(0.08), lineWidth: 0.5)
+            // Primary, not white: a light picture on a light page needs its edge drawn too.
+            shape.strokeBorder(.primary.opacity(0.1), lineWidth: 0.5)
         }
     }
 }

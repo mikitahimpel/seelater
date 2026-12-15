@@ -1,44 +1,33 @@
 import SwiftUI
 
-/// A picture in a frame of another shape. Close in shape, it fills the frame. Far off (a GitHub
-/// card of 2:1 with its text, in a square row cover), filling would cut the text, so the whole
-/// picture sits in the middle over a blurred, filled copy of itself.
+/// A picture in its frame. A photo fills the frame, cropped at the edges as photos are. A
+/// picture with a flat-coloured edge (a GitHub card of text, a logo, an avatar on white) is shown
+/// whole, on its own edge colour, so the frame looks like the picture's own background going on
+/// and no text is cut.
 struct PictureInFrame: View {
-    /// How far the picture's aspect may be from the frame's before it is fitted, not filled:
-    /// past this the fill would cut more than about a sixth off each side.
-    static let fillTolerance: CGFloat = 1.4
-    /// The blur of the copy behind a fitted picture, so it reads as its colour, not its content.
-    private static let backdropBlur: CGFloat = 24
-
     let picture: CoverPicture
     let frame: CGSize
 
     var body: some View {
         let image = Image(decorative: picture.image, scale: 1).resizable()
-        if Self.fills(pictureAspect: picture.aspect, frame: frame) {
+        if let edge = picture.flatEdge {
+            ZStack {
+                Color(cgColor: edge)
+                image
+                    .aspectRatio(picture.aspect, contentMode: .fit)
+                    .padding(Self.inset(for: frame))
+            }
+            .frame(width: frame.width, height: frame.height)
+        } else {
             image
                 .aspectRatio(picture.aspect, contentMode: .fill)
                 .frame(width: frame.width, height: frame.height)
-        } else {
-            ZStack {
-                image
-                    .aspectRatio(picture.aspect, contentMode: .fill)
-                    .frame(width: frame.width, height: frame.height)
-                    .blur(radius: Self.backdropBlur, opaque: true)
-                image
-                    .aspectRatio(picture.aspect, contentMode: .fit)
-                    .frame(width: frame.width, height: frame.height)
-            }
         }
     }
 
-    /// Whether a picture of this aspect fills a frame of this size, or is fitted into it.
-    static func fills(pictureAspect: CGFloat, frame: CGSize) -> Bool {
-        guard frame.width > 0, frame.height > 0, pictureAspect > 0 else {
-            return true
-        }
-        let frameAspect = frame.width / frame.height
-        let ratio = max(pictureAspect, frameAspect) / min(pictureAspect, frameAspect)
-        return ratio <= fillTolerance
+    /// Room round a fitted picture: none on a small cover, where every point counts; a little on
+    /// a large one, so a card's text never touches the rounded corners.
+    static func inset(for frame: CGSize) -> CGFloat {
+        min(frame.width, frame.height) < 120 ? 0 : 8
     }
 }

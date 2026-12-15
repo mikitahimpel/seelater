@@ -24,6 +24,10 @@ public enum CoverPictureRules {
 /// A decoded cover picture and its pixel aspect.
 struct CoverPicture: Equatable, @unchecked Sendable {
     let image: CGImage
+    /// The colour all round the picture's edge when it is one flat colour (a GitHub card's white,
+    /// a logo's background), or `nil` for a photo, whose edge varies. A flat-edged picture is
+    /// shown whole on this colour; a photo fills its frame (`PictureInFrame`).
+    var flatEdge: CGColor?
 
     var aspect: CGFloat {
         CGFloat(image.width) / CGFloat(image.height)
@@ -50,7 +54,82 @@ struct CoverPicture: Equatable, @unchecked Sendable {
         guard CoverPictureRules.accepts(pixelWidth: image.width, pixelHeight: image.height) else {
             return nil
         }
-        return CoverPicture(image: image)
+        return CoverPicture(image: image, flatEdge: FlatEdge.colour(of: image))
+    }
+}
+
+/// Whether a picture's edge is one flat colour, and which.
+enum FlatEdge {
+    /// The side of the sample the edge is read on.
+    private static let sampleSide = 32
+    /// How far (0–255, per channel) an edge pixel may be from the edge's mean and still count as
+    /// the same flat colour: JPEG noise and a soft shadow stay under it, a photo does not.
+    private static let tolerance = 14.0
+    /// The share of a side's pixels that must be within the tolerance.
+    private static let flatShare = 0.92
+
+    static func colour(of image: CGImage) -> CGColor? {
+        let side = sampleSide
+        var bytes = [UInt8](repeating: 0, count: side * side * 4)
+        let drawn = bytes.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(
+                data: buffer.baseAddress, width: side, height: side, bitsPerComponent: 8,
+                bytesPerRow: side * 4, space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ) else {
+                return false
+            }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+            return true
+        }
+        guard drawn else {
+            return nil
+        }
+        // Three flat sides of the same colour are enough: a GitHub card has a strip of language
+        // colours along its bottom edge.
+        let flatSides = sides(bytes, side: side).compactMap(flatColour)
+        guard flatSides.count >= minimumFlatSides,
+            let first = flatSides.first,
+            flatSides.allSatisfy({ isClose($0, first) })
+        else {
+            return nil
+        }
+        let mean = (0..<3).map { channel in
+            flatSides.reduce(0.0) { $0 + $1[channel] } / Double(flatSides.count)
+        }
+        return CGColor(
+            srgbRed: mean[0] / 255, green: mean[1] / 255, blue: mean[2] / 255, alpha: 1
+        )
+    }
+
+    /// How many of the four sides must be one flat colour.
+    private static let minimumFlatSides = 3
+
+    /// A side's colour when nearly all its pixels are close to their mean, else `nil`.
+    private static func flatColour(_ pixels: [[Double]]) -> [Double]? {
+        let count = Double(pixels.count)
+        let mean = (0..<3).map { channel in pixels.reduce(0.0) { $0 + $1[channel] } / count }
+        let close = pixels.filter { isClose($0, mean) }
+        return Double(close.count) / count >= flatShare ? mean : nil
+    }
+
+    private static func isClose(_ a: [Double], _ b: [Double]) -> Bool {
+        (0..<3).allSatisfy { abs(a[$0] - b[$0]) <= tolerance }
+    }
+
+    /// The four sides of the sample (top, bottom, left, right), as RGB triples.
+    private static func sides(_ bytes: [UInt8], side: Int) -> [[[Double]]] {
+        let pixel = { (x: Int, y: Int) -> [Double] in
+            let index = (y * side + x) * 4
+            return [Double(bytes[index]), Double(bytes[index + 1]), Double(bytes[index + 2])]
+        }
+        let last = side - 1
+        return [
+            (0..<side).map { pixel($0, 0) },
+            (0..<side).map { pixel($0, last) },
+            (0..<side).map { pixel(0, $0) },
+            (0..<side).map { pixel(last, $0) },
+        ]
     }
 }
 

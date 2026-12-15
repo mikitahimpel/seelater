@@ -60,8 +60,8 @@ the live versions.
   title that collapses into the bar. A screen whose content runs under the bar (a link's cover)
   keeps only the system's soft scroll edge blur over a picture, never the page colour, and not even that while the cover rests (`scrollEdgeEffectHidden` until text scrolls under the bar)
   (`.topEdgeScrim(reach:)` is for content that is not a picture). A picture is a cover only if
-  `CoverPictureRules` accepts it (at least 200 px wide, at most 3:1), drawn aspect-fill when
-  close to its frame's shape and whole over a blurred copy of itself when not (`PictureInFrame`),
+  `CoverPictureRules` accepts it (at least 200 px wide, at most 3:1), a photo drawn aspect-fill,
+  a picture with a flat-coloured edge (a GitHub card, a logo) whole on that colour (`PictureInFrame`),
   with black letterbox bars cut away (`Letterbox`); otherwise the well. A link's page shows its
   cover as a rounded card below the bar, never under the status bar. A GitHub link's row cover is
   its owner's avatar (`LinkDisplay.thumbnailURL`). A stack that shows link screens registers `LinkRoute` through
