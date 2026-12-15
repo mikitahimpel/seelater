@@ -37,7 +37,7 @@ public struct TabFilter: Sendable, Equatable {
     }
 }
 
-/// Builds the cards of Open now.
+/// Builds the sections of Open now.
 enum TabGroups {
     static let otherName = "Other"
 

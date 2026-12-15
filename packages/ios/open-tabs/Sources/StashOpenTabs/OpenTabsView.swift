@@ -2,9 +2,10 @@ import StashAPI
 import StashUI
 import SwiftUI
 
-/// Open now: the tabs open on every device, grouped by topic (named by the on-device model) or,
-/// without it, by site. Tap a group to open it; Close all and Save all act on the whole group,
-/// with Undo. Tap a tab to open it here; swipe it for Done or Save.
+/// Open now: the tabs open on every device, one section per group, named by topic (the on-device
+/// model) or, without it, by site. The tabs are rows under the group's heading; a long group
+/// shows its first few and opens in place. The heading's menu has Close all and Save all, with
+/// Undo. Tap a tab to open it here; swipe it for Done or Save.
 public struct OpenTabsView: View {
     let model: OpenTabsModel
 
@@ -24,11 +25,10 @@ public struct OpenTabsView: View {
                         .foregroundStyle(.secondary)
                         .listRowSeparator(.hidden)
                 }
-                if !model.board.sections.isEmpty {
-                    TabFilterChips(model: model)
+                if model.filter.olderThanTwoWeeks, !model.visibleRows.isEmpty {
+                    CloseOldButton(model: model)
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 4, trailing: 20))
                 }
                 ForEach(groups) { group in
                     section(group)
@@ -46,6 +46,12 @@ public struct OpenTabsView: View {
             .listStyle(.insetGrouped)
             .listSectionSpacing(10)
             #endif
+            .safeAreaInset(edge: .top, spacing: 0) {
+                // Outside the list, so the chips slide to the screen's edges.
+                if !model.board.sections.isEmpty {
+                    TabFilterChips(model: model)
+                }
+            }
             .animation(.smooth(duration: 0.4), value: groups.map(\.id))
             .animation(.snappy(duration: 0.3), value: expanded)
             .animation(.smooth(duration: 0.3), value: model.visibleRows.map(\.id))
@@ -73,30 +79,35 @@ public struct OpenTabsView: View {
         }
     }
 
+    /// A long group shows this many tabs until "Show more".
+    private static let collapsedRowCount = 3
+    /// A group with fewer tabs than this hidden is shown whole: "Show 1 more" is not worth a row.
+    private static let minimumHiddenToCollapse = 2
+
     private func section(_ group: TabGroup) -> some View {
         let isOpen = expanded.contains(group.id)
+        let hidden = group.count - Self.collapsedRowCount
+        let collapses = hidden >= Self.minimumHiddenToCollapse
+        let shown = collapses && !isOpen
+            ? Array(group.rows.prefix(Self.collapsedRowCount))
+            : group.rows
         return Section {
-            TabGroupCard(
-                group: group,
-                deviceNames: group.deviceNames(in: model.board.sections),
-                isExpanded: isOpen,
-                model: model
-            ) {
-                toggle(group.id)
+            ForEach(shown) { row in
+                TabListRow(
+                    row: row,
+                    model: model,
+                    deviceName: showsDevice ? deviceName(of: row) : nil
+                )
             }
-            if isOpen {
-                TabGroupActions(group: group, model: model)
-                    .listRowSeparator(.hidden)
-                    .transition(.opacity)
-                ForEach(group.rows) { row in
-                    TabListRow(
-                        row: row,
-                        model: model,
-                        deviceName: showsDevice ? deviceName(of: row) : nil
-                    )
+            if collapses {
+                TabGroupMoreRow(group: group, hiddenCount: hidden, isExpanded: isOpen) {
+                    toggle(group.id)
                 }
             }
+        } header: {
+            TabGroupHeader(group: group, model: model)
         }
+        .headerProminence(.increased)
     }
 
     private func toggle(_ id: String) {

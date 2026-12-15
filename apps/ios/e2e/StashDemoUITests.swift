@@ -88,21 +88,31 @@ final class StashDemoUITests: XCTestCase {
         }
     }
 
-    /// Open now groups the demo's tabs; Close all on a group hides its tabs, and Undo brings them
-    /// back.
-    func testOpenNowClosesAGroupAndUndoBringsItBack() {
+    /// Open now shows each group's tabs under its heading; a long group opens in place, Close all
+    /// from the heading's menu hides a group's tabs, and Undo brings them back.
+    func testOpenNowShowsTabsUnderHeadingsAndClosesAGroupWithUndo() {
         let app = launchDemo(["-stand-in-topics", "-long-undo"])
         app.tabBars.buttons["Open now"].tap()
-        let group = element(app, "group-topic:cos order")
-        XCTAssertTrue(group.waitForExistence(timeout: Self.launchTimeout))
-        group.tap()
+        let menu = element(app, "group-menu-topic:home renovation")
+        XCTAssertTrue(menu.waitForExistence(timeout: Self.launchTimeout))
+        // The tabs are on screen without tapping anything.
         let firstTab = app.buttons.matching(
-            NSPredicate(format: "label CONTAINS 'COS order #48213'")
+            NSPredicate(format: "label CONTAINS 'Farba do'")
         ).firstMatch
         XCTAssertTrue(firstTab.waitForExistence(timeout: Self.stepTimeout))
-        keepScreenshot(app, "open-now-group-expanded")
+        keepScreenshot(app, "open-now-headings")
 
-        element(app, "close-all-topic:cos order").tap()
+        let more = element(app, "more-topic:home renovation")
+        if more.exists {
+            more.tap()
+            XCTAssertFalse(app.staticTexts["Show 6 more"].waitForExistence(timeout: Self.revealTimeout))
+            keepScreenshot(app, "open-now-group-expanded")
+        }
+
+        menu.tap()
+        let closeAll = app.buttons["Close all"]
+        XCTAssertTrue(closeAll.waitForExistence(timeout: Self.stepTimeout))
+        closeAll.tap()
         let undo = app.buttons["Undo"]
         XCTAssertTrue(undo.waitForExistence(timeout: Self.stepTimeout))
         XCTAssertFalse(firstTab.exists)
@@ -117,7 +127,8 @@ final class StashDemoUITests: XCTestCase {
         let app = launchDemo(["-no-topics"])
         app.tabBars.buttons["Open now"].tap()
         XCTAssertTrue(
-            element(app, "group-site:cosstore.example").waitForExistence(timeout: Self.launchTimeout)
+            element(app, "group-menu-site:cosstore.example")
+                .waitForExistence(timeout: Self.launchTimeout)
         )
     }
 
