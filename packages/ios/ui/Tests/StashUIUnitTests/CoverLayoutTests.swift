@@ -21,11 +21,11 @@ import Testing
     }
 
     @Test func aCardInACardFrameIsWholeWithRoomRound() {
-        #expect(layout(.card, 2, .card).treatment == .fit(inset: 0.06))
+        #expect(layout(.card, 2, .card).treatment == .fit(inset: 0.04))
     }
 
-    @Test func aCardInTheHeroIsWholeWithRoomRound() {
-        #expect(layout(.card, 2, .hero).treatment == .fit(inset: 0.05))
+    @Test func aCardInTheHeroFillsTheFrameEdgeToEdge() {
+        #expect(layout(.card, 2, .hero).treatment == .fit(inset: 0))
     }
 
     @Test func aLogoShrinksAsTheFrameGrows() {

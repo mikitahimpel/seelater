@@ -29,6 +29,7 @@ struct LinkRow: View {
         layout {
             RemoteThumbnail(
                 url: LinkDisplay.thumbnailURL(link),
+                fallbackURL: LinkDisplay.imageURL(link),
                 seed: LinkDisplay.host(link.url),
                 side: Self.thumbnailSide,
                 pageURL: link.url

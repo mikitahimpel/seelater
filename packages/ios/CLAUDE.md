@@ -69,8 +69,9 @@ the live versions.
   200 px wide, at most 3:1), after `Letterbox` cuts black bars; otherwise the well. It is
   classified once when it loads (`CoverPicture`) into a `CoverKind`: `photo` (varied edges),
   `card` (flat-coloured edge, text or graphics inside: GitHub, X, docs) or `logo` (flat edge and a
-  mark under 45% of the picture each way, or a flat-edged square of 256 px or less; the picture is
-  cut to its mark). Every place names one `CoverFrame` (`LinkCover(frame:)`, `RemoteThumbnail`,
+  mark under 45% of the picture each way, a flat-edged square of 256 px or less, or a picture
+  that is nearly all two flat colours, such as a wordmark: `TwoTone`; the picture is cut to its
+  mark and shown on its background colour). Every place names one `CoverFrame` (`LinkCover(frame:)`, `RemoteThumbnail`,
   `RemotePicture`): `thumbnail` (square rows, radius 22% of the side), `card` (about 4:3, radius
   18: More like this, Recently saved, Rediscover) or `hero` (a link's page and Today's first pick,
   radius 28). `CoverLayout.layout(kind:pictureAspect:frame:)` is the one table, with a test for
@@ -79,14 +80,15 @@ the live versions.
   | | thumbnail | card | hero |
   |---|---|---|---|
   | photo | fill around the subject | fill around the subject | the frame takes the picture's aspect (1:1 to 2:1), fill around the subject beyond that |
-  | card | the site's own icon (`coverSiteIcon`, `SiteIconLoader`) centred on the card's edge colour; whole card when the site has none | whole, on its edge colour, 6% inset | whole at its aspect (1:1 to 2:1), 5% inset |
+  | card | the site's own icon (`coverSiteIcon`, `SiteIconLoader`) centred on the card's edge colour; with no icon the edge colour with the well faint on it, never the card shrunk | whole, on its edge colour, 4% inset | the frame takes the card's aspect (1:1 to 2:1) and the card fills it edge to edge |
   | logo | 60% on its edge colour | 40% | 30%, frame 2:1 |
   | none | the well | the well | the well |
 
   "Around the subject": `Subject` finds the centre of mass of Vision's attention saliency once at
   load and `CoverCrop` anchors the fill there. Always a 0.5 pt rim at `.primary` 10%; never
   stretched, never letterbox bars, no blurred backdrops. A GitHub link's row cover is its owner's
-  avatar (`LinkDisplay.thumbnailURL`). `-demo -cover-gallery` (debug) shows every sample picture in
+  avatar (`LinkDisplay.thumbnailURL`); when that is missing (a 404) the row falls back to the
+  link's own picture (`LinkCover(fallbackImage:)`). `-demo -cover-gallery` (debug) shows every sample picture in
   every frame; `-cover-gallery-folder <path>` adds real pictures from a folder kept out of git.
 - Swift 6.2 language mode with strict concurrency. Types that cross actors are `Sendable`; UI
   state is `@MainActor @Observable`.

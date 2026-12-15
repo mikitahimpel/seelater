@@ -35,8 +35,6 @@ struct PictureInFrame: View {
         case .siteIcon(let share):
             if let siteIcon {
                 icon(siteIcon, side: shorter * share)
-            } else {
-                whole(picture.image, in: shorter)
             }
         case .well:
             EmptyView()

@@ -184,7 +184,7 @@ extension SampleLinksService {
             space: reading, from: SampleDevicesService.phoneID
         ),
         sample(
-            3, "https://code.example.net/tools/tidy-tabs",
+            3, "https://github.com/example-owner/tidy-tabs",
             "tidy-tabs: close what you finished",
             "A small command-line tool that groups open tabs by site and age.",
             .repo, .seen, minutesAgo: 60 * 5, tags: ["tools"],

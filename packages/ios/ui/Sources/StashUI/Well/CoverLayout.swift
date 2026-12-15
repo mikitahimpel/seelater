@@ -73,7 +73,7 @@ public enum CoverFrame: Sendable, Equatable, CaseIterable {
 /// | | thumbnail | card | hero |
 /// |---|---|---|---|
 /// | photo | fill, around the subject | fill, around the subject | frame takes the aspect, fill |
-/// | card | the site's icon on the card's edge colour | whole, inset, on the edge colour | whole, at its aspect |
+/// | card | the site's icon on the card's edge colour | whole, on the edge colour | whole, edge to edge |
 /// | logo | 60% on its edge colour | 40% | 30%, frame 2:1 |
 /// | none | the well | the well | the well |
 public struct CoverLayout: Equatable, Sendable {
@@ -86,7 +86,8 @@ public struct CoverLayout: Equatable, Sendable {
         /// The picture's longer side is `share` of the frame's shorter side, on its edge colour.
         case centred(share: CGFloat)
         /// The site's own icon, `share` of the frame's shorter side, on the picture's edge
-        /// colour. Without an icon it is `fit(inset: 0)`.
+        /// colour. Without an icon: the edge colour with the well tinted to it, never the card
+        /// shrunk into the square.
         case siteIcon(share: CGFloat)
         /// The well (`LinkCover`'s own drawing).
         case well
@@ -98,9 +99,10 @@ public struct CoverLayout: Equatable, Sendable {
     public let frameAspect: CGFloat?
 
     static let logoShare: [CoverFrame: CGFloat] = [.thumbnail: 0.6, .card: 0.4, .hero: 0.3]
-    /// What stays clear round a whole card, as a share of the frame's shorter side: never
-    /// touching the corners, and in proportion to the frame.
-    static let cardInset: [CoverFrame: CGFloat] = [.thumbnail: 0, .card: 0.06, .hero: 0.05]
+    /// What stays clear round a whole card, as a share of the frame's shorter side. A card has
+    /// its own margins, so the hero (whose frame is the card's own shape) shows it edge to edge;
+    /// the 4:3 card frame keeps a little so text stays off its rounded corners.
+    static let cardInset: [CoverFrame: CGFloat] = [.thumbnail: 0, .card: 0.04, .hero: 0]
     /// The site icon's share of a thumbnail.
     static let siteIconShare: CGFloat = 0.55
 

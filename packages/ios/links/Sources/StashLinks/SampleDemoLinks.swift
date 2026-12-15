@@ -65,7 +65,7 @@ public enum SampleDemoLinks {
             space: SampleLinksService.work
         ),
         SampleLinksService.sample(
-            22, "https://code.example.net/tools/plain-notes",
+            22, "https://github.com/example-owner/plain-notes",
             "plain-notes: notes as files",
             "A note-taking tool that stores every note as a text file.",
             .repo, .seen, minutesAgo: 60 * 96, tags: ["software", "tools"],

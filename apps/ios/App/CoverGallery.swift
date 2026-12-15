@@ -29,6 +29,9 @@ struct CoverGalleryView: View {
                                 pageURL: "https://example.com/page", frame: .thumbnail
                             )
                             .frame(width: Self.thumbnailSide, height: Self.thumbnailSide)
+                            // The same, for a site that has no icon.
+                            LinkCover(seed: "example.com", image: sample.url, frame: .thumbnail)
+                                .frame(width: Self.thumbnailSide, height: Self.thumbnailSide)
                             LinkCover(
                                 seed: "example.com", image: sample.url,
                                 pageURL: "https://example.com/page", frame: .card
@@ -124,6 +127,8 @@ enum CoverSamples {
         ("letterboxed-4x3", CGSize(width: 480, height: 360), letterboxed),
         ("logo-on-white", CGSize(width: 600, height: 600), logoOnWhite),
         ("tall-photo", CGSize(width: 600, height: 1000), photo(subjectX: 0.5, subjectY: 0.2)),
+        ("wordmark-black-on-white", CGSize(width: 800, height: 800), wordmark(ink: 0, paper: 1)),
+        ("wordmark-white-on-black", CGSize(width: 800, height: 800), wordmark(ink: 1, paper: 0)),
         ("tiny-favicon", CGSize(width: 32, height: 32), logoOnWhite),
     ]
 
@@ -187,6 +192,27 @@ enum CoverSamples {
         context.translateBy(x: 0, y: bar)
         photo(subjectX: 0.35)(context, CGSize(width: size.width, height: size.height - bar * 2))
         context.restoreGState()
+    }
+
+    /// A big X-shaped mark whose arms reach every side, in two flat colours: no flat edge.
+    private static func wordmark(ink: CGFloat, paper: CGFloat) -> Drawing {
+        { context, size in
+            UIColor(white: paper, alpha: 1).setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            UIColor(white: ink, alpha: 1).setFill()
+            let width = size.width
+            let height = size.height
+            context.move(to: .zero)
+            context.addLine(to: CGPoint(x: width * 0.3, y: 0))
+            context.addLine(to: CGPoint(x: width, y: height))
+            context.addLine(to: CGPoint(x: width * 0.7, y: height))
+            context.fillPath()
+            context.move(to: CGPoint(x: 0, y: height))
+            context.addLine(to: CGPoint(x: width * 0.3, y: height))
+            context.addLine(to: CGPoint(x: width, y: 0))
+            context.addLine(to: CGPoint(x: width * 0.7, y: 0))
+            context.fillPath()
+        }
     }
 
     private static let logoOnWhite: Drawing = { context, size in

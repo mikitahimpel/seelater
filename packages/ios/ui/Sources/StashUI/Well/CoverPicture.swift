@@ -28,14 +28,23 @@ public enum CoverPictureRules {
 struct CoverPicture: Equatable, @unchecked Sendable {
     let image: CGImage
     let kind: CoverKind
-    /// The colour all round the picture's edge when it is one flat colour (a GitHub card's white,
-    /// a logo's background), or `nil` for a photo, whose edge varies.
+    /// The picture's background: the colour all round its edge when that is one flat colour (a
+    /// GitHub card's white, a logo's background), or the commoner of a two-colour logo's colours.
+    /// `nil` for a photo, whose edge varies.
     var flatEdge: CGColor?
     /// Where the eye goes first, 0…1 from the top left (`Subject`); the middle when unknown.
     var focus = CGPoint(x: 0.5, y: 0.5)
 
     var aspect: CGFloat {
         CGFloat(image.width) / CGFloat(image.height)
+    }
+
+    /// Whether the background is closer to white than to black.
+    var hasLightBackground: Bool {
+        guard let components = flatEdge?.components, components.count >= 3 else {
+            return true
+        }
+        return (components[0] + components[1] + components[2]) / 3 > 0.5
     }
 
     /// Downloads and decodes `url`, or `nil` when it fails or `CoverPictureRules` rejects it.
@@ -60,19 +69,135 @@ struct CoverPicture: Equatable, @unchecked Sendable {
             return nil
         }
         let edge = FlatEdge.colour(of: image)
-        let content = edge.map { ContentExtent.box(of: image, against: $0) } ?? .zero
-        let kind = CoverKind.classify(
-            hasFlatEdge: edge != nil, pixelWidth: image.width, pixelHeight: image.height,
-            contentExtent: content.size
-        )
-        if kind == .logo, let mark = ContentExtent.crop(image, to: content) {
+        // A wordmark whose letters touch the edge has no flat edge, but is two colours.
+        let twoTone = edge == nil ? TwoTone.colours(of: image) : nil
+        let background = edge ?? twoTone?.background
+        let content = background.map { ContentExtent.box(of: image, against: $0) } ?? .zero
+        let kind = twoTone != nil
+            ? CoverKind.logo
+            : CoverKind.classify(
+                hasFlatEdge: edge != nil, pixelWidth: image.width, pixelHeight: image.height,
+                contentExtent: content.size
+            )
+        if kind == .logo {
             // A logo is drawn at a share of the frame, so its own empty margin must not count.
-            return CoverPicture(image: mark, kind: kind, flatEdge: edge)
+            let mark = ContentExtent.crop(image, to: content) ?? image
+            return CoverPicture(image: mark, kind: kind, flatEdge: background)
         }
         let focus = kind == .photo ? Subject.focus(in: image) : nil
         return CoverPicture(
             image: image, kind: kind, flatEdge: edge, focus: focus ?? CGPoint(x: 0.5, y: 0.5)
         )
+    }
+}
+
+/// A picture that is nearly all two flat colours: a logo or a wordmark, which no crop suits.
+enum TwoTone {
+    struct Colours {
+        /// The commoner colour along the picture's edge.
+        let background: CGColor
+        let ink: CGColor
+    }
+
+    private static let side = 64
+    /// 16 levels a channel: colours closer than this fall into one bucket.
+    private static let bucketShift = 4
+    /// How far (0–255, per channel) a pixel may be from one of the two colours: anti-aliasing
+    /// and JPEG noise stay under it, a photo's gradients do not.
+    private static let tolerance = 48.0
+    /// The two colours must differ by at least this in some channel.
+    private static let separation = 96.0
+    /// The share of pixels that must be one of the two colours.
+    private static let minimumCoverage = 0.9
+    /// A second colour with less than this share is a speck, not a second colour.
+    private static let minimumShare = 0.04
+
+    static func colours(of image: CGImage) -> Colours? {
+        guard let bytes = FlatEdge.rgbaSample(of: image, side: side) else {
+            return nil
+        }
+        let buckets = Buckets(bytes: bytes, shift: bucketShift)
+        guard let first = buckets.commonest(apart: nil, by: separation),
+            let second = buckets.commonest(apart: first.mean, by: separation)
+        else {
+            return nil
+        }
+        let total = Double(side * side)
+        let near = { (pixel: [Double]) -> Int in
+            if distance(pixel, first.mean) <= tolerance {
+                return 1
+            }
+            return distance(pixel, second.mean) <= tolerance ? 2 : 0
+        }
+        var shares = [0, 0, 0]
+        var onEdge = [0, 0, 0]
+        for y in 0..<side {
+            for x in 0..<side {
+                let which = near(pixel(bytes, x, y))
+                shares[which] += 1
+                if x == 0 || y == 0 || x == side - 1 || y == side - 1 {
+                    onEdge[which] += 1
+                }
+            }
+        }
+        guard Double(shares[1] + shares[2]) / total >= minimumCoverage,
+            Double(shares[1]) / total >= minimumShare, Double(shares[2]) / total >= minimumShare
+        else {
+            return nil
+        }
+        let (background, ink) = onEdge[1] >= onEdge[2]
+            ? (first.mean, second.mean) : (second.mean, first.mean)
+        return Colours(background: colour(background), ink: colour(ink))
+    }
+
+    private static func pixel(_ bytes: [UInt8], _ x: Int, _ y: Int) -> [Double] {
+        let index = (y * side + x) * 4
+        return [Double(bytes[index]), Double(bytes[index + 1]), Double(bytes[index + 2])]
+    }
+
+    private static func distance(_ a: [Double], _ b: [Double]) -> Double {
+        (0..<3).map { abs(a[$0] - b[$0]) }.max() ?? 0
+    }
+
+    private static func colour(_ rgb: [Double]) -> CGColor {
+        CGColor(srgbRed: rgb[0] / 255, green: rgb[1] / 255, blue: rgb[2] / 255, alpha: 1)
+    }
+
+    /// The pixels of a sample counted into coarse colour buckets.
+    private struct Buckets {
+        var counts: [Int]
+        var sums: [[Double]]
+
+        init(bytes: [UInt8], shift: Int) {
+            let levels = 1 << (8 - shift)
+            counts = [Int](repeating: 0, count: levels * levels * levels)
+            sums = [[Double]](repeating: [0, 0, 0], count: counts.count)
+            for index in stride(from: 0, to: bytes.count, by: 4) {
+                let key = (Int(bytes[index]) >> shift) * levels * levels
+                    + (Int(bytes[index + 1]) >> shift) * levels + (Int(bytes[index + 2]) >> shift)
+                counts[key] += 1
+                for channel in 0..<3 {
+                    sums[key][channel] += Double(bytes[index + channel])
+                }
+            }
+        }
+
+        /// The mean colour of the fullest bucket that is at least `separation` from `other`.
+        func commonest(apart other: [Double]?, by separation: Double)
+            -> (mean: [Double], count: Int)?
+        {
+            var best: (mean: [Double], count: Int)?
+            for key in counts.indices where counts[key] > 0 {
+                let mean = sums[key].map { $0 / Double(counts[key]) }
+                if let other, (0..<3).map({ abs(mean[$0] - other[$0]) }).max() ?? 0 < separation {
+                    continue
+                }
+                if counts[key] > (best?.count ?? 0) {
+                    best = (mean, counts[key])
+                }
+            }
+            return best
+        }
     }
 }
 

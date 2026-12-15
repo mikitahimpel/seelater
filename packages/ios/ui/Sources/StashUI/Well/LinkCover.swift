@@ -15,6 +15,8 @@ public struct LinkCover: View {
 
     let seed: String
     let image: URL?
+    /// Loaded when `image` fails (an avatar that is not there): the link's own picture.
+    let fallbackImage: URL?
     /// The page the picture belongs to, for the site's own icon in a thumbnail of a card.
     let pageURL: String?
     /// The frame the picture is shown in (`CoverLayout`). With one, the cover also takes the
@@ -33,10 +35,12 @@ public struct LinkCover: View {
     @State private var siteIcon: CGImage?
 
     public init(
-        seed: String, image: URL? = nil, pageURL: String? = nil, frame: CoverFrame? = nil
+        seed: String, image: URL? = nil, fallbackImage: URL? = nil, pageURL: String? = nil,
+        frame: CoverFrame? = nil
     ) {
         self.seed = seed
         self.image = image
+        self.fallbackImage = fallbackImage
         self.pageURL = pageURL
         self.frame = frame
     }
@@ -92,18 +96,22 @@ public struct LinkCover: View {
                     }
                     .clipped()
                     .allowsHitTesting(false)
+                if showsTintedWell {
+                    // A card with no site icon: the card's colour, the well faint on it.
+                    WellCanvas(seed: seed, steps: nil, pose: pose)
+                        .opacity(picture.hasLightBackground ? Self.tintOnLight : Self.tintOnDark)
+                        .allowsHitTesting(false)
+                }
             } else {
                 WellCanvas(seed: seed, steps: nil, pose: pose)
                     .animation(.spring(duration: 0.3, bounce: 0), value: pressed)
             }
         }
         .animation(.easeOut(duration: 0.2), value: picture)
-        .task(id: image) {
+        .task(id: [image, fallbackImage]) {
             picture = nil
             siteIcon = nil
-            if let image {
-                picture = await CoverPicture.load(image)
-            }
+            picture = await loadPicture()
         }
         .task(id: wantsSiteIcon ? pageURL : nil) {
             if wantsSiteIcon, let pageURL {
@@ -118,6 +126,24 @@ public struct LinkCover: View {
             }
         }
         .accessibilityHidden(true)
+    }
+
+    /// How strongly the well shows through on a light and on a dark card colour.
+    private static let tintOnLight = 0.18
+    private static let tintOnDark = 0.35
+
+    private var showsTintedWell: Bool {
+        wantsSiteIcon && siteIcon == nil
+    }
+
+    /// `image`, else `fallbackImage` when that one fails or is not a cover.
+    private func loadPicture() async -> CoverPicture? {
+        for url in [image, fallbackImage].compactMap({ $0 }) {
+            if let loaded = await CoverPicture.load(url) {
+                return loaded
+            }
+        }
+        return nil
     }
 
     private var wantsSiteIcon: Bool {
