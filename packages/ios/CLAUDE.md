@@ -58,7 +58,11 @@ the live versions.
   the navigation bar is hidden, and content runs under it through `ProgressiveEdgeScrim` (a
   blur and the page colour, eased to nothing), never a solid bar background, a hard line or a
   title that collapses into the bar. A screen whose content runs under the bar (a link's cover)
-  uses `.topEdgeScrim(reach:)`. A custom bar at the bottom is a `safeAreaBar`, so the system's
+  keeps only the system's soft scroll edge blur over a picture, never the page colour
+  (`.topEdgeScrim(reach:)` is for content that is not a picture). A picture is a cover only if
+  `CoverPictureRules` accepts it (at least 200 px wide, at most 3:1), drawn aspect-fill and
+  clipped; otherwise the well. A stack that shows link screens registers `LinkRoute` through
+  `linkDestinations` (Today through `LinkStackDestinations`), on a value path. A custom bar at the bottom is a `safeAreaBar`, so the system's
   scroll edge effect covers it.
 - Swift 6.2 language mode with strict concurrency. Types that cross actors are `Sendable`; UI
   state is `@MainActor @Observable`.

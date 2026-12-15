@@ -139,11 +139,21 @@ public struct NextToReadView: View {
     /// The pick's saved picture, or its abstract cover.
     @ViewBuilder private func cover(_ pick: TodayPick) -> some View {
         let file = entry.covers?.file(for: pick.id)
-        if let file, let image = UIImage(contentsOfFile: file.path()) {
-            Image(uiImage: image)
-                .resizable()
-                .widgetAccentedRenderingMode(.fullColor)
-                .scaledToFill()
+        if let file, let image = UIImage(contentsOfFile: file.path()),
+            CoverPictureRules.accepts(
+                pixelWidth: Int(image.size.width * image.scale),
+                pixelHeight: Int(image.size.height * image.scale)
+            )
+        {
+            // Aspect-fill in a clear frame that clips, so the picture never sizes its cover.
+            Color.clear
+                .overlay {
+                    Image(uiImage: image)
+                        .resizable()
+                        .widgetAccentedRenderingMode(.fullColor)
+                        .aspectRatio(image.size.width / image.size.height, contentMode: .fill)
+                }
+                .clipped()
         } else {
             LinkCover(seed: pick.site)
         }

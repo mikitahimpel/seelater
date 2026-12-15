@@ -37,7 +37,9 @@ struct MoreLikeThis: View {
             }
         }
         .animation(.spring(duration: 0.35, bounce: 0), value: related.map(\.id))
-        .task(id: link.id) {
+        // Keyed on the tags too: a link opened from Today arrives without them, and the search
+        // by its title alone finds nothing; it runs again once the stored link brings them.
+        .task(id: "\(link.id.rawValue) \(link.tags)") {
             let found = await model.related(to: link)
             arrivedAt = Date()
             related = found

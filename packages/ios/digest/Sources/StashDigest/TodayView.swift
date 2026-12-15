@@ -10,19 +10,29 @@ import SwiftUI
 public struct TodayView<Detail: View>: View {
     let model: TodayModel
     let detail: ((TodayPick) -> Detail)?
+    /// Lets the owner of the link screens add their navigation destinations to Today's stack, so
+    /// what a pushed screen links to (More like this) has somewhere to go.
+    let stackDestinations: (AnyView) -> AnyView
 
     @Environment(\.openURL) private var openURL
     @Environment(\.showAccount) private var showAccount
     @Namespace private var zoom
     /// The pick whose screen is open.
-    @State private var opened: TodayPick?
+    /// The screens pushed: a pick, then whatever its screen links to. A value path, because a
+    /// link inside a screen opened by `navigationDestination(item:)` could not push.
+    @State private var path = NavigationPath()
     /// Picks on their way into the well: they finish their fall before they leave the list.
     @State private var sinking: Set<LinkID> = []
 
     /// `detail` makes a pick's link screen; without it a pick opens in the browser.
-    public init(model: TodayModel, detail: @escaping (TodayPick) -> Detail) {
+    public init(
+        model: TodayModel,
+        detail: @escaping (TodayPick) -> Detail,
+        stackDestinations: @escaping (AnyView) -> AnyView = { $0 }
+    ) {
         self.model = model
         self.detail = detail
+        self.stackDestinations = stackDestinations
     }
 
     /// The space at either side of the cards.
@@ -31,36 +41,40 @@ public struct TodayView<Detail: View>: View {
     private static var bottomMargin: CGFloat { 72 }
 
     public var body: some View {
-        NavigationStack {
-            List {
-                // Caught up, the full progress line stays over the well.
-                if let today = model.today, !today.isEmpty || today.finished > 0 {
-                    content(today)
-                }
+        NavigationStack(path: $path) {
+            stackDestinations(AnyView(list))
+        }
+    }
+
+    private var list: some View {
+        List {
+            // Caught up, the full progress line stays over the well.
+            if let today = model.today, !today.isEmpty || today.finished > 0 {
+                content(today)
             }
-            .listStyle(.plain)
-            // Room below the last row, so the footer scrolls clear of the floating tab bar.
-            .contentMargins(.bottom, Self.bottomMargin, for: .scrollContent)
-            .animation(.spring(duration: 0.4, bounce: 0), value: model.today?.picks.map(\.id))
-            .overlay { emptyState }
-            .wellRefresh { [model] in
+        }
+        .listStyle(.plain)
+        // Room below the last row, so the footer scrolls clear of the floating tab bar.
+        .contentMargins(.bottom, Self.bottomMargin, for: .scrollContent)
+        .animation(.spring(duration: 0.4, bounce: 0), value: model.today?.picks.map(\.id))
+        .overlay { emptyState }
+        .wellRefresh { [model] in
+            await model.reload()
+        }
+        .photosStyleHeader(
+            title: TodayGreeting.text(at: Date()),
+            subtitle: model.today?.subtitle
+        ) {
+            if let showAccount {
+                AccountButton(action: showAccount)
+            }
+        }
+        .navigationDestination(for: TodayPick.self) { pick in
+            detailScreen(pick)
+        }
+        .task {
+            if !model.isLoaded {
                 await model.reload()
-            }
-            .photosStyleHeader(
-                title: TodayGreeting.text(at: Date()),
-                subtitle: model.today?.subtitle
-            ) {
-                if let showAccount {
-                    AccountButton(action: showAccount)
-                }
-            }
-            .navigationDestination(item: $opened) { pick in
-                detailScreen(pick)
-            }
-            .task {
-                if !model.isLoaded {
-                    await model.reload()
-                }
             }
         }
     }
@@ -211,7 +225,7 @@ public struct TodayView<Detail: View>: View {
     /// The link's screen when there is one, zooming out of the cover; else the browser.
     private func open(_ pick: TodayPick) {
         if detail != nil {
-            opened = pick
+            path.append(pick)
             return
         }
         guard let url = URL(string: pick.url) else {
@@ -227,6 +241,7 @@ extension TodayView where Detail == EmptyView {
     public init(model: TodayModel) {
         self.model = model
         self.detail = nil
+        self.stackDestinations = { $0 }
     }
 }
 
