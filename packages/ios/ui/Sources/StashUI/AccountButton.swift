@@ -30,7 +30,8 @@ public struct AccountButton: View {
         Button {
             action()
         } label: {
-            Label("Account", systemImage: "person.crop.circle")
+            // A plain person: the glass button is already the circle.
+            Label("Account", systemImage: "person")
         }
         .accessibilityIdentifier("account-button")
     }
