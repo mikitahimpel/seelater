@@ -20,6 +20,8 @@ struct SignedInView<Account: View>: View {
     @State private var tilt = CoverTilt()
     @State private var deviceTilt = DeviceTilt()
     @Environment(\.openURL) private var openURL
+    /// Counts taps on the Search tab while it is open, for its field to take focus.
+    @State private var searchFocusRequest = 0
 
     init(
         session: SignedInSession,
@@ -31,8 +33,21 @@ struct SignedInView<Account: View>: View {
         self.account = account
     }
 
+    /// The router's tab, watching for a second tap on Search, which asks its field for focus.
+    private var tabSelection: Binding<AppRouter.Screen> {
+        Binding(
+            get: { router.screen },
+            set: { screen in
+                if screen == .search, router.screen == .search {
+                    searchFocusRequest += 1
+                }
+                router.screen = screen
+            }
+        )
+    }
+
     var body: some View {
-        TabView(selection: $router.screen) {
+        TabView(selection: tabSelection) {
             Tab("Today", systemImage: "sun.horizon", value: AppRouter.Screen.today) {
                 TodayView(model: session.today) { pick in
                     LinkScreen(link: pick.link, model: session.links)
@@ -45,7 +60,7 @@ struct SignedInView<Account: View>: View {
                 OpenTabsView(model: session.openTabs)
             }
             Tab(value: AppRouter.Screen.search, role: .search) {
-                SearchView(model: session.links)
+                SearchView(model: session.links, focusRequest: searchFocusRequest)
             }
         }
         // The tab bar stays whole: minimized on scroll, it came back only at the very top of a

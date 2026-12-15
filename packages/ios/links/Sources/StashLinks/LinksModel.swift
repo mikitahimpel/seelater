@@ -33,6 +33,9 @@ public final class LinksModel {
     /// The last search failed; kept apart from `failure` so neither screen shows the other's.
     public private(set) var searchFailure: LinksFailure?
 
+    /// The searches run lately, for Search's empty state.
+    public private(set) var recentSearches: RecentSearches
+
     /// The short message over the screen after an action (Deleted with Undo, sent to a device,
     /// a failure). It goes by itself after `undoWindow`.
     public private(set) var notice: LinkNotice?
@@ -57,16 +60,20 @@ public final class LinksModel {
     @ObservationIgnored private let devicesService: any DevicesService
     @ObservationIgnored private let onUnauthorized: @MainActor () async -> Void
     @ObservationIgnored private let undoWindow: Duration
+    @ObservationIgnored private let recentSearchesStore: any RecentSearchesStore
 
     public init(
         service: any LinksService,
         devices: any DevicesService = SampleDevicesService(devices: []),
         undoWindow: Duration = LinksModel.defaultUndoWindow,
+        recentSearches store: any RecentSearchesStore = InMemoryRecentSearchesStore(),
         onUnauthorized: @escaping @MainActor () async -> Void = {}
     ) {
         self.service = service
         self.devicesService = devices
         self.undoWindow = undoWindow
+        self.recentSearchesStore = store
+        self.recentSearches = store.load()
         self.onUnauthorized = onUnauthorized
     }
 
@@ -363,6 +370,22 @@ public final class LinksModel {
     }
 
     // MARK: Search
+
+    /// What Search offers before anything is typed.
+    public var searchSuggestions: SearchSuggestions {
+        SearchSuggestions(links: feed.links)
+    }
+
+    /// Remembers `term` as a search the person ran.
+    public func rememberSearch(_ term: String) {
+        recentSearches.add(term)
+        recentSearchesStore.save(recentSearches)
+    }
+
+    public func clearRecentSearches() {
+        recentSearches.clear()
+        recentSearchesStore.save(recentSearches)
+    }
 
     /// Runs the search for the current `query`. An empty query clears the results.
     public func search() async {

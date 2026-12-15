@@ -6,24 +6,35 @@ extension View {
     /// edge to edge under all of it, blurred and darkened towards the top (see
     /// `ProgressiveEdgeScrim`). The title stays large however far the content scrolls. The
     /// navigation bar is hidden; pushed screens still get theirs.
-    public func photosStyleHeader<Trailing: View>(
+    ///
+    /// `accessory` sits under the title row, inside the header (Search's field), so it stays put
+    /// as the content scrolls under it.
+    public func photosStyleHeader<Trailing: View, Accessory: View>(
         title: String,
         subtitle: String? = nil,
-        keepsSearchField: Bool = false,
-        @ViewBuilder trailing: () -> Trailing = { EmptyView() }
+        @ViewBuilder trailing: () -> Trailing = { EmptyView() },
+        @ViewBuilder accessory: () -> Accessory
     ) -> some View {
         modifier(
             PhotosStyleHeader(
                 title: title,
                 subtitle: subtitle,
-                keepsSearchField: keepsSearchField,
-                trailing: trailing()
+                trailing: trailing(),
+                accessory: accessory()
             )
         )
     }
+
+    public func photosStyleHeader<Trailing: View>(
+        title: String,
+        subtitle: String? = nil,
+        @ViewBuilder trailing: () -> Trailing = { EmptyView() }
+    ) -> some View {
+        photosStyleHeader(title: title, subtitle: subtitle, trailing: trailing) { EmptyView() }
+    }
 }
 
-private struct PhotosStyleHeader<Trailing: View>: ViewModifier {
+private struct PhotosStyleHeader<Trailing: View, Accessory: View>: ViewModifier {
     /// How far below the header's text the fade runs on, so the content comes clear gradually.
     private static var fadeBelow: CGFloat { 36 }
     /// The scrim at the bottom, over the floating tab bar and a little above it.
@@ -31,18 +42,16 @@ private struct PhotosStyleHeader<Trailing: View>: ViewModifier {
 
     let title: String
     let subtitle: String?
-    /// A screen with a search field keeps its navigation bar: the field lives there, and hiding
-    /// the bar hides the field. The bar then carries no title; the header does.
-    let keepsSearchField: Bool
     let trailing: Trailing
+    let accessory: Accessory
 
     @State private var headerHeight: CGFloat = 0
 
     func body(content: Content) -> some View {
         content
-            .navigationTitle(keepsSearchField ? "" : title)
+            .navigationTitle(title)
             #if os(iOS)
-            .toolbarVisibility(keepsSearchField ? .automatic : .hidden, for: .navigationBar)
+            .toolbarVisibility(.hidden, for: .navigationBar)
             #endif
             // The system's edge effect does the blur; the scrim adds the page colour on top.
             .scrollEdgeEffectStyle(.soft, for: [.top, .bottom])
@@ -70,6 +79,16 @@ private struct PhotosStyleHeader<Trailing: View>: ViewModifier {
     }
 
     private var header: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            titleRow
+            accessory
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 4)
+        .padding(.bottom, 12)
+    }
+
+    private var titleRow: some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
@@ -95,9 +114,6 @@ private struct PhotosStyleHeader<Trailing: View>: ViewModifier {
                 .controlSize(.large)
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 4)
-        .padding(.bottom, 12)
     }
 }
 
