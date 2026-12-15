@@ -1,7 +1,7 @@
 import Foundation
 import StashAPI
 
-/// A set of tabs shown as one card in Open now.
+/// A set of tabs shown as one headed section in Open now.
 public struct TabGroup: Identifiable, Sendable, Hashable {
     public let id: String
     public let name: String
@@ -12,33 +12,6 @@ public struct TabGroup: Identifiable, Sendable, Hashable {
     public let isOther: Bool
 
     public var count: Int { rows.count }
-
-    /// The distinct sites of the group's tabs, most open first, for the stacked icons.
-    public var sites: [String] {
-        var counts: [String: Int] = [:]
-        var order: [String] = []
-        for row in rows {
-            let site = SiteName.registrableDomain(of: row.tab.url)
-            if counts[site] == nil {
-                order.append(site)
-            }
-            counts[site, default: 0] += 1
-        }
-        return order.sorted { (counts[$0] ?? 0) > (counts[$1] ?? 0) }
-    }
-
-    /// The first row of each site, to draw an icon from.
-    public var siteRepresentatives: [TabRow] {
-        var seen: Set<String> = []
-        var result: [TabRow] = []
-        for site in sites {
-            if let row = rows.first(where: { SiteName.registrableDomain(of: $0.tab.url) == site }),
-               seen.insert(site).inserted {
-                result.append(row)
-            }
-        }
-        return result
-    }
 
     /// The names of the devices the tabs are on, in the order devices appear.
     public func deviceNames(in sections: [TabSection]) -> [String] {
