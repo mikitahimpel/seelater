@@ -11,6 +11,9 @@ enum AppServices {
     /// The launch argument that starts the app on invented links and tabs, signed in and with no
     /// server: for simulator screenshots and the UI tests (`-demo`).
     static let demoArgument = "-demo"
+    /// With `-demo`, search plain words with the on-device model instead of the scripted reading
+    /// the UI tests rely on (`-real-search-model`).
+    static let realSearchModelArgument = "-real-search-model"
     static var isDemo: Bool {
         ProcessInfo.processInfo.arguments.contains(demoArgument)
     }

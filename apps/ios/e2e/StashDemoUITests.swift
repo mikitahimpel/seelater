@@ -69,6 +69,21 @@ final class StashDemoUITests: XCTestCase {
             XCTAssertTrue(element(app, "link-link-2").waitForExistence(timeout: Self.stepTimeout))
             keepScreenshot(app, "search-\(name)")
 
+            // A phrase in plain words: the demo's scripted reading gives chips, each removable.
+            element(app, "search-clear").tap()
+            field.typeText("software I saved in the past week on my laptop")
+            let chips = element(app, "understood-chips")
+            XCTAssertTrue(chips.waitForExistence(timeout: Self.stepTimeout))
+            XCTAssertTrue(element(app, "link-link-1").waitForExistence(timeout: Self.stepTimeout))
+            keepScreenshot(app, "search-phrase-\(name)")
+            let laptopChip = element(app, "understood-chip-Work laptop")
+            XCTAssertTrue(laptopChip.exists)
+            laptopChip.tap()
+            let gone = NSPredicate(format: "exists == false")
+            expectation(for: gone, evaluatedWith: laptopChip)
+            waitForExpectations(timeout: Self.stepTimeout)
+            keepScreenshot(app, "search-phrase-chip-removed-\(name)")
+
             app.terminate()
         }
     }

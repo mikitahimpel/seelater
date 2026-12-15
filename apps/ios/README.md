@@ -156,7 +156,9 @@ most likely to.
   mode (a UI test's `XCUIDevice.shared.appearance` does not reach the app), `-long-undo`
   keeps Undo for 30 seconds instead of 4, for a slow simulator, `-many` fills the Inbox to 200
   links for checking that a long list scrolls smoothly, and `-empty` starts on an empty Inbox
-  (its well). In the demo each refresh after the first brings in one new link. `-sign-in-demo` starts on the
+  (its well). `-real-search-model` reads Search phrases with the on-device model instead of the
+  demo's scripted reading (on a Mac with Apple Intelligence the simulator runs it).
+  In the demo each refresh after the first brings in one new link. `-sign-in-demo` starts on the
   sign-in screen of an invented account whose Google button signs in at once into the same demo,
   to walk the sign-in's departure without a passkey. `-still` stops the sign-in rings' drift, so
   XCTest and agent-device see an idle app.
