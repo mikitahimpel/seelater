@@ -53,12 +53,15 @@ struct StashApp: App {
         WindowGroup {
             Group {
                 if AppServices.isDemo {
-                    DemoRootView()
+                    demoRoot
                 } else if isSignInDemo {
                     DemoSignInRootView()
                 } else {
                     appRoot
                 }
+            }
+            .environment(\.coverSiteIcon) { page in
+                await SiteIconLoader.shared.icon(forPage: page)
             }
             .onOpenURL { url in
                 _ = AppServices.router.handle(url)
@@ -71,6 +74,18 @@ struct StashApp: App {
             }
             AppServices.today.scheduleRefresh()
         }
+    }
+
+    @ViewBuilder private var demoRoot: some View {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains(CoverGalleryView.argument) {
+            CoverGalleryView()
+        } else {
+            DemoRootView()
+        }
+        #else
+        DemoRootView()
+        #endif
     }
 
     @ViewBuilder private var appRoot: some View {

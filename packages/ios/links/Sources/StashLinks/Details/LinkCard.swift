@@ -8,7 +8,6 @@ struct LinkCard: View {
     /// A card's width: two and a bit fit across, so the row reads as one to scroll.
     static let width: CGFloat = 156
     private static let coverHeight: CGFloat = 116
-    private static let coverRadius: CGFloat = 18
 
     let link: StashAPI.Link
     let identifier: String
@@ -18,11 +17,11 @@ struct LinkCard: View {
     var body: some View {
         NavigationLink(value: LinkRoute(id: link.id)) {
             VStack(alignment: .leading, spacing: 8) {
-                let shape = RoundedRectangle(cornerRadius: Self.coverRadius, style: .continuous)
-                LinkCover(seed: LinkDisplay.host(link.url), image: LinkDisplay.imageURL(link))
+                LinkCover(
+                    seed: LinkDisplay.host(link.url), image: LinkDisplay.imageURL(link),
+                    frame: .card
+                )
                     .frame(width: Self.width, height: Self.coverHeight)
-                    .clipShape(shape)
-                    .coverRim(shape)
                     .zoomSource(id: link.id, in: coverZoom)
                 Text(StashTypography.title(LinkDisplay.title(link)))
                     .stashText(.compactTitle, tone: .primary)

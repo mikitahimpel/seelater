@@ -3,7 +3,7 @@ import StashPlatform
 import StashUI
 import SwiftUI
 
-/// A link's screen, laid out to be read: its cover from edge to edge (`CoverHeader`), the site,
+/// A link's screen, laid out to be read: its cover as a card under the bar (`CoverHeader`), the site,
 /// the title, one line of where and when it was saved, the AI summary, the tags and More like
 /// this. The title moves into the bar as it scrolls away. Open, Done and Share float at the
 /// bottom; Done's fill is the link's status. Everything else is in the "…" menu.
@@ -12,9 +12,6 @@ struct LinkDetailView: View {
     private static var textMargin: CGFloat { 24 }
     /// Points of scroll over which the title fades into the bar once the big one is gone.
     private static var titleHandoff: CGFloat { 36 }
-    /// Points of scroll after which the cover's bottom has passed the bar's lower edge (the status
-    /// bar and the glass buttons, about 110 pt), so text is under the bar and the soft edge helps.
-    private static var coverClearsBarAt: CGFloat { CoverHeader.height - 110 }
     private static var faviconSide: CGFloat { 18 }
     /// Room for the floating Open bar under a notice: a large button and its padding.
     private static var actionBarHeight: CGFloat { 64 }
@@ -77,7 +74,6 @@ struct LinkDetailView: View {
             // The bar's height comes from `safeAreaInset`; this keeps the last line clear of it.
             .padding(.bottom, Self.barSpacing)
         }
-        .ignoresSafeArea(edges: .top)
         .onScrollGeometryChange(for: CGFloat.self) { geometry in
             geometry.contentOffset.y + geometry.contentInsets.top
         } action: { _, offset in
@@ -85,7 +81,8 @@ struct LinkDetailView: View {
         }
         // On the page only: set on the whole screen, it would replace the bar buttons' own.
         .accessibilityIdentifier("link-detail")
-        .coverUnderBar(showsTopEdge: scroll > Self.coverClearsBarAt)
+        // The cover starts below the bar now, so whatever scrolls under it gets the soft edge.
+        .coverUnderBar(showsTopEdge: true)
         .safeAreaBar(edge: .bottom, spacing: 0) {
             actionBar(link)
         }

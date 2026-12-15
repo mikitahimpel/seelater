@@ -15,6 +15,14 @@ public struct LinkCover: View {
 
     let seed: String
     let image: URL?
+    /// Loaded when `image` fails (an avatar that is not there): the link's own picture.
+    let fallbackImage: URL?
+    /// The page the picture belongs to, for the site's own icon in a thumbnail of a card.
+    let pageURL: String?
+    /// The frame the picture is shown in (`CoverLayout`). With one, the cover also takes the
+    /// frame's corners and rim, and a hero its shape from the picture. Without, it fills what it
+    /// is given and clips nothing (a widget, a tile).
+    let frame: CoverFrame?
 
     @Environment(\.coverMotion) private var motion
     @Environment(\.coverPressed) private var pressed
@@ -22,16 +30,54 @@ public struct LinkCover: View {
     @Environment(CoverTilt.self) private var tilt: CoverTilt?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var placement = CoverPlacement.unplaced
+    @Environment(\.coverSiteIcon) private var siteIconSource
     @State private var picture: CoverPicture?
+    @State private var siteIcon: CGImage?
 
-    public init(seed: String, image: URL? = nil) {
+    public init(
+        seed: String, image: URL? = nil, fallbackImage: URL? = nil, pageURL: String? = nil,
+        frame: CoverFrame? = nil
+    ) {
         self.seed = seed
         self.image = image
+        self.fallbackImage = fallbackImage
+        self.pageURL = pageURL
+        self.frame = frame
     }
 
     public var body: some View {
+        if let frame {
+            let layout = self.layout(in: frame)
+            sized(cover, aspect: layout.frameAspect)
+                .clipShape(CoverShape(frame))
+                .overlay {
+                    // Primary, not white: a light picture on a light page needs its edge drawn too.
+                    CoverShape(frame).strokeBorder(.primary.opacity(0.1), lineWidth: 0.5)
+                }
+                .animation(.easeOut(duration: 0.25), value: layout.frameAspect)
+        } else {
+            cover
+        }
+    }
+
+    /// `content` at `aspect` when the frame follows the picture, else as the caller sized it.
+    @ViewBuilder private func sized(_ content: some View, aspect: CGFloat?) -> some View {
+        if let aspect {
+            content.aspectRatio(aspect, contentMode: .fit)
+        } else {
+            content
+        }
+    }
+
+    private func layout(in frame: CoverFrame) -> CoverLayout {
+        CoverLayout.layout(
+            kind: picture?.kind, pictureAspect: picture?.aspect ?? 1, frame: frame
+        )
+    }
+
+    private var cover: some View {
         ZStack {
-            if let picture {
+            if let picture, !showsWell {
                 // A picture replaces the well, so a transparent one never shows it through.
                 Rectangle().fill(.quaternary)
                 // The picture fills the frame it is given and never sizes it: a scaled-to-fill
@@ -39,9 +85,14 @@ public struct LinkCover: View {
                 // (and the page around it) past the screen's edges.
                 Color.clear
                     .overlay {
-                        Image(decorative: picture.image, scale: 1)
-                            .resizable()
-                            .aspectRatio(picture.aspect, contentMode: .fill)
+                        GeometryReader { proxy in
+                            PictureInFrame(
+                                picture: picture,
+                                layout: layout(in: frame ?? .card),
+                                frame: proxy.size,
+                                siteIcon: siteIcon
+                            )
+                        }
                     }
                     .clipped()
                     .allowsHitTesting(false)
@@ -51,10 +102,14 @@ public struct LinkCover: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: picture)
-        .task(id: image) {
+        .task(id: [image, fallbackImage]) {
             picture = nil
-            if let image {
-                picture = await CoverPicture.load(image)
+            siteIcon = nil
+            picture = await loadPicture()
+        }
+        .task(id: wantsSiteIcon ? pageURL : nil) {
+            if wantsSiteIcon, let pageURL {
+                siteIcon = await siteIconSource(pageURL)
             }
         }
         .onGeometryChange(for: CoverPlacement.self) { proxy in
@@ -65,6 +120,29 @@ public struct LinkCover: View {
             }
         }
         .accessibilityHidden(true)
+    }
+
+    /// A card's thumbnail is its site's icon; until that is found (or when the site has none) it is
+    /// the well, as any link without a picture, never the card shrunk into a square.
+    private var showsWell: Bool {
+        wantsSiteIcon && siteIcon == nil
+    }
+
+    /// `image`, else `fallbackImage` when that one fails or is not a cover.
+    private func loadPicture() async -> CoverPicture? {
+        for url in [image, fallbackImage].compactMap({ $0 }) {
+            if let loaded = await CoverPicture.load(url) {
+                return loaded
+            }
+        }
+        return nil
+    }
+
+    private var wantsSiteIcon: Bool {
+        guard let frame, case .siteIcon = layout(in: frame).treatment else {
+            return false
+        }
+        return true
     }
 
     private var isAlive: Bool {
@@ -178,12 +256,18 @@ public extension View {
     /// Clip the view to `shape` first.
     func coverRim(_ shape: some InsettableShape) -> some View {
         overlay {
-            shape.strokeBorder(.white.opacity(0.08), lineWidth: 0.5)
+            // Primary, not white: a light picture on a light page needs its edge drawn too.
+            shape.strokeBorder(.primary.opacity(0.1), lineWidth: 0.5)
         }
     }
 }
 
+/// Finds a site's own icon for a page's url (`StashPlatform.SiteIconLoader`); the app provides it.
+public typealias CoverSiteIconSource = @Sendable (String) async -> CGImage?
+
 extension EnvironmentValues {
+    /// Where a thumbnail of a card gets its site's icon. None by default: the card is shown whole.
+    @Entry public var coverSiteIcon: CoverSiteIconSource = { _ in nil }
     @Entry var coverMotion: CoverMotion = .alive
     @Entry var coverPressed = false
     @Entry var coverTurn: Double = 0

@@ -85,7 +85,7 @@ extension SampleDigestService {
             .article, .new, hoursAgo: 60
         ),
         sample(
-            4, "https://code.example.net/tools/tidy-tabs", "tidy-tabs: close what you finished",
+            4, "https://github.com/example-owner/tidy-tabs", "tidy-tabs: close what you finished",
             "A small command-line tool that groups open tabs by site and age.",
             .repo, .seen, hoursAgo: 80
         ),

@@ -14,7 +14,7 @@
     let
       # The Xcode every iOS build and TestFlight upload is made with. Change it on purpose, after
       # installing that Xcode, so an Xcode update never changes a release unnoticed.
-      xcodeVersion = "27.2";
+      xcodeVersion = "27.3";
 
       systems = [
         "aarch64-darwin"

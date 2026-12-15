@@ -28,9 +28,11 @@ struct LinkRow: View {
             : AnyLayout(HStackLayout(alignment: .top, spacing: Self.textGap))
         layout {
             RemoteThumbnail(
-                url: LinkDisplay.imageURL(link),
+                url: LinkDisplay.thumbnailURL(link),
+                fallbackURL: LinkDisplay.imageURL(link),
                 seed: LinkDisplay.host(link.url),
-                side: Self.thumbnailSide
+                side: Self.thumbnailSide,
+                pageURL: link.url
             )
             text
             if !typeSize.isAccessibilitySize {

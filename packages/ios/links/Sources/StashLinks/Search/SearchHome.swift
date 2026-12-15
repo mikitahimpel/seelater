@@ -150,7 +150,6 @@ struct SearchHome: View {
 /// A link the person saved long ago and never opened, set large with how long ago it was.
 struct RediscoverCard: View {
     private static let coverHeight: CGFloat = 168
-    private static let coverRadius: CGFloat = 22
 
     let link: StashAPI.Link
 
@@ -159,12 +158,12 @@ struct RediscoverCard: View {
     var body: some View {
         NavigationLink(value: LinkRoute(id: link.id)) {
             VStack(alignment: .leading, spacing: 10) {
-                let shape = RoundedRectangle(cornerRadius: Self.coverRadius, style: .continuous)
-                LinkCover(seed: LinkDisplay.host(link.url), image: LinkDisplay.imageURL(link))
+                LinkCover(
+                    seed: LinkDisplay.host(link.url), image: LinkDisplay.imageURL(link),
+                    frame: .card
+                )
                     .frame(maxWidth: .infinity)
                     .frame(height: Self.coverHeight)
-                    .clipShape(shape)
-                    .coverRim(shape)
                     .zoomSource(id: link.id, in: coverZoom)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(savedAgo)
