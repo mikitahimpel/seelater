@@ -30,7 +30,8 @@ struct LinkRow: View {
             RemoteThumbnail(
                 url: LinkDisplay.thumbnailURL(link),
                 seed: LinkDisplay.host(link.url),
-                side: Self.thumbnailSide
+                side: Self.thumbnailSide,
+                pageURL: link.url
             )
             text
             if !typeSize.isAccessibilitySize {

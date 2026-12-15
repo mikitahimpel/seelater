@@ -17,7 +17,7 @@ tested on a Mac with `swift test` and `xcodebuild` (no macOS CI job for now).
 | `links/` | `StashLinks` | `LinksService` (live and `SampleLinksService`), `DevicesService` (the devices and `open-url` commands, live and `SampleDevicesService`), `LinkFeed` (a feed with changes laid over it, one space), `LinksModel` (Inbox, search, a link's screen, Done, Delete with Undo, edit, Open on another device, notices and haptics), `LiveUpdates` (`GET /events` while in the foreground, catch-up with `updatedSince`), `InboxView`, `Search/` (`SearchView` with its glass `SearchField` under the header, `SearchHome`, the empty state; `SearchSuggestions`, `RecentSearches`; `SearchFilters`, `UnderstoodSearch` and `UnderstoodChips`: a phrase in plain words read by the on-device model, shown as removable glass chips, run with those filters; `SearchPhrase`, the keyword shortcut), `Details/` (`LinkDetailView`, `LinkEditView`), `LinkOpening` (in-app Safari or Safari) |
 | `open-tabs/` | `StashOpenTabs` | `OpenTabsService` (live and `SampleOpenTabsService`), `OpenTabsBoard` (every device's tabs, laid over by `tabs.updated`), `OpenTabsModel` (Done, Save, the sections by device, newest first (the default), or by topic with the site fallback, kept as `TabGroupBy`, the Older than 2 weeks filter, Close all and Save all with Undo), `TabGroups` and `SiteGrouping` (the sections and the fallback by site), `OpenTabsView`, `SiteIconTile` (a site's own icon over `LinkCover`) |
 | `digest/` | `StashDigest` | `DigestService` (live and `SampleDigestService`), `Today` (the day's picks from the digest and the Inbox), `TodayModel`, `TodayStore` (the snapshot in the App Group), `TodayCovers` (the picks' pictures beside it), `EveningReminder` and `ReminderModel`, `TodayLink` (the widget's URLs), `TodayView`, `ReminderSettingsView`, `NextToReadWidget` |
-| `ui/` | `StashUI` | shared views: `AppMark`, `StashMark`, `StatusMessage`, `FloatingGlassBar`, `RemoteThumbnail`, `SolidButtonStyle`, `PhotosStyleHeader` (with an `accessory` under the title, Search's field), `HeaderGlassButtonStyle` (the header's 44 pt glass circle) and `ProgressiveEdgeScrim` (a root screen's header, and the blur and darkening at a screen's edge); the brand: `BrandPalette` (the mark's colours, `copper` the one accent) `TurnedStepsBackground` (the mark's turned steps as rings over a screen, with a dial, a touch ripple and a collapse into the core) and `CoreBloom` (the core's light opening over a screen, only in passing); `Well/`: the motion kit (`LinkCover`, the one cover, alive with scroll, tilt and press; `.sinkIntoWell`; `RingRipple`; `.wellRefresh`; `.wellDropIn`; `CoverTilt`, `.coverPress`), `Typography` (the one type system in SF text styles, the sign-in's `display` / `lead` / `action` / `fine` too: `.stashText(.rowTitle)` and friends, `Font.stash`, `MetaLine`; `WholeWordsText` cuts at a word), `RemoteThumbnail` and `RemotePicture` (over `LinkCover`), the `.solid` and `.glassCapsule` button styles, `Color.copper`, `AccountButton` (the person button that opens Account, from the `showAccount` environment action) |
+| `ui/` | `StashUI` | shared views: `AppMark`, `StashMark`, `StatusMessage`, `FloatingGlassBar`, `RemoteThumbnail`, `SolidButtonStyle`, `PhotosStyleHeader` (with an `accessory` under the title, Search's field), `HeaderGlassButtonStyle` (the header's 44 pt glass circle) and `ProgressiveEdgeScrim` (a root screen's header, and the blur and darkening at a screen's edge); the brand: `BrandPalette` (the mark's colours, `copper` the one accent) `TurnedStepsBackground` (the mark's turned steps as rings over a screen, with a dial, a touch ripple and a collapse into the core) and `CoreBloom` (the core's light opening over a screen, only in passing); `Well/`: the motion kit (`LinkCover`, the one cover, alive with scroll, tilt and press; `.sinkIntoWell`; `RingRipple`; `.wellRefresh`; `.wellDropIn`; `CoverTilt`, `.coverPress`), `Typography` (the one type system in SF text styles, the sign-in's `display` / `lead` / `action` / `fine` too: `.stashText(.rowTitle)` and friends, `Font.stash`, `MetaLine`; `WholeWordsText` cuts at a word), `CoverLayout` (the picture framework: `CoverKind`, `CoverFrame`), `RemoteThumbnail` and `RemotePicture` (over `LinkCover`), the `.solid` and `.glassCapsule` button styles, `Color.copper`, `AccountButton` (the person button that opens Account, from the `showAccount` environment action) |
 
 ## May depend on
 
@@ -59,14 +59,35 @@ the live versions.
   blur and the page colour, eased to nothing), never a solid bar background, a hard line or a
   title that collapses into the bar. A screen whose content runs under the bar (a link's cover)
   keeps only the system's soft scroll edge blur over a picture, never the page colour, and not even that while the cover rests (`scrollEdgeEffectHidden` until text scrolls under the bar)
-  (`.topEdgeScrim(reach:)` is for content that is not a picture). A picture is a cover only if
-  `CoverPictureRules` accepts it (at least 200 px wide, at most 3:1), a photo drawn aspect-fill,
-  a picture with a flat-coloured edge (a GitHub card, a logo) whole on that colour (`PictureInFrame`),
-  with black letterbox bars cut away (`Letterbox`); otherwise the well. A link's page shows its
-  cover as a rounded card below the bar, never under the status bar. A GitHub link's row cover is
-  its owner's avatar (`LinkDisplay.thumbnailURL`). A stack that shows link screens registers `LinkRoute` through
+  (`.topEdgeScrim(reach:)` is for content that is not a picture). A link's page shows its cover
+  as a rounded card below the bar, never under the status bar. A stack that shows link screens
+  registers `LinkRoute` through
   `linkDestinations` (Today through `LinkStackDestinations`), on a value path. A custom bar at the bottom is a `safeAreaBar`, so the system's
   scroll edge effect covers it.
+- **How a link's picture is shown** is one framework in `StashUI` (`Well/CoverLayout.swift`),
+  never decided per screen. A picture counts only if `CoverPictureRules` accepts it (at least
+  200 px wide, at most 3:1), after `Letterbox` cuts black bars; otherwise the well. It is
+  classified once when it loads (`CoverPicture`) into a `CoverKind`: `photo` (varied edges),
+  `card` (flat-coloured edge, text or graphics inside: GitHub, X, docs) or `logo` (flat edge and a
+  mark under 45% of the picture each way, or a flat-edged square of 256 px or less; the picture is
+  cut to its mark). Every place names one `CoverFrame` (`LinkCover(frame:)`, `RemoteThumbnail`,
+  `RemotePicture`): `thumbnail` (square rows, radius 22% of the side), `card` (about 4:3, radius
+  18: More like this, Recently saved, Rediscover) or `hero` (a link's page and Today's first pick,
+  radius 28). `CoverLayout.layout(kind:pictureAspect:frame:)` is the one table, with a test for
+  every cell:
+
+  | | thumbnail | card | hero |
+  |---|---|---|---|
+  | photo | fill around the subject | fill around the subject | the frame takes the picture's aspect (1:1 to 2:1), fill around the subject beyond that |
+  | card | the site's own icon (`coverSiteIcon`, `SiteIconLoader`) centred on the card's edge colour; whole card when the site has none | whole, on its edge colour, 6% inset | whole at its aspect (1:1 to 2:1), 5% inset |
+  | logo | 60% on its edge colour | 40% | 30%, frame 2:1 |
+  | none | the well | the well | the well |
+
+  "Around the subject": `Subject` finds the centre of mass of Vision's attention saliency once at
+  load and `CoverCrop` anchors the fill there. Always a 0.5 pt rim at `.primary` 10%; never
+  stretched, never letterbox bars, no blurred backdrops. A GitHub link's row cover is its owner's
+  avatar (`LinkDisplay.thumbnailURL`). `-demo -cover-gallery` (debug) shows every sample picture in
+  every frame; `-cover-gallery-folder <path>` adds real pictures from a folder kept out of git.
 - Swift 6.2 language mode with strict concurrency. Types that cross actors are `Sendable`; UI
   state is `@MainActor @Observable`.
 - Typed throws (`throws(SomeError)`) for the errors a caller handles, as the generated client does.

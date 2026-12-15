@@ -1,6 +1,8 @@
 import Foundation
+import CoreVideo
 import ImageIO
 import SwiftUI
+import Vision
 
 /// Which pictures may be a cover.
 public enum CoverPictureRules {
@@ -21,13 +23,16 @@ public enum CoverPictureRules {
     }
 }
 
-/// A decoded cover picture and its pixel aspect.
+/// A decoded cover picture, classified once: its kind, the colour of its flat edge and where its
+/// subject is. `CoverLayout` decides from these how it is drawn in a frame.
 struct CoverPicture: Equatable, @unchecked Sendable {
     let image: CGImage
+    let kind: CoverKind
     /// The colour all round the picture's edge when it is one flat colour (a GitHub card's white,
-    /// a logo's background), or `nil` for a photo, whose edge varies. A flat-edged picture is
-    /// shown whole on this colour; a photo fills its frame (`PictureInFrame`).
+    /// a logo's background), or `nil` for a photo, whose edge varies.
     var flatEdge: CGColor?
+    /// Where the eye goes first, 0…1 from the top left (`Subject`); the middle when unknown.
+    var focus = CGPoint(x: 0.5, y: 0.5)
 
     var aspect: CGFloat {
         CGFloat(image.width) / CGFloat(image.height)
@@ -41,7 +46,7 @@ struct CoverPicture: Equatable, @unchecked Sendable {
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             return nil
         }
-        return decode(data)
+        return await Task.detached(priority: .utility) { decode(data) }.value
     }
 
     static func decode(_ data: Data) -> CoverPicture? {
@@ -54,7 +59,162 @@ struct CoverPicture: Equatable, @unchecked Sendable {
         guard CoverPictureRules.accepts(pixelWidth: image.width, pixelHeight: image.height) else {
             return nil
         }
-        return CoverPicture(image: image, flatEdge: FlatEdge.colour(of: image))
+        let edge = FlatEdge.colour(of: image)
+        let content = edge.map { ContentExtent.box(of: image, against: $0) } ?? .zero
+        let kind = CoverKind.classify(
+            hasFlatEdge: edge != nil, pixelWidth: image.width, pixelHeight: image.height,
+            contentExtent: content.size
+        )
+        if kind == .logo, let mark = ContentExtent.crop(image, to: content) {
+            // A logo is drawn at a share of the frame, so its own empty margin must not count.
+            return CoverPicture(image: mark, kind: kind, flatEdge: edge)
+        }
+        let focus = kind == .photo ? Subject.focus(in: image) : nil
+        return CoverPicture(
+            image: image, kind: kind, flatEdge: edge, focus: focus ?? CGPoint(x: 0.5, y: 0.5)
+        )
+    }
+}
+
+/// Where the subject of a photo is, so a crop keeps it.
+enum Subject {
+    /// The longest side the picture is shrunk to for Vision: the saliency map is coarse anyway.
+    private static let analysisSide = 256
+
+    /// Saliency values below this share of the strongest are not part of the subject.
+    private static let subjectThreshold: Float = 0.5
+
+    /// The centre of mass of the strongest part of Vision's attention-based saliency map, 0…1
+    /// from the top left, or `nil` when Vision finds none.
+    static func focus(in image: CGImage) -> CGPoint? {
+        let request = VNGenerateAttentionBasedSaliencyImageRequest()
+        let handler = VNImageRequestHandler(cgImage: shrunk(image), options: [:])
+        guard (try? handler.perform([request])) != nil,
+            let map = request.results?.first?.pixelBuffer
+        else {
+            return nil
+        }
+        return centreOfMass(of: map)
+    }
+
+    private static func centreOfMass(of map: CVPixelBuffer) -> CGPoint? {
+        CVPixelBufferLockBaseAddress(map, .readOnly)
+        defer { CVPixelBufferUnlockBaseAddress(map, .readOnly) }
+        guard let base = CVPixelBufferGetBaseAddress(map),
+            CVPixelBufferGetPixelFormatType(map) == kCVPixelFormatType_OneComponent32Float
+        else {
+            return nil
+        }
+        let width = CVPixelBufferGetWidth(map)
+        let height = CVPixelBufferGetHeight(map)
+        let stride = CVPixelBufferGetBytesPerRow(map) / MemoryLayout<Float>.size
+        let values = base.assumingMemoryBound(to: Float.self)
+        var strongest: Float = 0
+        for y in 0..<height {
+            for x in 0..<width {
+                strongest = max(strongest, values[y * stride + x])
+            }
+        }
+        guard strongest > 0 else {
+            return nil
+        }
+        var total = 0.0
+        var sumX = 0.0
+        var sumY = 0.0
+        for y in 0..<height {
+            for x in 0..<width {
+                let value = values[y * stride + x]
+                guard value >= strongest * subjectThreshold else {
+                    continue
+                }
+                total += Double(value)
+                sumX += Double(value) * (Double(x) + 0.5)
+                sumY += Double(value) * (Double(y) + 0.5)
+            }
+        }
+        // The map's rows run from the top left, as the picture's do.
+        return CGPoint(x: sumX / total / Double(width), y: sumY / total / Double(height))
+    }
+
+    private static func shrunk(_ image: CGImage) -> CGImage {
+        let longest = max(image.width, image.height)
+        guard longest > analysisSide else {
+            return image
+        }
+        let scale = Double(analysisSide) / Double(longest)
+        let width = max(1, Int(Double(image.width) * scale))
+        let height = max(1, Int(Double(image.height) * scale))
+        guard let context = CGContext(
+            data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else {
+            return image
+        }
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        return context.makeImage() ?? image
+    }
+}
+
+/// How much of a flat-edged picture is something other than its edge colour.
+enum ContentExtent {
+    private static let side = 64
+    /// How far (0–255, per channel) a pixel may be from the edge colour and still be background.
+    private static let tolerance = 24.0
+
+    /// Room kept round a mark when it is cut out, as a share of the picture: its soft edge and
+    /// the sample's coarseness.
+    private static let markMargin = 0.03
+
+    /// `image` cut to `box` (shares of the picture, top left origin) plus a margin, or `nil`
+    /// when the box is empty.
+    static func crop(_ image: CGImage, to box: CGRect) -> CGImage? {
+        guard !box.isEmpty else {
+            return nil
+        }
+        let padded = box.insetBy(dx: -markMargin, dy: -markMargin)
+            .intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
+        let pixels = CGRect(
+            x: padded.minX * Double(image.width), y: padded.minY * Double(image.height),
+            width: padded.width * Double(image.width), height: padded.height * Double(image.height)
+        ).integral
+        return image.cropping(to: pixels)
+    }
+
+    /// The box, as shares of the picture from its top left, round everything that is not the edge
+    /// colour; `.zero` when nothing is.
+    static func box(of image: CGImage, against edge: CGColor) -> CGRect {
+        guard let bytes = FlatEdge.rgbaSample(of: image, side: side),
+            let components = edge.components, components.count >= 3
+        else {
+            return .zero
+        }
+        let target = components.prefix(3).map { Double($0) * 255 }
+        var minX = side, minY = side, maxX = -1, maxY = -1
+        for y in 0..<side {
+            for x in 0..<side {
+                let index = (y * side + x) * 4
+                let differs = (0..<3).contains {
+                    abs(Double(bytes[index + $0]) - target[$0]) > tolerance
+                }
+                if differs {
+                    minX = min(minX, x)
+                    maxX = max(maxX, x)
+                    minY = min(minY, y)
+                    maxY = max(maxY, y)
+                }
+            }
+        }
+        guard maxX >= minX, maxY >= minY else {
+            return .zero
+        }
+        // The sample's rows run from the bottom, as CoreGraphics draws them.
+        let top = side - 1 - maxY
+        return CGRect(
+            x: Double(minX) / Double(side), y: Double(top) / Double(side),
+            width: Double(maxX - minX + 1) / Double(side),
+            height: Double(maxY - minY + 1) / Double(side)
+        )
     }
 }
 
@@ -70,19 +230,7 @@ enum FlatEdge {
 
     static func colour(of image: CGImage) -> CGColor? {
         let side = sampleSide
-        var bytes = [UInt8](repeating: 0, count: side * side * 4)
-        let drawn = bytes.withUnsafeMutableBytes { buffer -> Bool in
-            guard let context = CGContext(
-                data: buffer.baseAddress, width: side, height: side, bitsPerComponent: 8,
-                bytesPerRow: side * 4, space: CGColorSpaceCreateDeviceRGB(),
-                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-            ) else {
-                return false
-            }
-            context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
-            return true
-        }
-        guard drawn else {
+        guard let bytes = rgbaSample(of: image, side: side) else {
             return nil
         }
         // Three flat sides of the same colour are enough: a GitHub card has a strip of language
@@ -102,6 +250,23 @@ enum FlatEdge {
         )
     }
 
+    /// The picture drawn into a `side`×`side` RGBA buffer.
+    static func rgbaSample(of image: CGImage, side: Int) -> [UInt8]? {
+        var bytes = [UInt8](repeating: 0, count: side * side * 4)
+        let drawn = bytes.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(
+                data: buffer.baseAddress, width: side, height: side, bitsPerComponent: 8,
+                bytesPerRow: side * 4, space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ) else {
+                return false
+            }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+            return true
+        }
+        return drawn ? bytes : nil
+    }
+
     /// How many of the four sides must be one flat colour.
     private static let minimumFlatSides = 3
 
@@ -110,7 +275,12 @@ enum FlatEdge {
         let count = Double(pixels.count)
         let mean = (0..<3).map { channel in pixels.reduce(0.0) { $0 + $1[channel] } / count }
         let close = pixels.filter { isClose($0, mean) }
-        return Double(close.count) / count >= flatShare ? mean : nil
+        guard Double(close.count) / count >= flatShare else {
+            return nil
+        }
+        // Only the pixels of the flat colour: a strip along one end of the side (a GitHub card's
+        // language bar) would tint the mean.
+        return (0..<3).map { channel in close.reduce(0.0) { $0 + $1[channel] } / Double(close.count) }
     }
 
     private static func isClose(_ a: [Double], _ b: [Double]) -> Bool {

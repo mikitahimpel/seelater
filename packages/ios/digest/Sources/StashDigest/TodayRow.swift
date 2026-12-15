@@ -25,7 +25,8 @@ struct TodayRow: View {
             RemoteThumbnail(
                 url: pick.imageURL.flatMap(URL.init(string:)),
                 seed: pick.site,
-                side: Self.coverSide
+                side: Self.coverSide,
+                pageURL: pick.url
             )
             text
             Spacer(minLength: 0)
