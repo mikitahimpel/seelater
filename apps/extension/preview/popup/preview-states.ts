@@ -151,7 +151,17 @@ const spaces = [
   { name: "Home" },
 ] as const;
 
-const base = { spaces: [], pageSpace: null };
+const base = { spaces: [], pageSpace: null, tabCount: 0, picks: 0 };
+
+const browsing = { spaces, tabCount: 7, picks: 2 };
+
+const savedView: PopupView.View = {
+  connection: connected,
+  saved: savedPage,
+  recent: [savedPage, ...recent.slice(0, 4)],
+  ...browsing,
+  pageSpace: spaces[1],
+};
 
 const views = {
   "not-paired": {
@@ -161,19 +171,15 @@ const views = {
     recent: [],
   },
   rejected: { ...base, connection: { _tag: "NotPaired", rejected: true }, saved: null, recent: [] },
-  paired: { connection: connected, saved: null, recent, spaces, pageSpace: spaces[1] },
-  saved: {
-    connection: connected,
-    saved: savedPage,
-    recent: [savedPage, ...recent.slice(0, 4)],
-    spaces,
-    pageSpace: spaces[1],
-  },
+  paired: { connection: connected, saved: null, recent, ...browsing, pageSpace: spaces[1] },
+  saved: savedView,
+  "saved-all": savedView,
+  search: savedView,
   done: {
     connection: connected,
     saved: { ...savedPage, status: "done", tags: ["tools"], savedAt: now - 3 * 24 * 60 * minute },
     recent: recent.slice(0, 4),
-    spaces,
+    ...browsing,
     pageSpace: null,
   },
 } satisfies Record<string, PopupView.View>;
@@ -194,6 +200,14 @@ export const actions = (state: State): PopupActions.Actions => ({
     _tag: "Changed",
     link: { ...savedPage, status },
   }),
+  saveAllTabs: async () => ({
+    total: 7,
+    created: [Link.LinkId.make("a"), Link.LinkId.make("b")],
+    problem: null,
+  }),
+  undoSaveAll: async () => true,
+  searchStore: async () => recent.slice(0, 3),
+  openToday: async () => {},
   undo: async () => ({ _tag: "Removed" }),
   watch: async () => {},
   catchUp: async () => {},

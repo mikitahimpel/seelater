@@ -44,6 +44,8 @@ const mountPopup = async (options: {
   recent?: ReadonlyArray<PopupLink.PopupLink>;
   connection?: PopupView.Connection;
   spaces?: ReadonlyArray<Space.Space>;
+  tabCount?: number;
+  picks?: number;
 }) => {
   const actions = {
     page: vi.fn(async () => page),
@@ -53,6 +55,8 @@ const mountPopup = async (options: {
       recent: options.recent ?? (options.saved === null ? [] : [options.saved]),
       spaces: options.spaces ?? [],
       pageSpace: null,
+      tabCount: options.tabCount ?? 0,
+      picks: options.picks ?? 0,
     })),
     save: vi.fn(async () => ({
       _tag: "Saved" as const,
@@ -63,6 +67,14 @@ const mountPopup = async (options: {
       _tag: "Changed" as const,
       link: { ...(options.saved ?? link), status },
     })),
+    saveAllTabs: vi.fn(async () => ({
+      total: 3,
+      created: [Link.LinkId.make("n1"), Link.LinkId.make("n2")],
+      problem: null,
+    })),
+    undoSaveAll: vi.fn(async () => true),
+    searchStore: vi.fn(async () => [{ ...link, id: Link.LinkId.make("hit"), title: "A hit" }]),
+    openToday: vi.fn(async () => {}),
     undo: vi.fn(async () => ({ _tag: "Removed" as const })),
     watch: vi.fn(async () => {}),
     catchUp: vi.fn(async () => {}),
@@ -196,6 +208,46 @@ describe("popup page", () => {
   it("offers no space picker when there are no spaces", async () => {
     const { wrapper } = await mountPopup({ saved: null });
     expect(wrapper.find("select[name=space]").exists()).toBe(false);
+  });
+
+  it("saves every tab and undoes exactly the links that save created", async () => {
+    const { wrapper, actions } = await mountPopup({ saved: link, tabCount: 3 });
+    await wrapper.find("button[name=save-all]").trigger("click");
+    await flushPromises();
+    expect(wrapper.text()).toContain("Saved 3 tabs");
+    await wrapper.find("button[name=undo-all]").trigger("click");
+    await flushPromises();
+    expect(actions.undoSaveAll).toHaveBeenCalledExactlyOnceWith(["n1", "n2"]);
+    expect(wrapper.find("button[name=save-all]").exists()).toBe(true);
+  });
+
+  it("offers Save all tabs only when the window has more than one", async () => {
+    const { wrapper } = await mountPopup({ saved: link, tabCount: 1 });
+    expect(wrapper.find("button[name=save-all]").exists()).toBe(false);
+  });
+
+  it("shows the Today line only when there are picks, and opens it", async () => {
+    const none = await mountPopup({ saved: link });
+    expect(none.wrapper.find("button[name=today]").exists()).toBe(false);
+    const some = await mountPopup({ saved: link, picks: 2 });
+    expect(some.wrapper.find("button[name=today]").text()).toContain("2 picks today");
+    await some.wrapper.find("button[name=today]").trigger("click");
+    expect(some.actions.openToday).toHaveBeenCalledWith("https://seelater.example.com");
+  });
+
+  it("searches the store as you type and lists the hits", async () => {
+    vi.useFakeTimers();
+    try {
+      const { wrapper, actions } = await mountPopup({ saved: link });
+      await wrapper.find("input[type=search]").setValue("hit");
+      await vi.advanceTimersByTimeAsync(300);
+      await flushPromises();
+      expect(actions.searchStore).toHaveBeenCalledExactlyOnceWith("hit");
+      expect(wrapper.find("#recent-title").text()).toBe("Results");
+      expect(wrapper.find(".recent").text()).toContain("A hit");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("shows a post on X in a post's order, and one that could not be read as unavailable", async () => {

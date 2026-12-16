@@ -2,7 +2,7 @@
 import type * as Space from "@seelater/contracts-domain/space";
 import * as PopupLink from "./popup-link.ts";
 import type * as PopupView from "./popup-view.ts";
-import { computed, nextTick, onMounted, reactive, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import markUrl from "./seelater-mark-sm.svg";
 import WellCover from "./well-cover.vue";
 import type * as PopupActions from "./popup-actions.ts";
@@ -19,6 +19,16 @@ const tagging = ref(false);
 const query = ref("");
 const spaces = ref<ReadonlyArray<Space.Space>>([]);
 const chosenSpace = ref("");
+const tabCount = ref(0);
+const picks = ref(0);
+const savingAll = ref(false);
+const savedAll = ref<{ total: number; ids: ReadonlyArray<PopupLink.PopupLink["id"]> } | null>(null);
+const hits = ref<ReadonlyArray<PopupLink.PopupLink> | null>(null);
+const undoWindowMillis = 8000;
+const searchDelayMillis = 250;
+let undoTimer: ReturnType<typeof setTimeout> | undefined;
+let searchTimer: ReturnType<typeof setTimeout> | undefined;
+let searchRound = 0;
 const now = Date.now();
 
 const connection = computed(() => view.value?.connection ?? null);
@@ -83,6 +93,8 @@ onMounted(async () => {
   recent.value = loaded.recent;
   spaces.value = loaded.spaces;
   chosenSpace.value = loaded.pageSpace?.name ?? "";
+  tabCount.value = loaded.tabCount;
+  picks.value = loaded.picks;
   void focusNext();
   if (loaded.saved !== null) void follow(loaded.saved);
   void props.actions.catchUp(
@@ -161,6 +173,56 @@ const mark = async (status: "done" | "seen") => {
   } finally {
     busy.value = false;
   }
+};
+
+const saveAllTabs = async () => {
+  savingAll.value = true;
+  error.value = null;
+  try {
+    const result = await props.actions.saveAllTabs();
+    if (result.problem !== null && result.total > 0 && result.created.length === 0) {
+      error.value = "Could not save the tabs. Try again.";
+      return;
+    }
+    savedAll.value = { total: result.total, ids: result.created };
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => (savedAll.value = null), undoWindowMillis);
+  } finally {
+    savingAll.value = false;
+  }
+};
+
+const undoSaveAll = async () => {
+  const current = savedAll.value;
+  if (current === null) return;
+  clearTimeout(undoTimer);
+  savedAll.value = null;
+  const ok = await props.actions.undoSaveAll(current.ids);
+  if (!ok) error.value = "Could not undo every link. Try again.";
+};
+
+watch(query, (text) => {
+  clearTimeout(searchTimer);
+  const round = ++searchRound;
+  if (text.trim() === "") {
+    hits.value = null;
+    return;
+  }
+  searchTimer = setTimeout(async () => {
+    const found = await props.actions.searchStore(text);
+    if (round === searchRound) hits.value = found;
+  }, searchDelayMillis);
+});
+
+onBeforeUnmount(() => {
+  clearTimeout(undoTimer);
+  clearTimeout(searchTimer);
+});
+
+const shown = computed(() => hits.value ?? recent.value);
+const showingHits = computed(() => hits.value !== null);
+const openToday = () => {
+  if (webOrigin.value !== null) void props.actions.openToday(webOrigin.value);
 };
 
 const ignoreRepeat = (event: KeyboardEvent) => {
@@ -331,6 +393,39 @@ const openSeeLater = () => {
       <p v-if="error" class="error" role="alert">{{ error }}</p>
     </section>
 
+    <section v-if="paired && tabCount > 1" class="all" aria-label="All tabs">
+      <template v-if="savedAll">
+        <span class="saved" role="status">
+          <span aria-hidden="true" class="tick done">✓</span>
+          Saved {{ savedAll.total }} tabs
+        </span>
+        <button
+          class="button tactile-raised undo-all"
+          type="button"
+          name="undo-all"
+          @click="undoSaveAll"
+        >
+          Undo
+          <span class="countdown" aria-hidden="true" />
+        </button>
+      </template>
+      <button
+        v-else
+        class="button tactile-raised wide"
+        type="button"
+        name="save-all"
+        :disabled="savingAll"
+        @click="saveAllTabs"
+      >
+        {{ savingAll ? "Saving…" : `Save all tabs (${tabCount})` }}
+      </button>
+    </section>
+
+    <button v-if="paired && picks > 0" class="today" type="button" name="today" @click="openToday">
+      <span>{{ picks === 1 ? "1 pick today" : `${picks} picks today` }}</span>
+      <span aria-hidden="true">›</span>
+    </button>
+
     <form v-if="webOrigin" class="tools" role="search" @submit.prevent="search">
       <input
         ref="field"
@@ -347,13 +442,13 @@ const openSeeLater = () => {
       </button>
     </form>
 
-    <section v-if="recent.length > 0" class="recent-section" aria-labelledby="recent-title">
+    <section v-if="shown.length > 0" class="recent-section" aria-labelledby="recent-title">
       <div class="group-header">
-        <h2 id="recent-title">Recent</h2>
+        <h2 id="recent-title">{{ showingHits ? "Results" : "Recent" }}</h2>
         <span class="rule" aria-hidden="true" />
       </div>
       <ul class="recent">
-        <li v-for="link in recent" :key="link.id">
+        <li v-for="link in shown" :key="link.id">
           <a
             v-if="link.post?.state === 'available'"
             class="row link post"
@@ -449,6 +544,7 @@ const openSeeLater = () => {
         </li>
       </ul>
     </section>
+    <p v-else-if="showingHits" class="meta empty">No matches.</p>
     <p v-else-if="connection?._tag === 'Connected'" class="meta empty">Nothing saved yet.</p>
   </main>
 </template>
@@ -714,6 +810,53 @@ const openSeeLater = () => {
   width: 100%;
 }
 
+.all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-inline: 4px;
+}
+.undo-all {
+  position: relative;
+  overflow: hidden;
+}
+.countdown {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  transform-origin: left;
+  background: var(--signal);
+  animation: drain 8s linear forwards;
+}
+@keyframes drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .countdown {
+    animation: none;
+  }
+}
+.today {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  cursor: pointer;
+}
+.today:hover {
+  background: var(--surface);
+}
+.today span:last-child {
+  color: var(--signal);
+}
 .save-row {
   display: flex;
   gap: 8px;

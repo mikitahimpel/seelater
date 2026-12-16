@@ -1,9 +1,13 @@
 import * as Link from "@seelater/contracts-domain/link";
 import type * as Space from "@seelater/contracts-domain/space";
+import * as SaveAllTabs from "@seelater/ext-capture/save-all-tabs";
 import * as Spaces from "@seelater/ext-platform/browser-spaces";
 import * as Tabs from "@seelater/ext-platform/browser-tabs";
+import type * as Workspaces from "@seelater/ext-platform/browser-workspaces";
 import * as ExtensionConfig from "@seelater/ext-platform/extension-config";
 import * as SeeLaterApiClient from "@seelater/ext-platform/seelater-api-client";
+import * as Clock from "effect/Clock";
+import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -11,6 +15,10 @@ import * as Schema from "effect/Schema";
 import * as PopupLink from "./popup-link.ts";
 
 export const recentCount = 5;
+
+export const searchCount = 5;
+
+export const picksFreshMillis = Duration.toMillis(Duration.hours(36));
 
 export const catchUpFirst = Duration.seconds(3);
 
@@ -37,6 +45,8 @@ export interface View {
   readonly recent: ReadonlyArray<PopupLink.PopupLink>;
   readonly spaces: ReadonlyArray<Space.Space>;
   readonly pageSpace: Space.Space | null;
+  readonly tabCount: number;
+  readonly picks: number;
 }
 
 const decodeUrl = Schema.decodeUnknownOption(Link.Url);
@@ -68,6 +78,8 @@ const notPaired = (rejected: boolean): View => ({
   recent: [],
   spaces: [],
   pageSpace: null,
+  tabCount: 0,
+  picks: 0,
 });
 
 const deviceName = Effect.gen(function* () {
@@ -110,6 +122,14 @@ const pageSpace = Effect.gen(function* () {
   return Option.getOrNull(space);
 }).pipe(Effect.orElseSucceed(() => null));
 
+const todayPicks = Effect.gen(function* () {
+  const client = yield* SeeLaterApiClient.SeeLaterApiClient;
+  const digest = yield* client.digest.latest();
+  const now = yield* Clock.currentTimeMillis;
+  const age = now - DateTime.toEpochMillis(digest.generatedAt);
+  return age <= picksFreshMillis ? digest.highlights.length : 0;
+}).pipe(Effect.catch(() => Effect.succeed(0)));
+
 const recentLinks = Effect.gen(function* () {
   const client = yield* SeeLaterApiClient.SeeLaterApiClient;
   const page = yield* client.links.list({ query: { sort: "recent", limit: recentCount } });
@@ -125,19 +145,28 @@ const withPageSpace = (
 export const load: Effect.Effect<
   View,
   never,
-  Tabs.Tabs | Spaces.SpaceOf | ExtensionConfig.ExtensionConfig | SeeLaterApiClient.SeeLaterApiClient
+  | Tabs.Tabs
+  | Spaces.SpaceOf
+  | Workspaces.Workspaces
+  | ExtensionConfig.ExtensionConfig
+  | SeeLaterApiClient.SeeLaterApiClient
 > = Effect.gen(function* () {
   const config = yield* (yield* ExtensionConfig.ExtensionConfig).get;
   const origin = webOrigin(config.apiBaseUrl);
-  return yield* Effect.all([deviceName, savedLink, recentLinks, spaceChoices, pageSpace], {
-    concurrency: "unbounded",
-  }).pipe(
-    Effect.map(([name, saved, recent, spaces, here]): View => ({
+  return yield* Effect.all(
+    [deviceName, savedLink, recentLinks, spaceChoices, pageSpace, SaveAllTabs.count, todayPicks],
+    {
+      concurrency: "unbounded",
+    },
+  ).pipe(
+    Effect.map(([name, saved, recent, spaces, here, tabCount, picks]): View => ({
       connection: { _tag: "Connected", deviceName: name, webOrigin: origin },
       saved,
       recent,
       spaces: withPageSpace(spaces, here),
       pageSpace: here,
+      tabCount,
+      picks,
     })),
     Effect.catch((error) =>
       Effect.succeed<View>(
@@ -149,6 +178,8 @@ export const load: Effect.Effect<
               recent: [],
               spaces: [],
               pageSpace: null,
+              tabCount: 0,
+              picks: 0,
             },
       ),
     ),
@@ -173,3 +204,12 @@ export const catchUp = (
       pending = pending.filter((id) => !enriched.some((link) => link.id === id));
     }
   }).pipe(Effect.ignore);
+
+export const searchStore = (
+  query: string,
+): Effect.Effect<ReadonlyArray<PopupLink.PopupLink>, never, SeeLaterApiClient.SeeLaterApiClient> =>
+  Effect.gen(function* () {
+    const client = yield* SeeLaterApiClient.SeeLaterApiClient;
+    const { hits } = yield* client.search.search({ query: { q: query.trim() } });
+    return hits.slice(0, searchCount).map((hit) => PopupLink.fromLink(hit.link));
+  }).pipe(Effect.orElseSucceed(() => []));

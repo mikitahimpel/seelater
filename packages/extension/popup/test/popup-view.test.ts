@@ -66,6 +66,8 @@ describe("load", () => {
         recent: [],
         spaces: [],
         pageSpace: null,
+        tabCount: 0,
+        picks: 0,
       });
       expect(api.sent).toEqual([]);
     }).pipe(Effect.provide(Testing.make({ tabs, handler: api.handler })));
@@ -87,6 +89,8 @@ describe("load", () => {
         recent: [],
         spaces: [],
         pageSpace: null,
+        tabCount: 0,
+        picks: 0,
       });
     }).pipe(Effect.provide(Testing.make({ tabs, config: PopupApi.config, handler: api.handler })));
   });
@@ -112,6 +116,56 @@ describe("load", () => {
           { sort: "recent", limit: "5" },
         ]),
       );
+    }).pipe(Effect.provide(Testing.make({ tabs, config: PopupApi.config, handler: api.handler })));
+  });
+
+  it.effect("counts picks from a fresh digest and none from a stale one", () => {
+    const digest = (generatedAt: string) => ({
+      periodStart: generatedAt,
+      periodEnd: generatedAt,
+      generatedAt,
+      totals: { saved: 1, seen: 0, done: 0 },
+      topTags: [],
+      topTypes: [],
+      highlights: ["a", "b"].map((id) => ({
+        linkId: id,
+        url: `https://example.com/${id}`,
+        title: null,
+        summary: null,
+      })),
+    });
+    const fresh = "2026-06-01T12:00:00.000Z";
+    return Effect.gen(function* () {
+      yield* TestClock.setTime(Date.parse(fresh) + 60_000);
+      const view = yield* PopupView.load.pipe(
+        Effect.provide(
+          Testing.make({
+            tabs,
+            config: PopupApi.config,
+            handler: PopupApi.make({ digest: digest(fresh) }).handler,
+          }),
+        ),
+      );
+      expect(view.picks).toBe(2);
+      const stale = yield* PopupView.load.pipe(
+        Effect.provide(
+          Testing.make({
+            tabs,
+            config: PopupApi.config,
+            handler: PopupApi.make({ digest: digest("2026-05-01T00:00:00.000Z") }).handler,
+          }),
+        ),
+      );
+      expect(stale.picks).toBe(0);
+    });
+  });
+
+  it.effect("searches the store for five hits at most", () => {
+    const links = ["a", "b", "c", "d", "e", "f", "g"].map((id) => PopupApi.link(id));
+    const api = PopupApi.make({ links });
+    return Effect.gen(function* () {
+      const hits = yield* PopupView.searchStore(" Link ");
+      expect(hits).toHaveLength(5);
     }).pipe(Effect.provide(Testing.make({ tabs, config: PopupApi.config, handler: api.handler })));
   });
 
