@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f7f7f8" media="(prefers-color-scheme: light)" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0c0c0d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f7f7f8" media="(prefers-color-scheme: light)" />
     <title>SeeLater: links and open tabs from every device in one place</title>
     <meta
       name="description"
@@ -21,8 +21,60 @@
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/landing.css" />
+    <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <!-- A link's cover: the well in small, each step turned a little further. -->
+        <symbol id="cover" viewBox="0 0 64 64">
+          <rect width="64" height="64" rx="15" fill="#18191c" />
+          <rect
+            x="9"
+            y="9"
+            width="46"
+            height="46"
+            rx="12"
+            fill="none"
+            stroke="#ff9a55"
+            stroke-opacity=".22"
+            transform="rotate(7 32 32)"
+          />
+          <rect
+            x="15"
+            y="15"
+            width="34"
+            height="34"
+            rx="10"
+            fill="none"
+            stroke="#ff9a55"
+            stroke-opacity=".38"
+            transform="rotate(14 32 32)"
+          />
+          <rect
+            x="21"
+            y="21"
+            width="22"
+            height="22"
+            rx="7"
+            fill="none"
+            stroke="#ff9a55"
+            stroke-opacity=".55"
+            transform="rotate(21 32 32)"
+          />
+          <rect
+            x="26.5"
+            y="26.5"
+            width="11"
+            height="11"
+            rx="3.5"
+            fill="#f78a42"
+            transform="rotate(28 32 32)"
+          />
+        </symbol>
+      </defs>
+    </svg>
+
     <a class="skip" href="#main">Skip to content</a>
 
     <header class="bar">
@@ -105,27 +157,28 @@
           <span>SeeLater</span>
         </a>
         <nav class="bar-nav" aria-label="Sections">
-          <a href="#how">How it works</a>
+          <a href="#inbox">Inbox</a>
           <a href="#open-now">Open now</a>
+          <a href="#search">Search</a>
           <a href="#claude">Claude</a>
           <a href="#privacy">Privacy</a>
         </nav>
-        <a class="button button-small" href="https://app.seelater.link">Sign in</a>
+        <a class="button button-small button-primary" href="https://app.seelater.link"
+          >Open SeeLater</a
+        >
       </div>
     </header>
 
     <main id="main">
-      <section class="hero frame" aria-labelledby="hero-title">
+      <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="eyebrow">iPhone · Zen and Firefox · Safari · Claude</p>
+          <p class="eyebrow">iPhone · Mac · Zen and Firefox · Claude</p>
           <h1 id="hero-title">Save it now.<br />See it later.</h1>
           <p class="lead">
-            SeeLater collects the links you save and the tabs you leave open on every device into
-            one place. Each link gets a short summary, and you find it again by what it was about,
-            not by where you saw it.
+            Links and open tabs from every device, in one place you search by what they were about.
           </p>
           <div class="actions">
-            <a class="button button-primary" href="https://app.seelater.link">Sign in</a>
+            <a class="button button-primary" href="https://app.seelater.link">Open SeeLater</a>
             <span class="button button-pending" aria-disabled="true">
               <span class="pending-dot" aria-hidden="true"></span>
               Coming to the App Store
@@ -133,238 +186,361 @@
           </div>
           <p class="fine">By invitation for now: someone with a SeeLater invites you in.</p>
         </div>
+        <div class="well-stage hero-well" data-well="hero" aria-hidden="true">
+          <div class="well-static">
+            <i style="--i: 0"></i><i style="--i: 1"></i><i style="--i: 2"></i><i style="--i: 3"></i
+            ><i style="--i: 4"></i><i style="--i: 5"></i><i style="--i: 6"></i><i class="core"></i>
+          </div>
+          <canvas class="well-canvas"></canvas>
+          <p class="well-hint">Tap the well</p>
+        </div>
+      </section>
 
-        <div class="hero-phones" aria-hidden="false">
-          <figure class="phone phone-back">
-            <picture>
-              <source srcset="/screens/open-now-dark.webp" media="(prefers-color-scheme: dark)" />
-              <img
-                src="/screens/open-now-light.webp"
-                width="640"
-                height="1391"
-                alt="Open now on iPhone: the tabs open on a work laptop and on the phone, grouped by device."
-              />
-            </picture>
-          </figure>
-          <figure class="phone phone-front">
+      <section class="section phones-section" aria-labelledby="app-title">
+        <header class="section-head center rise">
+          <p class="eyebrow">The iPhone app</p>
+          <h2 id="app-title">Quiet on the outside. Everything you saved, inside.</h2>
+        </header>
+        <div class="phones">
+          <figure class="phone phone-side" style="--dy: 90px; --rot: -4deg">
             <picture>
               <source srcset="/screens/inbox-dark.webp" media="(prefers-color-scheme: dark)" />
               <img
                 src="/screens/inbox-light.webp"
                 width="640"
                 height="1391"
-                alt="The Inbox on iPhone: saved links, each with a one-line summary, its site and when it was saved."
+                alt="The Inbox on iPhone: saved links, each with a summary, its site and when it was saved."
+              />
+            </picture>
+            <figcaption>Inbox</figcaption>
+          </figure>
+          <figure class="phone phone-mid" style="--dy: 40px; --rot: 0deg">
+            <picture>
+              <source srcset="/screens/open-now-dark.webp" media="(prefers-color-scheme: dark)" />
+              <img
+                src="/screens/open-now-light.webp"
+                width="640"
+                height="1391"
+                alt="Open now on iPhone: 64 tabs on two devices, grouped by device."
+              />
+            </picture>
+            <figcaption>Open now</figcaption>
+          </figure>
+          <figure class="phone phone-side" style="--dy: 90px; --rot: 4deg">
+            <picture>
+              <source srcset="/screens/search-dark.webp" media="(prefers-color-scheme: dark)" />
+              <img
+                src="/screens/search-light.webp"
+                width="640"
+                height="1391"
+                alt="Search on iPhone: tools I saved last week, understood as the topic software and the past 7 days, with four results."
+              />
+            </picture>
+            <figcaption>Search</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="inbox" class="section split" aria-labelledby="inbox-title">
+        <div class="split-copy rise">
+          <p class="eyebrow">Save</p>
+          <h2 id="inbox-title">Every device drops into one Inbox.</h2>
+          <p class="section-lead">
+            The share sheet on iPhone, a hotkey in Zen, the tabs Safari left open on a Mac, a link
+            pasted on the web. Saving asks for no folder and no tag. Each link is read in the
+            background and gets a title, a short summary and a type.
+          </p>
+        </div>
+        <div class="stage stage-inbox rise" data-scene="inbox">
+          <ul class="sources" aria-label="Where links come from">
+            <li data-src="iphone"><span class="dot"></span><b>iPhone</b><em>Share sheet</em></li>
+            <li data-src="mac"><span class="dot"></span><b>Mac</b><em>Safari tabs</em></li>
+            <li data-src="zen"><span class="dot"></span><b>Zen</b><em>Hotkey</em></li>
+            <li data-src="web"><span class="dot"></span><b>Web</b><em>Paste a link</em></li>
+          </ul>
+          <div class="panel">
+            <div class="panel-head"><b>Inbox</b><span data-count>11 links</span></div>
+            <ol class="rows" data-rows>
+              <li class="row" style="--n: 0">
+                <svg class="cover" style="--r: 0deg" aria-hidden="true"><use href="#cover" /></svg>
+                <div>
+                  <p class="row-title">In praise of slow software</p>
+                  <p class="row-meta">example.com · iPhone · just now</p>
+                </div>
+              </li>
+              <li class="row" style="--n: 1">
+                <svg class="cover" style="--r: 12deg" aria-hidden="true"><use href="#cover" /></svg>
+                <div>
+                  <p class="row-title">Garden cities, a hundred years on</p>
+                  <p class="row-meta">video.example.org · Mac · 2 hours ago</p>
+                </div>
+              </li>
+              <li class="row" style="--n: 2">
+                <svg class="cover" style="--r: -8deg" aria-hidden="true"><use href="#cover" /></svg>
+                <div>
+                  <p class="row-title">tidy-tabs: close what you finished</p>
+                  <p class="row-meta">github.com · Zen · 5 hours ago</p>
+                </div>
+              </li>
+              <li class="row" style="--n: 3">
+                <svg class="cover" style="--r: 20deg" aria-hidden="true"><use href="#cover" /></svg>
+                <div>
+                  <p class="row-title">A sourdough schedule for people with jobs</p>
+                  <p class="row-meta">example.com · iPhone · yesterday</p>
+                </div>
+              </li>
+              <li class="row" style="--n: 4">
+                <svg class="cover" style="--r: 5deg" aria-hidden="true"><use href="#cover" /></svg>
+                <div>
+                  <p class="row-title">Tools that last</p>
+                  <p class="row-meta">example.net · Web · yesterday</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section id="done" class="section split split-reverse" aria-labelledby="done-title">
+        <div class="stage stage-done rise" data-scene="done">
+          <div class="panel done-panel">
+            <div class="panel-head"><b>Inbox</b><span data-count>12 links</span></div>
+            <div class="done-row" data-done-row>
+              <svg class="cover" style="--r: 0deg" aria-hidden="true"><use href="#cover" /></svg>
+              <div>
+                <p class="row-title">In praise of slow software</p>
+                <p class="row-meta">example.com · 4 min</p>
+              </div>
+              <button class="done-button" type="button" data-done>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
+                Done
+              </button>
+            </div>
+          </div>
+          <div class="well-stage done-well" aria-hidden="true">
+            <div class="well-static">
+              <i style="--i: 0"></i><i style="--i: 1"></i><i style="--i: 2"></i
+              ><i style="--i: 3"></i><i style="--i: 4"></i><i class="core"></i>
+            </div>
+            <canvas class="well-canvas"></canvas>
+          </div>
+        </div>
+        <div class="split-copy rise">
+          <p class="eyebrow">Done</p>
+          <h2 id="done-title">Done sinks into the well. It is never lost.</h2>
+          <p class="section-lead">
+            Mark a link done and it leaves your Inbox, down into the well. It stays in Search, in
+            the digest and in Claude, and comes back out when you open it.
+          </p>
+        </div>
+      </section>
+
+      <section id="open-now" class="section split" aria-labelledby="open-now-title">
+        <div class="split-copy rise">
+          <p class="eyebrow">Open now</p>
+          <h2 id="open-now-title">80 open tabs become a few calm groups.</h2>
+          <p class="section-lead">
+            SeeLater shows the tabs open in Zen on each computer and in Safari on your iPhone,
+            updated within seconds, and groups them by topic on your device, or by device. Save a
+            group, close it, or leave it. Old tabs tidy themselves where you let them.
+          </p>
+        </div>
+        <div class="stage stage-tabs rise" data-scene="tabs">
+          <div class="panel tabs-panel">
+            <div class="panel-head"><b>Open now</b><span data-caption>4 groups</span></div>
+            <div class="groups">
+              <div class="group">
+                <p class="group-head"><b>Interface design</b><span>29</span></p>
+                <div class="pills">
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+                  ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+                  ><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+              </div>
+              <div class="group">
+                <p class="group-head"><b>Trip to Lisbon</b><span>21</span></p>
+                <div class="pills">
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+                  ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+              </div>
+              <div class="group">
+                <p class="group-head"><b>Work: billing</b><span>18</span></p>
+                <div class="pills">
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+                  ><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+              </div>
+              <div class="group">
+                <p class="group-head"><b>Everything else</b><span>12</span></p>
+                <div class="pills">
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+                  ><i></i>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figure class="phone phone-solo">
+            <picture>
+              <source srcset="/screens/open-now-dark.webp" media="(prefers-color-scheme: dark)" />
+              <img
+                src="/screens/open-now-light.webp"
+                width="640"
+                height="1391"
+                loading="lazy"
+                alt="Open now on iPhone: 40 tabs on a work laptop and 24 on the phone."
               />
             </picture>
           </figure>
         </div>
       </section>
 
-      <section id="how" class="section frame" aria-labelledby="how-title">
-        <header class="section-head">
-          <p class="eyebrow">How it works</p>
-          <h2 id="how-title">One action to save. Nothing to file.</h2>
-          <p class="section-lead">
-            For anyone whose reading list is a row of open tabs on a laptop, a work computer and a
-            phone.
-          </p>
-        </header>
-        <ol class="cells">
-          <li class="cell">
-            <p class="cell-label"><span class="num">01</span> Save</p>
-            <h3>From wherever you are</h3>
-            <p>
-              The share sheet in any iPhone app, the toolbar button or a hotkey in Zen and Firefox,
-              or Save all &amp; close for a whole window. Saving asks for no folder and no tag.
-            </p>
-            <p class="cell-foot">share sheet · toolbar · hotkey · save all &amp; close</p>
-          </li>
-          <li class="cell">
-            <p class="cell-label"><span class="num">02</span> Sorted for you</p>
-            <h3>Read in the background</h3>
-            <p>
-              Each link gets a title, a short summary, tags and a type: article, video, post or
-              code. A post on X is kept with its words, a YouTube video with its channel.
-            </p>
-            <p class="cell-foot">summaries written by Claude</p>
-          </li>
-          <li class="cell">
-            <p class="cell-label"><span class="num">03</span> Find it again</p>
-            <h3>By what it was about</h3>
-            <p>
-              Search by meaning or by keyword, in English or Russian, and narrow by type, device and
-              date. Paste a link to see whether you saved it already.
-            </p>
-            <p class="cell-foot">meaning + keyword · type · device · date</p>
-          </li>
-        </ol>
-      </section>
-
-      <section id="open-now" class="section frame split" aria-labelledby="open-now-title">
-        <div class="split-copy">
-          <p class="eyebrow">Open now</p>
-          <h2 id="open-now-title">Every open tab, on one page.</h2>
-          <p class="section-lead">
-            SeeLater shows the tabs open in Zen on each of your computers and in Safari on your
-            iPhone, grouped by device and updated within seconds.
-          </p>
-          <ul class="facts">
-            <li>
-              <strong>Save, close or both.</strong> Keep a tab as a link, close it on the device it
-              is open on, or mark it done: saved and closed.
-            </li>
-            <li>
-              <strong>Old tabs tidy themselves.</strong> On a device you let SeeLater control, tabs
-              left alone for days are saved and closed for you.
-            </li>
-            <li>
-              <strong>Your choice per device.</strong> A device can also be view-only: SeeLater
-              lists its tabs and never closes one.
-            </li>
-          </ul>
+      <section id="search" class="section split split-reverse" aria-labelledby="search-title">
+        <div class="stage stage-search rise" data-scene="search">
+          <div class="panel">
+            <div class="field">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="7" cy="7" r="4.5" />
+                <path d="M10.5 10.5L14 14" />
+              </svg>
+              <span class="typed" data-typed
+                >what did I save about <mark>design</mark> <mark>last week</mark></span
+              ><span class="caret" aria-hidden="true"></span>
+            </div>
+            <div class="chips" data-s="1">
+              <span class="chip">design</span><span class="chip">past 7 days</span>
+              <small>understood on this device</small>
+            </div>
+            <ol class="results">
+              <li class="result" data-s="2">
+                <svg class="cover" style="--r: 6deg" aria-hidden="true"><use href="#cover" /></svg>
+                <div>
+                  <p class="row-title">Notes on interface motion</p>
+                  <p class="row-meta">example.com · 3 days ago</p>
+                </div>
+              </li>
+              <li class="result" data-s="3">
+                <svg class="cover" style="--r: -10deg" aria-hidden="true">
+                  <use href="#cover" />
+                </svg>
+                <div>
+                  <p class="row-title">A field guide to type scales</p>
+                  <p class="row-meta">docs.example.com · 4 days ago</p>
+                </div>
+              </li>
+              <li class="result" data-s="4">
+                <svg class="cover" style="--r: 16deg" aria-hidden="true"><use href="#cover" /></svg>
+                <div>
+                  <p class="row-title">Designing for the long term</p>
+                  <p class="row-meta">example.net · 6 days ago</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <figure class="phone phone-solo">
+            <picture>
+              <source srcset="/screens/search-dark.webp" media="(prefers-color-scheme: dark)" />
+              <img
+                src="/screens/search-light.webp"
+                width="640"
+                height="1391"
+                loading="lazy"
+                alt="Search on iPhone: tools I saved last week, understood as software and the past 7 days."
+              />
+            </picture>
+          </figure>
         </div>
-        <figure class="phone phone-solo">
-          <picture>
-            <source srcset="/screens/open-now-dark.webp" media="(prefers-color-scheme: dark)" />
-            <img
-              src="/screens/open-now-light.webp"
-              width="640"
-              height="1391"
-              loading="lazy"
-              alt="Open now on iPhone: three tabs on a work laptop and two on the phone."
-            />
-          </picture>
-        </figure>
-      </section>
-
-      <section class="section frame split split-reverse" aria-labelledby="search-title">
-        <div class="split-copy">
+        <div class="split-copy rise">
           <p class="eyebrow">Search</p>
-          <h2 id="search-title">Remember the gist, not the address.</h2>
+          <h2 id="search-title">Ask in plain words.</h2>
           <p class="section-lead">
-            Search reads the summaries and the pages themselves, so “that video about planned towns”
-            finds the link you saved months ago, even if its title never said so.
+            Type what you remember, “what did I save about design last week”. On iPhone the phrase
+            is understood on the device: a topic, a date, a site. Search then reads the summaries
+            and the pages themselves, by meaning and by keyword, in English or Russian.
           </p>
-          <ul class="facts">
-            <li>
-              <strong>One field.</strong> Type words to search, or paste a link to open it or save
-              it.
-            </li>
-            <li>
-              <strong>Inbox, then done.</strong> New links wait in the Inbox until you mark them
-              done, and nothing is lost when you do.
-            </li>
-          </ul>
         </div>
-        <figure class="phone phone-solo phone-cropped">
-          <picture>
-            <source srcset="/screens/search-dark.webp" media="(prefers-color-scheme: dark)" />
-            <img
-              src="/screens/search-light.webp"
-              width="640"
-              height="1391"
-              loading="lazy"
-              alt="Search on iPhone: the word garden finds a saved video about garden cities."
-            />
-          </picture>
-        </figure>
       </section>
 
-      <section id="claude" class="section frame split" aria-labelledby="claude-title">
-        <div class="split-copy">
+      <section id="claude" class="section split" aria-labelledby="claude-title">
+        <div class="split-copy rise">
           <p class="eyebrow">Claude</p>
           <h2 id="claude-title">Ask Claude about what you saved.</h2>
           <p class="section-lead">
             Add SeeLater to Claude as a connector, in claude.ai, the desktop and iPhone apps or
             Claude Code. Claude can then search your links, see the tabs open on your devices, save
-            a link for you and read the weekly digest of what you saved.
+            a link for you and read the weekly digest.
           </p>
         </div>
-        <figure class="window" aria-labelledby="claude-window-title">
-          <figcaption class="window-bar" id="claude-window-title">
-            <span>Connector</span>
-            <span class="window-url">app.seelater.link/mcp</span>
-          </figcaption>
-          <dl class="tools">
-            <div>
-              <dt>search_links</dt>
-              <dd>by meaning or keyword</dd>
+        <div class="stage stage-claude rise" data-scene="claude">
+          <div class="chat">
+            <div class="chat-bar">
+              <span>Claude</span><span class="chat-url">app.seelater.link/mcp</span>
             </div>
-            <div>
-              <dt>list_links</dt>
-              <dd>by tag, type, space or status</dd>
+            <p class="bubble" data-s="1">What did I save about design last week?</p>
+            <p class="tool" data-s="2">
+              <span class="tool-state" aria-hidden="true"></span><code>search_links</code
+              ><span class="tool-note">3 links</span>
+            </p>
+            <div class="answer" data-s="3">
+              <p>Three things, all from the past 7 days:</p>
+              <ul>
+                <li><b>Notes on interface motion</b> on example.com</li>
+                <li><b>A field guide to type scales</b> on docs.example.com</li>
+                <li><b>Designing for the long term</b> on example.net</li>
+              </ul>
             </div>
-            <div>
-              <dt>save_link</dt>
-              <dd>save a page Claude found</dd>
-            </div>
-            <div>
-              <dt>set_link_status</dt>
-              <dd>mark a link done</dd>
-            </div>
-            <div>
-              <dt>list_open_tabs</dt>
-              <dd>tabs on every device</dd>
-            </div>
-            <div>
-              <dt>close_tab_on_device</dt>
-              <dd>where the device allows it</dd>
-            </div>
-            <div>
-              <dt>get_latest_digest</dt>
-              <dd>the week in links</dd>
-            </div>
-          </dl>
-        </figure>
+          </div>
+        </div>
       </section>
 
-      <section id="devices" class="section frame" aria-labelledby="devices-title">
-        <header class="section-head">
+      <section id="devices" class="section" aria-labelledby="devices-title">
+        <header class="section-head center rise">
           <p class="eyebrow">Where it works</p>
-          <h2 id="devices-title">On the devices your tabs are on.</h2>
+          <h2 id="devices-title">On every device your tabs are on.</h2>
         </header>
         <ul class="devices">
-          <li>
-            <h3>iPhone app</h3>
-            <p>
-              Inbox, search and Open now. Save from any app’s share sheet; reports Safari’s tabs.
-            </p>
-            <p class="device-state device-state-pending">Coming to the App Store</p>
+          <li class="device" style="--k: 0">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <rect x="10" y="3" width="12" height="26" rx="3.5" />
+              <path d="M14 6.5h4" />
+            </svg>
+            <h3>iPhone</h3>
+            <p>Inbox, search and Open now. Save from any share sheet.</p>
+            <span class="device-state">Coming to the App Store</span>
           </li>
-          <li>
+          <li class="device" style="--k: 1">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <rect x="5" y="7" width="22" height="15" rx="2.5" />
+              <path d="M3 26h26" />
+            </svg>
+            <h3>Mac</h3>
+            <p>A small agent reads Safari’s iCloud Tabs, so your iPhone’s tabs show up too.</p>
+          </li>
+          <li class="device" style="--k: 2">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <rect x="4" y="6" width="24" height="20" rx="3.5" />
+              <path d="M4 12h24M8 9h.01M11.5 9h.01" />
+            </svg>
             <h3>Zen and Firefox</h3>
-            <p>
-              An extension saves the page or a whole window, reports your open tabs and closes the
-              ones you finish elsewhere.
-            </p>
+            <p>An extension saves a page or a whole window and reports your open tabs.</p>
           </li>
-          <li>
-            <h3>Safari on Mac</h3>
-            <p>
-              A small Mac agent reads Safari’s iCloud Tabs, so the tabs on your iPhone show up too.
-            </p>
-          </li>
-          <li>
+          <li class="device" style="--k: 3">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <circle cx="16" cy="16" r="11.5" />
+              <path d="M4.5 16h23M16 4.5c3.5 3.5 3.5 19.5 0 23M16 4.5c-3.5 3.5-3.5 19.5 0 23" />
+            </svg>
             <h3>Web app</h3>
             <p>Everything in a browser, at app.seelater.link. Add it to your home screen.</p>
-          </li>
-          <li>
-            <h3>Apple Shortcut</h3>
-            <p>Save from Safari’s share sheet on iPhone, before the app is out.</p>
-          </li>
-          <li>
-            <h3>Claude</h3>
-            <p>A connector for claude.ai, the Claude apps and Claude Code.</p>
           </li>
         </ul>
       </section>
 
-      <section id="privacy" class="section frame" aria-labelledby="privacy-title">
-        <header class="section-head">
+      <section id="privacy" class="section" aria-labelledby="privacy-title">
+        <header class="section-head center rise">
           <p class="eyebrow">Privacy</p>
           <h2 id="privacy-title">Your links stay yours.</h2>
         </header>
-        <dl class="terms">
+        <dl class="terms rise">
           <div>
             <dt>One account, one store</dt>
             <dd>
@@ -387,15 +563,25 @@
           </div>
           <div>
             <dt>This page</dt>
-            <dd>No cookies, no analytics and no scripts. Fonts are served from this site.</dd>
+            <dd>
+              No cookies, no analytics and nothing from another site. The few scripts and the fonts
+              come from this site.
+            </dd>
           </div>
         </dl>
       </section>
 
-      <section class="closing frame" aria-labelledby="closing-title">
+      <section class="closing" aria-labelledby="closing-title">
+        <div class="well-stage closing-well" data-well="closing" aria-hidden="true">
+          <div class="well-static">
+            <i style="--i: 0"></i><i style="--i: 1"></i><i style="--i: 2"></i><i style="--i: 3"></i
+            ><i style="--i: 4"></i><i class="core"></i>
+          </div>
+          <canvas class="well-canvas"></canvas>
+        </div>
         <h2 id="closing-title">Close the tabs. Keep the links.</h2>
         <div class="actions">
-          <a class="button button-primary" href="https://app.seelater.link">Sign in</a>
+          <a class="button button-primary" href="https://app.seelater.link">Open SeeLater</a>
           <span class="button button-pending" aria-disabled="true">
             <span class="pending-dot" aria-hidden="true"></span>
             Coming to the App Store
@@ -408,7 +594,7 @@
       <div class="foot-inner">
         <span class="foot-name">SeeLater</span>
         <nav class="foot-nav" aria-label="Footer">
-          <a href="https://app.seelater.link">Sign in</a>
+          <a href="https://app.seelater.link">Open SeeLater</a>
           <a href="#claude">Claude connector</a>
           <a href="#privacy">Privacy</a>
         </nav>

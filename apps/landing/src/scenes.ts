@@ -1,0 +1,390 @@
+// The product moving: five small scenes that replay while they are on screen. Each scene's markup
+// is a finished frame, so with no script or with reduced motion the page is complete; a scene
+// only replays it. Leaving the screen aborts the scene and puts the finished frame back.
+
+import type { Well } from "./well.ts";
+
+type Scene = {
+  readonly play: (signal: AbortSignal) => Promise<void>;
+  readonly reset: () => void;
+};
+
+type SceneContext = { readonly stage: HTMLElement; readonly wells: ReadonlyMap<Element, Well> };
+
+// A scene starts when this much of it is on screen.
+const VISIBLE_RATIO = 0.3;
+const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
+// A falling thing speeds up: ease-in is right here, it is gravity, not an interface response.
+const EASE_FALL = "cubic-bezier(0.55, 0.05, 0.9, 0.4)";
+// Seconds between a new link landing in the Inbox stream.
+const STREAM_INTERVAL_MS = 1700;
+const INBOX_ROWS = 5;
+const TAB_STAGGER_MS = 7;
+const TYPE_DELAY_MS = 38;
+
+const sleep = (ms: number, signal: AbortSignal): Promise<void> =>
+  new Promise((resolve, reject) => {
+    const timer = setTimeout(resolve, ms);
+    signal.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer);
+        reject(new DOMException("aborted", "AbortError"));
+      },
+      { once: true },
+    );
+  });
+
+const mulberry32 = (seed: number): (() => number) => {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
+
+const must = <T extends Element>(root: ParentNode, selector: string): T => {
+  const found = root.querySelector<T>(selector);
+  if (found === null) throw new Error(`landing: missing ${selector}`);
+  return found;
+};
+
+/** Marks the next frame so a transition starts from the state set just before it. */
+const nextFrame = (): Promise<void> =>
+  new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+
+// Inbox: links from every device drop into one list.
+
+type Source = "iphone" | "mac" | "zen" | "web";
+type StreamItem = {
+  readonly title: string;
+  readonly host: string;
+  readonly source: Source;
+  readonly label: string;
+};
+
+const STREAM: ReadonlyArray<StreamItem> = [
+  { title: "Why we left the cloud", host: "example.org", source: "zen", label: "Zen" },
+  { title: "How tides really work", host: "video.example.org", source: "iphone", label: "iPhone" },
+  { title: "The case for boring tech", host: "example.net", source: "web", label: "Web" },
+  { title: "Lisbon in four days", host: "travel.example.com", source: "mac", label: "Mac" },
+  { title: "A small guide to kerning", host: "docs.example.com", source: "zen", label: "Zen" },
+  { title: "Open source at a small scale", host: "github.com", source: "iphone", label: "iPhone" },
+  { title: "Why sleep is a feature", host: "example.com", source: "mac", label: "Mac" },
+  { title: "Notes from a slow week", host: "example.net", source: "web", label: "Web" },
+];
+
+const coverMarkup = (rotation: number): string =>
+  `<svg class="cover" style="--r: ${rotation}deg" aria-hidden="true"><use href="#cover"></use></svg>`;
+
+const inboxScene = ({ stage }: SceneContext): Scene => {
+  const rows = must<HTMLOListElement>(stage, "[data-rows]");
+  const count = must<HTMLElement>(stage, "[data-count]");
+  const finished = rows.innerHTML;
+  const finishedCount = count.textContent;
+  const sources = [...stage.querySelectorAll<HTMLElement>("[data-src]")];
+  let links = 11;
+
+  const land = async (item: StreamItem, signal: AbortSignal): Promise<void> => {
+    const source = sources.find((candidate) => candidate.dataset["src"] === item.source);
+    source?.classList.add("on");
+    await sleep(260, signal);
+    const row = document.createElement("li");
+    row.className = "row is-new";
+    row.style.setProperty("--n", "-1");
+    const rotation = Math.round((Math.random() - 0.5) * 40);
+    row.innerHTML = `${coverMarkup(rotation)}<div><p class="row-title"></p><p class="row-meta"></p></div>`;
+    must<HTMLElement>(row, ".row-title").textContent = item.title;
+    must<HTMLElement>(row, ".row-meta").textContent = `${item.host} · ${item.label} · just now`;
+    rows.append(row);
+    await nextFrame();
+    for (const existing of rows.querySelectorAll<HTMLElement>(".row")) {
+      const index = Number(existing.style.getPropertyValue("--n"));
+      existing.style.setProperty("--n", String(index + 1));
+      if (index + 1 >= INBOX_ROWS) {
+        existing.classList.add("is-gone");
+        setTimeout(() => existing.remove(), 500);
+      }
+    }
+    row.classList.remove("is-new");
+    links += 1;
+    count.textContent = `${links} links`;
+    setTimeout(() => source?.classList.remove("on"), 900);
+  };
+
+  return {
+    async play(signal) {
+      let index = 0;
+      for (;;) {
+        await sleep(STREAM_INTERVAL_MS, signal);
+        const item = STREAM[index % STREAM.length];
+        index += 1;
+        if (item !== undefined) await land(item, signal);
+      }
+    },
+    reset() {
+      rows.innerHTML = finished;
+      count.textContent = finishedCount;
+      links = 11;
+      for (const source of sources) source.classList.remove("on");
+    },
+  };
+};
+
+// Done: a link sinks into the well and comes back out.
+
+const doneScene = ({ stage, wells }: SceneContext): Scene => {
+  const row = must<HTMLElement>(stage, "[data-done-row]");
+  const button = must<HTMLButtonElement>(stage, "[data-done]");
+  const count = must<HTMLElement>(stage, "[data-count]");
+  const wellStage = must<HTMLElement>(stage, ".well-stage");
+  const well = wells.get(wellStage);
+  let busy = false;
+  let animations: Array<Animation> = [];
+  let links = 12;
+
+  const setCount = (value: number): void => {
+    links = value;
+    count.textContent = `${links} links`;
+  };
+
+  const vectorToWell = (): { x: number; y: number } => {
+    const from = row.getBoundingClientRect();
+    const to = wellStage.getBoundingClientRect();
+    return {
+      x: to.left + to.width / 2 - (from.left + from.width / 2),
+      y: to.top + to.height / 2 - (from.top + from.height / 2),
+    };
+  };
+
+  const cycle = async (signal: AbortSignal): Promise<void> => {
+    if (busy) return;
+    busy = true;
+    try {
+      button.classList.add("is-pressed");
+      await sleep(130, signal);
+      button.classList.add("is-done");
+      await sleep(260, signal);
+      const { x, y } = vectorToWell();
+      const sunk = `translate(${x}px, ${y}px) scale(0.08) rotate(21deg)`;
+      const sink = row.animate(
+        [
+          { transform: "none", opacity: 1, filter: "blur(0px)" },
+          { transform: sunk, opacity: 0, filter: "blur(3px)" },
+        ],
+        { duration: 640, easing: EASE_FALL, fill: "forwards" },
+      );
+      animations.push(sink);
+      await sink.finished;
+      well?.ripple();
+      setCount(links - 1);
+      await sleep(1700, signal);
+      button.classList.remove("is-pressed", "is-done");
+      const emerge = row.animate(
+        [
+          { transform: sunk, opacity: 0, filter: "blur(3px)" },
+          { transform: "none", opacity: 1, filter: "blur(0px)" },
+        ],
+        { duration: 620, easing: EASE_OUT, fill: "forwards" },
+      );
+      animations.push(emerge);
+      await emerge.finished;
+      setCount(links + 1);
+      for (const animation of animations) animation.cancel();
+      animations = [];
+    } finally {
+      busy = false;
+    }
+  };
+
+  let userSignal: AbortSignal | undefined;
+  button.addEventListener("click", () => {
+    if (userSignal !== undefined && !busy) void cycle(userSignal).catch(() => {});
+  });
+
+  return {
+    async play(signal) {
+      userSignal = signal;
+      for (;;) {
+        await sleep(1600, signal);
+        await cycle(signal);
+      }
+    },
+    reset() {
+      userSignal = undefined;
+      for (const animation of animations) animation.cancel();
+      animations = [];
+      button.classList.remove("is-pressed", "is-done");
+      setCount(12);
+      busy = false;
+    },
+  };
+};
+
+// Open now: 80 scattered tabs settle into groups.
+
+const tabsScene = ({ stage }: SceneContext): Scene => {
+  const groups = must<HTMLElement>(stage, ".groups");
+  const panel = must<HTMLElement>(stage, ".tabs-panel");
+  const caption = must<HTMLElement>(stage, "[data-caption]");
+  const pills = [...stage.querySelectorAll<HTMLElement>(".pills i")];
+  const finishedCaption = caption.textContent;
+  const random = mulberry32(7);
+
+  const scatter = (): void => {
+    const bounds = panel.getBoundingClientRect();
+    const rects = pills.map((pill) => pill.getBoundingClientRect());
+    groups.classList.add("is-snapping");
+    pills.forEach((pill, index) => {
+      const rect = rects[index];
+      if (rect === undefined) return;
+      const x = bounds.left + 16 + random() * (bounds.width - 32);
+      const y = bounds.top + 52 + random() * (bounds.height - 68);
+      const turn = Math.round((random() - 0.5) * 50);
+      pill.style.transform = `translate(${x - rect.left}px, ${y - rect.top}px) rotate(${turn}deg)`;
+      pill.style.transitionDelay = "0ms";
+    });
+  };
+
+  const gather = async (): Promise<void> => {
+    await nextFrame();
+    groups.classList.remove("is-snapping");
+    pills.forEach((pill, index) => {
+      pill.style.transitionDelay = `${index * TAB_STAGGER_MS}ms`;
+      pill.style.transform = "";
+    });
+  };
+
+  const clear = (): void => {
+    groups.classList.remove("is-snapping");
+    for (const pill of pills) {
+      pill.style.transform = "";
+      pill.style.transitionDelay = "";
+    }
+  };
+
+  return {
+    async play(signal) {
+      for (;;) {
+        scatter();
+        caption.textContent = "80 open tabs";
+        await sleep(1100, signal);
+        await gather();
+        await sleep(900, signal);
+        caption.textContent = "4 groups";
+        await sleep(4200, signal);
+      }
+    },
+    reset() {
+      clear();
+      caption.textContent = finishedCaption;
+    },
+  };
+};
+
+// Search: a phrase is typed, understood, and answered.
+
+const QUERY = "what did I save about design last week";
+
+const searchScene = ({ stage }: SceneContext): Scene => {
+  const typed = must<HTMLElement>(stage, "[data-typed]");
+  const finished = typed.innerHTML;
+  const steps = [...stage.querySelectorAll<HTMLElement>("[data-s]")];
+
+  return {
+    async play(signal) {
+      for (;;) {
+        stage.classList.add("playing");
+        typed.textContent = "";
+        await sleep(700, signal);
+        for (const character of QUERY) {
+          typed.textContent = `${typed.textContent ?? ""}${character}`;
+          await sleep(TYPE_DELAY_MS + Math.random() * 30, signal);
+        }
+        typed.innerHTML = finished;
+        await sleep(350, signal);
+        for (const step of steps) {
+          step.classList.add("in");
+          await sleep(step.dataset["s"] === "1" ? 520 : 120, signal);
+        }
+        await sleep(5200, signal);
+        for (const step of steps) step.classList.remove("in");
+        await sleep(600, signal);
+      }
+    },
+    reset() {
+      stage.classList.remove("playing");
+      typed.innerHTML = finished;
+      for (const step of steps) step.classList.remove("in");
+    },
+  };
+};
+
+// Claude: a question, a tool call, an answer.
+
+const claudeScene = ({ stage }: SceneContext): Scene => {
+  const steps = [...stage.querySelectorAll<HTMLElement>("[data-s]")];
+  const tool = must<HTMLElement>(stage, ".tool");
+  const show = (index: number): void => steps[index]?.classList.add("in");
+
+  return {
+    async play(signal) {
+      for (;;) {
+        stage.classList.add("playing");
+        tool.classList.remove("done");
+        await sleep(800, signal);
+        show(0);
+        await sleep(900, signal);
+        tool.classList.add("running");
+        show(1);
+        await sleep(1300, signal);
+        tool.classList.replace("running", "done");
+        await sleep(350, signal);
+        show(2);
+        await sleep(6000, signal);
+        for (const step of steps) step.classList.remove("in");
+        await sleep(700, signal);
+      }
+    },
+    reset() {
+      stage.classList.remove("playing");
+      tool.classList.remove("running", "done");
+      for (const step of steps) step.classList.remove("in");
+    },
+  };
+};
+
+const BUILDERS: Readonly<Record<string, (context: SceneContext) => Scene>> = {
+  inbox: inboxScene,
+  done: doneScene,
+  tabs: tabsScene,
+  search: searchScene,
+  claude: claudeScene,
+};
+
+export const startScenes = (wells: ReadonlyMap<Element, Well>): void => {
+  for (const stage of document.querySelectorAll<HTMLElement>("[data-scene]")) {
+    const build = BUILDERS[stage.dataset["scene"] ?? ""];
+    if (build === undefined) continue;
+    const scene = build({ stage, wells });
+    let controller: AbortController | undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((entry) => entry.isIntersecting);
+        if (visible && controller === undefined) {
+          const own = new AbortController();
+          controller = own;
+          scene.play(own.signal).catch(() => {});
+        } else if (!visible && controller !== undefined) {
+          controller.abort();
+          controller = undefined;
+          scene.reset();
+        }
+      },
+      { threshold: VISIBLE_RATIO },
+    );
+    observer.observe(stage);
+  }
+};
