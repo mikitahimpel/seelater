@@ -10,7 +10,15 @@ const outDir = Path.resolve(
 );
 const port = Number(process.env["SEELATER_POPUP_PREVIEW_PORT"] ?? 5191);
 
-const states = ["not-paired", "rejected", "paired", "saved", "done"] as const;
+const states = [
+  "not-paired",
+  "rejected",
+  "paired",
+  "saved",
+  "done",
+  "saved-all",
+  "search",
+] as const;
 const themes = ["dark", "light"] as const;
 const width = 380;
 
@@ -38,6 +46,9 @@ try {
       const page = await context.newPage();
       await page.goto(`http://127.0.0.1:${port}/#${state}`);
       await page.locator(".status").waitFor();
+      if (state === "saved-all") await page.locator("button[name=save-all]").click();
+      if (state === "search") await page.locator("input[type=search]").fill("tools");
+      if (state === "saved-all" || state === "search") await page.waitForTimeout(500);
       await page.evaluate("document.fonts.ready");
       const file = `extension-popup-${state}-${theme}.png`;
       const scrollWidth = (await page.evaluate("document.documentElement.scrollWidth")) as number;
