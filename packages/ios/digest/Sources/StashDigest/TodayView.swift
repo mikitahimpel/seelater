@@ -44,6 +44,8 @@ public struct TodayView<Detail: View>: View {
         NavigationStack(path: $path) {
             stackDestinations(AnyView(list))
         }
+        // A link's page has its own Open, Done and Share at the bottom instead of the tab bar.
+        .hidesTabBar(whilePushed: !path.isEmpty)
     }
 
     private var list: some View {

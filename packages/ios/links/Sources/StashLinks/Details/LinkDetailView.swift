@@ -49,7 +49,6 @@ struct LinkDetailView: View {
         }
         .navigationTitle("")
         .navigationBarTitleDisplayModeInline()
-        .hidesTabBar()
         .onAppear { hasOpened = true }
         .sensoryFeedback(.impact(weight: .light), trigger: hasOpened)
         .sensoryFeedback(.impact(weight: .light), trigger: openTaps)
@@ -400,15 +399,6 @@ extension View {
             // Soft at the bottom too: the automatic style draws a hard line over the Open bar.
             .scrollEdgeEffectStyle(.soft, for: [.top, .bottom])
             .scrollEdgeEffectHidden(!showsTopEdge, for: .top)
-        #else
-        self
-        #endif
-    }
-
-    /// No tab bar under a link's screen: its own Open, Done and Share sit at the bottom instead.
-    @ViewBuilder func hidesTabBar() -> some View {
-        #if os(iOS)
-        toolbarVisibility(.hidden, for: .tabBar)
         #else
         self
         #endif

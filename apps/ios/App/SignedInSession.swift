@@ -20,6 +20,8 @@ final class SignedInSession {
     let copiedLink: CopiedLinkModel
     /// Today's one-time card that leads to Account's "Use with Claude".
     let claudeOnboarding: ClaudeOnboarding
+    /// Who is signed in and on which devices, for Account.
+    let accountProfile: AccountProfileModel
     /// `nil` in the demo launch, which has no server to stream from.
     private let stream: LiveUpdates?
 
@@ -31,6 +33,7 @@ final class SignedInSession {
         saver: any LinkSaving,
         copiedLink: CopiedLinkModel,
         claudeOnboarding: ClaudeOnboarding,
+        accountProfile: AccountProfileModel,
         stream: LiveUpdates?
     ) {
         self.tokenID = tokenID
@@ -40,6 +43,7 @@ final class SignedInSession {
         self.saver = saver
         self.copiedLink = copiedLink
         self.claudeOnboarding = claudeOnboarding
+        self.accountProfile = accountProfile
         self.stream = stream
     }
 
@@ -79,6 +83,7 @@ final class SignedInSession {
             saver: saver,
             copiedLink: CopiedLinkModel(pasteboard: SystemPasteboard(), saver: saver),
             claudeOnboarding: ClaudeOnboarding(),
+            accountProfile: AccountProfileModel(loader: StashAccountProfileLoader(client: client)),
             stream: LiveUpdates(client: client, service: linksService)
         )
     }
@@ -146,6 +151,7 @@ final class SignedInSession {
                 defaults: UserDefaults(suiteName: "demo-copied-\(UUID().uuidString)") ?? .standard
             ),
             claudeOnboarding: demoOnboarding(offered: offersClaudeOnboarding),
+            accountProfile: AccountProfileModel(loader: SampleAccountProfileLoader()),
             stream: nil
         )
     }

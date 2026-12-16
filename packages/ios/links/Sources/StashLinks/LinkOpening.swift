@@ -109,3 +109,16 @@ struct LinkOpeningPicker: View {
         .accessibilityIdentifier("open-links-in")
     }
 }
+
+/// Account's section for where links open: the same choice as the Inbox's menu.
+public struct LinkOpeningSection: View {
+    public init() {}
+
+    public var body: some View {
+        Section {
+            LinkOpeningPicker()
+        } footer: {
+            Text("Where a link opens when you tap it.")
+        }
+    }
+}

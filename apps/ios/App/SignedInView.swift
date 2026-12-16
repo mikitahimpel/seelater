@@ -7,9 +7,10 @@ import StashPlatform
 import StashUI
 import SwiftUI
 
-/// The tabs of the app once signed in: Today, the Inbox, Open now and Search, which is the tab
-/// bar's own search tab (iOS 26 sets it apart, in glass). Account is a sheet from the person
-/// button of Today and the Inbox. The live stream runs while the app is in the foreground.
+/// The tabs of the app once signed in: Today, the Inbox and Open now, and "+" Add, which iOS 26
+/// sets apart in its own glass circle (the tab bar's `.search` role, with a plus). Add is never a
+/// place to be: a tap opens the "Add a link" sheet over the tab that was open. Search is the
+/// Inbox's field. Account is a sheet from the person button of Today and the Inbox. The live stream runs while the app is in the foreground.
 /// The router switches tabs for the evening reminder and the widget, and hands over the link a
 /// widget row asked to open.
 struct SignedInView<Account: View>: View {
@@ -22,8 +23,10 @@ struct SignedInView<Account: View>: View {
     @State private var tilt = CoverTilt()
     @State private var deviceTilt = DeviceTilt()
     @Environment(\.openURL) private var openURL
-    /// Counts taps on the Search tab while it is open, for its field to take focus.
-    @State private var searchFocusRequest = 0
+    /// Counts taps on Add, for its haptic: the selection tick is for tabs that change.
+    @State private var addTaps = 0
+    /// Whether a stack has a link's page open, which has no tab bar of its own to share with.
+    @State private var tabBar = TabBarVisibility()
 
     init(
         session: SignedInSession,
@@ -35,13 +38,16 @@ struct SignedInView<Account: View>: View {
         self.account = account
     }
 
-    /// The router's tab, watching for a second tap on Search, which asks its field for focus.
+    /// The router's tab. A tap on Add is answered with the sheet and the selection stays where it
+    /// was, so the tab bar never lands on an empty page.
     private var tabSelection: Binding<AppRouter.Screen> {
         Binding(
             get: { router.screen },
             set: { screen in
-                if screen == .search, router.screen == .search {
-                    searchFocusRequest += 1
+                guard screen != .add else {
+                    addTaps += 1
+                    router.isShowingAddLink = true
+                    return
                 }
                 router.screen = screen
             }
@@ -62,16 +68,21 @@ struct SignedInView<Account: View>: View {
                     }
                 )
                 .environment(\.headerBanner, todayCard)
+                .tabBarFollows(tabBar)
             }
             Tab("Inbox", systemImage: "tray", value: AppRouter.Screen.inbox) {
                 InboxView(model: session.links)
                     .environment(\.headerBanner, copiedLinkCard)
+                    .tabBarFollows(tabBar)
             }
             Tab("Open now", systemImage: "macbook.and.iphone", value: AppRouter.Screen.openNow) {
                 OpenTabsView(model: session.openTabs)
             }
-            Tab(value: AppRouter.Screen.search, role: .search) {
-                SearchView(model: session.links, focusRequest: searchFocusRequest)
+            Tab(value: AppRouter.Screen.add, role: .search) {
+                // Never shown: the selection stays on the tab that was open.
+                Color.clear
+            } label: {
+                Label("Add", systemImage: "plus")
             }
         }
         // The tab bar stays whole: minimized on scroll, it came back only at the very top of a
@@ -82,8 +93,8 @@ struct SignedInView<Account: View>: View {
         .linkHaptics(session.links)
         // One tick when the tab changes, whether by a tap or by a link that asks for a screen.
         .sensoryFeedback(.selection, trigger: router.screen)
+        .sensoryFeedback(.impact(weight: .light), trigger: addTaps)
         .environment(\.showAccount, ShowAccountAction { router.isShowingAccount = true })
-        .environment(\.showAddLink, ShowAddLinkAction { router.isShowingAddLink = true })
         .animation(.smooth, value: session.copiedLink.isOffered)
         .animation(.smooth, value: session.claudeOnboarding.isOffered)
         .sheet(isPresented: $router.isShowingAccount, onDismiss: { router.accountFocus = nil }) {
@@ -151,15 +162,15 @@ struct SignedInView<Account: View>: View {
         )
     }
 
-    /// Account over the tabs, with Done at the top as every sheet has.
+    /// Account over the tabs, with the system's glass close button at the top.
     private var accountSheet: some View {
         NavigationStack {
             account()
                 .navigationTitle("Account")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Done", systemImage: "checkmark") {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Close", systemImage: "xmark", role: .close) {
                             router.isShowingAccount = false
                         }
                         .accessibilityIdentifier("account-done")

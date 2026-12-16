@@ -43,6 +43,15 @@ public struct LinkCover: View {
         self.fallbackImage = fallbackImage
         self.pageURL = pageURL
         self.frame = frame
+        // A picture seen before is drawn in the first frame, with no fade.
+        if case .picture(let known) = CoverPictureCache.shared.resolution(for: Self.urls(
+            image: image, fallback: fallbackImage
+        )) {
+            _picture = State(initialValue: known)
+        }
+        if let pageURL {
+            _siteIcon = State(initialValue: SiteIconCache.shared.icon(forPage: pageURL))
+        }
     }
 
     public var body: some View {
@@ -101,16 +110,12 @@ public struct LinkCover: View {
                     .animation(.spring(duration: 0.3, bounce: 0), value: pressed)
             }
         }
-        .animation(.easeOut(duration: 0.2), value: picture)
+        .animation(fade, value: picture)
         .task(id: [image, fallbackImage]) {
-            picture = nil
-            siteIcon = nil
-            picture = await loadPicture()
+            await showPicture()
         }
         .task(id: wantsSiteIcon ? pageURL : nil) {
-            if wantsSiteIcon, let pageURL {
-                siteIcon = await siteIconSource(pageURL)
-            }
+            await showSiteIcon()
         }
         .onGeometryChange(for: CoverPlacement.self) { proxy in
             CoverPlacement(proxy: proxy)
@@ -128,14 +133,53 @@ public struct LinkCover: View {
         wantsSiteIcon && siteIcon == nil
     }
 
-    /// `image`, else `fallbackImage` when that one fails or is not a cover.
-    private func loadPicture() async -> CoverPicture? {
-        for url in [image, fallbackImage].compactMap({ $0 }) {
-            if let loaded = await CoverPicture.load(url) {
-                return loaded
-            }
+    private static func urls(image: URL?, fallback: URL?) -> [URL] {
+        [image, fallback].compactMap { $0 }
+    }
+
+    /// Only a picture that had to be downloaded fades in; one from memory is simply there.
+    private var fade: Animation? {
+        isFromMemory ? nil : .easeOut(duration: 0.2)
+    }
+
+    @State private var isFromMemory = false
+
+    /// `image`, else `fallbackImage` when that one fails or is not a cover. A known picture is
+    /// set at once; otherwise the well shows until the download is done.
+    private func showPicture() async {
+        let urls = Self.urls(image: image, fallback: fallbackImage)
+        let cache = CoverPictureCache.shared
+        switch cache.resolution(for: urls) {
+        case .picture(let known):
+            isFromMemory = true
+            picture = known
+            return
+        case .none:
+            isFromMemory = true
+            picture = nil
+            return
+        case .unknown:
+            break
         }
-        return nil
+        isFromMemory = false
+        picture = nil
+        siteIcon = nil
+        picture = await cache.picture(for: urls)
+    }
+
+    private func showSiteIcon() async {
+        guard wantsSiteIcon, let pageURL else {
+            return
+        }
+        if let known = SiteIconCache.shared.icon(forPage: pageURL) {
+            siteIcon = known
+            return
+        }
+        guard let icon = await siteIconSource(pageURL) else {
+            return
+        }
+        SiteIconCache.shared.store(icon, forPage: pageURL)
+        siteIcon = icon
     }
 
     private var wantsSiteIcon: Bool {

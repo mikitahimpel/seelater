@@ -2,79 +2,25 @@ import StashAPI
 import StashUI
 import SwiftUI
 
-/// Search over every link, done ones too, by meaning and by words (`GET /search`). It runs a
-/// moment after the person stops typing. Before anything is typed it is a place to start from
-/// (`SearchHome`). The field is the system's search tab field, by the tab bar.
-public struct SearchView: View {
-    /// How long typing must pause before a search runs: fewer requests, no flicker.
-    private static let typingPause: Duration = .milliseconds(300)
-
+/// What the Inbox shows while something is typed in its search field: links found by meaning and
+/// by words (`GET /search`), done ones too. The plain-words reading of the phrase shows as
+/// removable chips.
+struct SearchResults: View {
     @Bindable var model: LinksModel
-    @Namespace private var covers
-    @State private var chipTaps = 0
-    @FocusState private var isFocused: Bool
-    /// Changes each time the person taps the Search tab while it is open: the field takes focus.
-    private let focusRequest: Int
-
-    public init(model: LinksModel, focusRequest: Int = 0) {
-        _model = Bindable(model)
-        self.focusRequest = focusRequest
-    }
+    /// Runs a term as if it was typed (from a chip or a tag).
+    let search: (String) -> Void
+    /// A chip was removed: a tick.
+    let chipRemoved: () -> Void
 
     private var trimmedQuery: String {
         model.query.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    public var body: some View {
-        NavigationStack {
-            content
-                .photosStyleHeader(title: "Search") {
-                } accessory: {
-                    SearchField(text: $model.query, isFocused: $isFocused) {
-                        model.rememberSearch(model.query)
-                    }
-                }
-                .linkDestinations(model: model, zoom: covers)
-                .linkNotices(model)
-                .task(id: model.query) {
-                    try? await Task.sleep(for: Self.typingPause)
-                    guard !Task.isCancelled else {
-                        return
-                    }
-                    await model.search()
-                }
-                .onChange(of: focusRequest) {
-                    isFocused = true
-                }
-        }
-        .sensoryFeedback(.selection, trigger: chipTaps)
-        .linkBrowser()
-    }
-
-    /// One container for both states, so the header (and the field's focus in it) outlives the
-    /// switch from the home to the results when the first letter is typed.
-    private var content: some View {
-        ZStack {
-            if trimmedQuery.isEmpty {
-                SearchHome(model: model, search: search)
-            } else {
-                results
-            }
-        }
-    }
-
-    /// Runs `term` as if it was typed: from a recent search or a tag.
-    private func search(_ term: String) {
-        chipTaps += 1
-        model.query = term
-        model.rememberSearch(term)
-    }
-
-    private var results: some View {
+    var body: some View {
         List {
             if let understood = model.understood, understood.phrase == trimmedQuery {
                 UnderstoodChips(chips: understood.chips) { part in
-                    chipTaps += 1
+                    chipRemoved()
                     Task { await model.removeUnderstood(part) }
                 }
                 .listRowSeparator(.hidden)
@@ -94,7 +40,9 @@ public struct SearchView: View {
             }
         }
         .listStyle(.plain)
+        .background(.background)
         .overlay { resultsState }
+        .accessibilityIdentifier("search-results")
     }
 
     @ViewBuilder private var resultsState: some View {
@@ -142,8 +90,4 @@ struct SearchNoResults: View {
         .background(.background)
         .accessibilityIdentifier("search-no-results")
     }
-}
-
-#Preview("Search") {
-    SearchView(model: LinksModel(service: SampleLinksService()))
 }

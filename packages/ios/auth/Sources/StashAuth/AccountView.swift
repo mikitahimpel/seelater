@@ -1,12 +1,15 @@
+import StashAPI
+import StashPlatform
 import StashUI
 import SwiftUI
 
-/// The Account tab of a signed-in iPhone: that sharing works, how to turn on the Safari
-/// extension that reports the phone's tabs, what still waits to upload, and the way to the web
-/// app and to sign out. `settings` adds the app's own settings under the messages (the evening
-/// reminder), so this package needs to know none of them.
+/// Account of a signed-in iPhone, as a settings screen: the person, Use with Claude, the devices,
+/// the app's own settings (`settings`: sections for the evening reminder and where links open),
+/// how sharing and the Safari extension work, About, and Sign out at the end. The app shows it in
+/// a sheet, so this package needs to know none of the settings.
 public struct AccountView<Settings: View>: View {
     let account: AccountModel
+    let profile: AccountProfileModel
     let waitingUploads: Int
     let webURL: URL
     let connectorURL: URL?
@@ -16,11 +19,15 @@ public struct AccountView<Settings: View>: View {
 
     /// Lets the sheet finish opening before it scrolls.
     private static var scrollDelay: Duration { .milliseconds(450) }
+    private static var avatarSide: CGFloat { 72 }
 
+    @Environment(\.openURL) private var openURL
     @State private var confirmsSignOut = false
+    @State private var showsClaudeSteps = false
 
     public init(
         account: AccountModel,
+        profile: AccountProfileModel,
         waitingUploads: Int,
         webURL: URL,
         connectorURL: URL? = nil,
@@ -28,6 +35,7 @@ public struct AccountView<Settings: View>: View {
         @ViewBuilder settings: () -> Settings
     ) {
         self.account = account
+        self.profile = profile
         self.waitingUploads = waitingUploads
         self.webURL = webURL
         self.connectorURL = connectorURL
@@ -37,68 +45,39 @@ public struct AccountView<Settings: View>: View {
 
     public var body: some View {
         ScrollViewReader { proxy in
-            ScrollView {
-                VStack(spacing: 24) {
-                    StashMark(subtitle: "This iPhone is connected.")
-                    if let connectorURL {
-                        UseWithClaudeCard(connectorURL: connectorURL)
-                            .id(AccountSection.claude)
-                    }
-                    StatusMessage(
-                        systemImage: "square.and.arrow.up",
-                        title: "Share to SeeLater",
-                        detail: "Tap Share in any app and pick SeeLater. Saves upload in the "
-                            + "background, also after you go offline."
-                    )
-                    StatusMessage(
-                        systemImage: "safari",
-                        title: "Your Safari tabs",
-                        detail: "Turn on SeeLater in Settings → Apps → Safari → Extensions and "
-                            + "allow it on all websites. Open now in SeeLater then lists this "
-                            + "iPhone's tabs."
-                    )
-                    if waitingUploads > 0 {
-                        StatusMessage(
-                            systemImage: "clock.arrow.circlepath",
-                            title: waitingTitle,
-                            detail: "They upload as soon as SeeLater can be reached."
-                        )
-                    }
-                    settings
+            List {
+                person
+                if let connectorURL {
+                    claude(connectorURL)
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 16)
-                .padding(.bottom, 96)
+                devices
+                settings
+                sharing
+                about
+                signOut
             }
+            #if os(iOS)
+            .listStyle(.insetGrouped)
+            #endif
             .task(id: focus) {
                 guard let focus else {
                     return
                 }
+                showsClaudeSteps = focus == .claude
                 try? await Task.sleep(for: Self.scrollDelay)
                 withAnimation(.smooth) {
                     proxy.scrollTo(focus, anchor: .top)
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) {
-            FloatingGlassBar {
-                Link(destination: webURL) {
-                    Label("Open SeeLater", systemImage: "safari")
-                }
-                .buttonStyle(.glass)
-                Button(role: .destructive) {
-                    confirmsSignOut = true
-                } label: {
-                    Label("Sign out", systemImage: "rectangle.portrait.and.arrow.right")
-                }
-                .buttonStyle(.glass)
-                .accessibilityIdentifier("sign-out")
-            }
+        .task {
+            await profile.load()
         }
         .tint(.primary)
         .sensoryFeedback(.impact(weight: .light), trigger: confirmsSignOut) { _, asking in
             asking
         }
+        .sensoryFeedback(.selection, trigger: showsClaudeSteps)
         .confirmationDialog(
             "Sign out of SeeLater on this iPhone?",
             isPresented: $confirmsSignOut,
@@ -112,20 +91,203 @@ public struct AccountView<Settings: View>: View {
         }
     }
 
-    private var waitingTitle: String {
-        waitingUploads == 1 ? "1 save waiting" : "\(waitingUploads) saves waiting"
-    }
-}
+    // MARK: The person
 
-extension AccountView where Settings == EmptyView {
-    public init(account: AccountModel, waitingUploads: Int, webURL: URL) {
-        self.init(account: account, waitingUploads: waitingUploads, webURL: webURL) {
-            EmptyView()
+    private var person: some View {
+        Section {
+            VStack(spacing: 12) {
+                avatar
+                VStack(spacing: 2) {
+                    Text(profile.profile?.name ?? "Your account")
+                        .font(.title2.bold())
+                        .accessibilityIdentifier("account-name")
+                    Text("Signed in on this iPhone")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
+            .accessibilityElement(children: .combine)
         }
+    }
+
+    private var avatar: some View {
+        ZStack {
+            Circle()
+                .fill(.fill.tertiary)
+            if let initials = profile.profile?.initials {
+                Text(initials)
+                    .font(.title.weight(.semibold))
+            } else {
+                Image(systemName: "person.fill")
+                    .font(.title)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(width: Self.avatarSide, height: Self.avatarSide)
+        .accessibilityHidden(true)
+    }
+
+    // MARK: Use with Claude
+
+    private func claude(_ connectorURL: URL) -> some View {
+        Section {
+            DisclosureGroup(isExpanded: $showsClaudeSteps) {
+                UseWithClaudeCard(connectorURL: connectorURL, isEmbedded: true)
+            } label: {
+                HStack(spacing: 12) {
+                    AppMark(size: 36)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Use with Claude")
+                            .font(.headline)
+                        Text("Ask Claude about your links.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .accessibilityIdentifier("use-with-claude-row")
+            }
+            .id(AccountSection.claude)
+        }
+    }
+
+    // MARK: Devices
+
+    @ViewBuilder private var devices: some View {
+        if let list = profile.profile?.devices, !list.isEmpty {
+            Section("Devices") {
+                ForEach(list, id: \.id) { device in
+                    deviceRow(device)
+                }
+            }
+            .accessibilityIdentifier("account-devices")
+        }
+    }
+
+    private func deviceRow(_ device: Device) -> some View {
+        let isThisDevice = device.id == account.credentials?.deviceID
+        return Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(device.name)
+                Text(device.accountDetail(isThisDevice: isThisDevice))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        } icon: {
+            Image(systemName: device.accountSymbol)
+                .frame(width: 28)
+        }
+    }
+
+    // MARK: Sharing and Safari
+
+    private var sharing: some View {
+        Section("Share and Safari") {
+            if waitingUploads > 0 {
+                helpRow(
+                    systemImage: "clock.arrow.circlepath",
+                    title: waitingUploads == 1 ? "1 save waiting" : "\(waitingUploads) saves waiting",
+                    detail: "They upload as soon as SeeLater can be reached."
+                )
+            }
+            helpRow(
+                systemImage: "square.and.arrow.up",
+                title: "Share to SeeLater",
+                detail: "Tap Share in any app and pick SeeLater. Saves upload in the background, "
+                    + "also after you go offline."
+            )
+            VStack(alignment: .leading, spacing: 10) {
+                helpRow(
+                    systemImage: "safari",
+                    title: "Safari extension",
+                    detail: "Turn on SeeLater in Settings → Apps → Safari → Extensions and allow it "
+                        + "on all websites. Open now then lists this iPhone's tabs."
+                )
+                if let settingsURL = SystemSettings.appURL {
+                    Button("Open Settings") {
+                        openURL(settingsURL)
+                    }
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.small)
+                    .padding(.leading, 40)
+                }
+            }
+        }
+    }
+
+    private func helpRow(systemImage: String, title: String, detail: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Image(systemName: systemImage)
+                .frame(width: 28)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                Text(detail)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: About and Sign out
+
+    private var about: some View {
+        Section("About") {
+            LabeledContent("Version", value: Self.info("CFBundleShortVersionString"))
+            LabeledContent("Build", value: Self.info("CFBundleVersion"))
+            Link(destination: webURL) {
+                Label("Open SeeLater on the web", systemImage: "safari")
+            }
+            .accessibilityIdentifier("open-web")
+        }
+    }
+
+    private var signOut: some View {
+        Section {
+            Button(role: .destructive) {
+                confirmsSignOut = true
+            } label: {
+                Label("Sign out", systemImage: "rectangle.portrait.and.arrow.right")
+            }
+            .accessibilityIdentifier("sign-out")
+        }
+    }
+
+    private static func info(_ key: String) -> String {
+        Bundle.main.object(forInfoDictionaryKey: key) as? String ?? "–"
     }
 }
 
 /// A part of Account another screen can lead to.
 public enum AccountSection: Hashable, Sendable {
     case claude
+}
+
+#Preview("Account") {
+    let account = AccountModel(
+        flow: SignInFlow(
+            apiBaseURL: URL(string: "https://example.com/api")!,
+            relyingPartyID: "example.com",
+            credentials: CredentialStore(secrets: InMemorySecretStore())
+        ),
+        store: CredentialStore(secrets: InMemorySecretStore()),
+        apiBaseURL: URL(string: "https://example.com/api")!
+    )
+    NavigationStack {
+        AccountView(
+            account: account,
+            profile: AccountProfileModel(loader: SampleAccountProfileLoader()),
+            waitingUploads: 0,
+            webURL: URL(string: "https://example.com")!,
+            connectorURL: URL(string: "https://example.com/mcp")!
+        ) {}
+        .navigationTitle("Account")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+    }
 }

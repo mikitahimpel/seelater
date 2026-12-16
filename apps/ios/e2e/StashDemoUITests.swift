@@ -57,14 +57,17 @@ final class StashDemoUITests: XCTestCase {
             XCTAssertTrue(element(app, "tab-filters").waitForExistence(timeout: Self.stepTimeout))
             keepScreenshot(app, "open-now-\(name)")
 
-            app.tabBars.buttons["Search"].tap()
-            // Before typing, Search is a place to start from, with its field under the title.
+            // Search is the Inbox's field: empty, the Inbox itself; focused, the place to start.
+            app.tabBars.buttons["Inbox"].tap()
+            let field = element(app, "search-field")
+            XCTAssertTrue(field.waitForExistence(timeout: Self.stepTimeout))
+            XCTAssertTrue(firstLink.waitForExistence(timeout: Self.stepTimeout))
+            XCTAssertFalse(element(app, "search-home").exists)
+            keepScreenshot(app, "inbox-search-field-\(name)")
+            field.tap()
             XCTAssertTrue(element(app, "search-home").waitForExistence(timeout: Self.stepTimeout))
             XCTAssertTrue(element(app, "chip-garden cities").exists)
             keepScreenshot(app, "search-empty-\(name)")
-            let field = element(app, "search-field")
-            XCTAssertTrue(field.waitForExistence(timeout: Self.stepTimeout))
-            field.tap()
             field.typeText("garden")
             XCTAssertTrue(element(app, "link-link-2").waitForExistence(timeout: Self.stepTimeout))
             keepScreenshot(app, "search-\(name)")
@@ -83,6 +86,11 @@ final class StashDemoUITests: XCTestCase {
             expectation(for: gone, evaluatedWith: laptopChip)
             waitForExpectations(timeout: Self.stepTimeout)
             keepScreenshot(app, "search-phrase-chip-removed-\(name)")
+
+            // Cancel brings the Inbox back.
+            element(app, "search-cancel").tap()
+            XCTAssertTrue(firstLink.waitForExistence(timeout: Self.stepTimeout))
+            XCTAssertFalse(element(app, "search-results").exists)
 
             app.terminate()
         }
@@ -277,6 +285,7 @@ final class StashDemoUITests: XCTestCase {
         // Off until the person turns it on: no permission prompt on the way here.
         XCTAssertFalse(element(app, "reminder-time").exists)
         keepScreenshot(app, "account-reminder")
+        keepScreenshot(app, "account-top")
         element(app, "account-done").tap()
         XCTAssertTrue(element(app, "today-link-4").waitForExistence(timeout: Self.stepTimeout))
     }
@@ -284,7 +293,7 @@ final class StashDemoUITests: XCTestCase {
     func testThePlusSheetSavesALinkIntoTheInbox() {
         let app = launchDemo()
         app.tabBars.buttons["Inbox"].tap()
-        let plus = element(app, "add-link-button")
+        let plus = app.tabBars.buttons["Add"]
         XCTAssertTrue(plus.waitForExistence(timeout: Self.launchTimeout))
         plus.tap()
 
