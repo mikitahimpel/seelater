@@ -32,7 +32,7 @@ manifest and icons, the `Web` Worker. Mounts `@stash/web-shell`; no feature or s
 ## Tests
 
 Smoke tests of this app's files: `web-worker`, `styles` (`@source` list against `dependencies`),
-`brand-icons`, `build-memo`, `feature-classes`. Shell and features are tested in their packages.
+`brand-icons`, `build-memo`, `feature-classes`, `og-tags` (the share card, image from the landing). Shell and features are tested in their packages.
 
 ## Files
 

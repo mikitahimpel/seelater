@@ -59,6 +59,9 @@ copy. The rules:
   links carry (`apps/ios/DemoPictures`, all CC0, credits in
   its `CREDITS.md`), so the rebuilt rows match the screenshots. A cover is decoration: empty `alt`
   and `aria-hidden`. A row with no picture keeps the well cover, as in the app.
+- **Share image.** `public/og.png` (1200 x 630) is drawn by `scripts/og.ts` (`pnpm --filter
+  @stash/landing og`) from SVG and Geist, never by hand; the web app's `index.html` points at the
+  same `https://seelater.link/og.png`.
 - **App Store.** Until the app is in the store, the "Coming to the App Store" control is an inert,
   dashed `<span>`, never a link or a badge (`smoke/landing-page.test.ts` checks it).
 - **Keep it light.** JS and CSS together stay under about 400 KB (it is 32 KB); no new dependency
