@@ -16,6 +16,7 @@ const routes = [
   ["search", "search", "GET", "/search"],
   ["tabs", "report", "PUT", "/devices/:id/tabs"],
   ["tabs", "list", "GET", "/tabs"],
+  ["tabs", "topics", "POST", "/tabs/topics"],
   ["tabs", "archive", "POST", "/tabs/archive"],
   ["devices", "list", "GET", "/devices"],
   ["devices", "activity", "GET", "/devices/activity"],

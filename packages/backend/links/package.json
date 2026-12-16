@@ -5,6 +5,7 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./cover": "./src/cover.ts",
     "./links-repo": "./src/links-repo.ts",
     "./space-columns": "./src/space-columns.ts",
     "./links-handlers": "./src/links-handlers.ts",

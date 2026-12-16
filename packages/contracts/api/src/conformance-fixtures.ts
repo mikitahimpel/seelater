@@ -125,6 +125,13 @@ const enrichedLink = {
   summary: "A summary.",
   language: "en",
   imageUrl: "https://example.com/photo.jpg",
+  cover: {
+    url: "https://example.com/photo.jpg",
+    width: 1200,
+    height: 630,
+    kind: "photo",
+    edgeColor: null,
+  },
   author: "Synthetic Author",
   tags: ["economics", "reading"],
   sourceDeviceId: "device-1",
@@ -143,6 +150,7 @@ const openTab = {
   window: { id: "window-1", name: "Research" },
   space: { name: "Research" },
   faviconUrl: "https://example.com/favicon.ico",
+  topic: "reading",
 };
 
 const snapshot = { deviceId: "device-1", takenAt: at, tabs: [openTab] };
@@ -221,6 +229,12 @@ const tabsAndDevices: ReadonlyArray<Fixture> = [
     at,
   }),
   fixture("ReportTabs", TabsGroup.ReportTabs, "a tab report", { takenAt: at, tabs: [openTab] }),
+  fixture("TopicRequest", TabsGroup.TopicRequest, "two tabs", {
+    urls: ["https://example.com/tab", "https://example.com/other"],
+  }),
+  fixture("TabTopics", TabsGroup.TabTopics, "one named tab", {
+    topics: [{ url: "https://example.com/tab", topic: "reading" }],
+  }),
   fixture("DeviceActivity", Device.DeviceActivity, "a device that saved", {
     deviceId: "device-1",
     lastSeenAt: at,
@@ -263,7 +277,19 @@ const accounts: ReadonlyArray<Fixture> = [
     topTags: [{ name: "reading", count: 2 }],
     topTypes: [{ type: "article", count: 1 }],
     highlights: [
-      { linkId: "link-2", url: "https://example.com/a", title: "A title", summary: null },
+      {
+        linkId: "link-2",
+        url: "https://example.com/a",
+        title: "A title",
+        summary: null,
+        cover: {
+          url: "https://example.com/card.png",
+          width: 1200,
+          height: 630,
+          kind: "card",
+          edgeColor: "#141518",
+        },
+      },
     ],
   }),
   fixture("PasskeyChallenge", SignIn.PasskeyChallenge, "a ceremony", {

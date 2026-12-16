@@ -29,6 +29,7 @@ export const DigestHighlight = Schema.Struct({
   url: Link.Url,
   title: Schema.NullOr(Schema.String),
   summary: Schema.NullOr(Schema.String),
+  cover: Schema.optionalKey(Schema.NullOr(Link.Cover)),
 }).annotate({ identifier: "DigestHighlight" });
 export type DigestHighlight = typeof DigestHighlight.Type;
 

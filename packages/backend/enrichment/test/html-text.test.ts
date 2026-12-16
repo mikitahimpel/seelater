@@ -58,9 +58,20 @@ describe("HtmlText.parse", () => {
       description: Option.none(),
       lang: Option.none(),
       image: Option.none(),
+      imageSize: Option.none(),
       author: Option.none(),
       text: "",
     });
+  });
+
+  it("reads the preview image size when both sides are given", () => {
+    const page = (meta: string) => `<html><head>${meta}</head><body></body></html>`;
+    const sized = page(
+      '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">',
+    );
+    expect(HtmlText.parse(sized).imageSize).toEqual(Option.some({ width: 1200, height: 630 }));
+    const half = page('<meta property="og:image:width" content="1200">');
+    expect(HtmlText.parse(half).imageSize).toEqual(Option.none());
   });
 
   it("reads the preview image as written: og:image first, then twitter:image", () => {

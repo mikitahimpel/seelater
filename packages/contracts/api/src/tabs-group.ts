@@ -44,6 +44,24 @@ export const ArchivedTab = Schema.Struct({
 }).annotate({ identifier: "ArchivedTab" });
 export type ArchivedTab = typeof ArchivedTab.Type;
 
+export const maxTopicTabs = 100;
+
+export const TopicRequest = Schema.Struct({
+  urls: Schema.Array(Link.Url).pipe(Schema.check(Schema.isMaxLength(maxTopicTabs))),
+}).annotate({ identifier: "TopicRequest" });
+export type TopicRequest = typeof TopicRequest.Type;
+
+export const TabTopicEntry = Schema.Struct({
+  url: Link.Url,
+  topic: Tab.TabTopic,
+}).annotate({ identifier: "TabTopicEntry" });
+export type TabTopicEntry = typeof TabTopicEntry.Type;
+
+export const TabTopics = Schema.Struct({
+  topics: Schema.Array(TabTopicEntry),
+}).annotate({ identifier: "TabTopics" });
+export type TabTopics = typeof TabTopics.Type;
+
 export class TabsGroup extends HttpApiGroup.make("tabs")
   .add(
     HttpApiEndpoint.put("report", "/devices/:id/tabs", {
@@ -54,6 +72,10 @@ export class TabsGroup extends HttpApiGroup.make("tabs")
     }),
     HttpApiEndpoint.get("list", "/tabs", {
       success: AllTabs,
+    }),
+    HttpApiEndpoint.post("topics", "/tabs/topics", {
+      payload: TopicRequest,
+      success: TabTopics,
     }),
     HttpApiEndpoint.post("archive", "/tabs/archive", {
       payload: ArchiveTab,

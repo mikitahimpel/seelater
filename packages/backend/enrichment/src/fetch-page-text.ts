@@ -25,6 +25,7 @@ export const fetchPageText = (
         description: page.description,
         author: page.author,
         imageUrl: Option.flatMap(page.image, (image) => ContentText.resolveImageUrl(image, url)),
+        imageSize: page.imageSize,
         language: DetectLanguage.detect(text, Option.getOrUndefined(page.lang)),
         text,
         source: "page" as const,
