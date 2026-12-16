@@ -1,20 +1,3 @@
-// `pnpm --filter @stash/web icons`: draws every raster of the logo from the two SVGs of the kit
-// (`@stash/web-ui/stash-mark.svg`, the full mark, and `stash-mark-sm.svg`, the small one made for
-// 32 and 16 px) in headless Chromium, so no icon is exported by hand:
-//
-// - `public/favicon.svg` (a copy of the small mark), `public/icons/favicon-{16,32}.png`
-// - `public/icons/apple-touch-icon.png` (180), `icon-{192,512}.png`: the full mark on an opaque
-//   square of its own body colour, because iOS and Android cut the corners themselves
-// - `public/icons/icon-maskable-512.png`: the same with the mark inside the maskable safe zone
-// - the iPhone app's 1024 px icon in `apps/ios/App/Assets.xcassets/AppIcon.appiconset`, opaque
-//   like the home screen icons, because App Store Connect refuses an icon with transparency
-// - the iPhone app's `AppMark` (512 px, in `packages/ios/ui`), the mark its screens draw: opaque
-//   too, because SwiftUI cuts the corners with the home screen's shape
-// - `docs/screenshots/brand-icons.png`: every size side by side, and the 16 px favicon in a drawn
-//   browser tab on dark and light, to check by eye
-//
-// Run it after changing either SVG and commit what it writes. `smoke/brand-icons.test.ts` checks
-// the sizes and that the home screen icons have no transparency.
 import * as Fs from "node:fs";
 import * as Path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,15 +19,12 @@ const small = read("@stash/web-ui/stash-mark-sm.svg");
 
 const dataUrl = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 
-/** The body gradient of the mark (`stash-well-body`), as the opaque square behind an icon. */
 const body = "linear-gradient(180deg,#34363c,#16171a)";
 
 interface Icon {
-  /** Relative to `public/`, or an absolute path. */
   readonly file: string;
   readonly size: number;
   readonly svg: string;
-  /** Opaque icons fill the square; `scale` is the part of it the mark takes. */
   readonly opaque?: { readonly scale: number };
 }
 
@@ -54,7 +34,6 @@ const icons: ReadonlyArray<Icon> = [
   { file: "icons/apple-touch-icon.png", size: 180, svg: full, opaque: { scale: 1 } },
   { file: "icons/icon-192.png", size: 192, svg: full, opaque: { scale: 1 } },
   { file: "icons/icon-512.png", size: 512, svg: full, opaque: { scale: 1 } },
-  // A maskable icon may lose everything outside the central 80% circle.
   { file: "icons/icon-maskable-512.png", size: 512, svg: full, opaque: { scale: 0.72 } },
   { file: iosAppIcon, size: 1024, svg: full, opaque: { scale: 1 } },
   { file: iosAppMark, size: 512, svg: full, opaque: { scale: 1 } },
@@ -79,7 +58,6 @@ const draw = async (page: Page, icon: Icon) => {
   console.log(`✓ ${Path.relative(appDir, target)}`);
 };
 
-/** The PNGs just written, so the sheet shows the files themselves and not a fresh rendering. */
 const png = (file: string) =>
   `data:image/png;base64,${Fs.readFileSync(Path.join(publicDir, file)).toString("base64")}`;
 

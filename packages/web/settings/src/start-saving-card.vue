@@ -9,7 +9,6 @@ import { computed } from "vue";
 import { RouterLink } from "vue-router";
 
 const props = defineProps<{
-  /** `links`: the ways to save a link (Inbox). `tabs`: the devices that report tabs (Open now). */
   scenario: "links" | "tabs";
 }>();
 
@@ -18,7 +17,6 @@ interface Option {
   readonly title: string;
   readonly description: string;
   readonly action: string;
-  /** The guide it opens in Settings → Devices & connections (`/settings/devices?guide=…`). */
   readonly guide: "iphone" | "extension" | "mac" | "claude";
 }
 
@@ -73,8 +71,6 @@ const cards: Readonly<
 };
 
 const card = computed(() => cards[props.scenario]);
-
-// First-run onboarding: a card, each row one way to start with one action.
 </script>
 
 <template>

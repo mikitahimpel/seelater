@@ -8,17 +8,11 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as ApiBaseUrl from "./api-base-url.ts";
 import * as StashApiClient from "./stash-api-client.ts";
 
-/** Answers one stubbed endpoint. */
 export type Handler = (
   request: HttpClientRequest.HttpClientRequest,
   params: Readonly<Record<string, string>>,
 ) => Response | Effect.Effect<Response>;
 
-/**
- * Stubbed endpoints keyed by `"<METHOD> <path>"` as the contract declares them, for example
- * `"GET /links"` or `"PATCH /links/:id"`. `:name` segments match any value and arrive in `params`.
- * The query string and the base URL are ignored when matching.
- */
 export type Routes = Readonly<Record<string, Handler>>;
 
 const compile = (routes: Routes) =>
@@ -32,14 +26,8 @@ const compile = (routes: Routes) =>
     return { method, pattern: new RegExp(`^${source}$`), names, handler };
   });
 
-// The path of the base URL (`/api` by default), stripped before matching.
 const basePath = new URL(ApiBaseUrl.fromEnv, "http://localhost").pathname.replace(/\/$/, "");
 
-/**
- * A stub api: every request is answered by the matching route, and a request no route matches
- * gets a 404 with no body (which the client reports as a defect). Responses go through the real
- * client, so they are decoded against the contract.
- */
 export const layer = (routes: Routes): Layer.Layer<HttpClient.HttpClient> => {
   const compiled = compile(routes);
   return PlatformTesting.layerHttpClient((request) =>
@@ -63,10 +51,6 @@ export const layer = (routes: Routes): Layer.Layer<HttpClient.HttpClient> => {
   );
 };
 
-/**
- * An `AtomRegistry` whose api client talks to the stub `routes`. Use it to read query atoms and
- * run mutation atoms in tests. Dispose it at the end of the test.
- */
 export const makeRegistry = (
   routes: Routes,
   options?: {
@@ -77,9 +61,7 @@ export const makeRegistry = (
     initialValues: [[StashApiClient.transport, layer(routes)], ...(options?.initialValues ?? [])],
   });
 
-/** A JSON response, `200` unless `status` says otherwise. */
 export const json = (body: unknown, status = 200): Response => Response.json(body, { status });
 
-/** The 401 the api answers when the session is missing or expired. */
 export const unauthorized = (message = "Not signed in"): Response =>
   json({ _tag: "Unauthorized", message }, 401);

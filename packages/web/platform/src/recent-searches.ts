@@ -6,37 +6,23 @@ import * as Option from "effect/Option";
 import * as KeyValueStore from "effect/persistence/KeyValueStore";
 import * as Schema from "effect/Schema";
 
-/** A query the user searched for, and when (epoch milliseconds). */
 export const Entry = Schema.Struct({
   query: Schema.String.pipe(Schema.check(Schema.isNonEmpty())),
   at: Schema.Finite,
 });
 export type Entry = typeof Entry.Type;
 
-/** The `KeyValueStore` key that holds the list. */
 export const storageKey = "stash:recent-searches";
 
-/** How many searches are kept. The oldest goes first. */
 export const maxEntries = 8;
 
-/** The longest query kept: the search contract's limit. */
 export const maxQueryLength = 500;
 
-/**
- * The searches made on this device, newest first. They stay in the browser (the platform
- * `KeyValueStore`) and are never sent anywhere. A store that can't be read is an empty list, and
- * one that can't be written loses nothing but the history.
- */
 export class RecentSearches extends Context.Service<
   RecentSearches,
   {
     readonly list: Effect.Effect<ReadonlyArray<Entry>>;
-    /**
-     * Puts `query` (trimmed) first, replacing an earlier entry that differs only by case, and
-     * drops the oldest past `maxEntries`. A blank query changes nothing. Answers the new list.
-     */
     readonly add: (query: string) => Effect.Effect<ReadonlyArray<Entry>>;
-    /** Answers the new list. */
     readonly remove: (query: string) => Effect.Effect<ReadonlyArray<Entry>>;
     readonly clear: Effect.Effect<void>;
   }
@@ -78,6 +64,5 @@ export const make: Effect.Effect<RecentSearches["Service"], never, KeyValueStore
     };
   });
 
-/** The service. Provide a `KeyValueStore` (`./live` uses `localStorage`). */
 export const layer: Layer.Layer<RecentSearches, never, KeyValueStore.KeyValueStore> =
   Layer.effect(RecentSearches)(make);

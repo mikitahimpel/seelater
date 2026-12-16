@@ -32,7 +32,6 @@ const settle = async () => {
   }
 };
 
-/** This deploy's static files: the extension's info, signed or not, or none (404). */
 const downloads = (signed?: boolean) =>
   PlatformTesting.layerHttpClient((request) =>
     Effect.succeed(
@@ -96,7 +95,6 @@ describe("Connect section", () => {
     const to = (source: string) =>
       wrapper.find(`[data-source=${source}]`).findComponent(RouterLinkStub).props("to");
     expect(to("iphone")).toEqual({ name: "settings-devices", query: { guide: "iphone" } });
-    // The open guide's title closes it.
     expect(to("mac")).toEqual({ name: "settings-devices", query: {} });
   });
 
@@ -164,7 +162,6 @@ describe("Connect section", () => {
     const command = value(wrapper, "Install command");
     expect(command).toContain("'https://stash.example.com/downloads/install-mac-agent.sh'");
     expect(command).toContain("STASH_DEVICE_TOKEN='stash_synthetic_token-1'");
-    // The variant that asks for the token keeps it out of the shell history.
     expect(value(wrapper, "Install command without the token")).not.toContain("STASH_DEVICE_TOKEN");
     expect(value(wrapper, "Device token")).toBe("stash_synthetic_token-1");
 

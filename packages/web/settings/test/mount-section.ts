@@ -10,11 +10,9 @@ import type { Component } from "vue";
 import * as SettingsAtoms from "../src/settings-atoms.ts";
 import * as Fixtures from "./fixtures.ts";
 
-/** What the Connect section asks besides the devices and tokens. */
 export const connectInfo = { mcpUrl: "https://mcp.example.com/mcp" };
 
 export const settle = async () => {
-  // Stub responses resolve over a few microtask and timer turns.
   for (let i = 0; i < 5; i++) {
     await flushPromises();
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -24,28 +22,19 @@ export const settle = async () => {
 export interface Mounted {
   readonly wrapper: ReturnType<typeof mount>;
   readonly registry: AtomRegistry.AtomRegistry;
-  /** Dialogs teleport to <body>, outside the wrapper, so tests query the whole page. */
   readonly body: DOMWrapper<HTMLElement>;
-  /** The writes the api saw, in order. */
   readonly calls: Array<string>;
-  /** What was copied to the clipboard. */
   readonly copied: Array<string>;
   readonly click: (selector: string) => Promise<void>;
 }
 
-/**
- * Mounts one section of Settings against a stub api with one Zen device (`d1`, "Work laptop")
- * and `tokens` (one token of `d1` by default), or with nothing at all when `empty`.
- */
 export const mountSection = async (
   section: Component,
   options: {
     readonly tokens?: Array<ReturnType<typeof Fixtures.token>>;
     readonly props?: Record<string, unknown>;
     readonly empty?: boolean;
-    /** `PATCH /devices/:id` answers this status instead of the changed device. */
     readonly failUpdate?: number;
-    /** The api calls `d1` silent (#224): last in touch on 22 Nov 2025. */
     readonly silent?: boolean;
   } = {},
 ): Promise<Mounted> => {
@@ -121,7 +110,6 @@ export const mountSection = async (
   });
   const body = new DOMWrapper(wrapper.element.ownerDocument.body);
   await settle();
-  // Under load the stub can take more turns than `settle` gives it.
   await vi.waitFor(() => expect(body.find("[aria-busy=true]").exists()).toBe(false));
   const click = async (selector: string) => {
     await body.find(selector).trigger("click");

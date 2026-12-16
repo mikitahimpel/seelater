@@ -19,7 +19,6 @@ import * as Fixtures from "./fixtures.ts";
 
 const tick = (millis = 0) => new Promise((resolve) => setTimeout(resolve, millis));
 
-// Short waits, so a reconnect and a poll take milliseconds.
 const timings: LiveLinks.Timings = {
   reconnect: { firstMillis: 20, maxMillis: 40 },
   poll: { firstMillis: 30, maxMillis: 60 },
@@ -29,7 +28,6 @@ const t0 = "2026-01-01T00:00:00.000Z";
 const t1 = "2026-01-01T00:00:05.000Z";
 const t2 = "2026-01-01T00:00:09.000Z";
 
-// Saved a moment ago by the real clock: only a young link counts as pending.
 const savedAt = new Date(Date.now() - 5000).toISOString();
 const pendingLink = (id: string) => ({ ...Fixtures.link(id), createdAt: savedAt, updatedAt: t0 });
 const enrichedLink = (id: string, at: string) => ({
@@ -39,7 +37,6 @@ const enrichedLink = (id: string, at: string) => ({
   enrichedAt: at,
   updatedAt: at,
 });
-/** Where a catch-up from `at` asks from: a little earlier. */
 const overlapped = (at: string) =>
   new Date(Date.parse(at) - LiveLinks.catchUpOverlapMillis).toISOString();
 const ready = (at: string) => JSON.stringify({ type: "stream.ready", at });
@@ -51,10 +48,6 @@ afterEach(async () => {
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
 });
 
-/**
- * An app with a stub api whose `GET /links` is counted by its query, an in-memory stream and
- * visibility, and the feed of three links (`a` and `b` pending, `c` enriched) on screen.
- */
 const setup = async (
   options: { readonly reachable?: boolean; readonly connect?: boolean } = {},
 ) => {
@@ -72,7 +65,6 @@ const setup = async (
   const visibility = Context.get(platform, PlatformTesting.TestVisibility);
 
   const asked: Array<Record<string, string>> = [];
-  // What the api holds: the catch-up filters answer from it.
   const stored = new Map<string, ReturnType<typeof enrichedLink>>();
   const registry: AtomRegistry.AtomRegistry = Testing.makeRegistry(
     {
@@ -111,7 +103,6 @@ const setup = async (
   const feed = ApiAtoms.pages(["links"], (client) => client.links.list({ query: {} }));
   const leaveFeed = registry.mount(feed);
   await expect.poll(() => AsyncResult.isSuccess(registry.get(feed))).toBe(true);
-  // The page's own background refresh is over before the stream starts.
   await tick(10);
   const feedRequests = () =>
     asked.filter((q) => q["ids"] === undefined && q["updatedSince"] === undefined).length;
@@ -144,9 +135,7 @@ const setup = async (
     summaries,
     run,
     open,
-    /** How often the feed itself was asked for again since it loaded. */
     reloads: () => feedRequests() - loads,
-    /** The catch-up and fallback requests so far. */
     extra: () => asked.filter((q) => q["ids"] !== undefined || q["updatedSince"] !== undefined),
   };
 };
@@ -154,14 +143,12 @@ const setup = async (
 describe("LiveLinks.connection", () => {
   it("opens one stream to the api's /events", async () => {
     const app = await setup();
-    // The api's base address (a synthetic one in this package's tests) plus `/events`.
     expect(LiveLinks.url).toMatch(/\/events$/);
     expect(await app.run(app.server.opened)).toEqual([LiveLinks.url]);
   });
 
   it("asks once for what is pending when the first stream opens", async () => {
     const app = await setup();
-    // `a` was enriched between the feed's load and the stream: no event will ever say so.
     app.stored.set("a", enrichedLink("a", t1));
     await app.run(app.server.send(ready(t1)));
     await expect.poll(() => app.summaries()["a"]).toBe("Summary of a.");
@@ -179,7 +166,6 @@ describe("LiveLinks.connection", () => {
     await expect.poll(() => app.summaries()["a"]).toBe("Summary of a.");
     expect(app.summaries()).toEqual({ a: "Summary of a.", b: null, c: "Summary of c." });
     await tick(20);
-    // Patched in place: the feed was not asked for again, and nothing else was either.
     expect(app.reloads()).toBe(0);
     expect(app.asked.length).toBe(before);
   });
@@ -201,7 +187,6 @@ describe("LiveLinks.connection", () => {
     await app.run(app.server.send(updated("a", t1)));
     await expect.poll(() => app.summaries()["a"]).toBe("Summary of a.");
 
-    // While the stream is down, `b` is enriched: its event is lost.
     await app.run(app.server.drop());
     app.stored.set("b", enrichedLink("b", t2));
     await expect.poll(app.open).toBe(1);
@@ -209,7 +194,6 @@ describe("LiveLinks.connection", () => {
     await app.run(app.server.send(ready(t2)));
 
     await expect.poll(() => app.summaries()["b"]).toBe("Summary of b.");
-    // One cheap request, from the server's time of the last event seen.
     expect(app.extra().filter((q) => q["updatedSince"] !== undefined)).toEqual([
       { updatedSince: overlapped(t1), limit: "100" },
     ]);
@@ -220,7 +204,6 @@ describe("LiveLinks.connection", () => {
     const app = await setup({ reachable: false });
     await tick(150);
     const attempts = (await app.run(app.server.opened)).length;
-    // 20 ms, then 40 ms each: about five in 150 ms, where a fixed 20 ms would make eight.
     expect(attempts).toBeGreaterThanOrEqual(2);
     expect(attempts).toBeLessThanOrEqual(6);
   });
@@ -230,7 +213,6 @@ describe("LiveLinks.connection", () => {
     await expect.poll(() => app.extra().length).toBeGreaterThan(0);
     expect(app.extra()[0]).toEqual({ ids: "a,b", limit: "100" });
 
-    // `a` is enriched: the next ask brings it, and from then on only `b` is asked for.
     app.stored.set("a", enrichedLink("a", t1));
     await expect.poll(() => app.summaries()["a"]).toBe("Summary of a.");
     await expect.poll(() => app.extra().at(-1)).toEqual({ ids: "b", limit: "100" });
@@ -240,7 +222,6 @@ describe("LiveLinks.connection", () => {
     await tick(80);
     const settled = app.extra().length;
     await tick(200);
-    // Nothing is pending: no more requests, however long the stream stays away.
     expect(app.extra().length).toBe(settled);
     expect(app.extra().every((q) => q["updatedSince"] === undefined)).toBe(true);
     expect(app.reloads()).toBe(0);
@@ -248,7 +229,6 @@ describe("LiveLinks.connection", () => {
 
   it("does not ask for a link that has waited too long", async () => {
     const app = await setup({ reachable: false, connect: false });
-    // Both pending links are older than a failed enrichment can explain.
     const now = Date.now();
     const clock = vi
       .spyOn(Date, "now")
@@ -262,7 +242,6 @@ describe("LiveLinks.connection", () => {
   it("backs off between asks for the same pending links", async () => {
     const app = await setup({ reachable: false });
     await tick(260);
-    // 30 ms, then 60 ms each: about five in 260 ms, where a fixed 30 ms would make eight.
     const asks = app.extra().length;
     expect(asks).toBeGreaterThanOrEqual(2);
     expect(asks).toBeLessThanOrEqual(6);
@@ -293,7 +272,6 @@ describe("LiveLinks.connection", () => {
     app.stored.set("b", enrichedLink("b", t2));
     const before = app.extra().length;
     await tick(120);
-    // Hidden: no reconnect and no request.
     expect(await app.run(app.server.opened)).toHaveLength(1);
     expect(app.extra().length).toBe(before);
 
@@ -314,7 +292,6 @@ describe("LiveLinks.connection", () => {
     await expect.poll(() => app.summaries()["b"]).toBe("Summary of b.");
     expect(app.extra().slice(before)).toEqual([{ updatedSince: overlapped(t1), limit: "100" }]);
     expect(app.reloads()).toBe(0);
-    // The tabs have nothing to catch up with: their readers are told to ask again.
     expect(app.registry.get(TabPatches.gaps)).toBe(1);
   });
 
@@ -385,7 +362,6 @@ describe("ApiAtoms with live patches", () => {
     leave();
     await tick();
 
-    // The event arrives while no page reads the query.
     LinkPatches.record(app.registry, JSON.parse(updated("a", t1)) as never);
     const decoded = app.registry.get(LinkPatches.state);
     expect(decoded.size).toBe(1);
@@ -399,8 +375,6 @@ describe("ApiAtoms with live patches", () => {
     );
     await tick(30);
     stop();
-    // Never the stale `null` first: the cached answer is read through the patch, and the
-    // background refresh (which still answers the old copy here) does not undo it.
     expect(seen.length).toBeGreaterThan(0);
     expect(seen.every((summary) => summary === "Summary of a.")).toBe(true);
   });
@@ -424,7 +398,6 @@ describe("ApiAtoms.pages with accepts", () => {
   const event = (link: unknown) =>
     Schema.decodeUnknownSync(LinkEvent.LinkEvent)({ type: "link.updated", at: day(9), link });
 
-  /** A feed of unseen links in two pages (`c`, `b`, then `a`), or an empty one. */
   const open = async (options: { readonly empty?: boolean } = {}) => {
     const asked: Array<string | undefined> = [];
     const registry = Testing.makeRegistry({
@@ -461,7 +434,6 @@ describe("ApiAtoms.pages with accepts", () => {
     const requests = app.asked.length;
     LinkPatches.record(app.registry, event(on("new", 6)));
     LinkPatches.record(app.registry, event(on("mid", 4)));
-    // Not this feed's: a seen link, and one older than what is loaded (its page will bring it).
     LinkPatches.record(app.registry, event(on("seen", 7, { status: "seen" })));
     LinkPatches.record(app.registry, event(on("old", 2)));
     expect(app.ids()).toEqual(["new", "c", "mid", "b"]);
@@ -474,14 +446,12 @@ describe("ApiAtoms.pages with accepts", () => {
 
   it("keeps the new link when the next page loads later, with a patched first row", async () => {
     const app = await open();
-    // The top row was enriched over the stream: the overlay draws it as a new object each time.
     LinkPatches.record(
       app.registry,
       event(on("c", 5, { summary: "Summary of c.", updatedAt: day(6) })),
     );
     LinkPatches.record(app.registry, event(on("new", 6)));
     expect(app.ids()).toEqual(["new", "c", "b"]);
-    // The next page loads a minute later: the list is still as old as its first page.
     const now = Date.now();
     const clock = vi.spyOn(Date, "now").mockImplementation(() => now + 60_000);
     cleanups.push(() => clock.mockRestore());
@@ -496,7 +466,6 @@ describe("ApiAtoms.pages with accepts", () => {
     app.registry.set(app.feed, undefined);
     await expect.poll(() => app.ids()?.length).toBe(4);
     expect(app.ids()).toEqual(["new", "c", "b", "a"]);
-    // The list is done: an old link belongs to it now.
     LinkPatches.record(app.registry, event(on("old", 2)));
     expect(app.ids()).toEqual(["new", "c", "b", "old", "a"]);
   });

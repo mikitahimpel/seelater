@@ -21,9 +21,6 @@ import ConfirmDialog from "./confirm-dialog.vue";
 import InviteLinkDialog from "./invite-link-dialog.vue";
 import * as MembersAtoms from "./members-atoms.ts";
 
-// Settings → Members (#177), for the owner only: who is here, removing someone (with everything
-// they stored), and invite links. A member has no such section: the lists are not even asked
-// for, and the address leads to the first section.
 const account = useAtomValue(() => MembersAtoms.profile);
 const me = computed(() => (AsyncResult.isSuccess(account.value) ? account.value.value : undefined));
 const isOwner = computed(() => me.value?.role === "owner");
@@ -40,7 +37,6 @@ const invites = useAtomValue(() => (isOwner.value ? MembersAtoms.invites : noInv
 const loaded = computed(
   () => AsyncResult.isSuccess(members.value) && AsyncResult.isSuccess(invites.value),
 );
-// The account decides whether the lists are asked for at all, so its failure is theirs too.
 const loadFailed = computed(
   () =>
     AsyncResult.isFailure(account.value) ||
@@ -62,7 +58,6 @@ const pending = computed(() =>
 );
 const links = (count: number) => `${count} ${count === 1 ? "link" : "links"}`;
 
-// Inviting: the link lives only in the `createInvite` result, which is reset on dismiss.
 const [created, create] = useAtom(() => MembersAtoms.createInvite);
 const creating = computed(() => created.value.waiting);
 const createError = computed(() =>
@@ -84,7 +79,6 @@ const dismissLink = () => {
   copyState.value = "idle";
 };
 
-// Removing a member and revoking an invite both ask first.
 const remove = useAtomSet(() => MembersAtoms.removeMember, { mode: "promiseExit" });
 const revoke = useAtomSet(() => MembersAtoms.revokeInvite, { mode: "promiseExit" });
 type Asking =

@@ -19,8 +19,6 @@ import * as ConnectAtoms from "../connect-atoms.ts";
 import * as PairingCheck from "./pairing-check.ts";
 import GuideWait from "../guides/guide-wait.vue";
 
-// `/connect/extension?code=…`: the extension opened this tab with a one-time code. Approving
-// registers its device and binds the code to it; the extension then claims its token by itself.
 const props = defineProps<{ code: string | undefined }>();
 
 const code = computed(() =>

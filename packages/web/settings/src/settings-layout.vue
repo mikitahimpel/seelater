@@ -12,27 +12,20 @@ import { RouterLink, RouterView, useRoute } from "vue-router";
 import * as MembersAtoms from "./members/members-atoms.ts";
 import * as SettingsSections from "./settings-sections.ts";
 
-// Settings: the list of sections and the open one. From `sm` up the list is a column beside the
-// section; on a phone `/settings` is the list alone, and a section has the page to itself with
-// a way back to the list.
 const route = useRoute();
 const account = useAtomValue(() => MembersAtoms.profile);
 const role = computed(() =>
   AsyncResult.isSuccess(account.value) ? account.value.value.role : undefined,
 );
 
-/** `/settings` itself: the list on a phone, the first section beside it from `sm` up. */
 const atList = computed(() => route.name === "settings");
 const current = computed(() => (atList.value ? SettingsSections.account.name : route.name));
-// On a phone a section has the page to itself, so its name is the page's title there.
 const sectionTitle = computed(() =>
   atList.value
     ? undefined
     : SettingsSections.all.find((section) => section.name === route.name)?.title,
 );
 
-// An owner-only section keeps its place in the list until the role is known, so the items under
-// it don't move when it arrives; a member never sees it.
 const shown = (section: SettingsSections.Section) => !section.ownerOnly || role.value !== "member";
 const pending = (section: SettingsSections.Section) =>
   section.ownerOnly && role.value === undefined;

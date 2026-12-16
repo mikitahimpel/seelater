@@ -5,7 +5,6 @@ import * as Stream from "effect/Stream";
 import * as Keyboard from "../src/keyboard.ts";
 import * as Testing from "../src/testing.ts";
 
-// Lets the forked stream subscribe before the test presses keys.
 const settle = Effect.repeat(Effect.yieldNow, { times: 10 });
 
 afterEach(() => {
@@ -14,7 +13,6 @@ afterEach(() => {
 
 const isSlash = (press: Keyboard.KeyPress) => press.key === "/" && !press.typing;
 
-// A synthetic keydown, dispatched on `doc` with `target` as its target.
 const keydown = (
   doc: EventTarget,
   init: { key: string; metaKey?: boolean; isComposing?: boolean },
@@ -33,7 +31,6 @@ const keydown = (
   return event;
 };
 
-// A page with no dialog open, unless `dialog` says so.
 const page = (dialog: () => boolean = () => false, menu: () => boolean = () => false) =>
   Object.assign(new EventTarget(), {
     querySelector: (selector: string) =>

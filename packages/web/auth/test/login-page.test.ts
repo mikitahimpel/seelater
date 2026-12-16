@@ -17,19 +17,15 @@ afterEach(() => {
   registry = undefined;
 });
 
-/** Lets stub responses and Effect fibers settle. */
 const settle = async () => {
   for (let i = 0; i < 5; i++) await flushPromises();
 };
 
-/** The JSON a stubbed request was sent with. */
 const bodyOf = (request: HttpClientRequest.HttpClientRequest): unknown =>
   request.body._tag === "Uint8Array" ? JSON.parse(new TextDecoder().decode(request.body.body)) : {};
 
-// Mounts the login page against a stub api that records every invite check.
 const mountPage = async (
   options: {
-    /** The invite of an invite link, and what the api says about it. */
     readonly invite?: string | null;
     readonly inviteCheck?: () => Response;
   } = {},
@@ -71,7 +67,6 @@ describe("login page", () => {
   });
 });
 
-// An invite link (`/invite/<token>`) opens the login page with the invite (#177).
 describe("login page opened by an invite link", () => {
   const token = "t".repeat(43);
 

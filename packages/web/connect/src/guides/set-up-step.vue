@@ -9,16 +9,13 @@ import type * as Redacted from "effect/Redacted";
 import { computed, ref } from "vue";
 import * as ConnectAtoms from "../connect-atoms.ts";
 
-// The first step of the iPhone and Mac guides: name the device, then create it (and its token).
 const props = defineProps<{
   number: number;
   title: string;
   kind: Device.DeviceKind;
   defaultName: string;
   withToken: boolean;
-  /** The button: `Create this iPhone`, `Create a token for this Mac`. */
   action: string;
-  /** Set once the step is done: the device it created. */
   device: Device.Device | undefined;
 }>();
 const emit = defineEmits<{

@@ -1,9 +1,6 @@
 import * as ApiTesting from "@stash/web-api-client/testing";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";
 
-// A stub api that keeps devices, their activity and tokens in memory, in wire (JSON) form, with
-// synthetic values only. `arrive` simulates a device getting in touch, as a save would.
-
 const body = (request: HttpClientRequest.HttpClientRequest): unknown =>
   request.body._tag === "Uint8Array" ? JSON.parse(new TextDecoder().decode(request.body.body)) : {};
 

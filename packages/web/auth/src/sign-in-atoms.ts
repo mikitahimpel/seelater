@@ -9,31 +9,12 @@ import * as Effect from "effect/Effect";
 import type * as Layer from "effect/Layer";
 import * as Atom from "effect/reactivity/Atom";
 
-// Signing in with a passkey or with Google (#178).
-
-/** Which buttons to show: Google only where it is configured. Passkeys always work. */
 export const providers = ApiAtoms.query(["auth"], (client) => client.signIn.providers());
 
-/**
- * The authenticator the passkey ceremonies use. Defaults to the browser's (`navigator.credentials`)
- * from `@stash/web-platform`. Tests replace it per registry through `initialValues`.
- */
 export const passkeys: Atom.Writable<Layer.Layer<Passkeys.Passkeys>> = Atom.make(
   WebPlatform.layerPasskeys,
 ).pipe(Atom.keepAlive);
 
-/**
- * How a passkey sign-in ended:
- *
- * - `signedIn`: the session cookie is set.
- * - `cancelled`: the sheet was closed (or held no passkey for this site). Nothing to say.
- * - `unknown`: the passkey is not one of this stash's (removed, or made for another account).
- * - `exists`: this device already has a passkey for the account (adding one).
- * - `unsupported`: this browser has no passkeys.
- * - `closed`: the invite can't be used any more.
- * - `rateLimited`: too many tries from this network; wait a minute.
- * - `failed`: anything else, such as no connection.
- */
 export type PasskeyOutcome =
   | "signedIn"
   | "cancelled"
@@ -57,7 +38,6 @@ const fromPasskeyError = (error: Passkeys.PasskeyError): PasskeyOutcome => {
   }
 };
 
-/** The answer for each way a ceremony can fail, for the page to show. */
 export const outcomeOf = <A, R>(
   ceremony: Effect.Effect<A, unknown, R>,
 ): Effect.Effect<PasskeyOutcome, never, R> =>
@@ -73,10 +53,6 @@ export const outcomeOf = <A, R>(
     }),
   );
 
-/**
- * Signs in with a passkey: one button and no user name (the passkey says whose it is). The api
- * sends a challenge, the browser's sheet signs it, the api checks it and sets the session cookie.
- */
 export const signInWithPasskey = StashApiClient.runtime.fn<void>()((_, get) =>
   outcomeOf(
     Effect.gen(function* () {
@@ -91,7 +67,6 @@ export const signInWithPasskey = StashApiClient.runtime.fn<void>()((_, get) =>
   ),
 );
 
-/** Joins with an invite link by making a passkey for the new account on this device. */
 export const signUpWithPasskey = StashApiClient.runtime.fn<Invite.InviteToken>()((invite, get) =>
   outcomeOf(
     Effect.gen(function* () {
@@ -106,10 +81,6 @@ export const signUpWithPasskey = StashApiClient.runtime.fn<Invite.InviteToken>()
   ),
 );
 
-/**
- * Where "Continue with Google" goes: the api's start route, a full navigation (Google's page is
- * another site), which comes back to `redirect` signed in.
- */
 export const googleStartUrl = (options: {
   readonly invite?: Invite.InviteToken | undefined;
   readonly redirect?: string | undefined;
@@ -123,7 +94,6 @@ export const googleStartUrl = (options: {
   return `${ApiBaseUrl.fromEnv}/auth/google/start${search === "" ? "" : `?${search}`}`;
 };
 
-/** What the page says for a `?signin=` code the Google callback came back with. */
 export const googleErrorText = (code: unknown): string | undefined => {
   switch (code as SignInGroup.GoogleCallbackError) {
     case "google_denied":
@@ -141,5 +111,4 @@ export const googleErrorText = (code: unknown): string | undefined => {
   }
 };
 
-/** The query parameter of those codes. */
 export const errorParam = SignInGroup.callbackErrorParam;

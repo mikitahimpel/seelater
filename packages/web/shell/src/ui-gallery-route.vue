@@ -6,7 +6,6 @@ import UiGalleryPage from "@stash/web-ui/ui-gallery-page";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { computed } from "vue";
 
-// The `/_ui` page: the kit's gallery, with its theme switch on the app's theme.
 const theme = useAtomValue(() => ThemeAtoms.state);
 const setPreference = useAtomSet(() => ThemeAtoms.setPreference);
 const preference = computed({

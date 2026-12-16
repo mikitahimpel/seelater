@@ -42,8 +42,6 @@ describe("StashApiClient", () => {
     }),
   );
 
-  // The api's CORS allows only `authorization` and `content-type`: a trace header would fail the
-  // browser's preflight, and with it every request.
   it.effect("sends no trace headers", () =>
     Effect.gen(function* () {
       const headers: Array<ReadonlyArray<string>> = [];
@@ -180,7 +178,6 @@ describe("ApiAtoms.mutation", () => {
 
 describe("ApiAtoms.pages", () => {
   let requests = 0;
-  // Three links, two per page; the cursor is the index of the next page's first link.
   const routes: Testing.Routes = {
     "GET /links": (request) => {
       requests++;
@@ -214,7 +211,6 @@ describe("ApiAtoms.pages", () => {
       expect(second.items.map((link) => link.id)).toEqual(["a", "b", "c"]);
       expect(second.done).toBe(false);
 
-      // The last page had no cursor, so this pull ends the stream without a request.
       reg.set(all, undefined);
       const last = yield* AtomRegistry.getResult(reg, all, { suspendOnWaiting: true });
       expect(last.items.map((link) => link.id)).toEqual(["a", "b", "c"]);

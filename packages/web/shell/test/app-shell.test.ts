@@ -17,19 +17,15 @@ import * as ThemeAtoms from "@stash/web-settings/theme-atoms";
 
 enableAutoUnmount(afterEach);
 
-// The stub api answers `me` as signed in, or with 401 when `signedIn` is false.
 const stubApi = (signedIn = true) =>
   ApiTesting.layer({
     "GET /auth/me": () =>
       signedIn ? ApiTesting.json({ kind: "user" }) : ApiTesting.unauthorized(),
   });
 
-// The real theme logic on a simulated page, with an empty in-memory store.
 const theme = () =>
   PlatformTesting.layerTheme().pipe(Layer.provide(PlatformTesting.layerKeyValueStore));
 
-// In-memory platform layers. `keyboard` and `network` are built once, so the test drives the same
-// instances the app runs on.
 const platform = (signedIn = true) => {
   const keyboard = Layer.build(PlatformTesting.layerKeyboard).pipe(Effect.scoped, Effect.runSync);
   const network = Layer.build(PlatformTesting.layerNetwork()).pipe(Effect.scoped, Effect.runSync);
@@ -53,7 +49,6 @@ const mountApp = async (path = "/", signedIn = true) => {
   return { wrapper, router, registry, keyboard, network };
 };
 
-// The accessible name of a control: `aria-label`, or its text without the aria-hidden parts.
 const accessibleName = (control: DOMWrapper<Element>) => {
   const label = control.attributes("aria-label");
   if (label !== undefined) return label;
@@ -204,7 +199,6 @@ describe("login gate", () => {
     expect(saved).toEqual([]);
     signedOut.wrapper.unmount();
 
-    // Signing in (Google's callback, say) opens the return path with a full page load.
     signedIn = true;
     const { wrapper, router } = await mountWith(routes, path);
     await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe(path), {
@@ -223,7 +217,6 @@ describe("login gate", () => {
       () => expect(router.currentRoute.value.fullPath).toBe("/login?redirect=/open-now"),
       { timeout: 10_000 },
     );
-    // It stays there, even though `me` still says signed in.
     await flushPromises();
     expect(router.currentRoute.value.name).toBe("login");
     await vi.waitFor(() =>
@@ -268,7 +261,6 @@ describe("cached pages", () => {
       transport: ApiTesting.layer({
         "GET /auth/me": () => ApiTesting.json({ kind: "user" }),
         "GET /tabs": () => {
-          // The first load answers at once; later ones wait for `respond`.
           if (++requests === 1) return ApiTesting.json(tabs);
           return Effect.promise(
             () =>
@@ -288,7 +280,6 @@ describe("cached pages", () => {
     const rows = () => wrapper.findAll("[data-slot=open-tab-title]").map((row) => row.text());
     await vi.waitFor(() => expect(rows()).toEqual(["Example a"]), { timeout: 10_000 });
 
-    // A → B: Settings → Devices (loaded once, so its chunk is in place before the clock is faked).
     await router.push("/settings/devices");
     await vi.waitFor(
       () => expect(wrapper.find("main [data-slot=page-header-title]").text()).toBe("Settings"),
@@ -297,10 +288,8 @@ describe("cached pages", () => {
       },
     );
 
-    // The user stays on B a moment, long enough for A's atoms to lose their last reader.
     await new Promise((resolve) => setTimeout(resolve, 300));
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    // B → A: the cached rows render at once, while the refresh runs behind them.
     await router.push("/open-now");
     await nextTick();
     expect(rows()).toEqual(["Example a"]);
@@ -308,7 +297,6 @@ describe("cached pages", () => {
     await vi.advanceTimersByTimeAsync(1000);
     expect(rows()).toEqual(["Example a"]);
     expect(wrapper.find("[data-slot=skeleton]").exists()).toBe(false);
-    // Open now, then Settings (it reads the tabs too), then the background refresh.
     await vi.waitFor(() => expect(requests).toBe(3));
     respond();
     await flushPromises();
@@ -355,7 +343,6 @@ describe("header tabs", () => {
       expect(requests.tabs).toBe(0);
       await tab(wrapper, "Open now").trigger(event);
       await vi.waitFor(() => expect(requests.tabs).toBe(1), { timeout: 10_000 });
-      // The page that opens right after shows what the hover loaded, without asking again.
       await tab(wrapper, "Open now").trigger("click");
       await vi.waitFor(() => expect(wrapper.find("main h1").text()).toBe("Open now"), {
         timeout: 10_000,
@@ -376,9 +363,7 @@ describe("header tabs", () => {
     expect(requests.tabs).toBe(0);
 
     AppPrefetch.preloadWhenIdle(registry);
-    // Open now and Settings both read the tabs.
     await vi.waitFor(() => expect(requests.tabs).toBe(2), { timeout: 10_000 });
-    // The tab that opens after shows what was loaded, without asking again.
     await tab(wrapper, "Open now").trigger("click");
     await vi.waitFor(() => expect(wrapper.find("main h1").text()).toBe("Open now"), {
       timeout: 10_000,
@@ -389,7 +374,6 @@ describe("header tabs", () => {
 
   it("opens a tab where it was left, and another page at its top", async () => {
     const scrolled: Array<number> = [];
-    // The test's page, without naming the global the app must not use.
     const page = globalThis as unknown as Window;
     const scrollTo = vi.spyOn(page, "scrollTo").mockImplementation(((
       ...args: [ScrollToOptions] | [number, number]
@@ -399,15 +383,12 @@ describe("header tabs", () => {
     const scrollY = vi.spyOn(page, "scrollY", "get");
     try {
       const { router } = await mountWithTabs("/open-now");
-      // Down the page, then away: Settings starts at its top.
       scrollY.mockReturnValue(640);
       await router.push("/settings");
       await vi.waitFor(() => expect(scrolled.at(-1)).toBe(0));
-      // Back by the tab (not by the history): Open now is where it was left.
       scrollY.mockReturnValue(0);
       await router.push("/open-now");
       await vi.waitFor(() => expect(scrolled.at(-1)).toBe(640));
-      // And Settings, left at its top, opens at its top.
       await router.push("/settings");
       await vi.waitFor(() => expect(scrolled.at(-1)).toBe(0));
     } finally {
@@ -464,7 +445,6 @@ describe("app shell", () => {
     const { wrapper, router } = await mountApp("/settings");
     const openNow = wrapper.findAll("nav a").find((a) => accessibleName(a) === "Open now");
     await openNow?.trigger("click");
-    // The page is lazy-loaded, and its first import can take longer than a flush.
     await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe("/open-now"), {
       timeout: 10_000,
     });
@@ -499,7 +479,6 @@ describe("app shell", () => {
     });
     expect(router.currentRoute.value.name).toBe("settings-devices");
     expect(router.currentRoute.value.query).toEqual({ guide: "claude" });
-    // The theme is in the account menu, not in Settings.
     expect(wrapper.find("main [aria-label=Theme]").exists()).toBe(false);
   });
 });
@@ -571,7 +550,6 @@ describe("header search", () => {
     expect(wrapper.find("main [data-slot=match-mark]").text()).toBe("Rust");
     expect(field(wrapper).element.value).toBe("rust");
 
-    // Clearing the field gives the Inbox back.
     await field(wrapper).setValue("");
     await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe("/links"), {
       timeout: 10_000,
@@ -649,7 +627,6 @@ describe("header controls", () => {
     for (const control of controls) {
       const name = control.attributes("aria-label") ?? control.text();
       expect(name.trim(), control.html()).not.toBe("");
-      // A control that shows only an icon explains itself on hover.
       if (control.find("svg").exists() && control.text().trim() === "") {
         expect(control.attributes("title"), control.html()).toBeTruthy();
       }
@@ -661,12 +638,10 @@ describe("header controls", () => {
     const header = wrapper.find("header");
     const names = header.findAll("button, a").map(accessibleName);
     expect(names).toEqual(["stash", "Inbox", "Open now", "Account"]);
-    // Search is the field itself, with its shortcuts, not a tab.
     expect(header.findAll("input")).toHaveLength(1);
     expect(header.find("input[type=search]").attributes("aria-keyshortcuts")).toBe(
       "Meta+K Control+K /",
     );
-    // The field sits between the nav and the account menu.
     const order = [...header.element.querySelectorAll("nav, form[role=search], button")].map(
       (el) => el.tagName,
     );

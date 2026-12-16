@@ -15,19 +15,12 @@ import * as InviteAtoms from "./invite-atoms.ts";
 import * as Routes from "./routes.ts";
 import * as SignInAtoms from "./sign-in-atoms.ts";
 
-// What the page reads when it has no invite to check.
 const noInvite = Atom.make(AsyncResult.initial<InviteAtoms.InviteState>());
 
 const props = defineProps<{
-  /**
-   * The token of the invite link the page was opened with (`/invite/<token>`); `null` for a link
-   * that has not the shape of one. Not set on the plain login page.
-   */
   invite?: Invite.InviteToken | null;
 }>();
 
-// An invite link says what it is before anyone signs in: an open invite, or one that no longer
-// works. Signing in is offered either way: someone with an account needs no invite.
 const inviteCheck = useAtomValue(() =>
   props.invite ? InviteAtoms.invite(props.invite) : noInvite,
 );
@@ -35,7 +28,6 @@ const inviteState = computed(() => {
   if (props.invite === undefined) return undefined;
   if (props.invite === null) return "closed";
   if (AsyncResult.isSuccess(inviteCheck.value)) return inviteCheck.value.value.state;
-  // Asking failed (no connection): say nothing wrong, the sign-in itself will tell.
   return AsyncResult.isFailure(inviteCheck.value) ? "unknown" : "checking";
 });
 
@@ -43,8 +35,6 @@ const route = useRoute();
 const router = useRouter();
 const setSignedOut = useAtomSet(() => AuthAtoms.signedOut);
 
-// Signed in: the session cookie is set, and the guard lets the app through to the page the user
-// wanted. A page outside the app (the MCP sign-in's `/authorize/session`) is a full navigation.
 const signedIn = ref(false);
 const openApp = () => {
   signedIn.value = true;
@@ -54,12 +44,10 @@ const openApp = () => {
   else void router.push(path);
 };
 
-// Passkeys and Google.
 const providers = useAtomValue(() => SignInAtoms.providers);
 const googleOn = computed(
   () => AsyncResult.isSuccess(providers.value) && providers.value.value.google,
 );
-// An open invite makes a new account with a passkey; otherwise a passkey signs in.
 const joining = computed(() => props.invite && inviteState.value === "open");
 const [passkeyIn, runSignIn] = useAtom(() => SignInAtoms.signInWithPasskey);
 const [passkeyUp, runSignUp] = useAtom(() => SignInAtoms.signUpWithPasskey);
@@ -109,7 +97,6 @@ const google = () =>
       redirect: Routes.returnTo(route.query),
     }),
   );
-// The Google callback comes back with `?signin=<code>` when it did not sign anyone in.
 const googleText = computed(() => SignInAtoms.googleErrorText(route.query[SignInAtoms.errorParam]));
 </script>
 
@@ -118,7 +105,6 @@ const googleText = computed(() => SignInAtoms.googleErrorText(route.query[SignIn
     <Wordmark as="h1" size="xl" />
 
     <template v-if="!signedIn">
-      <!-- The line keeps its place while the invite is checked, so the buttons do not move. -->
       <p
         v-if="inviteState !== undefined"
         class="max-w-sm text-center text-body"

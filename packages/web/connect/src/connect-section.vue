@@ -20,16 +20,10 @@ import ExtensionGuide from "./guides/extension-guide.vue";
 import IphoneGuide from "./guides/iphone-guide.vue";
 import MacGuide from "./guides/mac-guide.vue";
 
-// Settings → Devices & connections: one row per source (iPhone, Zen, Mac, Claude) with its status
-// and a guide that opens in place. The page puts its list of devices in the default slot, under
-// the sources.
 defineProps<{
-  /** The guide open in place (`/settings/devices?guide=iphone`), if any. */
   guide?: ConnectStatus.Source | undefined;
 }>();
 
-// A row's meta is only its status: anything longer pushes the title out of Settings' section
-// column, since the meta keeps its width and the title gives way.
 const sources: ReadonlyArray<{
   readonly id: ConnectStatus.Source;
   readonly title: string;
@@ -42,7 +36,6 @@ const sources: ReadonlyArray<{
 ];
 
 const router = useRouter();
-/** The page the section is on, with `guide` open (or none). */
 const to = (guide?: ConnectStatus.Source) => ({
   name: settingsDevices,
   query: guide === undefined ? {} : { guide },
@@ -53,7 +46,6 @@ const snapshot = useAtomValue(() => ConnectAtoms.snapshot);
 const loading = useDelayedLoading(() => AsyncResult.isInitial(snapshot.value));
 const retry = () => ConnectAtoms.refresh(registry);
 const now = computed(() => {
-  // Recomputed with each snapshot, so "3m ago" moves while a guide polls.
   void snapshot.value;
   return DateTime.nowUnsafe();
 });
@@ -78,8 +70,6 @@ const count = computed(() => {
   <section id="connections" aria-label="Devices & connections" class="flex flex-col gap-1">
     <SectionHeader title="Connections" v-bind="count" />
 
-    <!-- One skeleton row per source, the list's own rows: nothing moves when they load. Before
-         the skeleton shows (a fast load never shows it) the rows already hold their place. -->
     <ul
       v-if="loading || AsyncResult.isInitial(snapshot)"
       aria-busy="true"
@@ -115,8 +105,6 @@ const count = computed(() => {
           </ListRowTitle>
         </template>
         <template #meta>
-          <!-- One line, so every row is one height (and the skeleton's): a long status is cut
-               on a phone, and whole in its tooltip. -->
           <span
             data-test="status"
             class="max-w-full truncate"

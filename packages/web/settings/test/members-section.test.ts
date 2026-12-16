@@ -23,7 +23,6 @@ afterEach(() => {
 });
 
 let page: DOMWrapper<HTMLElement> | undefined;
-/** Dialogs teleport to <body>, outside the wrapper, so tests query the whole page. */
 const body = (): DOMWrapper<HTMLElement> => page!;
 
 const settle = async () => {
@@ -62,9 +61,7 @@ const mountSection = async (
   options: {
     readonly me?: Record<string, unknown>;
     readonly removeStatus?: number;
-    /** `GET /members/me` answers 500. */
     readonly meFails?: boolean;
-    /** The section to mount: Members, or Account (which holds the AI summaries line). */
     readonly section?: Component;
   } = {},
 ) => {
@@ -159,10 +156,8 @@ describe("Settings → Members", () => {
     expect(rows[0]!.text()).toContain("Owner");
     expect(rows[0]!.text()).toContain("12 links");
     expect(rows[1]!.text()).toContain("1 link");
-    // The owner cannot be removed; a member can.
     expect(rows[0]!.find("[data-test=remove-member]").exists()).toBe(false);
     expect(rows[1]!.find("[data-test=remove-member]").exists()).toBe(true);
-    // Used, revoked and expired invites are not listed.
     const invites = body().findAll("[data-test=invite]");
     expect(invites).toHaveLength(1);
     expect(invites[0]!.text()).toContain("expires in 6 days");
@@ -263,7 +258,6 @@ describe("the AI summaries line, in Account", () => {
     expect(line.text()).toBe(
       "200 of 200 links summarized today · 3 more are saved and will be summarized tomorrow",
     );
-    // A note, not an error.
     expect(body().find("[role=alert]").exists()).toBe(false);
   });
 
@@ -293,7 +287,6 @@ describe("the AI summaries line, in Account", () => {
     expect(usage(200, 200, 1)).toBe(
       "200 of 200 links summarized today · 1 more is saved and will be summarized tomorrow",
     );
-    // A cap lowered during the day never reads "250 of 200".
     expect(usage(200, 250, 0)).toContain("200 of 200");
   });
 

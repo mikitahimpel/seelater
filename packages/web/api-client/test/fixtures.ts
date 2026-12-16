@@ -1,5 +1,3 @@
-// Synthetic links in their wire (JSON) form.
-
 export const link = (id: string, status = "new") => ({
   id,
   url: `https://example.com/articles/${id}`,

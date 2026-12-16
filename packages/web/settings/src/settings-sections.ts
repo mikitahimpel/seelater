@@ -1,10 +1,7 @@
-/** One section of Settings, at `/settings/<path>`. */
 export interface Section {
-  /** Its route name, which the account menu and the guides link to. */
   readonly name: string;
   readonly path: string;
   readonly title: string;
-  /** Shown to the owner alone: a member has no such section at all. */
   readonly ownerOnly: boolean;
 }
 
@@ -33,5 +30,4 @@ export const developer: Section = {
   ownerOnly: false,
 };
 
-/** Every section, in the order of the list. `/settings` opens the first. */
 export const all: ReadonlyArray<Section> = [account, devices, members, developer];

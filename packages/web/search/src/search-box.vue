@@ -16,22 +16,7 @@ import * as LinkQuery from "./link-query.ts";
 import * as SearchAtoms from "./search-atoms.ts";
 import * as SearchRoute from "./search-route.ts";
 
-// The one field of the app, for the app header: it searches, or saves a link. What is typed goes
-// to the URL of the Inbox (`/links?q=…`) once typing pauses, and the Inbox shows the results in
-// place; from any other page the first query opens the Inbox. Clearing the field gives the Inbox
-// its feed back. While the field is focused and empty, the searches made on this device hang
-// under it.
-//
-// One URL alone (`LinkQuery.url`) is a link: once typing pauses it is looked up. A saved one is
-// what the Inbox shows, and ↵ opens its page; one not saved yet hangs under the field as "Save
-// <site/path>", and ↵ saves it with `save`, then the field clears. ↵ before the lookup answers
-// waits for it.
-
 const props = defineProps<{
-  /**
-   * Saves a link that is not saved yet, as the Inbox shows a save (a pending row that turns into
-   * the link). Answers whether it was saved.
-   */
   save: (url: Link.Url) => Promise<boolean>;
 }>();
 
@@ -39,14 +24,12 @@ const registry = injectRegistry();
 const route = useRoute();
 const router = useRouter();
 
-/** The name of the route that shows the results. */
 const resultsRoute = "links";
 const onResults = computed(() => route.name === resultsRoute);
 const urlQ = computed(() => (onResults.value ? SearchRoute.fromQuery(route.query).q : ""));
 
 const text = ref(urlQ.value);
 let timer: ReturnType<typeof setTimeout> | undefined;
-// Navigations of our own that are still running. The URL follows the field then, not the reverse.
 let writing = 0;
 const stopTimer = () => {
   if (timer !== undefined) clearTimeout(timer);
@@ -54,8 +37,6 @@ const stopTimer = () => {
 };
 onBeforeUnmount(stopTimer);
 
-// Back, forward, a link with a query or leaving the Inbox: the field shows what the URL says.
-// `sync`, so it sees our own navigations while they still count as running.
 watch(
   urlQ,
   (q) => {
@@ -64,17 +45,14 @@ watch(
   { flush: "sync" },
 );
 
-/** Puts the query in the URL now. A blank one clears the search. */
 const write = (q: string) => {
   stopTimer();
   const blank = q.trim() === "";
-  // Nothing to clear on a page without results, and nothing to change when the URL has it.
   if (blank ? urlQ.value === "" : onResults.value && urlQ.value === q) return;
   const location = {
     name: resultsRoute,
     query: SearchRoute.withQ(onResults.value ? route.query : {}, blank ? "" : q),
   };
-  // A search is one history entry: starting it adds the entry, refining or clearing replaces it.
   writing++;
   void (urlQ.value === "" ? router.push(location) : router.replace(location)).finally(
     () => writing--,
@@ -85,7 +63,6 @@ const flush = () => {
   if (timer !== undefined) write(text.value);
 };
 
-/** A save that failed, said under the field until the text changes. */
 const problem = ref<string>();
 
 const onInput = (value: string) => {
@@ -99,24 +76,15 @@ const recent = useAtomValue(() => SearchAtoms.recent);
 const remember = useAtomSet(() => SearchAtoms.remember);
 const forget = useAtomSet(() => SearchAtoms.forget);
 
-/** How many recent searches hang under the field. */
 const maxSuggestions = 6;
 const suggestions = computed(() =>
   (AsyncResult.isSuccess(recent.value) ? recent.value.value : []).slice(0, maxSuggestions),
 );
 
-/** The link the field holds: what is typed, when it is one URL alone. */
 const typedLink = computed(() => LinkQuery.url(text.value));
-// The lookup follows the URL of the Inbox, as the Inbox's own does, so both read one request, and
-// only once typing pauses.
 const lookedUp = computed(() => LinkQuery.url(urlQ.value));
 const lookup = useAtomValue(() => SearchAtoms.lookup(lookedUp.value));
 
-/**
- * What the field offers for its link, once the lookup has answered for what is typed: open the
- * saved link, or save it. Nothing while the lookup runs, so nothing jumps; nothing when it failed,
- * since ↵ then saves anyway (a save of a saved link answers that link).
- */
 const linkSuggestion = computed(() => {
   const url = typedLink.value;
   const answer = lookup.value;
@@ -135,7 +103,6 @@ const open = computed(
     problem.value !== undefined ||
     (focused.value && (showsRecent.value || linkSuggestion.value !== undefined)),
 );
-/** The suggestion the arrow keys are on, or -1 for the field itself. */
 const active = ref(-1);
 watch(open, () => (active.value = -1));
 
@@ -155,7 +122,6 @@ const pick = (query: string) => {
 
 const blur = (event?: Event) => (event?.target as HTMLElement | null)?.blur?.();
 
-/** The answer of the lookup for `url`, waiting for it. A failed lookup counts as not saved. */
 const answerFor = (url: Link.Url): Promise<Link.Link | null> =>
   Effect.runPromise(
     AtomRegistry.getResult(registry, SearchAtoms.saved(url), { suspendOnWaiting: true }).pipe(
@@ -163,11 +129,8 @@ const answerFor = (url: Link.Url): Promise<Link.Link | null> =>
     ),
   );
 
-// ↵ on a link waits for the lookup and then for the save: one at a time, so a second ↵ meanwhile
-// does nothing. The api keeps one link per page anyway, so even a second save would not make two.
 let acting = false;
 
-/** ↵ on a link: opens it when it is saved, saves it otherwise. */
 const actOnLink = async (url: Link.Url, event?: Event) => {
   if (acting) return;
   acting = true;
@@ -180,7 +143,6 @@ const actOnLink = async (url: Link.Url, event?: Event) => {
       await router.push({ name: "link-details", params: { id: link.id } });
       return;
     }
-    // The field clears at once: the Inbox shows the pending row, and then the link, selected.
     text.value = "";
     write("");
     blur(event);
@@ -196,7 +158,6 @@ const actOnLink = async (url: Link.Url, event?: Event) => {
 const onKeydown = (event: KeyboardEvent) => {
   if (event.isComposing || event.altKey || event.metaKey || event.ctrlKey) return;
   if (event.key === "Escape") {
-    // Clears and leaves the field. The key stays here, so nothing behind the field hears it.
     event.preventDefault();
     text.value = "";
     problem.value = undefined;
@@ -211,7 +172,6 @@ const onKeydown = (event: KeyboardEvent) => {
     if (suggestion !== undefined) return pick(suggestion.query);
     flush();
     if (text.value.trim() !== "") remember(text.value);
-    // The results take the keys from here: ↑/↓ select a row, ↵ opens it.
     blur(event);
   } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     if (open.value && showsRecent.value) {
@@ -240,8 +200,6 @@ const onBlur = () => {
       :open="open"
       :label="linkSuggestion === undefined ? 'Recent searches' : 'Link'"
     >
-      <!-- Kit components declare only their props, so strictTemplates rejects plain attributes
-           on them. Attributes that fall through to the input go in a `v-bind` object. -->
       <SearchField
         :model-value="text"
         shortcut="⌘K"

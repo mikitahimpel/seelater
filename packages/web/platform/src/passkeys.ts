@@ -8,17 +8,8 @@ import * as Data from "effect/Data";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-/** A WebAuthn ceremony's options or answer, as the JSON the api sends and takes. */
 export type Json = { readonly [key: string]: unknown };
 
-/**
- * Why a passkey ceremony failed:
- * - `Unsupported`: this browser has no WebAuthn.
- * - `Cancelled`: the user closed the sheet, or no passkey was there (the browser does not say
- *   which, on purpose).
- * - `Exists`: the authenticator already holds a passkey for this account.
- * - `Failed`: anything else.
- */
 export type PasskeyErrorReason = "Unsupported" | "Cancelled" | "Exists" | "Failed";
 
 export class PasskeyError extends Data.TaggedError("PasskeyError")<{
@@ -26,14 +17,11 @@ export class PasskeyError extends Data.TaggedError("PasskeyError")<{
   readonly cause?: unknown;
 }> {}
 
-/** Face ID, Touch ID or a security key, through `navigator.credentials`. */
 export class Passkeys extends Context.Service<
   Passkeys,
   {
     readonly supported: Effect.Effect<boolean>;
-    /** Makes a passkey (`navigator.credentials.create`) for creation options from the api. */
     readonly create: (options: Json) => Effect.Effect<Json, PasskeyError>;
-    /** Signs a challenge with a passkey (`navigator.credentials.get`). */
     readonly get: (options: Json) => Effect.Effect<Json, PasskeyError>;
   }
 >()("@stash/web-platform/Passkeys") {}
@@ -61,7 +49,6 @@ const ceremony = (run: () => Promise<unknown>) =>
       : Effect.fail(new PasskeyError({ reason: "Unsupported" })),
   );
 
-/** The live service, backed by `@simplewebauthn/browser`. */
 export const layer: Layer.Layer<Passkeys> = Layer.succeed(Passkeys)({
   supported: Effect.sync(browserSupportsWebAuthn),
   create: (options) => ceremony(() => startRegistration({ optionsJSON: options as never })),

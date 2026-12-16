@@ -14,7 +14,6 @@ enableAutoUnmount(afterEach);
 
 const user = () => ApiTesting.json({ kind: "user" });
 
-// Opens the account menu and picks Sign out. The menu teleports to <body>.
 const signOut = async (wrapper: ReturnType<typeof mount>) => {
   await wrapper.find("[data-test=account-menu]").trigger("keydown", { key: "Enter" });
   const body = new DOMWrapper(wrapper.element.ownerDocument.body);
@@ -23,7 +22,6 @@ const signOut = async (wrapper: ReturnType<typeof mount>) => {
 
 const Page = { template: "<h1>Links</h1>" };
 
-// A stub api whose `GET /auth/me` answers with whatever `session.me` is at the time.
 const setup = (
   session: { me: () => Response | Effect.Effect<Response> },
   routes: ApiTesting.Routes = {},
@@ -86,10 +84,8 @@ describe("auth guard", () => {
     let answer: () => void = () => {};
     const answered = new Promise<void>((resolve) => (answer = resolve));
     session.me = () => Effect.promise(() => answered.then(() => ApiTesting.unauthorized()));
-    // The cached answer lets the navigation through without waiting for the api.
     await router.push("/search");
     expect(router.currentRoute.value.name).toBe("search");
-    // The refresh behind it answers 401.
     answer();
     await vi.waitFor(() =>
       expect(router.currentRoute.value.fullPath).toBe("/login?redirect=/search"),
@@ -115,7 +111,6 @@ describe("auth guard", () => {
     );
     await flushPromises();
     expect(router.currentRoute.value.name).toBe("login");
-    // Other guarded pages lead back to the login page too, until a sign-in completes.
     await router.push("/search");
     expect(router.currentRoute.value.fullPath).toBe("/login?redirect=/search");
     registry.dispose();
@@ -207,7 +202,6 @@ describe("logout from the account menu", () => {
       .map((element) => element.attributes("data-test"));
     expect(order).toEqual(["account-name", "entry", "sign-out"]);
     expect(body.find("[data-test=account-name]").text()).toBe("Ada Example");
-    // No login in the session: the avatar shows the name's initial.
     expect(wrapper.find("[data-test=account-menu]").text()).toBe("A");
     registry.dispose();
   });

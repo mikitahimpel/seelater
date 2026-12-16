@@ -7,9 +7,7 @@ import * as Exit from "effect/Exit";
 import { ref, watch } from "vue";
 import * as ConnectAtoms from "../connect-atoms.ts";
 
-// A prefilled value: read-only, in mono, with a Copy button beside it.
 const props = defineProps<{
-  /** Names the value for screen readers and tests: `Shortcut URL`, `Install command`. */
   label: string;
   value: string;
 }>();

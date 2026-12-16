@@ -39,12 +39,10 @@ describe("Settings → Devices & connections", () => {
     expect(devices).toHaveLength(1);
     expect(devices[0]?.text()).toContain("Work laptop");
     expect(devices[0]?.text()).toContain("Zen");
-    // Setting up a source opens its guide in this section.
     expect(section.findComponent(RouterLinkStub).props("to")).toEqual({
       name: "settings-devices",
       query: { guide: "iphone" },
     });
-    // The tokens live in Developer.
     expect(wrapper.find("[data-test=token]").exists()).toBe(false);
     expect(body.find("[role=dialog]").exists()).toBe(false);
   });
@@ -110,7 +108,6 @@ describe("Settings → Devices & connections", () => {
     await vi.waitFor(() => expect(selected()).toBe("Control browser"));
     expect(body.find("[data-test=device-mode-hint]").text()).toContain("close its tabs");
 
-    // Choosing the mode it has already sends nothing.
     await click("[data-test=device-mode] [aria-checked=true]");
     expect(calls).toEqual(["set d1 control"]);
   });

@@ -11,9 +11,6 @@ import * as ConnectAtoms from "../connect-atoms.ts";
 import * as ConnectValues from "../connect-values.ts";
 import CopyValue from "./copy-value.vue";
 
-// Zen / Firefox: download the extension from this deploy, install it, then pair it. Pairing opens
-// `/connect/extension?code=…` here, which creates the device and waits for the extension. Release
-// Firefox and Zen install only add-ons Mozilla signed, so an unsigned build gets other steps.
 const origin = PageOrigin.pageOrigin();
 const info = useAtomValue(() => ConnectAtoms.extensionSigned);
 const signed = computed(() => AsyncResult.isSuccess(info.value) && info.value.value);
@@ -63,7 +60,6 @@ const debugging = "about:debugging#/runtime/this-firefox";
         </p>
       </Step>
     </StepList>
-    <!-- What Zen lets an extension see (#197): no workspaces, only the tabs on screen. -->
     <div class="flex min-w-0 flex-col gap-2" data-test="zen-spaces">
       <p class="text-label">Spaces in Zen</p>
       <p class="text-body text-muted-foreground">

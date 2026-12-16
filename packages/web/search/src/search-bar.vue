@@ -8,14 +8,9 @@ import ToggleChip from "@stash/web-ui/toggle-chip";
 import { computed } from "vue";
 import * as SearchRequest from "./search-request.ts";
 
-// The line over the results of a search, where the Inbox has its feed switch: how many links
-// match which query, the mode as a menu (`Hybrid ▾`), and the Type, Device and Date menus inline.
-// On a phone the menus are one line under the summary that scrolls sideways and never wraps.
 const props = defineProps<{
   form: SearchRequest.Form;
-  /** How many links match, or `undefined` until the first answer. */
   count: number | undefined;
-  /** The next answer is on its way. */
   waiting: boolean;
   devices: ReadonlyArray<SegmentedControlOption<string>>;
 }>();

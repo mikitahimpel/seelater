@@ -14,8 +14,6 @@ import RevokeTokenDialog from "../revoke-token-dialog.vue";
 import * as SettingsAtoms from "../settings-atoms.ts";
 import * as SettingsRows from "../settings-rows.ts";
 
-// Settings → Developer: every API token (a device's, or a user token such as Claude's), with
-// Revoke. New tokens are made from a device in Devices & connections.
 const registry = injectRegistry();
 const rows = useAtomValue(() => SettingsAtoms.rows);
 const loading = useDelayedLoading(() => AsyncResult.isInitial(rows.value));
@@ -24,7 +22,6 @@ const count = computed(() =>
   AsyncResult.isSuccess(rows.value) ? { count: rows.value.value.tokens.length } : {},
 );
 
-// Revoking asks for confirmation first.
 const revoke = useAtomSet(() => SettingsAtoms.revokeToken, { mode: "promiseExit" });
 const revoking = ref<SettingsRows.TokenRow>();
 const revokePending = ref(false);

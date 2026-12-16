@@ -1,5 +1,3 @@
-// Synthetic search hits in their wire (JSON) form.
-
 export const link = (id: string, overrides: Record<string, unknown> = {}) => ({
   id,
   url: `https://example.com/articles/${id}`,

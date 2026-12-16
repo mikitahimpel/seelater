@@ -1,19 +1,11 @@
 import type * as SearchGroup from "@stash/contracts-api/search";
 import * as SearchRequest from "./search-request.ts";
 
-/** The shape of vue-router's `route.query`. */
 export type Query = Readonly<Record<string, string | null | ReadonlyArray<string | null>>>;
 
-/**
- * The part of a search that lives in the URL of the Inbox next to its own filters:
- * `/links?q=rust&mode=keyword&device=<id>&range=week`. The type and the tag are the Inbox's
- * (`type`, `tag`), so they stay when the search is cleared.
- */
 export interface State {
-  /** The query as typed. Blank means "not searching". */
   readonly q: string;
   readonly mode: SearchGroup.SearchMode;
-  /** The id of the device the links were saved from, or `""` for any. */
   readonly device: string;
   readonly range: SearchRequest.Range | "";
 }
@@ -35,7 +27,6 @@ const isMode = (value: string): value is SearchGroup.SearchMode =>
 const isRange = (value: string): value is SearchRequest.Range =>
   SearchRequest.ranges.some((range) => range.value === value);
 
-/** Reads the search from a route query. Missing or invalid values fall back to `empty`. */
 export const fromQuery = (query: Query): State => {
   const mode = first(query["mode"]);
   const range = first(query["range"]);
@@ -47,17 +38,10 @@ export const fromQuery = (query: Query): State => {
   };
 };
 
-// The parameters this module owns in the URL.
 const own: ReadonlySet<string> = new Set(["q", "mode", "device", "range"]);
 
-/** Whether `state` asks for a search: its query is not blank. */
 export const searching = (state: State): boolean => state.q.trim() !== "";
 
-/**
- * `query` with `state` written into it: the other parameters (the Inbox's feed, type and tag) are
- * kept. Defaults are left out, and so is everything once the query is blank, so clearing the
- * field gives the Inbox's own URL back.
- */
 export const withState = <V extends Query[string]>(
   query: Readonly<Record<string, V>>,
   state: State,
@@ -75,7 +59,6 @@ export const withState = <V extends Query[string]>(
   };
 };
 
-/** `query` with the query text replaced: what typing in the search field does to the URL. */
 export const withQ = <V extends Query[string]>(
   query: Readonly<Record<string, V>>,
   q: string,

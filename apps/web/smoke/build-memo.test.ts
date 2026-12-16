@@ -6,13 +6,11 @@ import * as BuildMemo from "../scripts/build-memo.ts";
 
 const appDir = Path.resolve(import.meta.dirname, "..");
 
-/** Directories that hold dependencies or build output, never inputs. */
 const generated = ["node_modules", ".output", ".wxt", "dist", ".turbo", ".alchemy", ".wrangler"];
 
 const outside = (patterns: ReadonlyArray<string>) =>
   patterns.filter((pattern) => pattern.startsWith("../"));
 
-/** The files Alchemy hashes for the patterns outside `apps/web`, globbed the way it globs them. */
 const resolve = (patterns: ReadonlyArray<string>) =>
   glob(outside(patterns), { cwd: appDir, onlyFiles: true, expandDirectories: false, dot: true });
 
@@ -29,7 +27,6 @@ describe.each([
 
   it("names a subdirectory or root files of each tree outside the app, never a whole tree", () => {
     for (const pattern of outside(include)) {
-      // `../extension/**` and `../../packages/web/*/**` would walk `node_modules`.
       expect(pattern).not.toMatch(/^(\.\.\/)+(packages\/[^/]+\/)?[^/]+\/\*\*/);
       expect(pattern).not.toMatch(/^(\.\.\/)+\*\*/);
       for (const segment of pattern.split("/")) expect(generated).not.toContain(segment);
