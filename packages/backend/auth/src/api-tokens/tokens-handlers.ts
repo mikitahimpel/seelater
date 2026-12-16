@@ -6,9 +6,6 @@ import * as CreateApiToken from "./create-api-token.ts";
 import * as ListApiTokens from "./list-api-tokens.ts";
 import * as RevokeApiToken from "./revoke-api-token.ts";
 
-// Database failures are defects here: the endpoints declare no error for them, so they answer 500.
-
-/** The `tokens` group of the `StashApi`. Needs `ApiTokensRepo` and the `Authorization` middleware. */
 export const layer = HttpApiBuilder.group(Api.StashApi, "tokens", (handlers) =>
   Effect.gen(function* () {
     const repo = yield* ApiTokensRepo.ApiTokensRepo;

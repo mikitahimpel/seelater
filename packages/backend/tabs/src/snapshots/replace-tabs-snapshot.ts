@@ -12,17 +12,8 @@ import * as FindDevice from "../devices/find-device.ts";
 import * as OpenTabsRepo from "./open-tabs-repo.ts";
 import * as SavedTabs from "./saved-tabs.ts";
 
-/**
- * How often one device may report. A browser reports after its tab events settle (about 1.5 s),
- * so even a user who keeps switching tabs stays well under it; a client in a loop does not.
- */
 export const reportLimit = { count: 60, windowMillis: 60_000 } as const;
 
-/**
- * Sends `tabs.updated` with the device's tabs as they were just stored (with the `openedAt` the
- * api kept) and which of them are saved. Never fails: a stream that misses it only makes Open now
- * wait for the next report or its own refresh.
- */
 const publish = (device: Device.Device, snapshot: Tab.TabsSnapshot) =>
   Effect.gen(function* () {
     const saved = yield* SavedTabs.savedTabs(snapshot.tabs);
@@ -41,11 +32,6 @@ const publish = (device: Device.Device, snapshot: Tab.TabsSnapshot) =>
     ),
   );
 
-/**
- * Replaces the device's open tabs with the reported snapshot and tells the live stream. URLs that
- * stay open keep the time they were first seen open, and every tab is marked as seen at
- * `takenAt`. A device past `reportLimit` gets `RateLimited` and nothing is written.
- */
 export const replaceTabsSnapshot = Effect.fn("replaceTabsSnapshot")(function* (
   principal: Security.Principal,
   deviceId: Device.DeviceId,

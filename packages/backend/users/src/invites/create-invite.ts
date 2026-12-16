@@ -6,14 +6,8 @@ import * as RequireOwner from "../members/require-owner.ts";
 import * as SecretHash from "../secret-hash.ts";
 import * as InvitesRepo from "./invites-repo.ts";
 
-/** Bytes of randomness in an invite token. */
 export const tokenBytes = 32;
 
-/**
- * The owner creates an invite: a link that signs one new person up, once, within
- * `Invite.inviteTtlDays` days. Only the hash of the token is stored; the token is in the result
- * and is never readable again.
- */
 export const createInvite = Effect.gen(function* () {
   yield* RequireOwner.requireOwner;
   const repo = yield* InvitesRepo.InvitesRepo;

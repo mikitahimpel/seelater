@@ -5,10 +5,6 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 
-/**
- * Asks the consumer to enrich one saved link. With `task: "metadata"` it asks for less: fill the
- * preview image and the author of a link that is already enriched, and leave the rest alone.
- */
 export const EnrichmentMessage = Schema.Struct({
   linkId: Link.LinkId,
   task: Schema.optionalKey(Schema.Literal("metadata")),
@@ -19,13 +15,11 @@ export class EnrichmentQueueError extends Data.TaggedError("EnrichmentQueueError
   readonly cause: unknown;
 }> {}
 
-/** The part of the Queue producer binding this package uses. `Queue` satisfies it. */
 export interface QueueBinding {
   send(message: typeof EnrichmentMessage.Encoded): Promise<unknown>;
   sendBatch(messages: Iterable<{ body: typeof EnrichmentMessage.Encoded }>): Promise<unknown>;
 }
 
-/** The producer side of the enrichment queue. */
 export class EnrichmentQueue extends Context.Service<
   EnrichmentQueue,
   {
@@ -38,7 +32,6 @@ export class EnrichmentQueue extends Context.Service<
 
 const encode = Schema.encodeSync(EnrichmentMessage);
 
-/** Wraps a Queue producer binding. */
 export const make = (queue: QueueBinding): EnrichmentQueue["Service"] => {
   const call = (f: () => Promise<unknown>) =>
     Effect.tryPromise({ try: f, catch: (cause) => new EnrichmentQueueError({ cause }) }).pipe(

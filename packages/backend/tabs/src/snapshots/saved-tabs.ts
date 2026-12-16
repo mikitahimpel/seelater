@@ -5,11 +5,6 @@ import type * as Security from "@stash/contracts-api/security";
 import type * as Tab from "@stash/contracts-domain/tab";
 import * as Effect from "effect/Effect";
 
-/**
- * The tabs whose page is a stored link: each tab's url is canonicalized as a save would do it and
- * matched against `links.canonical_url`, so the answer is exact, however old the link is. One
- * query for every tab of every device, among the current user's links only.
- */
 export const savedTabs = (
   tabs: ReadonlyArray<Tab.OpenTab>,
 ): Effect.Effect<

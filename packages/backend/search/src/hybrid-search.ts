@@ -7,14 +7,8 @@ import * as KeywordSearch from "./keyword-search.ts";
 import type * as SearchRepo from "./search-repo.ts";
 import * as SemanticSearch from "./semantic-search.ts";
 
-/** The usual reciprocal rank fusion constant. It damps how much the very top ranks dominate. */
 export const rrfK = 60;
 
-/**
- * Reciprocal rank fusion: each link scores the sum of `1 / (k + rank)` over the rankings it appears
- * in (rank starts at 1). Raw scores are ignored, so bm25 and cosine need no normalizing. Ties break
- * by link id, so the order is deterministic.
- */
 export const fuse = (
   rankings: ReadonlyArray<ReadonlyArray<SearchRepo.RankedLink>>,
   k: number = rrfK,
@@ -30,10 +24,6 @@ export const fuse = (
     .sort((a, b) => b.score - a.score || (a.linkId < b.linkId ? -1 : a.linkId > b.linkId ? 1 : 0));
 };
 
-/**
- * Keyword and semantic search fused with `fuse`. If the semantic side fails (Workers AI or
- * Vectorize unavailable), it logs a warning and answers with keyword results alone.
- */
 export const hybridSearch = (
   q: string,
   filters: SearchRepo.SearchFilters,

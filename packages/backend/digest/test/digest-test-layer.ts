@@ -11,16 +11,10 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as DigestsRepo from "../src/digests-repo.ts";
 
-/** Synthetic devices that exist in every test database. */
 export const zen = Device.DeviceId.make("device-zen");
 export const iphone = Device.DeviceId.make("device-iphone");
-/** A Zen of the second user (`Testing.member`). */
 export const memberZen = Device.DeviceId.make("device-member-zen");
 
-/**
- * A fresh in-memory D1 with the schema, the testing users and the synthetic devices, which let
- * Stash control their browser (`Device.mode`).
- */
 export const layerDatabase: Layer.Layer<D1Database.Database> = Layer.effectDiscard(
   Effect.gen(function* () {
     const db = yield* D1Database.Database;
@@ -35,10 +29,6 @@ export const layerDatabase: Layer.Layer<D1Database.Database> = Layer.effectDisca
   }).pipe(Effect.orDie),
 ).pipe(Layer.provideMerge(Testing.layerDatabase));
 
-/**
- * Records a use of the device's token now (the test clock's), as the auth middleware does on
- * every request: the device is in touch, not silent (`DeviceSilence`). `userId` owns the device.
- */
 export const inTouch = (deviceId: Device.DeviceId, userId: string = Testing.owner.id) =>
   Effect.gen(function* () {
     const db = yield* D1Database.Database;
@@ -50,10 +40,6 @@ export const inTouch = (deviceId: Device.DeviceId, userId: string = Testing.owne
     );
   }).pipe(Effect.orDie);
 
-/**
- * The repos this package uses, over in-memory platform services. Everything runs as the owner
- * unless a test says otherwise (`Testing.as(Testing.member)`).
- */
 export const layer = (config: Partial<StashConfig.StashConfig["Service"]> = {}) =>
   Layer.mergeAll(
     DigestsRepo.layer,

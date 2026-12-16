@@ -6,10 +6,6 @@ import * as DeviceAccess from "../device-access.ts";
 import * as FindDevice from "../devices/find-device.ts";
 import * as CommandsRepo from "./commands-repo.ts";
 
-/**
- * The device's commands, oldest first. Devices poll with `status: "pending"`. Without a status,
- * every command is listed.
- */
 export const listCommands = Effect.fn("listCommands")(function* (
   principal: Security.Principal,
   deviceId: Device.DeviceId,

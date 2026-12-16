@@ -48,7 +48,6 @@ const iso = (value: DateTime.Utc | null) => (value === null ? null : DateTime.fo
 const rows = (snapshot: Tab.TabsSnapshot | null | undefined) =>
   snapshot?.tabs.map((t) => [t.url, iso(t.openedAt), iso(t.lastSeenAt)]);
 
-// The SQL of every read (`all`, `first`) the repos make, in order.
 const reads: Array<string> = [];
 const layerRecordingReads = Layer.mergeAll(
   DevicesRepo.layer,
@@ -212,7 +211,6 @@ describe("replaceTabsSnapshot", () => {
   it.effect("tells the live stream the device's new tabs and which of them are saved", () =>
     Effect.gen(function* () {
       const db = yield* D1Database.Database;
-      // The member saved `other` too: for the owner it is not saved.
       yield* db.exec(
         `INSERT INTO links (user_id, id, url, canonical_url, title) VALUES
           ('owner', 'link-saved', 'https://example.com/saved', 'https://example.com/saved',
@@ -226,7 +224,6 @@ describe("replaceTabsSnapshot", () => {
       ]);
       const published = yield* Testing.TestLinkEvents.use((events) => events.published);
       expect(published).toHaveLength(1);
-      // Only the device's user hears of it.
       expect(yield* Testing.TestLinkEvents.use((events) => events.publishedTo("owner"))).toEqual(
         published,
       );
@@ -251,7 +248,6 @@ describe("replaceTabsSnapshot", () => {
 
   it.effect("never writes, counts or announces a report for another user's device", () =>
     Effect.gen(function* () {
-      // The member's Zen is the member's own; as the owner, it does not exist.
       const error = yield* report(TabsTestLayer.user, TabsTestLayer.memberZen)(
         "2026-02-01T10:00:00.000Z",
         [tab("https://example.com/x")],
@@ -303,7 +299,6 @@ describe("replaceTabsSnapshot", () => {
         },
         tab("https://example.com/third"),
       ]);
-      // The device is read once, to check the device may write; its tabs are never read.
       expect(
         reads.filter((sql) => /\bFROM open_tabs\b/.test(sql) && /^\s*SELECT/.test(sql)),
       ).toEqual([]);
@@ -319,7 +314,6 @@ describe("replaceTabsSnapshot", () => {
         mode: "control",
         createdAt: at("2026-01-01T00:00:00.000Z"),
       });
-      // The event holds exactly what a read of the device gives.
       expect(event.snapshot).toEqual(yield* snapshotOf(TabsTestLayer.zenA));
       expect(rows(event.snapshot)).toEqual([
         ["https://example.com/new", "2026-02-01T11:00:00.000Z", "2026-02-01T11:00:00.000Z"],

@@ -7,13 +7,10 @@ import * as Device from "@stash/contracts-domain/device";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-/** A synthetic device that exists in every test database. */
 export const deviceId = Device.DeviceId.make("device-zen-1");
 
-/** A device of `Testing.member`, for tests with two users. */
 export const memberDeviceId = Device.DeviceId.make("device-zen-member");
 
-/** A fresh in-memory D1 with the whole schema, the testing users and one device for two of them. */
 export const layerD1: Layer.Layer<D1Database.Database> = Layer.effectDiscard(
   Effect.gen(function* () {
     const db = yield* D1Database.Database;
@@ -26,10 +23,6 @@ export const layerD1: Layer.Layer<D1Database.Database> = Layer.effectDiscard(
   }).pipe(Effect.orDie),
 ).pipe(Layer.provideMerge(Testing.layerDatabase));
 
-/**
- * `layerD1` with the users and invites repos, running as the owner unless a test says otherwise
- * (`Testing.as(Testing.member)`).
- */
 export const layerDatabase: Layer.Layer<
   D1Database.Database | UsersRepo.UsersRepo | InvitesRepo.InvitesRepo | Security.CurrentUser
 > = Layer.mergeAll(UsersRepo.layer, InvitesRepo.layer, Testing.layerCurrentUser()).pipe(

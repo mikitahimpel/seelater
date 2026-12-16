@@ -51,7 +51,6 @@ describe("FetchPageText.fetchPageText", () => {
     Effect.gen(function* () {
       const inline = yield* FetchPageText.fetchPageText("https://example.com/inline");
       expect(inline.imageUrl).toEqual(Option.none());
-      // An `article:author` that is a profile URL is not a name.
       expect(inline.author).toEqual(Option.none());
       const article = yield* FetchPageText.fetchPageText("https://example.com/article");
       expect(article.imageUrl).toEqual(Option.none());

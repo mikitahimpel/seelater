@@ -86,7 +86,6 @@ describe("commands", () => {
 
   it.effect("queues nothing for a device that never polls, even one left in control", () =>
     Effect.gen(function* () {
-      // The synthetic Mac agent and iPhone are `control`, as migration 0029 left old devices.
       for (const deviceId of [TabsTestLayer.macAgent, TabsTestLayer.iphone]) {
         const refused = yield* EnqueueCommand.enqueueCommand(
           deviceId,

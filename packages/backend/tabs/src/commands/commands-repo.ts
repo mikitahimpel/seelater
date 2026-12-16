@@ -9,13 +9,8 @@ import * as Layer from "effect/Layer";
 import type * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-// The `commands` table. `payload` holds the JSON of the `CommandPayload` and `kind` repeats its
-// `kind`, so commands can be filtered by kind in SQL.
-
-/** The outcome a device reports. */
 export type Outcome = Exclude<Command.CommandStatus, "pending">;
 
-/** The `commands` table: the commands of the current user's devices (`CurrentUser`). */
 export class CommandsRepo extends Context.Service<
   CommandsRepo,
   {
@@ -29,7 +24,6 @@ export class CommandsRepo extends Context.Service<
       D1Database.DatabaseError,
       Security.CurrentUser
     >;
-    /** The device's commands, oldest first, optionally with one status. */
     readonly listByDevice: (
       deviceId: Device.DeviceId,
       status?: Command.CommandStatus,
@@ -38,7 +32,6 @@ export class CommandsRepo extends Context.Service<
       D1Database.DatabaseError,
       Security.CurrentUser
     >;
-    /** Moves a pending command to `status`. `false` if it was not pending (or does not exist). */
     readonly complete: (
       id: Command.CommandId,
       status: Outcome,
@@ -111,6 +104,5 @@ export const make = Effect.gen(function* () {
   });
 });
 
-/** The repo over the D1 `Database`. */
 export const layer: Layer.Layer<CommandsRepo, never, D1Database.Database> =
   Layer.effect(CommandsRepo)(make);

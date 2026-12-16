@@ -16,22 +16,14 @@ import * as DetectLanguage from "./detect-language.ts";
 import * as EnrichPolicy from "./enrich-policy.ts";
 import * as JunkFilter from "./junk-filter.ts";
 
-/** The classifier model: small and fast, good at Russian and English. */
 export const model = "claude-haiku-5-5";
 
-/** At most this many tags are kept. */
 export const maxTags = 8;
 
-/** Longer texts are cut to this many characters before they reach the model. */
 export const maxPromptTextLength = 12_000;
 
-/** A description that stands in for the summary is cut to this many characters. */
 export const maxDescriptionSummaryLength = 300;
 
-/**
- * The structured output the model fills. It stays loose (plain strings) so the provider's JSON
- * schema has no constraints it might not support. `classifyLink` normalizes it.
- */
 export const ClassificationOutput = Schema.Struct({
   tags: Schema.Array(Schema.String).annotate({
     description: "3 to 6 topic tags: lowercase English, 1 to 3 words each, most specific first",
@@ -47,31 +39,19 @@ export const ClassificationOutput = Schema.Struct({
 });
 export type ClassificationOutput = typeof ClassificationOutput.Type;
 
-/** A link's classification, ready to store. */
 export interface Classification {
   readonly tags: ReadonlyArray<Tag.TagName>;
-  /**
-   * `None` when there was no text to summarize and no description to stand in. The model's prose
-   * only when there was text.
-   */
   readonly summary: Option.Option<string>;
   readonly type: Link.LinkType;
-  /** An ISO 639-1 code, when the model gave a plausible one. */
   readonly language: Option.Option<string>;
 }
 
-/** What the classifier reads about a link. */
 export interface ClassifyInput {
   readonly url: string;
   readonly title: Option.Option<string>;
   readonly content: Option.Option<ContentText.ContentText>;
 }
 
-/**
- * Classification failed. `permanent` failures are about this link's content (a content policy
- * refusal, a rejected request, output that never matched the schema), so retrying will not help.
- * Anything else (rate limits, outages, a missing or invalid key) is worth another delivery.
- */
 export class ClassifyError extends Data.TaggedError("ClassifyError")<{
   readonly permanent: boolean;
   readonly cause: AiError.AiError;
@@ -105,11 +85,9 @@ empty (""). Never write about what is missing: no "could not be determined", "un
 content", and no placeholder tags such as unclassified, unknown topic or missing title. Give fewer
 tags, or none, rather than a guessed one.`;
 
-/** Whether there is body text to summarize, not just a title and other metadata. */
 export const hasText = (input: ClassifyInput): boolean =>
   Option.isSome(input.content) && input.content.value.text.trim() !== "";
 
-/** The user message: what is known about the link, with the text cut to `maxPromptTextLength`. */
 export const userMessage = (input: ClassifyInput): string => {
   const lines = [`URL: ${input.url}`];
   const title = input.title.pipe(
@@ -134,7 +112,6 @@ export const userMessage = (input: ClassifyInput): string => {
 
 const decodeTag = Schema.decodeUnknownOption(Tag.TagName);
 
-/** Lowercased, trimmed, valid and unique tags, at most `maxTags`, without placeholder tags. */
 export const normalizeTags = (tags: ReadonlyArray<string>): ReadonlyArray<Tag.TagName> => {
   const seen = new Set<string>();
   const result: Array<Tag.TagName> = [];
@@ -153,7 +130,6 @@ const nonEmpty = (text: string): Option.Option<string> => {
   return trimmed === "" ? Option.none() : Option.some(trimmed);
 };
 
-/** The page's own description as a one-line summary, when it has one. */
 const descriptionSummary = (input: ClassifyInput): Option.Option<string> =>
   input.content.pipe(
     Option.flatMap((content) => content.description),
@@ -162,12 +138,6 @@ const descriptionSummary = (input: ClassifyInput): Option.Option<string> =>
     Option.map((line) => ContentText.truncate(line, maxDescriptionSummaryLength)),
   );
 
-/**
- * The stored form of the model's output. With body text the summary is the model's, as written:
- * the prompt forbids writing about missing content, and no wording check second-guesses a real
- * summary. With no body text the model had nothing to summarize, so its prose is never used: the
- * summary is the page's own description, or `None`.
- */
 export const normalize = (output: ClassificationOutput, input: ClassifyInput): Classification => ({
   tags: normalizeTags(output.tags),
   summary: (hasText(input) ? nonEmpty(output.summary) : Option.none<string>()).pipe(
@@ -177,10 +147,6 @@ export const normalize = (output: ClassificationOutput, input: ClassifyInput): C
   language: DetectLanguage.normalizeTag(output.language),
 });
 
-/**
- * Asks the language model for a link's tags, summary, type and language. Retryable model errors
- * are retried on the `EnrichPolicy` schedule before they fail.
- */
 export const classifyLink = (
   input: ClassifyInput,
 ): Effect.Effect<Classification, ClassifyError, LanguageModel.LanguageModel> =>
@@ -206,15 +172,12 @@ export const classifyLink = (
     return normalize(response.value, input);
   }).pipe(Effect.withSpan("classifyLink"));
 
-/** Anthropic as the `LanguageModel`, with the key from `AnthropicConfig`. */
 export const layerAnthropic: Layer.Layer<
   LanguageModel.LanguageModel,
   never,
   AnthropicConfig.AnthropicConfig | HttpClient.HttpClient
 > = AnthropicLanguageModel.layer({
   model,
-  // The provider does not know this model id yet, so native structured outputs are switched on
-  // explicitly.
   config: { max_tokens: 1024, structuredOutputs: true },
 }).pipe(
   Layer.provide(
@@ -227,10 +190,6 @@ export const layerAnthropic: Layer.Layer<
   ),
 );
 
-/**
- * A `LanguageModel` for a Worker deployed without `ANTHROPIC_API_KEY`: every call fails with a
- * missing-key error, which is not permanent, so messages are retried once the key is set.
- */
 export const layerMissingKey: Layer.Layer<LanguageModel.LanguageModel> = Layer.effect(
   LanguageModel.LanguageModel,
 )(

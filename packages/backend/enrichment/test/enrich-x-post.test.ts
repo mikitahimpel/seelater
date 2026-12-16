@@ -50,7 +50,6 @@ const keywordSearch = (q: string) =>
 describe("enrichLink: a post on X", () => {
   it.effect("stores the post, names the link after it and keeps its text as the summary", () =>
     Effect.gen(function* () {
-      // The extension saved the tab under the title x.com gave it.
       const id = yield* save(
         `https://twitter.com/${X.handle}/status/${X.postId}?s=20`,
         'Example Writer on X: "An example post" / X',
@@ -62,7 +61,6 @@ describe("enrichLink: a post on X", () => {
         canonicalUrl: postUrl,
         title:
           "Example Writer: An example post 🙂 about parsers & tools, see example.com/parsers by @example_reader #parsing $EXMPL",
-        // The post itself, not the model's prose about it.
         summary:
           "An example post 🙂 about parsers & tools, see example.com/parsers by @example_reader #parsing $EXMPL",
         author: `@${X.handle}`,
@@ -79,7 +77,6 @@ describe("enrichLink: a post on X", () => {
         },
       });
 
-      // Search: the text and the author, by keyword and by meaning.
       expect(yield* keywordSearch("parsers")).toEqual([id]);
       expect(yield* keywordSearch("example_writer")).toEqual([id]);
       const matches = yield* Vectors.Vectors.use((vectors) =>
@@ -87,7 +84,6 @@ describe("enrichLink: a post on X", () => {
       );
       expect(matches.map((match) => match.id)).toEqual([id]);
 
-      // The model tagged the post from its text.
       const [prompt] = yield* FakeLanguageModel.FakeLanguageModel.use((fake) => fake.prompts);
       expect(FakeLanguageModel.promptText(prompt!)).toContain("Source: post");
       expect(FakeLanguageModel.promptText(prompt!)).toContain("about parsers & tools");
@@ -212,7 +208,6 @@ describe("enrichLink: a post on X", () => {
     "moves a link saved in an old form to the post's one URL, unless another link has it",
     () =>
       Effect.gen(function* () {
-        // Two links as they were stored before posts had one form.
         yield* D1Database.Database.use((db) =>
           db.exec(`INSERT INTO links (user_id, id, url, canonical_url) VALUES
           ('owner', 'old-1', 'https://twitter.com/${X.handle}/status/${X.postId}?s=20',

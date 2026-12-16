@@ -1,12 +1,5 @@
 import * as GoogleConfig from "@stash/backend-platform/google-config";
 
-// A deploy may run before Sign in with Google is set up (no `GOOGLE_CLIENT_ID` and
-// `GOOGLE_CLIENT_SECRET`). Its routes (start, callback, the app's exchange and linking) then answer 503 instead of
-// calling Google with no client.
-//
-// Passkeys need no provider and always work. `GET /auth/providers` tells the web app which buttons
-// to show. CORS headers are set so the SPA can read the answer; preflights still go through the
-// api's own CORS middleware.
 const googlePaths = new Set([
   "GET /auth/google/start",
   "GET /auth/google/callback",

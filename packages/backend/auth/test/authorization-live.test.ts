@@ -22,13 +22,8 @@ import * as AuthorizationLive from "../src/authorization/authorization-live.ts";
 import * as SessionVerifier from "../src/authorization/session-verifier.ts";
 import * as AuthTestLayer from "./auth-test-layer.ts";
 
-// End to end through the contracts `StashApi`: the real request encoding, routing, `Authorization`
-// middleware and `tokens` handlers, on an in-memory D1 and without an HTTP server.
-
-/** Synthetic placeholder for a session cookie, not a real session. */
 const validSession = "synthetic-session";
 
-/** Accepts only `validSession`, standing in for the web sessions. */
 const layerSessionStub = Layer.succeed(SessionVerifier.SessionVerifier)({
   verify: (session) =>
     Redacted.value(session) === validSession
@@ -36,7 +31,6 @@ const layerSessionStub = Layer.succeed(SessionVerifier.SessionVerifier)({
       : Effect.fail(new Errors.Unauthorized({ message: "Unknown session" })),
 });
 
-/** `auth.me` answers the principal; the rest of the group is not under test here. */
 const meHandlers = HttpApiBuilder.group(Api.StashApi, "auth", (handlers) =>
   handlers
     .handle("me", () => Effect.service(Security.CurrentPrincipal))
@@ -58,7 +52,6 @@ interface Credentials {
   readonly session?: string;
 }
 
-/** A `tokens` client that sends the given credentials. */
 const clientWith = (credentials: Credentials) =>
   HttpApiTest.groups(Api.StashApi, ["tokens"]).pipe(
     Effect.provide(
@@ -95,7 +88,6 @@ describe("Authorization (live)", () => {
         const created = yield* CreateApiToken.createApiToken(AuthTestLayer.deviceId);
         const listed = yield* listAs({ bearer: Redacted.value(created.token) });
         expect(listed.map((token) => token.id)).toEqual([created.id]);
-        // The request itself is recorded as the token's last use.
         const [after] = yield* listAs({ bearer: Redacted.value(created.token) });
         expect(after?.lastUsedAt).not.toBeNull();
       }).pipe(Effect.provide(server(SessionVerifier.layerDenyAll))),
@@ -190,7 +182,6 @@ describe("tokens handlers", () => {
       const [revoked] = yield* client.tokens.list();
       expect(revoked?.revokedAt).not.toBeNull();
 
-      // The revoked token no longer authenticates.
       yield* expectUnauthorized({ bearer: Redacted.value(created.token) });
     }).pipe(Effect.provide(server(layerSessionStub))),
   );
@@ -226,7 +217,6 @@ describe("pairings handlers", () => {
       const claim = anonymous.pairings.claim({ payload: { code: code as never } });
       expect(yield* claim.pipe(Effect.flip)).toBeInstanceOf(Errors.NotFound);
 
-      // Approving needs the owner.
       const denied = yield* anonymous.pairings
         .approve({ payload: { code: code as never, name: "Synthetic Zen" } })
         .pipe(Effect.flip);

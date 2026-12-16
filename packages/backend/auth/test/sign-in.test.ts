@@ -39,17 +39,10 @@ import * as SignInRateLimiter from "../src/sign-in/sign-in-rate-limiter.ts";
 import * as AuthTestLayer from "./auth-test-layer.ts";
 import * as SoftAuthenticator from "./soft-authenticator.ts";
 
-// Passkeys and Sign in with Google (#178), through the real `auth` and `signIn` handlers and the
-// `Authorization` middleware, on an in-memory D1 and KV. The authenticator is a software one
-// (`soft-authenticator.ts`), Google is a fake OpenID provider behind a fake `HttpClient` that
-// signs its ID tokens with a key made for the test. Every account, address and secret is
-// synthetic.
-
 const webOrigin = "https://web.example.com";
 const ownerEmail = "owner@example.com";
 const idp = "https://idp.example.com";
 
-// The fake Google: the codes it issued, with the claims of each ID token.
 const signingKeys = (await crypto.subtle.generateKey(
   {
     name: "RSASSA-PKCS1-v1_5",
@@ -228,7 +221,6 @@ const sessionOf = (response: Response) => {
 
 const newInvite = CreateInvite.createInvite.pipe(Effect.map((invite) => invite.token));
 
-/** Signs up a new member from an invite with a new passkey of `authenticator`. */
 const signUpWithPasskey = (
   send: Send,
   authenticator: ReturnType<typeof SoftAuthenticator.make>,
@@ -259,7 +251,6 @@ const signInWithPasskey = (
   Effect.gen(function* () {
     const challenge = yield* body(yield* send(post("/auth/passkey/options")));
     expect(challenge.options.rpId).toBe("web.example.com");
-    // Discoverable credentials: no list of passkeys to choose from.
     expect(challenge.options.allowCredentials ?? []).toEqual([]);
     const credential = yield* Effect.promise(() => authenticator.get(challenge.options, origin));
     return {
@@ -287,7 +278,6 @@ describe("passkeys", () => {
           D1Database.sql`SELECT id, display_name, role FROM users WHERE display_name = 'Synthetic Member'`,
         );
         expect(member).toMatchObject({ role: "member" });
-        // The passkey's user handle is the member's id; only the public key is stored.
         expect(authenticator.passkeys[0]!.userHandle).toBe(b64(String(member!["id"])));
         const [stored] = yield* db.all(D1Database.sql`SELECT * FROM passkeys`);
         expect(stored).toMatchObject({ user_id: member!["id"], synced: 1, name: "Synced passkey" });
@@ -317,7 +307,6 @@ describe("passkeys", () => {
       Effect.gen(function* () {
         const stranger = SoftAuthenticator.make();
         const invite = yield* newInvite;
-        // A passkey this stash never registered.
         yield* Effect.promise(() =>
           stranger.create(
             { rp: { id: "web.example.com" }, user: { id: "eA" }, challenge: "AA" },
@@ -328,15 +317,12 @@ describe("passkeys", () => {
 
         const member = SoftAuthenticator.make();
         expect((yield* signUpWithPasskey(send, member, invite)).status).toBe(200);
-        // The invite is used up now.
         expect((yield* send(post("/auth/passkey/sign-up/options", { invite }))).status).toBe(404);
 
-        // A phishing page on another origin: the browser signs that origin, the api refuses it.
         expect(
           (yield* signInWithPasskey(send, member, "https://evil.example.org")).response.status,
         ).toBe(403);
 
-        // An answer is good once.
         const { challenge, credential, response } = yield* signInWithPasskey(send, member);
         expect(response.status).toBe(200);
         const replay = yield* send(
@@ -344,7 +330,6 @@ describe("passkeys", () => {
         );
         expect(replay.status).toBe(403);
 
-        // A sign-in challenge does not sign anyone up, and the other way round.
         const signInChallenge = yield* body(yield* send(post("/auth/passkey/options")));
         const other = yield* newInvite;
         const created = yield* Effect.promise(() =>
@@ -369,7 +354,6 @@ describe("passkeys", () => {
     withServer((send) =>
       Effect.gen(function* () {
         const db = yield* D1Database.Database;
-        // A security key without a PIN: it can't make the account.
         const presenceOnly = SoftAuthenticator.make({ verifies: false });
         const invite = yield* newInvite;
         expect((yield* signUpWithPasskey(send, presenceOnly, invite)).status).toBe(403);
@@ -380,13 +364,11 @@ describe("passkeys", () => {
           { accepted_at: null },
         ]);
 
-        // Made with Face ID, then used without it: not a sign-in.
         const phone = SoftAuthenticator.make();
         expect((yield* signUpWithPasskey(send, phone, invite)).status).toBe(200);
         phone.setVerifies(false);
         expect((yield* signInWithPasskey(send, phone)).response.status).toBe(403);
 
-        // Every ceremony asks the browser for it.
         const signIn = yield* body(yield* send(post("/auth/passkey/options")));
         expect(signIn.options.userVerification).toBe("required");
         const signUp = yield* body(
@@ -408,7 +390,6 @@ describe("passkeys", () => {
         const cookies = sessionOf(yield* signUpWithPasskey(send, phone, yield* newInvite));
 
         const options = yield* body(yield* send(post("/auth/passkeys/options", {}, cookies)));
-        // The passkey they have is excluded, so the same authenticator is not added twice.
         expect(options.options.excludeCredentials.map((c: { id: string }) => c.id)).toEqual([
           phone.passkeys[0]!.id,
         ]);
@@ -423,7 +404,6 @@ describe("passkeys", () => {
         expect(added.status).toBe(201);
         expect(yield* body(added)).toMatchObject({ name: "Work laptop", synced: false });
 
-        // The laptop signs in too, and its counter is kept.
         expect((yield* signInWithPasskey(send, laptop)).response.status).toBe(200);
         const db = yield* D1Database.Database;
         const counters = yield* db.all(
@@ -441,7 +421,6 @@ describe("passkeys", () => {
         );
         const last = yield* send(del(`/auth/passkeys/${laptop.passkeys[0]!.id}`, cookies));
         expect(last.status).toBe(409);
-        // Another user's passkey (here: one that does not exist) is not found.
         expect((yield* send(del("/auth/passkeys/AAAAAAAAAAAAAAAAAAAAAA", cookies))).status).toBe(
           404,
         );
@@ -491,7 +470,6 @@ describe("passkeys", () => {
   );
 });
 
-/** Runs the browser's part of a Google sign-in: start, Google's redirect, the callback. */
 const googleFlow = (
   send: Send,
   start: Response,
@@ -558,7 +536,6 @@ describe("Sign in with Google", () => {
         expect(setCookies(start)[GoogleSignIn.bindingCookieName]?.attributes).toEqual(
           expect.arrayContaining(["HttpOnly", "Secure", "SameSite=Lax"]),
         );
-        // Nothing secret reaches the browser but the binding cookie.
         expect(location.toString()).not.toContain("synthetic-google-client-secret");
       }),
     ),
@@ -578,7 +555,6 @@ describe("Sign in with Google", () => {
         expect(setCookies(first)[GoogleSignIn.bindingCookieName]?.attributes).toContain(
           "Max-Age=0",
         );
-        // The code went to Google's token endpoint with the PKCE verifier and the secret.
         expect(tokenRequests.at(-1)).toMatchObject({
           grant_type: "authorization_code",
           client_id: "synthetic-google-client-id",
@@ -595,7 +571,6 @@ describe("Sign in with Google", () => {
           }),
         ]);
 
-        // The address changed since: `sub` still finds the member, with no invite.
         const second = yield* googleFlow(
           send,
           yield* send(get("/auth/google/start")),
@@ -617,7 +592,6 @@ describe("Sign in with Google", () => {
         expect(locationOf(noInvite)).toBe("/login?signin=google_not_allowed");
         expect(setCookies(noInvite)[Security.sessionCookieName]).toBeUndefined();
 
-        // The callback in a browser that did not start the flow (login CSRF).
         const elsewhere = yield* googleFlow(send, yield* start(), googleClaims("google-sub-2"), {
           binding: null,
         });
@@ -627,7 +601,6 @@ describe("Sign in with Google", () => {
         });
         expect(locationOf(forged)).toBe("/login?signin=google_expired");
 
-        // ID tokens that must not be trusted.
         const invite = yield* newInvite;
         const withInvite = () => send(get(`/auth/google/start?invite=${invite}`));
         const bad = [
@@ -647,7 +620,6 @@ describe("Sign in with Google", () => {
           expect(locationOf(response)).toBe(`/invite/${invite}?signin=google_failed`);
           expect(setCookies(response)[Security.sessionCookieName]).toBeUndefined();
         }
-        // The invite was never spent on them.
         const db = yield* D1Database.Database;
         expect(yield* db.all(D1Database.sql`SELECT accepted_at FROM invites`)).toEqual([
           { accepted_at: null },
@@ -662,7 +634,6 @@ describe("Sign in with Google", () => {
           }),
         );
         expect(locationOf(denied)).toBe("/login?signin=google_denied");
-        // A state is good once.
         expect(locationOf(yield* send(get(`/auth/google/callback?code=x&state=${state}`)))).toBe(
           "/login?signin=google_expired",
         );
@@ -685,11 +656,9 @@ describe("Sign in with Google", () => {
         });
         const linked = yield* googleFlow(send, start, googleClaims("google-sub-3"));
         expect(locationOf(linked)).toBe("/settings#security");
-        // Linking keeps the session the user has.
         expect(setCookies(linked)[Security.sessionCookieName]).toBeUndefined();
         const methods = yield* body(yield* send(get("/auth/methods", first)));
         expect(methods.accounts.map((a: { id: string }) => a.id)).toEqual(["google:google-sub-3"]);
-        // Two ways in now: the Google account can go, then the passkey is the last one.
         expect((yield* send(del("/auth/accounts/google:google-sub-3", first))).status).toBe(204);
         const passkey = methods.passkeys[0].id;
         expect((yield* send(del(`/auth/passkeys/${passkey}`, first))).status).toBe(409);
@@ -745,21 +714,18 @@ describe("the owner of a new deploy", () => {
       (send) =>
         Effect.gen(function* () {
           const start = () => send(get("/auth/google/start"));
-          // A verified address that is not the owner's gets nothing.
           const stranger = yield* googleFlow(
             send,
             yield* start(),
             googleClaims("google-sub-stranger"),
           );
           expect(locationOf(stranger)).toBe("/login?signin=google_not_allowed");
-          // An unverified owner address gets nothing either.
           const unverified = yield* googleFlow(send, yield* start(), (nonce) => ({
             ...googleClaims("google-sub-unverified", ownerEmail)(nonce),
             email_verified: false,
           }));
           expect(locationOf(unverified)).toBe("/login?signin=google_not_allowed");
 
-          // The owner's address, in any case, signs in as the owner and links the account.
           const claimed = yield* googleFlow(
             send,
             yield* start(),
@@ -778,7 +744,6 @@ describe("the owner of a new deploy", () => {
             ),
           ).toEqual([{ user_id: Testing.owner.id }]);
 
-          // Once the owner has a way in, the address claims nothing more.
           const second = yield* googleFlow(
             send,
             yield* start(),
@@ -825,7 +790,6 @@ describe("the owner of a new deploy", () => {
   );
 });
 
-/** A PKCE pair as the iPhone app makes it: a random verifier and its S256 challenge. */
 const pkcePair = async () => {
   const verifier = b64(crypto.getRandomValues(new Uint8Array(32)));
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
@@ -837,7 +801,6 @@ const appCallback = (response: Response) => new URL(locationOf(response));
 const exchange = (send: Send, code: string, codeVerifier: string) =>
   send(post("/auth/google/exchange", { code, codeVerifier, deviceName: "Synthetic iPhone" }));
 
-/** Signs a new member up on the web with an invite and the Google account `sub`. */
 const signUpWithGoogle = (send: Send, sub: string) =>
   Effect.gen(function* () {
     const invite = yield* newInvite;
@@ -849,7 +812,6 @@ const signUpWithGoogle = (send: Send, sub: string) =>
     expect(locationOf(response)).toBe("/");
   });
 
-/** Runs the app's Google sign-in up to its callback URL. */
 const appFlow = (send: Send, sub: string, challenge: string) =>
   Effect.gen(function* () {
     const start = yield* send(get(`/auth/google/start?app=ios&codeChallenge=${challenge}`));
@@ -867,13 +829,11 @@ describe("Sign in with Google in the iPhone app", () => {
         expect(`${url.protocol}//${url.host}${url.pathname}`).toBe(SignInGroup.appCallbackUrl);
         const code = url.searchParams.get(SignInGroup.appCodeParam)!;
         expect(code).toMatch(/^[A-Za-z0-9_-]{43}$/);
-        // No web session is left behind in the app's web sheet.
         expect(setCookies(callback)[Security.sessionCookieName]).toBeUndefined();
         expect(setCookies(callback)[GoogleSignIn.bindingCookieName]?.attributes).toContain(
           "Max-Age=0",
         );
         const db = yield* D1Database.Database;
-        // Only the code's hash is stored.
         const stored = yield* db.all(D1Database.sql`SELECT code_hash FROM google_app_handoffs`);
         expect(JSON.stringify(stored)).not.toContain(code);
 
@@ -893,7 +853,6 @@ describe("Sign in with Google in the iPhone app", () => {
         );
         expect(me.status).toBe(200);
 
-        // A code works once.
         expect((yield* exchange(send, code, verifier)).status).toBe(404);
         const registered = yield* db.all(
           D1Database.sql`SELECT COUNT(*) AS n FROM devices WHERE kind = 'ios'`,
@@ -914,7 +873,6 @@ describe("Sign in with Google in the iPhone app", () => {
         const wrong = yield* exchange(send, code, other.verifier);
         expect(wrong.status).toBe(404);
         expect(JSON.stringify(yield* body(wrong))).not.toContain("verifier");
-        // The right verifier comes too late: the code is gone.
         expect((yield* exchange(send, code, verifier)).status).toBe(404);
         const db = yield* D1Database.Database;
         expect(

@@ -23,7 +23,6 @@ const githubUrl = "https://github.com/synthetic-owner/synthetic-repo";
 const huggingFaceUrl = "https://huggingface.co/spaces/synthetic-owner/synthetic-space";
 const enrichedAt = "2026-03-10T00:01:00.000Z";
 
-/** A link as an enrichment before #147 / #148 left it: enriched, no image, no author. */
 const insertEnriched = (
   id: string,
   url: string,
@@ -58,7 +57,6 @@ const requestedUrls = FakeHttp.FakeHttp.use((http) => http.requests).pipe(
 
 const drained = Testing.TestEnrichmentQueue.use((queue) => queue.drain);
 
-/** One hour of the cron and the consumer: requeue, then run every message. */
 const runHour = Effect.gen(function* () {
   yield* RequeueBackfill.requeueBackfill();
   const messages = yield* drained;
@@ -71,7 +69,6 @@ const runHour = Effect.gen(function* () {
   );
 });
 
-/** Every form of a video URL a link may have been saved with. */
 const youtubeForms: ReadonlyArray<readonly [string, string]> = [
   ["a watch URL", `https://www.youtube.com/watch?v=${videoId}`],
   ["youtu.be", `https://youtu.be/${videoId}?si=abc`],
@@ -89,7 +86,6 @@ describe("backfillMetadata", () => {
           _tag: "Backfilled",
           filled: ["imageUrl", "author"],
         });
-        // Only the two fields and the stamp changed.
         expect(yield* row(id)).toEqual({
           title: "A good title",
           summary: "A good summary.",
@@ -103,7 +99,6 @@ describe("backfillMetadata", () => {
           metadataVersion: EnrichPolicy.metadataVersion,
           tags: "economics",
         });
-        // One request: oEmbed. Never the watch page.
         expect(yield* requestedUrls).toEqual([oembed]);
       }).pipe(Effect.provide(EnrichmentTestLayer.layer(answeringOembed))),
   );
@@ -132,7 +127,6 @@ describe("backfillMetadata", () => {
         imageUrl: "https://example.com/kept.png",
         author: "Ada Example",
       });
-      // One event per filled link, with the link as it is now.
       const events = yield* Testing.TestLinkEvents.use((stream) => stream.published);
       expect(events.map((event) => event.type === "link.updated" && event.link.author)).toEqual([
         "Ada Example",
@@ -167,7 +161,6 @@ describe("backfillMetadata", () => {
         metadataVersion: EnrichPolicy.metadataVersion,
       });
       expect(yield* row(space)).toMatchObject({ imageUrl: Fixtures.huggingFaceSpaceImage });
-      // Read once: the cron has nothing left to send.
       expect(yield* RequeueBackfill.requeueBackfill()).toBe(0);
     }).pipe(
       Effect.provide(
@@ -219,7 +212,6 @@ describe("backfillMetadata", () => {
         author: null,
         metadataVersion: EnrichPolicy.metadataVersion,
       });
-      // Nothing a client shows changed, so nothing is published.
       expect(yield* Testing.TestLinkEvents.use((stream) => stream.published)).toEqual([]);
     }).pipe(
       Effect.provide(EnrichmentTestLayer.layer({ "https://example.com/gone": { status: 404 } })),
@@ -264,7 +256,6 @@ describe("requeueBackfill", () => {
       expect(yield* RequeueBackfill.requeueBackfill({ limit: 2 })).toBe(2);
       expect(yield* drained).toHaveLength(2);
 
-      // Every page is a 404, so no link gets an image. Each is still read exactly once.
       let read = 0;
       for (let hour = 0; hour < 10; hour++) read += (yield* runHour).length;
       expect(read).toBe(3);
@@ -290,13 +281,11 @@ describe("requeueBackfill", () => {
         const video = yield* insertEnriched("video", `https://youtu.be/${videoId}`);
         const page = yield* insertEnriched("page", "https://example.com/down");
         const { maxRequeues } = EnrichPolicy.defaultPolicy;
-        // Every hour but the last: both fail transiently and stay due.
         for (let hour = 1; hour < maxRequeues; hour++) {
           const results = yield* runHour;
           expect(results.map((result) => result._tag)).toEqual(["Failure", "Failure"]);
         }
         const fetches = (yield* requestedUrls).length;
-        // The last requeue: no request. The video gets its thumbnail by id, the page nothing.
         const last = yield* runHour;
         expect(last.map((result) => result._tag)).toEqual(["Success", "Success"]);
         expect((yield* requestedUrls).length).toBe(fetches);
@@ -328,7 +317,6 @@ describe("requeueBackfill", () => {
       yield* insertEnriched("stuck", "https://example.com/down");
       const { maxRequeues } = EnrichPolicy.defaultPolicy;
       let sent = 0;
-      // The consumer never runs (the queue loses every message).
       for (let hour = 0; hour < maxRequeues + 5; hour++) {
         sent += yield* RequeueBackfill.requeueBackfill();
         yield* drained;

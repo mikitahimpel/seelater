@@ -12,47 +12,32 @@ import * as Schema from "effect/Schema";
 import * as SchemaTransformation from "effect/SchemaTransformation";
 import * as SpaceColumns from "@stash/backend-links/space-columns";
 
-/** Narrows a search. Every set field must match. */
 export interface SearchFilters {
   readonly type?: Link.LinkType;
   readonly status?: Link.LinkStatus;
   readonly tag?: Tag.TagName;
-  /** The space the link is in: its name, ignoring case. */
   readonly space?: string;
-  /** The device the link was saved from. */
   readonly deviceId?: Device.DeviceId;
-  /** Saved at or after this moment. */
   readonly since?: DateTime.Utc;
 }
 
-/** A link id with its score in one ranking. Higher ranks first. */
 export interface RankedLink {
   readonly linkId: Link.LinkId;
   readonly score: number;
 }
 
-/**
- * The tables search reads: `links`, `links_fts`, `link_tags` and `tags`. Every method reads only
- * the current user's links (`CurrentUser`).
- */
 export class SearchRepo extends Context.Service<
   SearchRepo,
   {
-    /**
-     * Links matching an FTS5 query, best first by bm25 (title weighs most, then summary, then
-     * text). `match` must be valid FTS5 syntax.
-     */
     readonly keyword: (
       match: string,
       filters: SearchFilters,
       limit: number,
     ) => Effect.Effect<ReadonlyArray<RankedLink>, D1Database.DatabaseError, Security.CurrentUser>;
-    /** The ids that exist and pass `filters`. */
     readonly filterIds: (
       ids: ReadonlyArray<string>,
       filters: SearchFilters,
     ) => Effect.Effect<ReadonlyArray<Link.LinkId>, D1Database.DatabaseError, Security.CurrentUser>;
-    /** The links with these ids, keyed by id. Unknown ids are left out. */
     readonly loadLinks: (
       ids: ReadonlyArray<Link.LinkId>,
     ) => Effect.Effect<
@@ -63,10 +48,8 @@ export class SearchRepo extends Context.Service<
   }
 >()("@stash/backend-search/SearchRepo") {}
 
-/** bm25 column weights for `links_fts (title, summary, text)`. */
 const bm25 = "bm25(links_fts, 10.0, 4.0, 1.0)";
 
-/** `AND`-joined conditions on the `links` row aliased `l`, with their parameters. */
 const filterSql = (filters: SearchFilters): { sql: string; params: Array<D1Database.Value> } => {
   const conditions: Array<string> = [];
   const params: Array<D1Database.Value> = [];
@@ -85,7 +68,6 @@ const filterSql = (filters: SearchFilters): { sql: string; params: Array<D1Datab
     params.push(filters.tag);
   }
   if (filters.space !== undefined) {
-    // `space_key` is the name lowercased, as the links feature writes it.
     conditions.push("l.space_key = ?");
     params.push(SpaceColumns.key(filters.space));
   }
@@ -94,7 +76,6 @@ const filterSql = (filters: SearchFilters): { sql: string; params: Array<D1Datab
     params.push(filters.deviceId);
   }
   if (filters.since !== undefined) {
-    // `created_at` is UTC ISO 8601 with milliseconds, so text order is time order.
     conditions.push("l.created_at >= ?");
     params.push(DateTime.formatIso(filters.since));
   }
@@ -108,10 +89,6 @@ const IdRow = Schema.Struct({ id: Link.LinkId });
 
 const decodePost = Schema.decodeUnknownOption(Schema.fromJsonString(Link.LinkPost));
 const encodePost = Schema.encodeSync(Link.LinkPost);
-/**
- * `links.post`: the JSON of a `Link.LinkPost`, or NULL. JSON this version cannot read (a shape
- * from another version) is no post, never a failed query.
- */
 const PostColumn = Schema.NullOr(Schema.String).pipe(
   Schema.decodeTo(
     Schema.NullOr(Schema.toType(Link.LinkPost)),
@@ -122,7 +99,6 @@ const PostColumn = Schema.NullOr(Schema.String).pipe(
   ),
 );
 
-/** A `links` row with its tags as a JSON array and its space as two columns. */
 const LinkRow = Schema.Struct({
   ...Link.Link.fields,
   tags: Schema.fromJsonString(Schema.Array(Tag.TagName)),
@@ -131,7 +107,6 @@ const LinkRow = Schema.Struct({
   spaceColor: Schema.NullOr(Schema.String),
 });
 
-/** The row as a `Link`: a link that is no post has no `post` key, and `space` is always there. */
 const toLink = ({ post, spaceName, spaceColor, ...row }: typeof LinkRow.Type): Link.Link => {
   const link = { ...row, space: SpaceColumns.fromColumns(spaceName, spaceColor) };
   return post === null ? link : { ...link, post };
@@ -151,8 +126,6 @@ export const make = Effect.gen(function* () {
     keyword: Effect.fnUntraced(function* (match, filters, limit) {
       const user = yield* Security.CurrentUser;
       const filter = filterSql(filters);
-      // The index row carries its user, so other users' matches are dropped before the join;
-      // the join then checks the link itself.
       return yield* D1Database.query(KeywordRow)(
         D1Database.statement(
           `SELECT l.id AS linkId, ${bm25} AS rank FROM links_fts
@@ -166,7 +139,6 @@ export const make = Effect.gen(function* () {
           limit,
         ),
       ).pipe(
-        // bm25 is lower for better matches; negate it so higher ranks first.
         Effect.map((rows) => rows.map(({ linkId, rank }) => ({ linkId, score: -rank }))),
         provide,
       );
@@ -208,6 +180,5 @@ export const make = Effect.gen(function* () {
   });
 });
 
-/** The repo over the D1 `Database`. */
 export const layer: Layer.Layer<SearchRepo, never, D1Database.Database> =
   Layer.effect(SearchRepo)(make);

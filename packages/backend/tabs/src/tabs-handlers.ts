@@ -14,14 +14,6 @@ import * as ListOpenTabs from "./snapshots/list-open-tabs.ts";
 import type * as OpenTabsRepo from "./snapshots/open-tabs-repo.ts";
 import * as ReplaceTabsSnapshot from "./snapshots/replace-tabs-snapshot.ts";
 
-// Database, queue and KV failures are defects here: the endpoints declare no error for them, so
-// they answer 500.
-
-/**
- * The `tabs` group of the `StashApi`. Needs `DevicesRepo`, `OpenTabsRepo`, `CommandsRepo`, the
- * links services that `archive` saves through (`LinksRepo`, `SaveRateLimiter`, `EnrichmentQueue`, `LinkEvents`)
- * and the `Authorization` middleware.
- */
 export const layer = HttpApiBuilder.group(Api.StashApi, "tabs", (handlers) =>
   Effect.gen(function* () {
     const context = yield* ServiceContext.capture<

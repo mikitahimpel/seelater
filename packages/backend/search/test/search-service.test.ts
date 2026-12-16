@@ -32,7 +32,6 @@ describe("SearchService", () => {
             imageUrl: null,
             author: null,
             enrichedAt: null,
-            // Stamped by the triggers when the fixture was inserted.
             updatedAt: expect.any(Object),
             space: { name: "Learning" },
           },

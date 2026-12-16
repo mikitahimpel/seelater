@@ -16,7 +16,6 @@ const url = (value: string) => Link.Url.make(value);
 const openedAt = DateTime.makeUnsafe("2026-03-01T09:00:00.000Z");
 const day = 24 * 60 * 60 * 1000;
 
-/** Reports a snapshot with the tabs, each opened at its time, as of `openedAt`. */
 const report = (
   deviceId: Device.DeviceId,
   tabs: ReadonlyArray<{ readonly url: string; readonly openedAt: DateTime.Utc | null }>,
@@ -45,7 +44,6 @@ const linkStatuses = LinksRepo.LinksRepo.use((repo) => repo.list({ limit: 100 })
   ),
 );
 
-/** Auto-done as the cron runs it, with the Zen in touch (not silent) at the time it runs. */
 const autoDone = () =>
   Effect.andThen(DigestTestLayer.inTouch(DigestTestLayer.zen), AutoDoneTabs.autoDoneTabs());
 
@@ -57,7 +55,6 @@ describe("autoDoneTabs", () => {
         { url: "https://example.com/newer", openedAt: DateTime.add(openedAt, { days: 1 }) },
       ]);
 
-      // Exactly 30 days old is not older than 30 days.
       yield* TestClock.setTime(DateTime.toEpochMillis(openedAt) + 30 * day);
       expect(yield* autoDone()).toBe(0);
       expect(yield* pendingUrls(DigestTestLayer.zen)).toEqual([]);
@@ -68,7 +65,6 @@ describe("autoDoneTabs", () => {
       expect(yield* pendingUrls(DigestTestLayer.zen)).toEqual(["https://example.com/old"]);
       expect(yield* linkStatuses).toEqual({ "https://example.com/old": "done" });
 
-      // A day later the second tab is stale too. The first still waits for its device to close it.
       yield* TestClock.adjust("1 day");
       expect(yield* autoDone()).toBe(1);
       expect(yield* pendingUrls(DigestTestLayer.zen)).toEqual([
@@ -120,7 +116,6 @@ describe("autoDoneTabs", () => {
       yield* report(DigestTestLayer.zen, [{ url: "https://example.com/old", openedAt }]);
       yield* TestClock.setTime(DateTime.toEpochMillis(openedAt));
       yield* DigestTestLayer.inTouch(DigestTestLayer.zen);
-      // Not in touch for 31 days: the Zen is silent.
       yield* TestClock.setTime(DateTime.toEpochMillis(openedAt) + 31 * day);
       expect(yield* AutoDoneTabs.autoDoneTabs()).toBe(0);
       expect(yield* pendingUrls(DigestTestLayer.zen)).toEqual([]);

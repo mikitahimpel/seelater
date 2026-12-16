@@ -5,20 +5,13 @@ import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 
-// Sign in with Google (#178): an OAuth 2.0 web client. `GOOGLE_CLIENT_ID` is a plain Worker var
-// and `GOOGLE_CLIENT_SECRET` a secret, both from env. A deployment without them has no Google
-// sign-in: the button is hidden and the routes answer 503.
-
-/** Where the OpenID provider answers. Google's, unless a test points them at a fake one. */
 export interface Endpoints {
-  /** The `iss` its ID tokens carry. */
   readonly issuer: string;
   readonly authorization: string;
   readonly token: string;
   readonly jwks: string;
 }
 
-/** Google's published endpoints (https://accounts.google.com/.well-known/openid-configuration). */
 export const googleEndpoints: Endpoints = {
   issuer: "https://accounts.google.com",
   authorization: "https://accounts.google.com/o/oauth2/v2/auth",
@@ -26,10 +19,8 @@ export const googleEndpoints: Endpoints = {
   jwks: "https://www.googleapis.com/oauth2/v3/certs",
 };
 
-/** Google also signs ID tokens with this spelling of its issuer. */
 export const googleIssuerAliases: ReadonlyArray<string> = ["accounts.google.com"];
 
-/** The endpoints of a fake provider at `origin`, for local runs and browser tests. */
 export const fakeEndpoints = (origin: string): Endpoints => ({
   issuer: origin,
   authorization: `${origin}/authorize`,
@@ -56,14 +47,9 @@ export class GoogleConfigError extends Data.TaggedError("GoogleConfigError")<{
 
 const Optional = Schema.optional(Schema.String);
 
-/** The Worker vars this config reads. */
 export const Env = Schema.Struct({
   GOOGLE_CLIENT_ID: Optional,
   GOOGLE_CLIENT_SECRET: Optional,
-  /**
-   * Only for `alchemy dev`: the origin of a fake OpenID provider (`/authorize`, `/token`,
-   * `/jwks`), which the sign-in walk starts. Never set on a deploy.
-   */
   GOOGLE_FAKE_IDP: Optional,
 });
 export type Env = typeof Env.Encoded;
@@ -71,7 +57,6 @@ export type Env = typeof Env.Encoded;
 const present = (value: string | undefined): value is string =>
   value !== undefined && value.trim() !== "";
 
-/** Reads the config from the Worker `env`. Google is off unless both the id and the secret are set. */
 export const fromEnv = (env: unknown): Effect.Effect<Config, GoogleConfigError> =>
   Schema.decodeUnknownEffect(Env)(env).pipe(
     Effect.map((vars): Config => {
@@ -93,6 +78,5 @@ export const fromEnv = (env: unknown): Effect.Effect<Config, GoogleConfigError> 
 export const layerFromEnv = (env: unknown): Layer.Layer<GoogleConfig, GoogleConfigError> =>
   Layer.effect(GoogleConfig)(fromEnv(env));
 
-/** Whether `env` turns Google on, for the Worker's 503 before the api runs. */
 export const isConfigured = (env: Partial<Env>): boolean =>
   present(env.GOOGLE_CLIENT_ID) && present(env.GOOGLE_CLIENT_SECRET);

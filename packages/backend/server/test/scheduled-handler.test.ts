@@ -1,6 +1,3 @@
-// Wiring tests for the cron entry: the live `ScheduledHandler.layer` builds over the digest, tabs
-// and links repos and in-memory platform layers, and each cron expression runs its job. The jobs
-// themselves are tested in `@stash/backend-digest`.
 import * as DigestsRepo from "@stash/backend-digest/digests-repo";
 import * as EnrichmentRepo from "@stash/backend-enrichment/enrichment-repo";
 import * as LinksRepo from "@stash/backend-links/links-repo";
@@ -19,8 +16,6 @@ import * as Layer from "effect/Layer";
 import * as TestClock from "effect/testing/TestClock";
 import * as ScheduledHandler from "../src/scheduled-handler.ts";
 
-// Two users, each with a Zen device with one tab opened long ago (the device reported it a
-// moment before the run, so it is not silent), and one link saved in the week before the run.
 const seedUser = (user: { readonly id: string }, n: number) => [
   D1Database.sql`INSERT INTO devices (id, user_id, name, kind, mode, tabs_taken_at)
     VALUES (${`device-${n}`}, ${user.id}, 'Synthetic Zen', 'zen', 'control',
@@ -79,7 +74,6 @@ describe("handleScheduled", () => {
     Effect.gen(function* () {
       yield* TestClock.setTime(DateTime.toEpochMillis(runAt));
       yield* ScheduledHandler.handleScheduled(ScheduledHandler.autoDoneCron);
-      // Each user's stale tab is closed on their own device and saved into their own links.
       expect(yield* rows("SELECT user_id, device_id FROM commands ORDER BY device_id")).toEqual([
         { user_id: Testing.owner.id, device_id: "device-1" },
         { user_id: Testing.member.id, device_id: "device-2" },
@@ -99,7 +93,6 @@ describe("handleScheduled", () => {
       yield* TestClock.setTime(DateTime.toEpochMillis(runAt));
       yield* ScheduledHandler.handleScheduled(ScheduledHandler.weeklyDigestCron);
       const digests = yield* rows("SELECT user_id, content FROM digests ORDER BY user_id");
-      // A user with no links still gets theirs (an empty week).
       expect(digests.map((row) => row["user_id"])).toEqual(
         [Testing.owner.id, Testing.member.id, Testing.otherMember.id].sort(),
       );
@@ -127,7 +120,6 @@ describe("handleScheduled", () => {
   it.effect("requeues within each user's own daily AI quota", () =>
     Effect.gen(function* () {
       yield* TestClock.setTime(DateTime.toEpochMillis(runAt));
-      // The member has used up today: their link waits, the owner's is sent.
       yield* D1Database.Database.use((db) =>
         db.batch([
           D1Database.sql`UPDATE users SET daily_ai_quota = 1 WHERE id = ${Testing.member.id}`,
@@ -139,7 +131,6 @@ describe("handleScheduled", () => {
       expect(yield* Testing.TestEnrichmentQueue.use((queue) => queue.drain)).toEqual([
         { linkId: "link-1" },
       ]);
-      // The next day it goes.
       yield* TestClock.adjust("24 hours");
       yield* ScheduledHandler.handleScheduled(ScheduledHandler.requeuePendingCron);
       expect(yield* Testing.TestEnrichmentQueue.use((queue) => queue.drain)).toContainEqual({
@@ -192,7 +183,6 @@ describe("handleScheduled", () => {
   it.effect("a user whose run fails does not stop the others", () =>
     Effect.gen(function* () {
       yield* TestClock.setTime(DateTime.toEpochMillis(runAt));
-      // The owner's digest cannot be stored (the first user of the run); the member's still is.
       yield* D1Database.Database.use((db) =>
         db.exec(`CREATE TRIGGER digests_fail_for_owner BEFORE INSERT ON digests
           WHEN new.user_id = 'owner' BEGIN SELECT RAISE(ABORT, 'synthetic failure'); END;`),

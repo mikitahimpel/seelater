@@ -10,9 +10,6 @@ import * as AppHandoffsStore from "../src/google/app-handoffs-store.ts";
 import * as GoogleFlowsStore from "../src/google/google-flows-store.ts";
 import * as PasskeyChallenges from "../src/passkeys/passkey-challenges.ts";
 
-// The challenge of a passkey ceremony and the state of a Google sign-in work exactly once, also
-// when two answers race for them, and not after they expire.
-
 const layer = Layer.mergeAll(
   PasskeyChallenges.layer,
   GoogleFlowsStore.layer,

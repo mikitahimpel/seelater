@@ -59,7 +59,6 @@ describe("keywordSearch", () => {
       expect(
         ids(yield* KeywordSearch.keywordSearch("economics", { deviceId: laptop }, 10)),
       ).toEqual([]);
-      // The fixtures are saved one a day from 2026-01-01; the cooking link on the 3rd.
       const since = (iso: string) => ({ since: DateTime.makeUnsafe(iso) });
       expect(
         ids(yield* KeywordSearch.keywordSearch("economics", since("2026-01-03T00:00:00.000Z"), 10)),

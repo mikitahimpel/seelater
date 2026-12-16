@@ -29,11 +29,8 @@ import * as StartSession from "../sessions/start-session.ts";
 import * as RequireSession from "./require-session.ts";
 import * as SignInRateLimiter from "./sign-in-rate-limiter.ts";
 
-// Database, KV and cookie encoding failures are defects: the endpoints declare no error for them.
-
 const encodeSignedIn = Schema.encodeEffect(SignInGroup.SignedIn);
 
-/** Answers `signedIn` with the new session's cookie. */
 const withSession = (session: Effect.Success<ReturnType<typeof StartSession.startSession>>) =>
   Effect.gen(function* () {
     const body = yield* encodeSignedIn({ me: { kind: "user" } }).pipe(Effect.orDie);
@@ -55,11 +52,6 @@ const bindingCookie = (response: HttpServerResponse.HttpServerResponse, binding:
     Effect.orDie,
   );
 
-/**
- * The `signIn` group of the `StashApi`: passkeys, Google, and the linked ways to sign in. Needs
- * the passkeys and Google services, `SessionsRepo`, `UsersRepo`, `InvitesRepo`, `DevicesRepo`,
- * `ApiTokensRepo`, the configs, `SignInRateLimiter` and the `Authorization` middleware.
- */
 export const layer = HttpApiBuilder.group(Api.StashApi, "signIn", (handlers) =>
   Effect.gen(function* () {
     const context = yield* ServiceContext.capture<

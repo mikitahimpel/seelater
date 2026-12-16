@@ -32,7 +32,6 @@ describe("AiQuota", () => {
     Effect.gen(function* () {
       yield* setQuota(Testing.member.id, 1);
       const service = yield* quota;
-      // 23:59 UTC of the test clock's first day.
       yield* TestClock.adjust("1439 minutes");
       expect(yield* service.reserve.pipe(asMember)).toBe(true);
       expect(yield* service.reserve.pipe(asMember)).toBe(false);
@@ -59,7 +58,6 @@ describe("AiQuota", () => {
       const service = yield* quota;
       expect(yield* service.reserve.pipe(asMember)).toBe(true);
       expect(yield* service.reserve.pipe(asMember)).toBe(false);
-      // The other member's day is untouched by the first one's.
       expect(yield* service.reserve.pipe(Testing.as(Testing.otherMember))).toBe(true);
       expect(yield* service.usage).toEqual({ dailyQuota: null, usedToday: 0 });
     }).pipe(Effect.provide(UsersTestLayer.layer)),

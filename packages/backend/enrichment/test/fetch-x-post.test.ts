@@ -19,7 +19,6 @@ const requested = FakeHttp.FakeHttp.use((http) => http.requests).pipe(
 
 describe("FetchXPost", () => {
   it("asks the public endpoints, with the token derived from the id", () => {
-    // The token of the first public post, as X's own embed script computes it.
     expect(FetchXPost.syndicationToken("20")).toBe("6dq1a2xwd93");
     expect(syndication).toBe(
       `https://cdn.syndication.twimg.com/tweet-result?id=${X.postId}&token=${FetchXPost.syndicationToken(X.postId)}&lang=en`,

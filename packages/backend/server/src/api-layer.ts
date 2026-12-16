@@ -41,7 +41,6 @@ import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import * as Layer from "effect/Layer";
 import * as Handlers from "./handlers.ts";
 
-/** The platform services the composed API needs. The Worker builds them from `env`. */
 export type Requirements =
   | D1Database.Database
   | EnrichmentQueue.EnrichmentQueue
@@ -54,10 +53,8 @@ export type Requirements =
   | Blobs.Blobs
   | LinkEvents.LinkEvents;
 
-/** Unauthenticated liveness probe. */
 const health = HttpRouter.add("GET", "/health", HttpServerResponse.jsonUnsafe({ status: "ok" }));
 
-/** CORS for the web app's origin only. It sends the session cookie, so credentials are allowed. */
 const cors = Layer.unwrap(
   Effect.gen(function* () {
     const config = yield* StashConfig.StashConfig;
@@ -71,11 +68,6 @@ const cors = Layer.unwrap(
   }),
 );
 
-/**
- * `GET /health` and the `StashApi`, guarded by `Authorization` (API tokens, then web sessions from
- * a passkey or Google), with CORS for the web origin. Needs an `HttpRouter` and the platform
- * services.
- */
 export const layer: Layer.Layer<never, never, HttpRouter.HttpRouter | Requirements> =
   Layer.mergeAll(
     HttpApiBuilder.layer(Api.StashApi).pipe(
@@ -107,12 +99,6 @@ export const layer: Layer.Layer<never, never, HttpRouter.HttpRouter | Requiremen
     cors,
   ).pipe(Layer.provide(HttpServer.layerServices));
 
-/**
- * Everything in `layer`, plus the `InternalApi` (`POST /internal/mcp-tokens/session`). Served
- * only on the Worker's `InternalApi` entrypoint, which only a Service Binding can call
- * (`apps/mcp`'s `API`). The public `fetch` (the `*.workers.dev` route and the web Worker's `/api/*`
- * proxy) serves `layer` alone, so the internal routes do not exist there.
- */
 export const internalLayer: Layer.Layer<never, never, HttpRouter.HttpRouter | Requirements> =
   Layer.mergeAll(
     layer,

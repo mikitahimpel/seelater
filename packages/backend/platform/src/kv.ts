@@ -5,7 +5,6 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 
 export interface PutOptions {
-  /** Seconds until the key expires. Cloudflare requires at least 60. */
   readonly expirationTtl?: number;
 }
 
@@ -15,14 +14,12 @@ export class KvError extends Data.TaggedError("KvError")<{
   readonly cause: unknown;
 }> {}
 
-/** The part of the KV binding this package uses. `KVNamespace` satisfies it. */
 export interface KvBinding {
   get(key: string): Promise<string | null>;
   put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
   delete(key: string): Promise<void>;
 }
 
-/** The KV namespace (sessions, OAuth state, rate limits). Values are strings. */
 export class Kv extends Context.Service<
   Kv,
   {
@@ -36,7 +33,6 @@ export class Kv extends Context.Service<
   }
 >()("@stash/backend-platform/Kv") {}
 
-/** Wraps a KV binding. */
 export const make = (kv: KvBinding): Kv["Service"] => {
   const call = <A>(operation: KvError["operation"], key: string, f: () => Promise<A>) =>
     Effect.tryPromise({ try: f, catch: (cause) => new KvError({ operation, key, cause }) });

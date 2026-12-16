@@ -8,25 +8,13 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-// Started Google sign-ins in D1 (`google_flows`), one row per OAuth `state`, for 10 minutes. A
-// flow is taken once, strictly: the callback takes it with one `DELETE ... RETURNING`. It holds the PKCE verifier and the nonce (never sent anywhere but to
-// Google's token endpoint), the hash of the cookie that binds it to the browser that started it,
-// and what the sign-in is for.
-
 export const StoredGoogleFlow = Schema.Struct({
   verifier: Schema.String,
   nonce: Schema.String,
-  /** SHA-256 of the binding cookie's value. */
   bindingHash: Schema.String,
-  /** Where to go once signed in (a sanitized path). */
   redirect: Schema.String,
   invite: Schema.optionalKey(Invite.InviteToken),
-  /** Set when a signed-in user links their Google account instead of signing in. */
   linkUserId: Schema.optionalKey(User.UserId),
-  /**
-   * Set when the iPhone app started the flow: the S256 challenge of its verifier. The flow then
-   * ends in a handoff code for the app, not in a web session.
-   */
   appChallenge: Schema.optionalKey(Schema.String),
 });
 export type StoredGoogleFlow = typeof StoredGoogleFlow.Type;
@@ -39,7 +27,6 @@ export class GoogleFlowsStore extends Context.Service<
   GoogleFlowsStore,
   {
     readonly put: (state: string, flow: StoredGoogleFlow) => Effect.Effect<void>;
-    /** The flow of `state`, once. */
     readonly take: (state: string) => Effect.Effect<Option.Option<StoredGoogleFlow>>;
   }
 >()("@stash/backend-auth/GoogleFlowsStore") {}

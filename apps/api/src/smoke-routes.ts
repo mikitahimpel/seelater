@@ -1,9 +1,6 @@
 import * as SmokeSeed from "@stash/backend-testing/smoke-seed";
 import type { WorkerEnv } from "./worker-env.ts";
 
-// Dev-only routes that let the local-dev smoke test reach D1 and the queue directly. They answer
-// 404 unless SMOKE_ROUTES is "on", which `alchemy.run.ts` sets only under `alchemy dev`. Remove
-// them once feature endpoints cover the schema and the queue.
 export const handleSmoke = async (
   request: Request,
   env: WorkerEnv,
@@ -25,7 +22,6 @@ export const handleSmoke = async (
     return Response.json({ written: id, read: row?.id ?? null });
   }
 
-  // Lists the tables the D1 migrations created, so the smoke test can see Alchemy applied them.
   if (request.method === "GET" && url.pathname === "/_smoke/schema") {
     const { results } = await env.DB.prepare(
       "SELECT name FROM sqlite_schema WHERE type = 'table' ORDER BY name",
@@ -33,10 +29,6 @@ export const handleSmoke = async (
     return Response.json({ tables: results.map((row) => row.name) });
   }
 
-  // Everything seeded here belongs to the owner (the user `owner` the migrations create).
-
-  // Seeds a device and an API token from the token's SHA-256 hash (never the plaintext), so the
-  // smoke test can authenticate against the HttpApi.
   if (request.method === "POST" && url.pathname === "/_smoke/api-token") {
     const { hash } = await request.json<{ hash: string }>();
     const deviceId = `smoke-device-${crypto.randomUUID()}`;
@@ -52,15 +44,10 @@ export const handleSmoke = async (
     return Response.json({ deviceId, tokenId }, { status: 201 });
   }
 
-  // Seeds synthetic devices, links and open tabs for the web screenshots
-  // (`@stash/backend-testing/smoke-seed`).
   if (request.method === "POST" && url.pathname === "/_smoke/seed") {
     return Response.json(await SmokeSeed.seed(env.DB), { status: 201 });
   }
 
-  // Seeds a web session for the owner from the session token's SHA-256 hash (never the
-  // plaintext), so the screenshot script can sign in without a passkey or Google. It sets the
-  // cookie itself.
   if (request.method === "POST" && url.pathname === "/_smoke/session") {
     const { hash } = await request.json<{ hash: string }>();
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
@@ -72,7 +59,6 @@ export const handleSmoke = async (
     return Response.json({ expiresAt }, { status: 201 });
   }
 
-  // Seeds an open invite from its token's SHA-256 hash, for the invite page (#178).
   if (request.method === "POST" && url.pathname === "/_smoke/invite") {
     const { hash } = await request.json<{ hash: string }>();
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
@@ -84,8 +70,6 @@ export const handleSmoke = async (
     return Response.json({ expiresAt }, { status: 201 });
   }
 
-  // Gives the owner two synthetic passkeys and a linked Google account, for the screenshots of
-  // Settings → Security. Their keys sign nothing: they are never used to sign in.
   if (request.method === "POST" && url.pathname === "/_smoke/sign-in-methods") {
     const day = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
     await env.DB.batch([

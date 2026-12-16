@@ -1,10 +1,5 @@
 import * as Option from "effect/Option";
 
-// A heuristic language guess, good enough to tag a link and pick a summary language. Scripts with
-// one dominant language (Cyrillic, Greek, CJK, …) are told apart by letters; Latin-script texts by
-// counting common function words. Anything unclear stays `None`.
-
-/** How much text is looked at. */
 const sampleLength = 5_000;
 
 const stopwords: Readonly<Record<string, ReadonlySet<string>>> = {
@@ -59,16 +54,11 @@ const byStopwords = (text: string): Option.Option<string> => {
     : Option.none();
 };
 
-/** `en-US` → `en`. Anything that is not a plausible primary subtag is `None`. */
 export const normalizeTag = (tag: string): Option.Option<string> => {
   const primary = tag.trim().toLowerCase().split(/[-_]/)[0] ?? "";
   return /^[a-z]{2,3}$/.test(primary) ? Option.some(primary) : Option.none();
 };
 
-/**
- * Guesses the language of `text`. The text wins over the `declared` tag (pages often keep a
- * template's `lang="en"`), and the declared tag is used when the text gives no clear answer.
- */
 export const detect = (text: string, declared?: string): Option.Option<string> => {
   const sample = text.slice(0, sampleLength);
   return byScript(sample).pipe(

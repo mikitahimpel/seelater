@@ -14,20 +14,12 @@ type Fetched = Effect.Effect<
   HttpClient.HttpClient
 >;
 
-/**
- * A link on X: the post from X's public endpoints, and nothing at all for any other page there
- * (a profile, a search). x.com's HTML is never fetched: it is an app shell behind a login wall.
- */
 const fetchX = (url: string): Fetched =>
   Option.match(XPostUrl.target(url), {
     onNone: () => Effect.succeed(FetchXPost.nothing),
     onSome: FetchXPost.fetchXPost,
   });
 
-/**
- * What can be read of any link: the post for a link to X, oEmbed metadata and the transcript for
- * a YouTube video or playlist, the page's text and preview image otherwise.
- */
 export const fetchContent = (url: string): Fetched =>
   XPostUrl.isXHost(url)
     ? fetchX(url)
@@ -36,10 +28,6 @@ export const fetchContent = (url: string): Fetched =>
         onSome: FetchYoutubeContent.fetchYoutubeContent,
       });
 
-/**
- * Only what a backfill needs, the preview image and the author: one oEmbed request for a YouTube
- * video or playlist (never the watch page), the post for a link to X, the page itself otherwise.
- */
 export const fetchMetadata = (url: string): Fetched =>
   XPostUrl.isXHost(url)
     ? fetchX(url)
@@ -48,10 +36,6 @@ export const fetchMetadata = (url: string): Fetched =>
         onSome: FetchYoutubeContent.fetchYoutubeMetadata,
       });
 
-/**
- * What is known of a link with no request at all: a YouTube video's thumbnail, that a post on X
- * is unavailable, and otherwise nothing. For a link whose fetches keep failing.
- */
 export const withoutFetch = (url: string): Option.Option<ContentText.ContentText> =>
   XPostUrl.target(url).pipe(
     Option.map(FetchXPost.unavailable),

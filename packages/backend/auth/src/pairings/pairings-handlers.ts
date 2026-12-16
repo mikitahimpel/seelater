@@ -7,12 +7,6 @@ import * as ApprovePairing from "./approve-pairing.ts";
 import * as ClaimPairing from "./claim-pairing.ts";
 import * as PairingsRepo from "./pairings-repo.ts";
 
-// Database failures are defects here: the endpoints declare no error for them, so they answer 500.
-
-/**
- * The `pairings` group of the `StashApi`. Needs `ApiTokensRepo`, `PairingsRepo` and the
- * `Authorization` middleware (for `approve`; `claim` is open).
- */
 export const layer = HttpApiBuilder.group(Api.StashApi, "pairings", (handlers) =>
   Effect.gen(function* () {
     const context = yield* ServiceContext.capture<

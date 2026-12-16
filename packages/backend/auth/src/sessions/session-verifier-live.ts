@@ -9,10 +9,6 @@ import * as SessionsRepo from "./sessions-repo.ts";
 
 const unauthorized = (message: string) => new Errors.Unauthorized({ message });
 
-/**
- * Accepts a session cookie whose session exists, has not expired and whose user still exists.
- * Expired sessions are deleted on sight. Database failures are defects.
- */
 export const layer: Layer.Layer<SessionVerifier.SessionVerifier, never, SessionsRepo.SessionsRepo> =
   Layer.effect(SessionVerifier.SessionVerifier)(
     Effect.gen(function* () {

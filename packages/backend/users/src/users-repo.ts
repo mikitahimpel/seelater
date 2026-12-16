@@ -10,38 +10,24 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-// The `users` and `user_identities` tables. This repo is about the users themselves, so unlike
-// the repos of user data it does not read `CurrentUser`: it is what tells who the current user is
-// (at sign-in), and what the owner manages. Its callers check who may ask.
-
-/** The id of the owner, fixed by `0011-users.sql`. */
 export const ownerId = User.UserId.make("owner");
 
-/** An account at a sign-in provider. For Google the subject is the ID token's `sub`. */
 export interface Identity {
   readonly provider: SignIn.AccountProvider;
   readonly subject: string;
-  /** What the provider calls the account, to show. */
   readonly label: string;
 }
 
-/** A member to create by accepting an invite. */
 export interface NewMember {
   readonly id: User.UserId;
   readonly displayName: string;
   readonly dailyAiQuota: User.DailyAiQuota;
-  /** The account they signed up with. A passkey sign-up has none: it writes its passkey in `also`. */
   readonly identity?: Identity;
   readonly inviteId: Invite.InviteId;
   readonly now: DateTime.Utc;
-  /**
-   * More rows to write in the same transaction, after the user (a passkey). Each must write only
-   * when the user row exists, so a lost race writes nothing.
-   */
   readonly also?: ReadonlyArray<D1Database.Statement>;
 }
 
-/** A linked account as stored. */
 export const StoredIdentity = Schema.Struct({
   provider: SignIn.AccountProvider,
   subject: Schema.String,
@@ -56,46 +42,28 @@ export class UsersRepo extends Context.Service<
     readonly findById: (
       id: User.UserId,
     ) => Effect.Effect<Option.Option<User.User>, D1Database.DatabaseError>;
-    /** The user who signs in with this account, if one does. */
     readonly findByIdentity: (
       provider: Identity["provider"],
       subject: string,
     ) => Effect.Effect<Option.Option<User.User>, D1Database.DatabaseError>;
-    /** Every user with what they hold, the owner first, then oldest first. */
     readonly list: Effect.Effect<ReadonlyArray<Members.Member>, D1Database.DatabaseError>;
-    /** Every user's id and role, the owner first: what the crons walk. */
     readonly listAll: Effect.Effect<
       ReadonlyArray<{ readonly id: User.UserId; readonly role: User.UserRole }>,
       D1Database.DatabaseError
     >;
-    /**
-     * Creates the member with their sign-in account and uses up the invite, in one transaction.
-     * `false`, with nothing written, if the invite can no longer be accepted (used by someone a
-     * moment ago, revoked, expired) or the account already belongs to a user.
-     */
     readonly createMember: (member: NewMember) => Effect.Effect<boolean, D1Database.DatabaseError>;
-    /** The accounts that sign `userId` in, oldest first. */
     readonly listIdentities: (
       userId: User.UserId,
     ) => Effect.Effect<ReadonlyArray<StoredIdentity>, D1Database.DatabaseError>;
-    /**
-     * Links an account to `userId`. `false`, with nothing written, if the account already signs
-     * someone in (this user too).
-     */
     readonly linkIdentity: (
       userId: User.UserId,
       identity: Identity,
       now: DateTime.Utc,
     ) => Effect.Effect<boolean, D1Database.DatabaseError>;
-    /**
-     * Links an account to the owner while the owner has no way to sign in yet (no linked account,
-     * no passkey): how a new deploy gets its owner. `false`, with nothing written, otherwise.
-     */
     readonly claimOwner: (
       identity: Identity,
       now: DateTime.Utc,
     ) => Effect.Effect<boolean, D1Database.DatabaseError>;
-    /** Unlinks an account of `userId`. `false` if it has no such account. */
     readonly unlinkIdentity: (
       userId: User.UserId,
       provider: SignIn.AccountProvider,
@@ -142,8 +110,6 @@ export const make = Effect.gen(function* () {
     createMember: Effect.fn("UsersRepo.createMember")(function* (member) {
       const now = DateTime.formatIso(member.now);
       const { identity } = member;
-      // Each statement writes only if the one before it did, so a lost race writes nothing. The
-      // user comes first because the invite's `accepted_by` references it.
       yield* db.batch([
         D1Database.sql`INSERT INTO users (id, display_name, role, daily_ai_quota, created_at)
           SELECT ${member.id}, ${member.displayName}, 'member', ${member.dailyAiQuota}, ${now}
@@ -183,7 +149,6 @@ export const make = Effect.gen(function* () {
               ${DateTime.formatIso(now)})`,
         )
         .pipe(Effect.map((result) => result.changes > 0)),
-    // One statement, so two first sign-ins at once cannot both claim the owner.
     claimOwner: (identity, now) =>
       db
         .run(
@@ -205,6 +170,5 @@ export const make = Effect.gen(function* () {
   });
 });
 
-/** The repo over the D1 `Database`. */
 export const layer: Layer.Layer<UsersRepo, never, D1Database.Database> =
   Layer.effect(UsersRepo)(make);

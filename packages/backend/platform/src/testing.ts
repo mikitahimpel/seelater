@@ -22,11 +22,6 @@ import * as StashConfig from "./stash-config.ts";
 import * as TestingSchema from "./testing-schema.ts";
 import * as Vectors from "./vectors.ts";
 
-// In-memory layers for every service in `./live`. Each build starts from empty state, so a test
-// that provides a layer gets its own database, queue, index and stores. These layers run on Node
-// (`node:sqlite`), so a test tsconfig that imports this module needs `@types/node`.
-
-/** A fresh in-memory SQLite database behind the real `Database` service. Closed with the scope. */
 export const layerD1Database: Layer.Layer<D1Database.Database> = Layer.effect(D1Database.Database)(
   Effect.map(
     Effect.acquireRelease(Effect.sync(SqliteD1.make), (d1) => Effect.sync(() => d1.close())),
@@ -34,28 +29,21 @@ export const layerD1Database: Layer.Layer<D1Database.Database> = Layer.effect(D1
   ),
 );
 
-/** The owner: the user every migrated database has. */
 export const owner: Security.CurrentUser["Service"] = {
   id: User.UserId.make("owner"),
   role: "owner",
 };
 
-/** A synthetic member, with the default daily AI quota. */
 export const member: Security.CurrentUser["Service"] = {
   id: User.UserId.make("user-member"),
   role: "member",
 };
 
-/** A second synthetic member, for tests that need two people who are not the owner. */
 export const otherMember: Security.CurrentUser["Service"] = {
   id: User.UserId.make("user-other"),
   role: "member",
 };
 
-/**
- * A fresh in-memory database with the whole schema (`./testing-schema`) and three users: the
- * `owner`, `member` and `otherMember`.
- */
 export const layerDatabase: Layer.Layer<D1Database.Database> = Layer.effectDiscard(
   Effect.gen(function* () {
     const db = yield* D1Database.Database;
@@ -71,12 +59,10 @@ export const layerDatabase: Layer.Layer<D1Database.Database> = Layer.effectDisca
   }).pipe(Effect.orDie),
 ).pipe(Layer.provideMerge(layerD1Database));
 
-/** Runs as `user` (the `owner` unless told otherwise): what `Authorization` provides to a handler. */
 export const layerCurrentUser = (
   user: Security.CurrentUser["Service"] = owner,
 ): Layer.Layer<Security.CurrentUser> => Layer.succeed(Security.CurrentUser)(user);
 
-/** Runs the effect as `user`. */
 export const as =
   (user: Security.CurrentUser["Service"]) =>
   <A, E, R>(
@@ -84,18 +70,14 @@ export const as =
   ): Effect.Effect<A, E, Exclude<R, Security.CurrentUser>> =>
     Effect.provideService(effect, Security.CurrentUser, user);
 
-/** Test controls for the in-memory `EnrichmentQueue`: the consumer side. */
 export class TestEnrichmentQueue extends Context.Service<
   TestEnrichmentQueue,
   {
-    /** The oldest unreceived message. Waits until one is sent. */
     readonly receive: Effect.Effect<EnrichmentQueue.EnrichmentMessage>;
-    /** Every unreceived message, oldest first, without waiting. */
     readonly drain: Effect.Effect<ReadonlyArray<EnrichmentQueue.EnrichmentMessage>>;
   }
 >()("@stash/backend-platform/TestEnrichmentQueue") {}
 
-/** Messages go through their encoded form, as on the real queue. */
 export const layerEnrichmentQueue: Layer.Layer<
   EnrichmentQueue.EnrichmentQueue | TestEnrichmentQueue
 > = Layer.effectContext(
@@ -136,10 +118,6 @@ const cosine = (a: ReadonlyArray<number>, b: ReadonlyArray<number>): number => {
 const matchesFilter = (metadata: Vectors.Metadata, filter: Vectors.Metadata | undefined) =>
   filter === undefined || Object.entries(filter).every(([key, value]) => metadata[key] === value);
 
-/**
- * An in-memory cosine index. Like Vectorize, it rejects vectors whose dimensions differ from the
- * first one stored.
- */
 export const layerVectors: Layer.Layer<Vectors.Vectors> = Layer.sync(Vectors.Vectors)(() => {
   const store = new Map<string, { values: Array<number>; metadata: Vectors.Metadata }>();
   const dimensions = () => store.values().next().value?.values.length;
@@ -179,7 +157,6 @@ export const layerVectors: Layer.Layer<Vectors.Vectors> = Layer.sync(Vectors.Vec
   });
 });
 
-/** An in-memory bucket. */
 export const layerBlobs: Layer.Layer<Blobs.Blobs> = Layer.sync(Blobs.Blobs)(() => {
   const store = new Map<string, Blobs.Blob>();
   const encoder = new TextEncoder();
@@ -200,7 +177,6 @@ export const layerBlobs: Layer.Layer<Blobs.Blobs> = Layer.sync(Blobs.Blobs)(() =
   });
 });
 
-/** An in-memory namespace. `expirationTtl` follows the Effect `Clock`, so `TestClock` drives it. */
 export const layerKv: Layer.Layer<Kv.Kv> = Layer.sync(Kv.Kv)(() => {
   const store = new Map<string, { value: string; expiresAt: number }>();
   return {
@@ -232,10 +208,6 @@ const fnv1a = (text: string): number => {
   return hash >>> 0;
 };
 
-/**
- * A deterministic stand-in for a real embedding: a normalized bag of hashed lowercase words. Texts
- * that share words score higher under cosine, so search ranking can be tested.
- */
 export const fakeEmbedding = (
   text: string,
   dimensions: number = Ai.embeddingDimensions,
@@ -247,17 +219,14 @@ export const fakeEmbedding = (
     vector[index] = (vector[index] ?? 0) + 1;
   }
   const norm = Math.sqrt(vector.reduce((sum, x) => sum + x * x, 0));
-  // An empty text still gets a unit vector, so cosine stays defined.
   return norm === 0 ? vector.map((_, i) => (i === 0 ? 1 : 0)) : vector.map((x) => x / norm);
 };
 
-/** Workers AI that answers with `fakeEmbedding`. */
 export const layerAi = (options: { readonly dimensions?: number } = {}): Layer.Layer<Ai.Ai> =>
   Layer.succeed(Ai.Ai)({
     embed: (texts) => Effect.succeed(texts.map((text) => fakeEmbedding(text, options.dimensions))),
   });
 
-/** Synthetic config. Override any field. */
 export const layerStashConfig = (
   overrides: Partial<StashConfig.StashConfig["Service"]> = {},
 ): Layer.Layer<StashConfig.StashConfig> =>
@@ -267,7 +236,6 @@ export const layerStashConfig = (
     ...overrides,
   });
 
-/** A synthetic Google client against a fake provider at `https://idp.example.com`. */
 export const layerGoogleConfig = (
   endpoints: GoogleConfig.Endpoints = GoogleConfig.fakeEndpoints("https://idp.example.com"),
 ): Layer.Layer<GoogleConfig.GoogleConfig> =>
@@ -278,30 +246,23 @@ export const layerGoogleConfig = (
     endpoints,
   });
 
-/** A deployment without Google sign-in. */
 export const layerGoogleNotConfigured: Layer.Layer<GoogleConfig.GoogleConfig> = Layer.succeed(
   GoogleConfig.GoogleConfig,
 )({ configured: false });
 
-/** A synthetic Anthropic key. It is a placeholder, not a real secret. */
 export const layerAnthropicConfig: Layer.Layer<AnthropicConfig.AnthropicConfig> = Layer.succeed(
   AnthropicConfig.AnthropicConfig,
 )({ apiKey: Redacted.make("synthetic-anthropic-key") });
 
-/** Test controls for the in-memory `LinkEvents`: what was published, and to whom. */
 export class TestLinkEvents extends Context.Service<
   TestLinkEvents,
   {
-    /** Every published event, oldest first, whoever it went to. */
     readonly published: Effect.Effect<ReadonlyArray<LinkEvents.Published>>;
-    /** The events published to one user, oldest first. */
     readonly publishedTo: (userId: string) => Effect.Effect<ReadonlyArray<LinkEvents.Published>>;
-    /** The users whose streams were closed, oldest first. */
     readonly closed: Effect.Effect<ReadonlyArray<string>>;
   }
 >()("@stash/backend-platform/TestLinkEvents") {}
 
-/** Keeps the published events instead of sending them. */
 export const layerLinkEvents: Layer.Layer<LinkEvents.LinkEvents | TestLinkEvents> =
   Layer.effectContext(
     Effect.sync(() => {
@@ -325,7 +286,6 @@ export const layerLinkEvents: Layer.Layer<LinkEvents.LinkEvents | TestLinkEvents
     }),
   );
 
-/** Every service from `./live`, in memory, plus the queue's consumer side and the published events. */
 export const layer: Layer.Layer<Live.Services | TestEnrichmentQueue | TestLinkEvents> =
   Layer.mergeAll(
     layerLinkEvents,

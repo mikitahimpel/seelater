@@ -1,13 +1,3 @@
-// Opt-in smoke test: embeds texts with the real Workers AI model (`@cf/baai/bge-m3`, through the
-// Cloudflare REST API) and runs the full real pipeline (fetch → Anthropic classifier → embedding)
-// on a few public RU + EN pages. It prints Markdown and exits 1 if a check fails. It is not part of
-// `test` and never runs in CI. Run it only through Proton Pass, so no credential touches a file:
-//
-//   PROTON_PASS_AGENT_REASON="stash embeddings smoke test" \
-//     pp run --env-file .env -- pnpm --filter @stash/backend-enrichment smoke:embed
-//
-// Credentials are read once into `Redacted` values and are never printed. The account id is part
-// of the API URL, so errors print only their tag and an HTTP status, never a request or a cause.
 import * as Ai from "@stash/backend-platform/ai";
 import * as AnthropicConfig from "@stash/backend-platform/anthropic-config";
 import * as HttpClientLive from "@stash/backend-platform/http-client";
@@ -23,7 +13,6 @@ import * as ClassifyLink from "../src/classify-link.ts";
 import * as EmbedLink from "../src/embed-link.ts";
 import * as FetchContent from "../src/fetch-content.ts";
 
-/** A failed step, with only what is safe to print. */
 class SmokeError extends Data.TaggedError("SmokeError")<{ readonly reason: string }> {}
 
 const CloudflareEnv = Schema.Struct({
@@ -36,7 +25,6 @@ const cloudflareFromEnv = Schema.decodeUnknownEffect(CloudflareEnv)(process.env)
     apiToken: Redacted.make(vars.CLOUDFLARE_API_TOKEN),
     accountId: Redacted.make(vars.CLOUDFLARE_ACCOUNT_ID),
   })),
-  // A schema issue may quote the value, so only the shape of the problem is kept.
   Effect.mapError(
     () =>
       new SmokeError({
@@ -45,13 +33,8 @@ const cloudflareFromEnv = Schema.decodeUnknownEffect(CloudflareEnv)(process.env)
   ),
 );
 
-// https://developers.cloudflare.com/api/resources/ai/methods/run/
 const RunResponse = Schema.Struct({ success: Schema.Boolean, result: Schema.Unknown });
 
-/**
- * `Ai.embed` over the Workers AI REST API instead of the Worker binding, so the platform's
- * response decoding and count check run unchanged.
- */
 const restAi = (credentials: Effect.Success<typeof cloudflareFromEnv>) =>
   Effect.gen(function* () {
     const client = yield* HttpClient.HttpClient;
@@ -85,7 +68,6 @@ const restAi = (credentials: Effect.Success<typeof cloudflareFromEnv>) =>
     });
   });
 
-/** The reason of an `AiError` from `restAi`: a `SmokeError` reason or a decoding problem. */
 const aiReason = (error: Ai.AiError): string =>
   error.cause instanceof SmokeError
     ? error.cause.reason
@@ -108,7 +90,6 @@ const cosine = (a: ReadonlyArray<number>, b: ReadonlyArray<number>): number => {
 const fixed = (n: number): string => n.toFixed(3);
 const cell = (text: string): string => text.replace(/\|/g, "\\|").replace(/\s+/g, " ").trim();
 
-// Synthetic snippets written for this script, one RU and one EN text per topic. No personal data.
 const topics: ReadonlyArray<{ readonly topic: string; readonly en: string; readonly ru: string }> =
   [
     {
@@ -149,7 +130,6 @@ const topics: ReadonlyArray<{ readonly topic: string; readonly en: string; reado
     },
   ];
 
-// Public pages fetched at run time: two RU/EN pairs on the same topic plus a repo.
 const pages: ReadonlyArray<{
   readonly name: string;
   readonly topic: string;
@@ -173,10 +153,6 @@ interface Embedded {
   readonly vector: ReadonlyArray<number>;
 }
 
-/**
- * Cross-language sanity: every same-topic RU/EN pair must score higher than every pair of
- * different topics (in any language). Prints the same-topic scores and the margin.
- */
 const crossLanguage = (title: string, items: ReadonlyArray<Embedded>, out: Array<string>) => {
   const same: Array<{ pair: string; score: number }> = [];
   let worst = { pair: "none", score: -1 };
@@ -219,7 +195,6 @@ const run = Effect.gen(function* () {
   const out = [`Embedding model: \`${Ai.embeddingModel}\`. Classifier: \`${ClassifyLink.model}\`.`];
   let failures = 0;
 
-  /** One embedding call, timed. */
   const embed = (text: string) =>
     Effect.gen(function* () {
       const started = performance.now();
@@ -230,7 +205,6 @@ const run = Effect.gen(function* () {
       return { latency, vector };
     });
 
-  // 1. Synthetic texts: dimension, latency and cross-language similarity.
   out.push("", "### Synthetic texts", "", "| text | dimension | latency |", "|---|---|---|");
   const synthetic: Array<Embedded> = [];
   const latencies: Array<number> = [];
@@ -262,7 +236,6 @@ const run = Effect.gen(function* () {
   );
   if (!crossLanguage("Cross-language similarity (synthetic)", synthetic, out)) failures += 1;
 
-  // 2. The full real pipeline on public pages.
   out.push(
     "",
     "### Full pipeline (fetch → classify → embed)",
@@ -339,7 +312,6 @@ Effect.runPromise(run.pipe(Effect.provide(HttpClientLive.layer))).then(
     process.exitCode = failures === 0 ? 0 : 1;
   },
   (error: unknown) => {
-    // Only the error's tag and, for our own errors, its safe reason.
     const tag =
       typeof error === "object" && error !== null && "_tag" in error ? error._tag : "UnknownError";
     const reason = error instanceof SmokeError ? `: ${error.reason}` : "";

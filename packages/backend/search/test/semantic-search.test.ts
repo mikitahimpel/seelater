@@ -22,8 +22,6 @@ describe("semanticSearch", () => {
     () =>
       Effect.gen(function* () {
         const ranked = yield* SemanticSearch.semanticSearch("economics", {}, 10);
-        // Both econ links share one of eight words with the query (a tie, broken by id), the
-        // cooking link one of many more, and the repo none (dropped).
         expect(ids(ranked)).toEqual(["link-econ-article", "link-econ-video", "link-cooking"]);
         expect(ranked.map((r) => r.score)).toEqual(
           ranked.map((r) => r.score).sort((a, b) => b - a),

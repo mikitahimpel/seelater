@@ -8,10 +8,6 @@ import * as Layer from "effect/Layer";
 import type * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-/**
- * A session row. `id` is the hash of the session token, never the token. `method` is how it
- * started.
- */
 export const StoredSession = Schema.Struct({
   id: Schema.String,
   userId: User.UserId,
@@ -21,14 +17,9 @@ export const StoredSession = Schema.Struct({
 });
 export type StoredSession = typeof StoredSession.Type;
 
-/** A session with its user's role. A session whose user is gone is not found. */
 export const SessionWithRole = Schema.Struct({ ...StoredSession.fields, role: User.UserRole });
 export type SessionWithRole = typeof SessionWithRole.Type;
 
-/**
- * The `sessions` table. A session is looked up by the hash of its secret token, which is how the
- * current user gets known, so nothing here reads `CurrentUser`.
- */
 export class SessionsRepo extends Context.Service<
   SessionsRepo,
   {
@@ -70,6 +61,5 @@ export const make = Effect.gen(function* () {
   });
 });
 
-/** The repo over the D1 `Database`. */
 export const layer: Layer.Layer<SessionsRepo, never, D1Database.Database> =
   Layer.effect(SessionsRepo)(make);

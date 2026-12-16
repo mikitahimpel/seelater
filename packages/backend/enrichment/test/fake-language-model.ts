@@ -7,9 +7,6 @@ import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";
 import type * as ClassifyLink from "../src/classify-link.ts";
 
-// A scripted `LanguageModel`. No request leaves the process: each call answers with the next reply
-// (the last one repeats), either a classification as JSON text or an `AiError` reason.
-
 export type Reply = ClassifyLink.ClassificationOutput | AiError.AiErrorReason;
 
 export class FakeLanguageModel extends Context.Service<
@@ -57,7 +54,6 @@ export const layer = (
     }),
   );
 
-/** Every message text of a prompt, joined. */
 export const promptText = (prompt: Prompt.Prompt): string =>
   prompt.content
     .map((message) =>

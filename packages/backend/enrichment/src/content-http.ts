@@ -7,15 +7,10 @@ import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientError from "effect/http/HttpClientError";
 import * as Schedule from "effect/Schedule";
 
-/** How content is fetched. Override it with `Effect.provideService(FetchPolicy, ...)`. */
 export interface Policy {
-  /** The time limit for one attempt, including reading the body. */
   readonly timeout: Duration.Input;
-  /** The delays between attempts. Only transient failures are retried. */
   readonly retrySchedule: Schedule.Schedule<unknown, ContentFetchError>;
-  /** Retries after the first attempt. */
   readonly retries: number;
-  /** Longer texts are cut to this many characters. */
   readonly maxTextLength: number;
 }
 
@@ -32,7 +27,6 @@ export const FetchPolicy = Context.Reference<Policy>("@stash/backend-enrichment/
 
 export class ContentFetchError extends Data.TaggedError("ContentFetchError")<{
   readonly url: string;
-  /** `Blocked`: the site answered with a consent or bot-check page instead of the content. */
   readonly reason:
     | "Timeout"
     | "Transport"
@@ -40,11 +34,9 @@ export class ContentFetchError extends Data.TaggedError("ContentFetchError")<{
     | "Decode"
     | "UnsupportedContentType"
     | "Blocked";
-  /** The response status, for `Status`. */
   readonly status?: number;
   readonly cause?: unknown;
 }> {
-  /** Worth another attempt: timeouts, network errors, 408, 429 and 5xx. */
   get isTransient(): boolean {
     switch (this.reason) {
       case "Timeout":
@@ -60,12 +52,10 @@ export class ContentFetchError extends Data.TaggedError("ContentFetchError")<{
 
 export interface TextResponse {
   readonly status: number;
-  /** The `content-type` header, lowercased, or `""`. */
   readonly contentType: string;
   readonly body: string;
 }
 
-/** Identifies the fetcher to sites. Contains no personal values. */
 export const userAgent = "Mozilla/5.0 (compatible; StashBot/1.0)";
 
 const toError = (url: string, cause: unknown): ContentFetchError => {
@@ -87,10 +77,6 @@ const toError = (url: string, cause: unknown): ContentFetchError => {
   return new ContentFetchError({ url, reason: "Decode", cause });
 };
 
-/**
- * GETs `url` and reads the body as text. Non-2xx statuses fail. Each attempt is bounded by the
- * policy's `timeout`, and transient failures are retried on the policy's schedule.
- */
 export const getText = (
   url: string,
   headers: Readonly<Record<string, string>> = {},

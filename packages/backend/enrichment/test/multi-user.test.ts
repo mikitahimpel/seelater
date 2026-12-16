@@ -19,9 +19,6 @@ import * as RequeuePending from "../src/requeue-pending.ts";
 import * as EnrichmentTestLayer from "./enrichment-test-layer.ts";
 import * as Fixtures from "./fixtures.ts";
 
-// Enrichment with several users (#177): each link is enriched as its user, within that user's
-// daily AI quota, and its vector and its event belong to that user alone. Synthetic data only.
-
 const { owner, member, otherMember } = Testing;
 const asMember = Testing.as(member);
 const principal = { kind: "user" } as const;
@@ -80,7 +77,6 @@ describe("enrichment of several users", () => {
       );
       expect(outcomes).toEqual(["Enriched", "Enriched", "Deferred", "Deferred"]);
       expect(yield* usedToday.pipe(asMember)).toBe(2);
-      // The deferred links are stored, untouched and still pending: nothing was fetched for them.
       for (const id of ids.slice(2)) {
         expect(yield* state(id)).toEqual({
           enrichedAt: null,
@@ -90,12 +86,10 @@ describe("enrichment of several users", () => {
         });
       }
 
-      // The same day the hourly requeue sends nothing: the quota has no room.
       yield* TestClock.adjust("2 hours");
       expect(yield* RequeuePending.requeuePending().pipe(asMember)).toBe(0);
       expect(yield* drain).toEqual([]);
 
-      // The next day it sends them, and they are enriched.
       yield* TestClock.adjust("24 hours");
       expect(yield* RequeuePending.requeuePending().pipe(asMember)).toBe(2);
       const requeued = yield* drain;
@@ -114,7 +108,6 @@ describe("enrichment of several users", () => {
       yield* drain;
       expect((yield* EnrichLink.enrichLink(ids[0]!).pipe(asMember))._tag).toBe("Enriched");
       yield* TestClock.adjust("1 hour");
-      // 3 a day, 1 used: 2 are sent, and only those 2 count a requeue.
       expect(yield* RequeuePending.requeuePending().pipe(asMember)).toBe(2);
       expect(yield* drain).toHaveLength(2);
       const attempts = yield* Effect.forEach(ids.slice(1), (id) =>
@@ -131,7 +124,6 @@ describe("enrichment of several users", () => {
       const repo = yield* EnrichmentRepo.EnrichmentRepo;
       yield* TestClock.adjust("1 hour");
       for (let i = 0; i < EnrichPolicy.defaultPolicy.maxRequeues + 3; i++) {
-        // A message that was on its way when the quota ran out: taken, then deferred.
         yield* repo
           .takePending({
             before: DateTime.formatIso(yield* DateTime.now),
@@ -161,10 +153,8 @@ describe("enrichment of several users", () => {
       );
       expect(error._tag).toBe("VectorsError");
       expect(yield* usedToday.pipe(asMember)).toBe(0);
-      // So the delivery that follows still fits into the day.
       expect((yield* EnrichLink.enrichLink(id).pipe(asMember))._tag).toBe("Enriched");
       expect(yield* usedToday.pipe(asMember)).toBe(1);
-      // A link enriched already is skipped and costs nothing.
       expect((yield* EnrichLink.enrichLink(id).pipe(asMember))._tag).toBe("Skipped");
       expect(yield* usedToday.pipe(asMember)).toBe(1);
     }).pipe(Effect.provide(layer())),
@@ -183,7 +173,6 @@ describe("enrichment of several users", () => {
       expect((yield* EnrichLink.enrichLink(others).pipe(Testing.as(otherMember)))._tag).toBe(
         "Enriched",
       );
-      // The owner has no cap.
       for (const id of owners) expect((yield* EnrichLink.enrichLink(id))._tag).toBe("Enriched");
       expect(yield* usedToday).toBe(2);
     }).pipe(Effect.provide(layer())),
@@ -201,7 +190,6 @@ describe("enrichment of several users", () => {
       yield* repo.markFailed(id, "not theirs to fail").pipe(asMember);
       expect((yield* state(id))["enrichedAt"]).toBeNull();
       expect(yield* usedToday.pipe(asMember)).toBe(0);
-      // The consumer finds the link's user from the link itself.
       expect(yield* repo.ownerOf(id)).toEqual(Option.some(owner));
       expect(yield* repo.ownerOf(Link.LinkId.make("no-such-link"))).toEqual(Option.none());
       expect((yield* EnrichLink.enrichLink(id))._tag).toBe("Enriched");
@@ -243,7 +231,6 @@ describe("backfillVectors", () => {
           VALUES (${id}, ${userId}, ${`https://example.com/${id}`}, ${"2026-01-01T00:00:00.000Z"})`,
       );
       if (options.vector !== false) {
-        // As enrichment stored it before #177: no metadata.
         yield* Vectors.Vectors.use((vectors) =>
           vectors.upsert([{ id, values: Testing.fakeEmbedding(`text of ${id}`) }]),
         );
@@ -268,7 +255,6 @@ describe("backfillVectors", () => {
       yield* insertOld(member.id, "old-m");
       const vectors = yield* Vectors.Vectors;
       const before = yield* vectors.getByIds(["old-a"]);
-      // Until the backfill, a filtered query finds none of them.
       expect(yield* found(owner.id, "old-a")).toEqual([]);
 
       expect(yield* BackfillVectors.backfillVectors()).toBe(2);
@@ -276,14 +262,12 @@ describe("backfillVectors", () => {
       expect(yield* found(owner.id, "old-b")).toContain("old-b");
       expect((yield* vectors.getByIds(["old-a"]))[0]?.values).toEqual(before[0]?.values);
       expect(yield* version("old-a")).toBe(EnrichPolicy.vectorVersion);
-      // The member's vector is not the owner's to write: it waits for the member's run.
       expect(yield* found(member.id, "old-m")).toEqual([]);
       expect(yield* found(owner.id, "old-m")).not.toContain("old-m");
       expect(yield* version("old-m")).toBe(0);
       expect(yield* BackfillVectors.backfillVectors().pipe(asMember)).toBe(1);
       expect(yield* found(member.id, "old-m")).toEqual(["old-m"]);
 
-      // It ends: nothing is left for either.
       expect(yield* BackfillVectors.backfillVectors()).toBe(0);
       expect(yield* BackfillVectors.backfillVectors().pipe(asMember)).toBe(0);
     }).pipe(Effect.provide(layer(0))),

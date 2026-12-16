@@ -16,8 +16,6 @@ import * as StashConfig from "../src/stash-config.ts";
 import * as Testing from "../src/testing.ts";
 import * as Vectors from "../src/vectors.ts";
 
-// Fake bindings stand in for Cloudflare's: the live layer only uses the methods the binding
-// interfaces declare, which the real types are checked against in `src/live.ts`.
 const fakeEnv = (): Live.PlatformEnv => {
   const kv = new Map<string, string>();
   const sent: Array<unknown> = [];

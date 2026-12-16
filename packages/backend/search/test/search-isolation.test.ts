@@ -7,9 +7,6 @@ import * as SearchService from "../src/search-service.ts";
 import * as SemanticSearch from "../src/semantic-search.ts";
 import * as SearchTestLayer from "./search-test-layer.ts";
 
-// Two users (#177): the owner's `fixtures` and the member's `memberFixtures` match the same
-// words. No mode of search may answer one user with a link of the other.
-
 const ownerIds = new Set(SearchTestLayer.fixtures.map((fixture) => fixture.id));
 const memberIds = new Set(SearchTestLayer.memberFixtures.map((fixture) => fixture.id));
 const asMember = Testing.as(Testing.member);
@@ -36,7 +33,6 @@ describe("search of two users", () => {
           expect(theirs.filter((id) => !memberIds.has(id))).toEqual([]);
           memberHits += theirs.length;
         }
-        // Both users do find their own links: the scoping is not an empty answer.
         expect(ownerHits).toBeGreaterThan(0);
         expect(memberHits).toBeGreaterThan(0);
       }).pipe(Effect.provide(SearchTestLayer.layer)),
@@ -71,7 +67,6 @@ describe("search of two users", () => {
 
   it.effect("a vector that claims the wrong user still surfaces nothing of another user", () =>
     Effect.gen(function* () {
-      // The index says the owner's link is the member's (stale or wrong metadata). D1 decides.
       yield* Vectors.Vectors.use((vectors) =>
         vectors.upsert([
           {
@@ -89,12 +84,10 @@ describe("search of two users", () => {
 
   it.effect("a vector without the user metadata is not found until it is written again", () =>
     Effect.gen(function* () {
-      // As the vectors stored before #177 are, until the backfill reaches them.
       yield* Vectors.Vectors.use((vectors) =>
         vectors.upsert([{ id: "link-econ-video", values: Testing.fakeEmbedding("inflation") }]),
       );
       expect(yield* search("inflation", "semantic")).not.toContain("link-econ-video");
-      // Keyword search does not depend on it.
       expect(yield* search("lecture", "keyword")).toContain("link-econ-video");
     }).pipe(Effect.provide(SearchTestLayer.layer)),
   );

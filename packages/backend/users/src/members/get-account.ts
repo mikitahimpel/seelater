@@ -11,10 +11,6 @@ import * as UsersRepo from "../users-repo.ts";
 
 const WaitingRow = Schema.Struct({ waiting: Schema.Int });
 
-/**
- * The current user's own account with today's AI usage. `waiting` counts their links that are
- * saved and not enriched yet: with the cap used up, those wait for a later day.
- */
 export const getAccount = Effect.gen(function* () {
   const current = yield* Security.CurrentUser;
   const users = yield* UsersRepo.UsersRepo;

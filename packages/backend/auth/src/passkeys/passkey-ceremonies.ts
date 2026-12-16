@@ -23,21 +23,13 @@ import * as PasskeyChallenges from "./passkey-challenges.ts";
 import * as PasskeysRepo from "./passkeys-repo.ts";
 import * as RelyingParty from "./relying-party.ts";
 
-// The WebAuthn ceremonies, with `@simplewebauthn/server` checking every answer (challenge, origin,
-// RP id, signature, counter). Passkeys are discoverable credentials, so signing in needs no user
-// name: the authenticator offers its passkeys for this site, and the answer names the credential.
-// Attestation is not asked for (`none`): which authenticator made a passkey does not matter here.
-
-/** ES256 and RS256: what every platform authenticator signs with. */
 export const algorithms = [-7, -257];
 
-/** Milliseconds the browser waits for the user. */
 export const timeout = 120_000;
 
 const notAllowed = (message = "That passkey doesn't open an account here") =>
   new Errors.LoginNotAllowed({ message });
 
-/** A verification that threw (a malformed answer) is a failed one. */
 const attempt = <A>(run: () => Promise<A>) =>
   Effect.tryPromise({ try: run, catch: () => "invalid" as const });
 
@@ -62,14 +54,11 @@ const parseTransports = (value: string | null): Array<string> | undefined => {
   }
 };
 
-/** Options as plain JSON: the library leaves unset fields `undefined`, which JSON has not. */
 const asJson = (options: object): SignIn.PasskeyOptions =>
   JSON.parse(JSON.stringify(options)) as SignIn.PasskeyOptions;
 
-/** A name for a new passkey when the browser sent none. */
 const defaultName = (synced: boolean) => (synced ? "Synced passkey" : "Passkey");
 
-// Verifies a registration answer against a stored challenge. `None` if it does not hold.
 const verifyRegistration = (credential: SignIn.PasskeyCredential, challenge: string) =>
   Effect.gen(function* () {
     const rp = yield* RelyingParty.relyingParty;
@@ -123,7 +112,6 @@ const registrationOptions = (user: {
     );
   });
 
-/** Options to sign in with any passkey of this site. */
 export const signInOptions = Effect.fn("passkeySignInOptions")(function* () {
   const rp = yield* RelyingParty.relyingParty;
   const challenges = yield* PasskeyChallenges.PasskeyChallenges;
@@ -134,11 +122,6 @@ export const signInOptions = Effect.fn("passkeySignInOptions")(function* () {
   return { challengeId, options: asJson(options) };
 });
 
-/**
- * The user a passkey sign-in opens, after checking the answer against its challenge and the
- * stored public key, and recording the use. `LoginNotAllowed` for an unknown passkey, a
- * challenge that is gone, or an answer that does not verify.
- */
 export const signIn = Effect.fn("passkeySignIn")(function* (
   challengeId: SignIn.ChallengeId,
   credential: SignIn.PasskeyCredential,
@@ -183,11 +166,6 @@ export const signIn = Effect.fn("passkeySignIn")(function* (
   return { id: user.value.id, role: user.value.role } satisfies Security.CurrentUser["Service"];
 });
 
-/**
- * Options to sign up from an invite with a new passkey. The member's id is chosen now (it is the
- * passkey's user handle) and kept with the challenge, with the invite. `NotFound` for an invite
- * that cannot be accepted.
- */
 export const signUpOptions = Effect.fn("passkeySignUpOptions")(function* (
   invite: Invite.InviteToken,
 ) {
@@ -205,11 +183,6 @@ export const signUpOptions = Effect.fn("passkeySignUpOptions")(function* (
   return { challengeId, options: asJson(options) };
 });
 
-/**
- * Signs a new member up from an invite with the passkey they just made: the member, their passkey
- * and the used invite are written in one transaction. `NotFound` if the invite can no longer be
- * accepted, `LoginNotAllowed` if the answer does not verify or the passkey exists already.
- */
 export const signUp = Effect.fn("passkeySignUp")(function* (
   challengeId: SignIn.ChallengeId,
   invite: Invite.InviteToken,
@@ -250,7 +223,6 @@ export const signUp = Effect.fn("passkeySignUp")(function* (
   return { id: user.value.id, role: user.value.role } satisfies Security.CurrentUser["Service"];
 });
 
-/** Options to add a passkey to the current user. Their passkeys are excluded. */
 export const addOptions = Effect.fn("passkeyAddOptions")(function* () {
   const current = yield* Security.CurrentUser;
   const challenges = yield* PasskeyChallenges.PasskeyChallenges;
@@ -271,10 +243,6 @@ export const addOptions = Effect.fn("passkeyAddOptions")(function* () {
   return { challengeId, options: asJson(options) };
 });
 
-/**
- * Adds the passkey just made to the current user. `ValidationError` if the challenge is gone or
- * was made for someone else, or the answer does not verify; `Conflict` if the passkey exists.
- */
 export const add = Effect.fn("passkeyAdd")(function* (
   challengeId: SignIn.ChallengeId,
   credential: SignIn.PasskeyCredential,

@@ -7,19 +7,15 @@ import * as Option from "effect/Option";
 import * as ContentText from "./content-text.ts";
 import * as EnrichPolicy from "./enrich-policy.ts";
 
-/** Longer embedding inputs are cut to this many characters (bge-m3 reads about 8k tokens). */
 export const maxEmbeddingTextLength = 4_000;
 
-/** What a link's vector embeds. */
 export interface EmbedInput {
   readonly title: Option.Option<string>;
-  /** `""` when the link has no summary. */
   readonly summary: string;
   readonly tags: ReadonlyArray<string>;
   readonly text: string;
 }
 
-/** Title, summary and tags first, so they survive the cut, then the start of the text. */
 export const embeddingText = (input: EmbedInput): string =>
   ContentText.truncate(
     [Option.getOrElse(input.title, () => ""), input.summary, input.tags.join(", "), input.text]
@@ -29,12 +25,6 @@ export const embeddingText = (input: EmbedInput): string =>
     maxEmbeddingTextLength,
   );
 
-/**
- * Embeds a link with Workers AI (`@cf/baai/bge-m3`) and upserts the vector into Vectorize under the
- * link id, replacing any earlier one. The vector carries the current user's id as metadata
- * (`Vectors.userIdKey`): semantic search asks the index only for the searcher's own vectors. Both
- * calls are retried on the `EnrichPolicy` schedule.
- */
 export const embedLink = (
   id: Link.LinkId,
   input: EmbedInput,

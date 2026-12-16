@@ -6,13 +6,7 @@ import * as DevicesRepo from "../devices/devices-repo.ts";
 import * as OpenTabsRepo from "./open-tabs-repo.ts";
 import * as SavedTabs from "./saved-tabs.ts";
 
-/**
- * The open tabs of every device, grouped by device, each with its tabs that are saved, when it
- * was last in touch and whether it went silent (`DeviceSilence`), and the time of the answer
- * (`at`).
- */
 export const listOpenTabs = Effect.gen(function* () {
-  // Taken before the read: an event published after it may hold what the read missed.
   const at = yield* DateTime.now;
   const devices = yield* OpenTabsRepo.OpenTabsRepo.use((repo) => repo.listAll);
   const contacts = yield* DevicesRepo.DevicesRepo.use((repo) => repo.activity);

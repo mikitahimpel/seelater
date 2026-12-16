@@ -9,12 +9,6 @@ import * as CreateApiToken from "../api-tokens/create-api-token.ts";
 import * as AppHandoffsStore from "./app-handoffs-store.ts";
 import * as Pkce from "./pkce.ts";
 
-/**
- * The iPhone app trades the handoff code of its Google sign-in, and the PKCE verifier it kept in
- * memory, for a new `ios` device and that device's API token. The code is taken before the
- * verifier is checked, so a wrong verifier burns it too. `NotFound` for a code that is unknown,
- * used, expired, of a removed user, or with another verifier: the answer never says which.
- */
 export const exchange = Effect.fn("googleExchange")(function* (input: SignInGroup.GoogleExchange) {
   const handoffs = yield* AppHandoffsStore.AppHandoffsStore;
   const notFound = new Errors.NotFound({ resource: "handoff", id: "code" });
@@ -27,7 +21,6 @@ export const exchange = Effect.fn("googleExchange")(function* (input: SignInGrou
   );
 });
 
-/** Registers the current user's `ios` device and mints its token. */
 const registerWithToken = (deviceName: string) =>
   Effect.gen(function* () {
     const device = yield* RegisterDevice.registerDevice({ name: deviceName, kind: "ios" });

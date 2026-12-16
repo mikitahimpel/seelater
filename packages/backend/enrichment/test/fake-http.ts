@@ -6,10 +6,6 @@ import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as Layer from "effect/Layer";
 
-// A scripted `HttpClient`. No request leaves the process: a URL without a route fails with a
-// transport error.
-
-/** One scripted answer: a body with headers, a status, a transport failure, or no answer at all. */
 export type Reply =
   | { readonly status?: number; readonly body?: string; readonly contentType?: string }
   | "transport-error"

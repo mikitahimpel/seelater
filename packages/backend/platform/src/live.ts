@@ -8,10 +8,6 @@ import * as LinkEvents from "./link-events.ts";
 import * as StashConfig from "./stash-config.ts";
 import * as Vectors from "./vectors.ts";
 
-/**
- * The bindings and vars the platform reads from the Worker `env`. The binding names must match the
- * `Api` Worker in the root `alchemy.run.ts`.
- */
 export interface PlatformEnv extends StashConfig.Env {
   readonly DB: D1Database;
   readonly ENRICHMENT_QUEUE: Queue<typeof EnrichmentQueue.EnrichmentMessage.Encoded>;
@@ -19,11 +15,9 @@ export interface PlatformEnv extends StashConfig.Env {
   readonly BLOBS: R2Bucket;
   readonly KV: KVNamespace;
   readonly AI: Ai;
-  /** The `LinkEvents` Durable Object class of the `Api` Worker itself. */
   readonly LINK_EVENTS: DurableObjectNamespace;
 }
 
-/** Every platform service. */
 export type Services =
   | D1Database.Database
   | EnrichmentQueue.EnrichmentQueue
@@ -34,7 +28,6 @@ export type Services =
   | LinkEvents.LinkEvents
   | StashConfig.StashConfig;
 
-/** Every service, built from the Worker `env`. Fails if a config var is missing or invalid. */
 export const layer = (env: PlatformEnv): Layer.Layer<Services, StashConfig.StashConfigError> =>
   Layer.mergeAll(
     D1Database.layer(env.DB),

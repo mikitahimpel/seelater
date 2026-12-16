@@ -1,7 +1,3 @@
-// A software WebAuthn authenticator for tests: it makes ES256 passkeys and answers ceremonies the
-// way a browser serializes them (`PublicKeyCredential.toJSON()`), with `none` attestation. Keys
-// are made fresh in memory; nothing here is a real credential.
-
 const b64url = (bytes: Uint8Array): string => Buffer.from(bytes).toString("base64url");
 const fromB64url = (text: string): Uint8Array => new Uint8Array(Buffer.from(text, "base64url"));
 
@@ -18,7 +14,6 @@ const concat = (...parts: ReadonlyArray<Uint8Array>) => {
   return out;
 };
 
-// The CBOR this needs: maps with integer or text keys, integers, byte and text strings.
 type Cbor = number | string | Uint8Array | ReadonlyMap<number | string, Cbor>;
 const head = (major: number, value: number): Uint8Array => {
   if (value < 24) return new Uint8Array([(major << 5) | value]);
@@ -36,7 +31,6 @@ const cbor = (value: Cbor): Uint8Array => {
   return concat(head(5, entries.length), ...entries.flatMap(([k, v]) => [cbor(k), cbor(v)]));
 };
 
-// WebCrypto signs ECDSA as `r || s`; WebAuthn wants DER.
 const derInteger = (bytes: Uint8Array) => {
   let start = 0;
   while (start < bytes.length - 1 && bytes[start] === 0) start++;
@@ -51,7 +45,6 @@ const toDer = (raw: Uint8Array) => {
 
 const flags = { up: 0x01, uv: 0x04, be: 0x08, bs: 0x10, at: 0x40 };
 
-/** One passkey the authenticator holds. */
 export interface Passkey {
   readonly id: string;
   readonly userHandle: string;
@@ -61,18 +54,11 @@ export interface Passkey {
 }
 
 export interface Options {
-  /** Whether passkeys are backed up and sync (iCloud Keychain does; a security key doesn't). */
   readonly synced?: boolean;
-  /** Counts signatures (synced passkeys don't, and stay at 0). */
   readonly counts?: boolean;
-  /**
-   * Checks who holds it (Face ID, Touch ID, a PIN) and says so (the UV flag). A security key
-   * without a PIN only tests presence. Default `true`.
-   */
   readonly verifies?: boolean;
 }
 
-/** An authenticator, with the passkeys it made. */
 export const make = (options: Options = {}) => {
   const passkeys: Array<Passkey> = [];
   const synced = options.synced ?? true;
@@ -83,11 +69,9 @@ export const make = (options: Options = {}) => {
 
   return {
     passkeys,
-    /** Whether from now on it checks who holds it (see `Options.verifies`). */
     setVerifies: (verifies: boolean) => {
       uv = verifies ? flags.uv : 0;
     },
-    /** Answers `navigator.credentials.create()` for creation options (JSON). */
     create: async (
       creation: Record<string, unknown>,
       origin: string,
@@ -139,7 +123,6 @@ export const make = (options: Options = {}) => {
         authenticatorAttachment: "platform",
       };
     },
-    /** Answers `navigator.credentials.get()` with `passkey` (the first one by default). */
     get: async (
       request: Record<string, unknown>,
       origin: string,

@@ -1,9 +1,3 @@
-// Wiring tests for the composed API on Node: the layer builds, `/health` is public, every group is
-// routed behind `Authorization`, the auth group is wired (session cookies), links
-// search, tabs, devices and the digest are served, and CORS follows the web origin. D1 is the
-// in-memory platform layer with the schema the migrations create (`apps/api/smoke/d1-schema.test.ts` checks that
-// it is the same) and two users, and no sign-in provider is ever called.
-// The same checks run against the real Worker in workerd in `apps/api/e2e/local-dev-smoke.test.ts`.
 import * as ApiTokenSecret from "@stash/backend-auth/api-token-secret";
 import * as SessionToken from "@stash/backend-auth/session-token";
 import * as D1Database from "@stash/backend-platform/d1-database";
@@ -19,12 +13,9 @@ import * as ApiLayer from "../src/api-layer.ts";
 import * as EventsUpgrade from "../src/events-upgrade.ts";
 
 const webOrigin = "https://web.example.com";
-/** Synthetic token. Only its hash is seeded. */
 const token = "stash_synthetic-wiring-test-token";
-/** Synthetic session cookie value. Only its hash is seeded. */
 const session = "synthetic-wiring-test-session";
 
-/** The same for the second user (`Testing.member`). */
 const memberToken = "stash_synthetic-wiring-member-token";
 const memberSession = "synthetic-wiring-member-session";
 
@@ -60,7 +51,6 @@ const layerDatabase = Layer.effectDiscard(
   }).pipe(Effect.orDie),
 ).pipe(Layer.provideMerge(Testing.layerDatabase));
 
-/** Wiring tests never reach a sign-in provider. */
 const layerNoNetwork = Layer.succeed(HttpClient.HttpClient)(
   HttpClient.make(() => Effect.die(new Error("unexpected outbound request"))),
 );
@@ -83,7 +73,6 @@ const makeApp = (layer: typeof ApiLayer.layer) =>
   );
 
 const app = makeApp(ApiLayer.layer);
-/** What the Worker's `InternalApi` entrypoint serves. Its own in-memory D1. */
 const internalApp = makeApp(ApiLayer.internalLayer);
 
 afterAll(() => Promise.all([app.dispose(), internalApp.dispose()]));
@@ -121,7 +110,6 @@ const cookie = { cookie: `stash_session=${session}` };
 const memberBearer = { authorization: `Bearer ${memberToken}` };
 const memberCookie = { cookie: `stash_session=${memberSession}` };
 
-// Before the suite below, which logs the owner's session out.
 describe("two users", () => {
   it("serves each user their own account, links and search", async () => {
     const mine = (await (await request("GET", "/members/me", cookie)).json()) as { id: string };
@@ -142,7 +130,6 @@ describe("two users", () => {
     expect(await ids(memberCookie, "/search?q=economics")).not.toContain("link-1");
     expect(await ids(cookie, "/search?q=economics")).not.toContain("link-member");
 
-    // The same URL is one link for each of them.
     expect((await request("GET", "/links/link-1", memberBearer)).status).toBe(404);
     expect((await request("GET", "/links/link-member", bearer)).status).toBe(404);
   });
@@ -165,7 +152,6 @@ describe("two users", () => {
     const created = await request("POST", "/invites", cookie);
     expect(created.status).toBe(201);
     const invite = (await created.json()) as { id: string; token: string };
-    // The list never shows the token again.
     const listed = await (await request("GET", "/invites", cookie)).text();
     expect(listed).toContain(invite.id);
     expect(listed).not.toContain(invite.token);
@@ -294,7 +280,6 @@ describe("composed API", () => {
     const [link] = ((await byId.json()) as { items: Array<{ id: string; updatedAt: string }> })
       .items;
     expect(link).toMatchObject({ id: "link-1" });
-    // The migration's trigger stamped the seeded link.
     expect(link!.updatedAt).toMatch(/^\d{4}-\d\d-\d\dT.*Z$/);
 
     const since = (at: string) =>
@@ -321,7 +306,6 @@ describe("composed API", () => {
       get: (user) => ({
         fetch: async (request) => {
           opened.push({ user, request });
-          // Node cannot build a 101: any answer of the object passes through as it is.
           return new Response("socket", { status: 200 });
         },
       }),
@@ -337,13 +321,10 @@ describe("composed API", () => {
         webOrigin,
       );
 
-    // No credential, a bad one: the router's 401, and the object is never reached.
     expect((await upgrade("/events", {}))?.status).toBe(401);
     expect((await upgrade("/events", { authorization: "Bearer nope" }))?.status).toBe(401);
     expect(opened).toEqual([]);
 
-    // A device token and the session cookie both open the stream of their user, and of no other:
-    // the object is named by the user's id, which the caller cannot choose.
     for (const credential of [bearer, cookie, memberBearer, memberCookie]) {
       const response = await upgrade("/events", credential);
       expect(await response?.text()).toBe("socket");
@@ -357,8 +338,6 @@ describe("composed API", () => {
     expect(LinkEvents.objectName("owner")).not.toBe(LinkEvents.objectName(Testing.member.id));
     expect(opened[0]!.request.headers.get("upgrade")).toBe("websocket");
 
-    // The cookie opens a stream only from the web app's own origin (a browser always names it):
-    // a page of another site is refused before anything else. A token needs no origin.
     const before = opened.length;
     expect(
       (await upgrade("/events", { ...cookie, origin: "https://evil.example.com" }))?.status,
@@ -371,7 +350,6 @@ describe("composed API", () => {
       await (await upgrade("/events", { ...bearer, origin: "https://other.example.com" }))?.text(),
     ).toBe("socket");
 
-    // Everything else stays with the router.
     expect(await upgrade("/links", bearer)).toBeUndefined();
     expect(await upgrade("/events", bearer, "POST")).toBeUndefined();
     expect(
@@ -383,7 +361,6 @@ describe("composed API", () => {
       ),
     ).toBeUndefined();
 
-    // A Worker deployed without the binding says so, after the same check.
     const unbound = await EventsUpgrade.handleEvents(
       new Request("http://localhost/events", { headers: { ...bearer, upgrade: "websocket" } }),
       app.handler,
@@ -403,7 +380,6 @@ describe("composed API", () => {
     expect((await request("PUT", "/devices/device-1/tabs", bearer, tabs)).status).toBe(204);
     const other = await request("PUT", "/devices/device-2/tabs", bearer, tabs);
     expect(other.status).toBe(403);
-    // Another user's device does not exist for this one.
     expect((await request("PUT", "/devices/device-member/tabs", bearer, tabs)).status).toBe(404);
     expect(await other.json()).toMatchObject({ _tag: "Forbidden" });
     expect((await request("GET", "/devices/device-2/commands", bearer)).status).toBe(403);
@@ -538,7 +514,6 @@ describe("InternalApi entrypoint", () => {
       },
     );
     expect(unknown.status).toBe(401);
-    // Not on the public fetch.
     expect(
       (await request("POST", "/internal/mcp-tokens/session", {}, { session: memberSession }))
         .status,

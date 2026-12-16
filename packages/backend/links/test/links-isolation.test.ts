@@ -11,9 +11,6 @@ import * as ListLinks from "../src/list/list-links.ts";
 import * as SaveLink from "../src/save/save-link.ts";
 import * as LinksTestLayer from "./links-test-layer.ts";
 
-// Two users (#177): the owner and a member. Nothing one of them stores is visible to, or
-// changeable by, the other. All data is synthetic.
-
 const url = (value: string) => Link.Url.make(value);
 const asMember = Testing.as(Testing.member);
 const publishedTo = (userId: string) =>
@@ -25,11 +22,9 @@ describe("links of two users", () => {
       const input = { url: url("https://example.com/shared?utm_source=x") };
       const mine = yield* SaveLink.saveLink(LinksTestLayer.user, input);
       const theirs = yield* SaveLink.saveLink(LinksTestLayer.user, input).pipe(asMember);
-      // Dedupe is per user: the member's save is new, not the owner's link handed over.
       expect(theirs.created).toBe(true);
       expect(theirs.id).not.toBe(mine.id);
       expect(theirs.canonicalUrl).toBe(mine.canonicalUrl);
-      // And still per user: the member's second save finds the member's own link.
       const again = yield* SaveLink.saveLink(LinksTestLayer.user, input).pipe(asMember);
       expect(again).toMatchObject({ id: theirs.id, created: false });
     }).pipe(Effect.provide(LinksTestLayer.layer())),
@@ -50,12 +45,10 @@ describe("links of two users", () => {
       expect(ownerList.items.map((link) => link.id)).toEqual([mine.id]);
       const memberList = yield* ListLinks.listLinks({}).pipe(asMember);
       expect(memberList.items.map((link) => link.id)).toEqual([theirs.id]);
-      // The tag name is shared, the tagged links are not.
       const byTag = yield* ListLinks.listLinks({ tag: Tag.TagName.make("shared-tag") }).pipe(
         asMember,
       );
       expect(byTag.items.map((link) => link.id)).toEqual([theirs.id]);
-      // Not by id, not by URL.
       const byIds = yield* ListLinks.listLinks({ ids: [mine.id, theirs.id] }).pipe(asMember);
       expect(byIds.items.map((link) => link.id)).toEqual([theirs.id]);
       const byUrl = yield* ListLinks.listLinks({ url: url("https://example.com/owner") }).pipe(
@@ -117,8 +110,6 @@ describe("links of two users", () => {
 
   it.effect("a save cannot be attributed to another user's device", () =>
     Effect.gen(function* () {
-      // The member names the owner's device: the link is saved, without a source device, and the
-      // owner's device records no save.
       const saved = yield* SaveLink.saveLink(LinksTestLayer.user, {
         url: url("https://example.com/attributed"),
         deviceId: LinksTestLayer.deviceId,

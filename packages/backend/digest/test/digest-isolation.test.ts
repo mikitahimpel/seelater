@@ -14,8 +14,6 @@ import * as BuildWeeklyDigest from "../src/build-weekly-digest.ts";
 import * as DigestsRepo from "../src/digests-repo.ts";
 import * as DigestTestLayer from "./digest-test-layer.ts";
 
-// The cron jobs with two users (#177): each run is one user's, over that user's rows alone.
-
 const asMember = Testing.as(Testing.member);
 const url = (value: string) => Link.Url.make(value);
 const openedAt = DateTime.makeUnsafe("2026-03-01T09:00:00.000Z");
@@ -51,7 +49,6 @@ describe("cron jobs of two users", () => {
         "https://example.com/member-old",
       ]);
       expect(yield* linkUrls.pipe(asMember)).toEqual(["https://example.com/member-old"]);
-      // The owner's tab is as old, and untouched until the owner's own run.
       expect(yield* pendingUrls(DigestTestLayer.zen)).toEqual([]);
       expect(yield* linkUrls).toEqual([]);
 
@@ -86,7 +83,6 @@ describe("cron jobs of two users", () => {
 
       const mine = yield* BuildWeeklyDigest.buildWeeklyDigest();
       const repo = yield* DigestsRepo.DigestsRepo;
-      // Until their own run, the member has no digest: the owner's is not theirs.
       expect(yield* repo.latest.pipe(asMember)).toEqual(Option.none());
       const theirs = yield* BuildWeeklyDigest.buildWeeklyDigest().pipe(asMember);
 
@@ -94,10 +90,8 @@ describe("cron jobs of two users", () => {
       expect(JSON.stringify(mine)).not.toContain("member-1");
       expect(JSON.stringify(theirs)).toContain("member-1");
       expect(JSON.stringify(theirs)).not.toContain("owner-");
-      // The same week for both: one row each, and each reads their own.
       expect(yield* repo.latest).toEqual(Option.some(mine));
       expect(yield* repo.latest.pipe(asMember)).toEqual(Option.some(theirs));
-      // Building again replaces a user's own digest only.
       yield* BuildWeeklyDigest.buildWeeklyDigest().pipe(asMember);
       expect(yield* repo.latest).toEqual(Option.some(mine));
     }).pipe(Effect.provide(DigestTestLayer.layer())),

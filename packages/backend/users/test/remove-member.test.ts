@@ -14,7 +14,6 @@ import * as UsersTestLayer from "./users-test-layer.ts";
 
 const { owner, member, otherMember } = Testing;
 
-/** Everything a user can hold, for `user`, with `n` links (vector and page text each). */
 const fill = (user: typeof owner, prefix: string, n: number) =>
   Effect.gen(function* () {
     const db = yield* D1Database.Database;
@@ -86,12 +85,10 @@ describe("removeMember", () => {
 
       yield* RemoveMember.removeMember(member.id);
 
-      // D1: no row of the member in any table, and the user is gone.
       expect(yield* counts(member)).toEqual(empty);
       const users = yield* UsersRepo.UsersRepo;
       expect(yield* users.findById(member.id)).toEqual(Option.none());
       expect(yield* users.findByIdentity("google", "member-subject")).toEqual(Option.none());
-      // Vectorize and R2: the member's vectors and page texts are gone.
       expect(yield* matchIds).toEqual([
         "other-link-0",
         "other-link-1",
@@ -105,7 +102,6 @@ describe("removeMember", () => {
       expect(yield* blobs.getText(Blobs.linkTextKey("owner-link-0"))).toEqual(
         Option.some("text of owner-link-0"),
       );
-      // Keyword search index: no row of the member left.
       const db = yield* D1Database.Database;
       const fts = yield* db.all(
         D1Database.sql`SELECT user_id FROM links_fts WHERE links_fts MATCH ${"title"}`,
@@ -113,13 +109,10 @@ describe("removeMember", () => {
       expect(new Set(fts.map((row) => row["user_id"]))).toEqual(
         new Set([owner.id, otherMember.id]),
       );
-      // Their streams were closed.
       expect(yield* (yield* Testing.TestLinkEvents).closed).toContain(member.id);
-      // A tag only they used is gone, a shared one stays.
       const tags = yield* db.all(D1Database.sql`SELECT name FROM tags ORDER BY name`);
       expect(tags.map((row) => row["name"])).toEqual(["other-only", "owner-only", "shared"]);
 
-      // Everyone else has exactly what they had.
       expect(yield* counts(owner)).toEqual(ownerBefore);
       expect(yield* counts(otherMember)).toEqual(otherBefore);
     }).pipe(Effect.provide(UsersTestLayer.layer)),
@@ -152,7 +145,6 @@ describe("removeMember", () => {
     Effect.gen(function* () {
       yield* fill(member, "member", 1);
       yield* fill(otherMember, "other", 1);
-      // A member removes nobody: not another member, not themselves, not the owner.
       for (const target of [otherMember.id, member.id, owner.id]) {
         expect(
           yield* RemoveMember.removeMember(target).pipe(Testing.as(member), Effect.flip),
@@ -174,7 +166,6 @@ describe("removeMember", () => {
   it.effect("can be run again after it failed halfway", () =>
     Effect.gen(function* () {
       yield* fill(member, "member", 2);
-      // Vectorize is down: the removal fails after the member's ways in are gone.
       const failing = Vectors.Vectors.of({
         ...(yield* Vectors.Vectors),
         deleteByIds: () =>

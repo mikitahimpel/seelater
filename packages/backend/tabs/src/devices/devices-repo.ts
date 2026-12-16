@@ -8,7 +8,6 @@ import * as Layer from "effect/Layer";
 import type * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-/** The `devices` table: the current user's devices (`CurrentUser`), and nobody else's. */
 export class DevicesRepo extends Context.Service<
   DevicesRepo,
   {
@@ -19,7 +18,6 @@ export class DevicesRepo extends Context.Service<
       D1Database.DatabaseError,
       Security.CurrentUser
     >;
-    /** Oldest first. */
     readonly list: Effect.Effect<
       ReadonlyArray<Device.Device>,
       D1Database.DatabaseError,
@@ -28,7 +26,6 @@ export class DevicesRepo extends Context.Service<
     readonly insert: (
       device: Device.Device,
     ) => Effect.Effect<void, D1Database.DatabaseError, Security.CurrentUser>;
-    /** Sets the device's mode: the device as it is now, or `None` when it is not the user's. */
     readonly setMode: (
       id: Device.DeviceId,
       mode: Device.DeviceMode,
@@ -37,15 +34,9 @@ export class DevicesRepo extends Context.Service<
       D1Database.DatabaseError,
       Security.CurrentUser
     >;
-    /**
-     * Removes the device. Its tokens, open tabs, commands and pairings go with it (the foreign
-     * keys cascade), and its saved links stay without a source device. `false` when it is not
-     * the user's.
-     */
     readonly remove: (
       id: Device.DeviceId,
     ) => Effect.Effect<boolean, D1Database.DatabaseError, Security.CurrentUser>;
-    /** What each device did last, oldest device first. */
     readonly activity: Effect.Effect<
       ReadonlyArray<Contact>,
       D1Database.DatabaseError,
@@ -56,10 +47,6 @@ export class DevicesRepo extends Context.Service<
 
 const deviceColumns = "id, name, kind, mode, created_at AS createdAt";
 
-/**
- * What a device did last: its `Device.DeviceActivity`, with its kind and the time of its tabs
- * snapshot, which tell whether it went silent (`device-silence.ts`).
- */
 export interface Contact extends Device.DeviceActivity {
   readonly kind: Device.DeviceKind;
   readonly tabsTakenAt: DateTime.Utc | null;
@@ -76,9 +63,6 @@ const ActivityRow = Schema.Struct({
   title: Schema.NullOr(Schema.String),
 });
 
-// The latest of the device's token uses (`api_tokens.last_used_at`, written by the auth
-// middleware), its tabs snapshot and its last save. A save whose link was deleted since still
-// counts as contact, but has no link to show.
 const activitySql = `SELECT d.id AS deviceId, d.kind AS kind,
     (SELECT MAX(t.last_used_at) FROM api_tokens t WHERE t.device_id = d.id) AS tokenUsedAt,
     d.tabs_taken_at AS tabsTakenAt, d.last_save_at AS lastSaveAt,
@@ -88,7 +72,6 @@ const activitySql = `SELECT d.id AS deviceId, d.kind AS kind,
   ORDER BY d.created_at, d.rowid`;
 
 const toActivity = (row: typeof ActivityRow.Type): Contact => {
-  // ISO 8601 UTC strings sort as text.
   const seen = [row.tokenUsedAt, row.tabsTakenAt, row.lastSaveAt]
     .filter((at): at is string => at !== null)
     .sort()
@@ -165,6 +148,5 @@ export const make = Effect.gen(function* () {
   });
 });
 
-/** The repo over the D1 `Database`. */
 export const layer: Layer.Layer<DevicesRepo, never, D1Database.Database> =
   Layer.effect(DevicesRepo)(make);

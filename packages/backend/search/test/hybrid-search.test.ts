@@ -34,7 +34,6 @@ describe("fuse", () => {
 describe("hybridSearch", () => {
   it.effect("fuses keyword and semantic rankings", () =>
     Effect.gen(function* () {
-      // keyword: article, cooking. semantic: article, video, cooking.
       expect(ids(yield* HybridSearch.hybridSearch("economics", {}, 10))).toEqual([
         "link-econ-article",
         "link-cooking",
@@ -46,7 +45,6 @@ describe("hybridSearch", () => {
   it.effect("finds semantic-only and keyword-only links", () =>
     Effect.gen(function* () {
       expect(ids(yield* HybridSearch.hybridSearch("inflation", {}, 10))[0]).toBe("link-econ-video");
-      // Not embedded yet, so only keyword search finds it.
       expect(ids(yield* HybridSearch.hybridSearch("chains", {}, 10))[0]).toBe("link-unenriched");
     }).pipe(Effect.provide(SearchTestLayer.layerRepo)),
   );

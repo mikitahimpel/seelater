@@ -128,7 +128,6 @@ describe("API tokens", () => {
       expect((yield* ListApiTokens.listApiTokens.pipe(asMember)).map((token) => token.id)).toEqual([
         theirs.id,
       ]);
-      // No token for a device of someone else, and no revoking a token of someone else.
       expect(
         yield* CreateApiToken.createApiToken(AuthTestLayer.deviceId).pipe(asMember, Effect.flip),
       ).toEqual(new Errors.NotFound({ resource: "device", id: AuthTestLayer.deviceId }));

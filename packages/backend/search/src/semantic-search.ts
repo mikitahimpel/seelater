@@ -6,20 +6,8 @@ import type * as Link from "@stash/contracts-domain/link";
 import * as Effect from "effect/Effect";
 import * as SearchRepo from "./search-repo.ts";
 
-/**
- * How many nearest vectors to fetch. Vectorize caps `topK` at 20 when it returns metadata, which
- * the `Vectors` service always asks for.
- */
 export const candidates = 20;
 
-/**
- * The current user's links whose embedding is closest to the embedding of `q`, by cosine
- * similarity. Vectors are keyed by link id and carry their user (`Vectors.userIdKey`): the index
- * is asked only for this user's vectors, and D1 checks the answer again (`filterIds`), so a vector
- * can never surface another user's link. Filters apply in D1 to the nearest `candidates`, because tags and status change after
- * a link is embedded; ids with no link (stale vectors) are dropped. Vectorize always answers its
- * `topK` nearest, however far, so matches with no positive similarity are dropped too.
- */
 export const semanticSearch = (
   q: string,
   filters: SearchRepo.SearchFilters,

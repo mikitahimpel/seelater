@@ -46,7 +46,6 @@ describe("FetchYoutubeTranscript.playlistId", () => {
   });
 
   it.each([
-    // A video opened inside a playlist is a video.
     `https://www.youtube.com/watch?v=${id}&list=${Fixtures.playlistId}`,
     `https://example.com/playlist?list=${Fixtures.playlistId}`,
     "https://www.youtube.com/playlist",

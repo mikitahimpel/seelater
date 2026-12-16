@@ -14,11 +14,6 @@ import * as Schema from "effect/Schema";
 import * as SchemaTransformation from "effect/SchemaTransformation";
 import * as SpaceColumns from "./space-columns.ts";
 
-// The `links`, `tags` and `link_tags` tables. Lists of values travel as one JSON parameter read
-// with `json_each`, so a statement never runs into D1's limit on bound parameters, and a batch of
-// any size is a fixed number of statements.
-
-/** A link to insert. */
 export interface NewLink {
   readonly id: Link.LinkId;
   readonly url: Link.Url;
@@ -27,45 +22,33 @@ export interface NewLink {
   readonly tags: ReadonlyArray<Tag.TagName>;
   readonly sourceDeviceId: Device.DeviceId | null;
   readonly createdAt: DateTime.Utc;
-  /** The space it was saved from: it moves there, also when it was stored already. */
   readonly space?: Space.Space | null;
 }
 
-/** Where a page of the newest-first list starts: strictly after this link. */
 export interface ListPosition {
   readonly createdAt: string;
   readonly seq: number;
 }
 
-/**
- * Filters that combine with AND. `seen: false` means status `new`, `seen: true` any other.
- * `done: false` means the Inbox (`new` or `seen`), `done: true` status `done`.
- */
 export interface ListFilter {
   readonly status?: Link.LinkStatus;
   readonly type?: Link.LinkType;
   readonly tag?: Tag.TagName;
-  /** Only links in the space with this name, ignoring case. */
   readonly space?: string;
   readonly seen?: boolean;
   readonly done?: boolean;
-  /** Only the link stored under this canonical URL. */
   readonly canonicalUrl?: Link.Url;
-  /** Only links that changed at or after this moment (UTC ISO 8601, as `updated_at` holds it). */
   readonly updatedSince?: string;
-  /** Only links with these ids. */
   readonly ids?: ReadonlyArray<Link.LinkId>;
   readonly after?: ListPosition;
   readonly limit: number;
 }
 
-/** A listed link with its position, for the next cursor. */
 export interface ListedLink {
   readonly link: Link.Link;
   readonly position: ListPosition;
 }
 
-/** The fields a patch may set. Tags replace the link's tags. */
 export interface LinkChanges {
   readonly title?: string;
   readonly status?: Link.LinkStatus;
@@ -73,44 +56,30 @@ export interface LinkChanges {
   readonly tags?: ReadonlyArray<Tag.TagName>;
 }
 
-/**
- * The links tables. Every method reads and writes only the current user's links (`CurrentUser`):
- * each statement names `user_id`, so another user's link is simply not there.
- */
 export class LinksRepo extends Context.Service<
   LinksRepo,
   {
     readonly findById: (
       id: Link.LinkId,
     ) => Effect.Effect<Option.Option<Link.Link>, D1Database.DatabaseError, Security.CurrentUser>;
-    /** The stored links with these canonical URLs, in no particular order. */
     readonly findByCanonicalUrls: (
       urls: ReadonlyArray<Link.Url>,
     ) => Effect.Effect<ReadonlyArray<Link.Link>, D1Database.DatabaseError, Security.CurrentUser>;
-    /**
-     * Inserts the links in order, in one transaction, skipping any whose canonical URL is already
-     * stored (including by an earlier link of the same call). Returns the stored link for each
-     * input: the new one, or the one that was already there.
-     */
     readonly insertAll: (
       links: ReadonlyArray<NewLink>,
     ) => Effect.Effect<ReadonlyArray<Link.Link>, D1Database.DatabaseError, Security.CurrentUser>;
-    /** Newest first: by `createdAt`, then by insertion order. At most `limit` links. */
     readonly list: (
       filter: ListFilter,
     ) => Effect.Effect<ReadonlyArray<ListedLink>, D1Database.DatabaseError, Security.CurrentUser>;
-    /** `None` if there is no such link. */
     readonly update: (
       id: Link.LinkId,
       changes: LinkChanges,
     ) => Effect.Effect<Option.Option<Link.Link>, D1Database.DatabaseError, Security.CurrentUser>;
-    /** The spaces that hold links, the most links first, each named as its latest link has it. */
     readonly spaces: Effect.Effect<
       ReadonlyArray<Space.SpaceSummary>,
       D1Database.DatabaseError,
       Security.CurrentUser
     >;
-    /** `false` if there is no such link. */
     readonly remove: (
       id: Link.LinkId,
     ) => Effect.Effect<boolean, D1Database.DatabaseError, Security.CurrentUser>;
@@ -119,10 +88,6 @@ export class LinksRepo extends Context.Service<
 
 const decodePost = Schema.decodeUnknownOption(Schema.fromJsonString(Link.LinkPost));
 const encodePost = Schema.encodeSync(Link.LinkPost);
-/**
- * `links.post`: the JSON of a `Link.LinkPost`, or NULL. JSON this version cannot read (a shape
- * from another version) is no post, never a failed query.
- */
 const PostColumn = Schema.NullOr(Schema.String).pipe(
   Schema.decodeTo(
     Schema.NullOr(Schema.toType(Link.LinkPost)),
@@ -133,12 +98,10 @@ const PostColumn = Schema.NullOr(Schema.String).pipe(
   ),
 );
 
-/** A link row as selected below: tags arrive as a JSON array, the space as two columns. */
 const LinkRow = Schema.Struct({
   ...Link.Link.fields,
   tags: Schema.fromJsonString(Schema.Array(Tag.TagName)),
   post: PostColumn,
-  // Always selected (`COALESCE(l.updated_at, l.created_at)`), so a row always has it.
   updatedAt: Schema.DateTimeUtcFromString,
   spaceName: Schema.NullOr(Schema.String),
   spaceColor: Schema.NullOr(Schema.String),
@@ -146,7 +109,6 @@ const LinkRow = Schema.Struct({
 
 type LinkRow = typeof LinkRow.Type;
 
-/** The row as a `Link`: a link that is no post has no `post` key, and `space` is always there. */
 const toLink = <R extends LinkRow>({
   post,
   spaceName,
@@ -179,10 +141,6 @@ const linkColumns = `l.id, l.url, l.canonical_url AS canonicalUrl, l.title, l.st
   COALESCE(l.updated_at, l.created_at) AS updatedAt, l.space AS spaceName,
   l.space_color AS spaceColor`;
 
-/**
- * `[{ id, tags }]` as JSON: the tag rows and link-tag rows for these links, if they exist and are
- * the user's.
- */
 const tagStatements = (userId: User.UserId, json: string): ReadonlyArray<D1Database.Statement> => [
   D1Database.statement(
     `INSERT OR IGNORE INTO tags (name)
@@ -204,11 +162,6 @@ const tagStatements = (userId: User.UserId, json: string): ReadonlyArray<D1Datab
   ),
 ];
 
-/**
- * Records each device's latest save on `devices` (for the Connect page), a repeat save of a stored
- * URL included: the last link of the call per device, pointing at the stored link. An unknown
- * device matches no row.
- */
 const lastSaveStatements = (
   userId: User.UserId,
   links: ReadonlyArray<NewLink>,
@@ -231,10 +184,6 @@ const lastSaveStatements = (
   );
 };
 
-/**
- * Moves each link saved with a space to it: the last save of a URL wins, in the call and against
- * the stored link. A link already there is left alone, so its `updated_at` stays.
- */
 const spaceStatement = (
   userId: User.UserId,
   links: ReadonlyArray<NewLink>,
@@ -320,7 +269,6 @@ export const make = Effect.gen(function* () {
           createdAt: DateTime.formatIso(link.createdAt),
         })),
       );
-      // `WHERE true` keeps SQLite from reading `ON CONFLICT` as a join constraint.
       yield* db.batch([
         D1Database.statement(
           `INSERT INTO links (id, user_id, url, canonical_url, title, source_device_id, created_at)
@@ -443,8 +391,6 @@ export const make = Effect.gen(function* () {
       yield* db.batch(statements);
       return yield* findById(id);
     }),
-    // The bare columns of an aggregate with MAX() come from the row with the maximum: SQLite
-    // names each space as its latest link has it.
     spaces: Effect.flatMap(currentUser, (user) =>
       query(
         SpaceRow,
@@ -473,6 +419,5 @@ export const make = Effect.gen(function* () {
   });
 });
 
-/** The repo over the D1 `Database`. */
 export const layer: Layer.Layer<LinksRepo, never, D1Database.Database> =
   Layer.effect(LinksRepo)(make);

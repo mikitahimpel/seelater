@@ -22,7 +22,6 @@ describe("Vectors (in memory)", () => {
       const videos = yield* vectors.query([0.7, 0.7, 0], { filter: { type: "video" } });
       expect(videos.map((m) => m.id)).toEqual(["a", "c"]);
 
-      // Upsert replaces.
       yield* vectors.upsert([{ id: "c", values: [1, 0, 0] }]);
       expect((yield* vectors.query([1, 0, 0], { topK: 2 })).map((m) => m.id)).toEqual(["a", "c"]);
 

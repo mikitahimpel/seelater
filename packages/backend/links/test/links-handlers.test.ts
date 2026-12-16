@@ -16,9 +16,6 @@ import * as Layer from "effect/Layer";
 import * as LinksHandlers from "../src/links-handlers.ts";
 import * as LinksTestLayer from "./links-test-layer.ts";
 
-// End to end through the contracts `StashApi`: request encoding, routing and the `links` handlers,
-// on an in-memory D1, queue and KV. `Authorization` is stubbed to admit the synthetic device.
-
 const layerAuthorizationStub = Layer.succeed(Security.Authorization)({
   bearer: (handler) =>
     handler.pipe(
@@ -112,7 +109,6 @@ describe("links handlers", () => {
     }).pipe(Effect.provide(server({ limit: 1, windowSeconds: 60 }))),
   );
 
-  // The in-memory test client surfaces the respondable defect itself. `apps/api` checks the 400.
   it.effect("rejects an unknown cursor with BadRequest", () =>
     Effect.gen(function* () {
       const { links } = yield* client;

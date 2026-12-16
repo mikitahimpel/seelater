@@ -8,17 +8,6 @@ import * as PublishLinkEvent from "../publish-link-event.ts";
 import * as CanonicalizeUrl from "./canonicalize-url.ts";
 import * as SaveRateLimiter from "./save-rate-limiter.ts";
 
-/**
- * Stores the links without rate limiting and returns the stored link for each input, in order,
- * with whether this call created it (`created: false` for a link that was stored already). A
- * link whose canonical URL is already stored (or appears earlier in the same call) is not saved
- * again: the existing link is returned unchanged. Each newly stored link is enqueued for
- * enrichment and announced on the live stream (`link.updated`), so it appears in an Inbox that is
- * open on another device. A save with a space moves the link there, a stored one too (the last
- * save wins), and a stored link that moved is announced as changed. A save attributed to a
- * device (its token, or an input `deviceId` from a caller without one) also becomes that device's
- * latest save.
- */
 export const storeLinks = Effect.fn("storeLinks")(function* (
   principal: Security.Principal,
   inputs: ReadonlyArray<Link.SaveLinkInput>,
@@ -32,7 +21,6 @@ export const storeLinks = Effect.fn("storeLinks")(function* (
     canonicalUrl: CanonicalizeUrl.canonicalize(input.url),
     title: input.title ?? null,
     tags: [...new Set(input.tags ?? [])],
-    // A device token decides the device. Otherwise (the web `/save` page) the input may name it.
     sourceDeviceId: principal.kind === "device" ? principal.deviceId : (input.deviceId ?? null),
     createdAt,
     space: input.space ?? null,
@@ -49,10 +37,6 @@ export const storeLinks = Effect.fn("storeLinks")(function* (
   return stored.map((link, i) => ({ link, created: isCreated(link, newLinks[i]) }));
 });
 
-/**
- * The stored space of each link a save with a space may move, by canonical URL. Saves without a
- * space move nothing, and cost no read.
- */
 const spacesBefore = Effect.fnUntraced(function* (links: ReadonlyArray<LinksRepo.NewLink>) {
   const urls = links.flatMap((link) => (link.space == null ? [] : [link.canonicalUrl]));
   if (urls.length === 0) return new Map<string, Link.Link["space"]>();
@@ -61,7 +45,6 @@ const spacesBefore = Effect.fnUntraced(function* (links: ReadonlyArray<LinksRepo
   return new Map(existing.map((link) => [link.canonicalUrl ?? link.url, link.space]));
 });
 
-/** Whether a stored link that was there before the save now has another space. */
 const movedSpace = (before: ReadonlyMap<string, Link.Link["space"]>, link: Link.Link): boolean => {
   const key = link.canonicalUrl ?? link.url;
   if (!before.has(key)) return false;
@@ -74,17 +57,14 @@ const uniqueById = (links: ReadonlyArray<Link.Link>): ReadonlyArray<Link.Link> =
   ...new Map(links.map((link) => [link.id, link])).values(),
 ];
 
-/** `storeLinks` without `created`: the stored link for each input, in order. */
 export const saveLinks = (
   principal: Security.Principal,
   inputs: ReadonlyArray<Link.SaveLinkInput>,
 ) => Effect.map(storeLinks(principal, inputs), (saved) => saved.map(({ link }) => link));
 
-/** Whether `stored` is the link this call inserted, not one stored before (same canonical URL). */
 const isCreated = (stored: Link.Link, inserted: LinksRepo.NewLink | undefined): boolean =>
   stored.id === inserted?.id;
 
-/** Saves a batch (an import, or "save all" of a window). The whole batch counts as one save. */
 export const saveLinksBatch = Effect.fn("saveLinksBatch")(function* (
   principal: Security.Principal,
   inputs: ReadonlyArray<Link.SaveLinkInput>,

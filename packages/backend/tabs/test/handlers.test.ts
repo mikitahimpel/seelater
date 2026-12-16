@@ -19,10 +19,6 @@ import * as DevicesHandlers from "../src/devices-handlers.ts";
 import * as TabsHandlers from "../src/tabs-handlers.ts";
 import * as TabsTestLayer from "./tabs-test-layer.ts";
 
-// End to end through the contracts `StashApi`: request encoding, routing and the `tabs` and
-// `devices` handlers, on an in-memory D1, queue and KV. `Authorization` is stubbed: a bearer token
-// names a synthetic device, and anything else is `Unauthorized`.
-
 const tokens: Record<
   string,
   { readonly principal: Security.Principal; readonly user: Security.CurrentUser["Service"] }
@@ -58,7 +54,6 @@ const server = Layer.mergeAll(TabsHandlers.layer, DevicesHandlers.layer).pipe(
   Layer.merge(HttpServer.layerServices),
 );
 
-/** A client that sends `token` as its bearer token, or no credential at all. */
 const clientAs = (token?: string) =>
   HttpApiTest.groups(Api.StashApi, ["tabs", "devices"]).pipe(
     Effect.provide(
@@ -267,7 +262,6 @@ describe("tabs and devices handlers", () => {
       const events = yield* Testing.TestLinkEvents.use((it) => it.publishedTo(Testing.owner.id));
       expect(events.at(-1)).toMatchObject({ type: "device.updated", device: control });
 
-      // A device token changes its own device, never another one.
       const asA = yield* clientAs("token-zen-a");
       const own = yield* asA.devices.update({
         params: { id: TabsTestLayer.zenA },
@@ -279,7 +273,6 @@ describe("tabs and devices handlers", () => {
         .pipe(Effect.flip);
       expect(other).toBeInstanceOf(Errors.Forbidden);
 
-      // Another user's device does not exist.
       const member = yield* clientAs("token-member");
       const missing = yield* member.devices
         .update({ params: { id: TabsTestLayer.zenB }, payload: { mode: "view" } })
@@ -333,7 +326,6 @@ describe("tabs and devices handlers", () => {
         [TabsTestLayer.iphone, null, null],
       ]);
 
-      // A tabs snapshot from zen A, a save from zen B, a token use by the Mac.
       yield* tabs.report({
         params: { id: TabsTestLayer.zenA },
         payload: { takenAt, tabs: [tab("https://example.com/open")] },
@@ -379,13 +371,11 @@ describe("tabs and devices handlers", () => {
       );
       expect(yield* zenA).toMatchObject({ lastSeenAt: takenAt, silent: false });
 
-      // Exactly `silentAfter` (15 minutes) is not longer than it.
       yield* TestClock.adjust("15 minutes");
       expect((yield* zenA)?.silent).toBe(false);
       yield* TestClock.adjust("1 second");
       expect(yield* zenA).toMatchObject({ lastSeenAt: takenAt, silent: true });
 
-      // Any use of its token is contact: a command poll makes it live again.
       const now = DateTime.formatIso(yield* DateTime.now);
       yield* D1Database.Database.use((db) =>
         db.run(
@@ -402,7 +392,6 @@ describe("tabs and devices handlers", () => {
     Effect.gen(function* () {
       yield* TestClock.setTime(DateTime.toEpochMillis(takenAt));
       const owner = yield* clientAs("token-owner");
-      // A Mac agent posts an iPhone's tabs only when they change: a quiet iPhone is not silent.
       yield* owner.tabs.report({
         params: { id: TabsTestLayer.iphone },
         payload: { takenAt, tabs: [tab("https://example.com/phone")] },
@@ -457,8 +446,6 @@ describe("tabs and devices handlers", () => {
   );
 });
 
-// Two users (#177): the owner's devices and the member's one Zen. Whatever a user asks about a
-// device, a tab or a command of the other, the answer is the one for a thing that does not exist.
 describe("tabs and devices of two users", () => {
   it.effect("each user lists their own devices, tabs and activity only", () =>
     Effect.gen(function* () {
@@ -519,7 +506,6 @@ describe("tabs and devices of two users", () => {
         owner.tabs.archive({
           payload: { deviceId: TabsTestLayer.memberZen, url: url("https://example.com/x") },
         }),
-        // And the other way round: a member and the owner's device.
         member.devices.sendCommand({ params: { id: TabsTestLayer.zenA }, payload: closeTab }),
         member.devices.listCommands({ params: { id: TabsTestLayer.zenA }, query: {} }),
       ];
@@ -529,7 +515,6 @@ describe("tabs and devices of two users", () => {
         );
       }
 
-      // The member's command is as it was, and the only one.
       const commands = yield* member.devices.listCommands({
         params: { id: TabsTestLayer.memberZen },
         query: {},
@@ -546,7 +531,6 @@ describe("tabs and devices of two users", () => {
       const error = yield* memberZen.tabs
         .report({ params: { id: TabsTestLayer.zenA }, payload: { takenAt, tabs: [] } })
         .pipe(Effect.flip);
-      // Not even 403, which would say the device exists: for this user it does not.
       expect(error).toBeInstanceOf(Errors.NotFound);
       const { devices } = yield* (yield* clientAs("token-owner")).tabs.list();
       expect(devices.find((entry) => entry.device.id === TabsTestLayer.zenA)?.snapshot).toBeNull();

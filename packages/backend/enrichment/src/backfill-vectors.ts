@@ -5,22 +5,8 @@ import * as Effect from "effect/Effect";
 import * as EnrichPolicy from "./enrich-policy.ts";
 import * as EnrichmentRepo from "./enrichment-repo.ts";
 
-// The third step of the hourly requeue (#177). Semantic search filters the index on the metadata
-// `userId`, and the vectors stored before there were users have none. This step gives it to
-// them: it reads a link's stored vector back from the index and writes the same values again with
-// the user's id, then stamps `links.vector_version`. No model is called, so it costs no AI quota.
-//
-// It runs per user, takes at most `limit` links a run, and ends: a stamped link is not taken
-// again. A link whose vector is missing from the index (it never got one) is stamped too, since
-// there is nothing to write. The Vectorize metadata index on `userId` must exist before the first
-// write (the `VectorsUserIndex` resource in `alchemy.run.ts`, created by the same deploy);
-// Vectorize indexes a vector's metadata only when the vector is written after the index exists.
-// A failure (Vectorize or D1 is down) stamps nothing for that chunk, and the next run redoes it.
-
 export interface Options {
-  /** At most this many links per user and run. */
   readonly limit: number;
-  /** Vectors written and links stamped per round. */
   readonly chunkSize: number;
 }
 
@@ -32,7 +18,6 @@ const chunks = <A>(items: ReadonlyArray<A>, size: number): Array<ReadonlyArray<A
   return out;
 };
 
-/** Writes the current user's id onto their links' vectors. Returns how many links it stamped. */
 export const backfillVectors = (
   options: Options = defaultOptions,
 ): Effect.Effect<
