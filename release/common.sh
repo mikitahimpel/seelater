@@ -1,6 +1,4 @@
 # shellcheck shell=bash
-# Steps shared by the release commands in flake.nix (`nix run .#release-ios`, `nix run .#deploy`).
-# The flake joins this file with the command's own script into one program, with its tools on PATH.
 
 say() {
   printf '\n==> %s\n' "$*"
@@ -11,7 +9,6 @@ die() {
   exit 1
 }
 
-# Set by the steps below and removed on exit, whether the command succeeded or failed.
 release_root=""
 release_checkout=""
 release_key_file=""
@@ -32,8 +29,6 @@ find_repo_root() {
     die "run this inside the stash repository"
 }
 
-# Runs the whole command again under `pp run`, which turns the `pass://` references in the root
-# `.env` into environment variables. The variable below marks the second run.
 load_secrets() {
   local reason="$1"
   shift
@@ -57,7 +52,6 @@ require_env() {
   done
 }
 
-# The commit a release is made from: `origin/main` unless another ref is named.
 resolve_commit() {
   local ref="$1"
   git -C "$release_root" fetch --quiet origin
@@ -65,8 +59,6 @@ resolve_commit() {
     die "unknown git ref: $ref"
 }
 
-# Every check GitHub ran on the commit must have finished green: a release never ships a commit
-# that CI has not passed.
 require_green_ci() {
   local sha="$1"
   local runs
@@ -89,7 +81,6 @@ require_green_ci() {
   fi
 }
 
-# A checkout of exactly that commit, away from the working copy, so local changes never ship.
 make_checkout() {
   local sha="$1"
   local parent
@@ -98,8 +89,6 @@ make_checkout() {
   git -C "$release_root" worktree add --detach --quiet "$release_checkout" "$sha"
 }
 
-# A committed value of alchemy.run.ts, read rather than repeated: `const NAME = "value";` or a
-# field of PROD_NAMES (`  Field: "value",`).
 alchemy_value() {
   local name="$1"
   local value

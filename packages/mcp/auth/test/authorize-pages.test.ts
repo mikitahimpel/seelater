@@ -22,7 +22,6 @@ describe("the consent page", () => {
   it("shows the logo inline, without images or inline style attributes", () => {
     const mark = /<p class="mark">(<svg[\s\S]*?<\/svg>)<span>stash<\/span><\/p>/.exec(page)?.[1];
     expect(mark).toBeDefined();
-    // Self-contained: no image, no <use> and no inline style attribute.
     expect(page).not.toMatch(/<img|<image|href="#|\sstyle="/);
     const ids = [...(mark ?? "").matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
     for (const [, ref] of (mark ?? "").matchAll(/url\(#([^)]+)\)/g)) expect(ids).toContain(ref);

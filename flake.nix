@@ -1,10 +1,4 @@
 {
-  # Every tool this repo needs and every way it ships, in one place:
-  #   nix develop              the dev shell; CI runs its steps through it too
-  #   nix run .#release-ios    a TestFlight build of the iPhone app (macOS)
-  #   nix run .#deploy         stage `prod` on Cloudflare
-  # What Nix can't provide is checked instead: Xcode (Apple's license keeps it out of nixpkgs)
-  # must match `xcodeVersion`, and pp (Proton Pass) comes from the machine.
   description = "stash: the project's tools";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
@@ -12,8 +6,6 @@
   outputs =
     { nixpkgs, ... }:
     let
-      # The Xcode every iOS build and TestFlight upload is made with. Change it on purpose, after
-      # installing that Xcode, so an Xcode update never changes a release unnoticed.
       xcodeVersion = "27.3";
 
       systems = [
@@ -31,7 +23,6 @@
 
       forEachSystem = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
 
-      # A release command: release/common.sh and the command's script as one program, checked by
       # shellcheck when it is built, with exactly these tools ahead of the machine's on PATH.
       releaseCommand =
         pkgs: name: script: extraInputs:
@@ -58,7 +49,6 @@
         release-ios = releaseCommand pkgs "release-ios" ./release/ios.sh [ (xcodegen pkgs) ];
       };
 
-      # The iPhone app is released only from macOS, which has Xcode.
       releaseCommands =
         pkgs:
         let
@@ -83,15 +73,11 @@
       devShells = forEachSystem (pkgs: {
         default = pkgs.mkShellNoCC {
           packages = [
-            # pnpm is not listed: Corepack runs the exact version in package.json's
-            # `packageManager`, which stays its only definition.
             pkgs.nodejs_24
             pkgs.corepack_24
             pkgs.gh
             pkgs.jq
           ]
-          # The iPhone app is built only on macOS. XcodeGen comes from its own release binary:
-          # nixpkgs has no cached Darwin build, and building it compiles a Swift toolchain.
           ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ (xcodegen pkgs) ];
 
           XCODE_VERSION = xcodeVersion;

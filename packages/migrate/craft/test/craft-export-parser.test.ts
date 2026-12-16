@@ -150,12 +150,9 @@ describe("parseExport", () => {
     Effect.gen(function* () {
       const links = yield* CraftExport.parseExport(fixture);
       expect(links.map((l) => l.url)).toEqual([
-        // Projects/Garden Planner.md
         "https://example.com/articles/composting?ref=newsletter",
         "https://tools.example.com/calendar",
-        // Projects/Untitled Notes.md
         "https://example.com/ideas/raised-beds",
-        // Reading List.md
         "https://example.org/blog/soil-ph",
         "https://example.net/long-read",
         "https://example.com/archive/old-post",

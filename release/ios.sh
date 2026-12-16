@@ -1,9 +1,4 @@
 # shellcheck shell=bash
-# `nix run .#release-ios -- [--no-upload] [<git ref>]`: builds the iPhone app from a commit
-# (default `origin/main`) and uploads it to App Store Connect for TestFlight. `--no-upload` stops
-# at a signed .ipa in the output folder. See apps/ios/README.md, "Release".
-#
-# XCODE_VERSION comes from flake.nix. Xcode, xcodebuild and pp come from the Mac.
 
 usage="usage: nix run .#release-ios -- [--no-upload] [<git ref>]"
 upload=1
@@ -34,8 +29,6 @@ echo "$installed_xcode"
 
 require_env APPLE_TEAM_ID
 
-# Signing and upload use the App Store Connect API key when the three values are set, and fall
-# back to the Apple account signed in to Xcode, which may show a prompt.
 asc_values=0
 for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
   if [[ -n "${!name:-}" ]]; then
@@ -49,7 +42,6 @@ fi
 say "Commit"
 sha="$(resolve_commit "$ref")"
 require_green_ci "$sha"
-# The build number only grows: main takes squash merges, so its commit count never goes back.
 build_number="$(git -C "$release_root" rev-list --count "$sha")"
 echo "$sha, CI green, build $build_number"
 
@@ -60,7 +52,6 @@ fi
 mkdir -p "$output"
 exec > >(tee -a "$output/release.log") 2>&1
 
-# The Mac must not sleep during a build and upload of many minutes.
 /usr/bin/caffeinate -i -w "$$" &
 
 say "Checkout and generated code"

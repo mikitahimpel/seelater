@@ -1,69 +1,38 @@
 # CLAUDE.md — packages/mcp
 
-Read the root [CLAUDE.md](../../CLAUDE.md) first. This file adds the rules for the mcp context.
-The deployable is `apps/mcp` (see `apps/mcp/CLAUDE.md`).
+Read the root [CLAUDE.md](../../CLAUDE.md) first. The deployable is
+[apps/mcp](../../apps/mcp/CLAUDE.md).
 
-## Purpose
-
-MCP tools that expose the stash to Claude (claude.ai, desktop, iOS, Claude Code) as a remote MCP
-server. The MCP server owns no data. It is just another client of `apps/api`.
+MCP tools exposing the stash to Claude. The MCP server owns no data: it is another client of
+`apps/api`.
 
 | Package | Name | Contents |
 |---|---|---|
-| `tools-links/` | `@stash/mcp-tools-links` | Save, search, list (both filter by space), get (never marks a link seen; shows the space), list spaces with counts, update link status (`new`, `seen`, `done`) |
-| `tools-tabs/` | `@stash/mcp-tools-tabs` | List open tabs across devices (with each device's mode), mark a tab done (save and close; only save on a view-only device), close a tab on a device (Conflict on a view-only one) |
+| `tools-links/` | `@stash/mcp-tools-links` | Save, search, list (filter by space), get (never marks seen), list spaces, update status |
+| `tools-tabs/` | `@stash/mcp-tools-tabs` | List open tabs, mark a tab done, close a tab (Conflict on a view-only device) |
 | `tools-digest/` | `@stash/mcp-tools-digest` | Latest digest |
-| `auth/` | `@stash/mcp-auth` | OAuth 2.1 for connectors (`@cloudflare/workers-oauth-provider`): the provider of each origin and the bearer check on `/mcp` (`oauth-provider`), consent and the web sign-in's return (`oauth-handler`), the server-rendered pages (`authorize-pages`, with the inline `stash-mark`), the 503 on `/authorize*` where there is no sign-in (`login-not-configured`) |
+| `auth/` | `@stash/mcp-auth` | OAuth 2.1 (`@cloudflare/workers-oauth-provider`): `oauth-provider` (provider per origin, bearer check on `/mcp`), `oauth-handler` (consent, web sign-in return), `authorize-pages`, `login-not-configured` (503 on `/authorize*`) |
 | `platform/` | `@stash/mcp-platform` | Typed api client over the Service Binding |
 
-## May depend on
-
-- `@stash/contracts-*`: call the API through `HttpApiClient` built from `@stash/contracts-api`, and
-  use the schemas from `@stash/contracts-domain` for tool input and output.
-- `@stash/mcp-*`.
-- `@stash/config-*` (dev tooling).
-- Third-party packages from the catalog.
-
-Never import `@stash/backend-*`, `@stash/web-*` or `@stash/ext-*`. Above all, never reach into
-backend to read data directly. oxlint enforces this.
-
-## tsconfig base
-
-`@stash/config-tsconfig/workers.json`: ES2024 with `@cloudflare/workers-types`, and no DOM or Node.
-
-## Platform
-
-`@stash/mcp-platform` is the only package that touches the Worker `env`. It turns the `API`
-Service Binding into a typed `HttpApiClient` service and exports a `./testing` layer backed by an
-in-memory handler. Tool packages depend on that client service only. `@stash/mcp-auth` never
-imports `cloudflare:workers`: the entry passes it the bindings it reads (`OAuthProvider.Bindings`),
-and the provider hands them to its handlers.
+- May depend on: `@stash/contracts-*` (`HttpApiClient` from `@stash/contracts-api`, schemas from
+  `@stash/contracts-domain`), `@stash/mcp-*`, `@stash/config-*`, catalog packages. Never reach into
+  backend. oxlint enforces it.
+- tsconfig base: `@stash/config-tsconfig/workers.json`.
+- Platform: `@stash/mcp-platform` is the only package touching Worker `env`; it exports a
+  `./testing` layer with an in-memory handler. Tool packages depend on its client service only.
+  `@stash/mcp-auth` never imports `cloudflare:workers`: the entry passes the bindings
+  (`OAuthProvider.Bindings`).
 
 ## Rules
 
-- A tool is a thin adapter: decode the input, call the api client, and shape the result for the
-  model. Business rules live in backend, behind the API.
-- When a tool needs data the API does not expose, add the endpoint in `packages/contracts/api`
-  first (contracts first), then implement it in backend.
-- Keep tool names, descriptions and input schemas short and precise, because the model reads them.
+- A tool is a thin adapter: decode input, call the api client, shape the result. Business rules
+  live in backend.
+- Data the API lacks: add the endpoint in `packages/contracts/api` first.
+- Keep tool names, descriptions and input schemas short and precise; the model reads them.
 
 ## Testing
 
-Vitest with `@effect/vitest`. Provide the tool layer plus `@stash/mcp-platform/testing` (a fake API
-with synthetic data) and assert on tool results and errors. Never call a real API.
-
-`@stash/mcp-auth` is tested with plain Vitest against a stub api and a stub MCP handler that echoes
-the api token it receives (`auth/test/oauth-provider.test.ts`). Its `./testing` export holds KV in
-memory and the OAuth client's steps (register, consent, web sign-in, code exchange), which the
-`apps/mcp` end-to-end check uses too.
-
-## File naming
-
-- `tools-links/src/save-link-tool.ts`, `tools-links/src/search-links-tool.ts`
-- `tools-tabs/src/close-tab-tool.ts`
-- `platform/src/api-client.ts`, `platform/src/testing.ts`
-- `auth/src/oauth-provider.ts`, `auth/src/oauth-handler.ts`, `auth/src/authorize-pages.ts`,
-  `auth/src/testing.ts`, `auth/test/oauth-provider.test.ts`,
-  `auth/test/cloudflare-workers-stub.ts` (Node stand-in for `cloudflare:workers`, which the
-  provider library imports)
-- `tools-links/test/search-links-tool.test.ts`
+Vitest with `@effect/vitest`: the tool layer plus `@stash/mcp-platform/testing`. Never call a real
+API. `@stash/mcp-auth` is tested against a stub api and a stub MCP handler
+(`auth/test/oauth-provider.test.ts`, with `auth/test/cloudflare-workers-stub.ts`). Its `./testing`
+export (in-memory KV, OAuth client steps) is also used by the `apps/mcp` smoke test.

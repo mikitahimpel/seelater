@@ -4,7 +4,6 @@ import * as CloudTabsWatcher from "../src/cloud-tabs-watcher.ts";
 
 const dbPath = "/synthetic/Safari/CloudTabs.db";
 
-/** A fake file system whose `watch` plays the events the test offers, and records its path. */
 const fakeFs = () => {
   const watched: Array<string> = [];
   return Effect.gen(function* () {

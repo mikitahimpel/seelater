@@ -5,9 +5,6 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 
-// Two-package fixture driven by the repo's real turbo.json: `app` consumes the
-// just-in-time package `dep` (no build step), so only the `transit` node makes
-// a change in `dep` reach `app`'s task hashes.
 const repoRoot = fileURLToPath(new URL("../../../../", import.meta.url));
 const turbo = join(repoRoot, "node_modules/.bin/turbo");
 
@@ -35,7 +32,6 @@ for (const [name, deps] of [
   write(`packages/${name}/index.ts`, "export {};\n");
 }
 
-// Strip the outer turbo run's env so the nested run hashes the fixture alone.
 const env = Object.fromEntries(
   Object.entries(process.env).filter(([key]) => !key.startsWith("TURBO_")),
 );

@@ -5,33 +5,21 @@ import type * as CraftExportParser from "@stash/migrate-craft/craft-export-parse
 import type * as ZenSessionParser from "@stash/migrate-zen/zen-session-parser";
 import * as StashApiClient from "./stash-api-client.ts";
 
-/**
- * Turns parsed links into `POST /links/batch` calls. The import is resume-safe: the api dedupes by
- * canonical URL, so running it again after a failure (or twice) stores every link once. Batches go
- * out one at a time, and transient failures (rate limits, transport errors, 5xx) are retried with
- * an exponential `Schedule`.
- */
-
 export class BatchImportError extends Data.TaggedError("BatchImportError")<{
   readonly message: string;
 }> {}
 
-/** A link as a source found it, before validation. */
 export interface Candidate {
   readonly url: string;
   readonly title: string | null;
 }
 
-/** The links of one source, ready to post, and how many candidates were dropped. */
 export interface ImportSet {
   readonly links: ReadonlyArray<Link.SaveLinkInput>;
-  /** Candidates whose URL repeats an earlier one. */
   readonly duplicates: number;
-  /** Candidates whose URL the api would reject (not an absolute `http(s)` URL). */
   readonly invalid: number;
 }
 
-/** The default number of links per request. The api accepts up to `Links.maxBatchSize`. */
 export const defaultBatchSize = 100;
 
 const maxTitleLength = 1000;
@@ -43,10 +31,6 @@ const toTitle = (title: string | null): string | null => {
   return trimmed === "" ? null : trimmed.slice(0, maxTitleLength);
 };
 
-/**
- * Validates and dedupes candidates by URL. The first candidate decides the order; a later one only
- * supplies the title when the earlier ones have none.
- */
 export const collect = (candidates: Iterable<Candidate>): ImportSet => {
   const byUrl = new Map<Link.Url, string | null>();
   let duplicates = 0;
@@ -69,22 +53,18 @@ export const collect = (candidates: Iterable<Candidate>): ImportSet => {
   return { links, duplicates, invalid };
 };
 
-/** Every tab of every window, in session order. */
 export const fromZenSession = (session: ZenSessionParser.ZenSession): ImportSet =>
   collect(session.windows.flatMap((window) => window.tabs));
 
-/** Every link of a Craft export. The parser already deduped them. */
 export const fromCraftLinks = (links: ReadonlyArray<CraftExportParser.CraftLink>): ImportSet =>
   collect(links);
 
-/** Splits links into batches of at most `batchSize` (clamped to `1..Links.maxBatchSize`). */
 export const toBatches = (
   links: ReadonlyArray<Link.SaveLinkInput>,
   batchSize: number,
 ): ReadonlyArray<ReadonlyArray<Link.SaveLinkInput>> =>
   Arr.chunksOf(links, Math.min(Math.max(Math.trunc(batchSize), 1), Links.maxBatchSize));
 
-/** Prints what an import would send, without calling the api. */
 export const printPlan = (set: ImportSet, batchSize: number): Effect.Effect<void> =>
   Console.log(
     [
@@ -96,9 +76,7 @@ export const printPlan = (set: ImportSet, batchSize: number): Effect.Effect<void
   );
 
 export interface RetryOptions {
-  /** Retries per batch after the first attempt. */
   readonly times: number;
-  /** Delay before the first retry. It doubles each time, with jitter. */
   readonly baseDelay: Duration.Input;
 }
 
@@ -110,11 +88,9 @@ interface Failure {
   readonly reason?: { readonly _tag: string; readonly response?: { readonly status: number } };
 }
 
-/** Rate limits, transport failures and 5xx answers may pass on their own; anything else won't. */
 export const isTransient = (error: Failure): boolean => {
   if (error._tag === "RateLimited") return true;
   if (error._tag !== "HttpClientError" || error.reason === undefined) return false;
-  // A 5xx the api did not declare arrives as a `DecodeError` or `StatusCodeError` with the response.
   const { reason } = error;
   return reason._tag === "TransportError" || (reason.response?.status ?? 0) >= 500;
 };
@@ -123,7 +99,6 @@ const retrySchedule = (options: RetryOptions) =>
   Schedule.exponential(options.baseDelay).pipe(
     Schedule.jittered,
     Schedule.setInputType<Failure>(),
-    // Never retry a rate limit sooner than the api asked for.
     Schedule.modifyDelay(({ input, duration }) =>
       Effect.succeed(
         input.retryAfterSeconds === undefined
@@ -140,11 +115,9 @@ export interface ImportOptions {
 
 export interface ImportResult {
   readonly batches: number;
-  /** Links the api answered with, after its dedupe. */
   readonly saved: number;
 }
 
-/** Posts every link, one batch at a time, and prints progress per batch. */
 export const importLinks = (
   set: ImportSet,
   options: ImportOptions,

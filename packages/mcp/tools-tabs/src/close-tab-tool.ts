@@ -22,7 +22,6 @@ export const tool = Tool.make("close_tab_on_device", {
   .annotate(Tool.Destructive, true)
   .annotate(Tool.OpenWorld, false);
 
-// Only the declared failures reach the model. A bad token or a broken api is a bug, not a tool result.
 const defects = { HttpClientError: Effect.die, SchemaError: Effect.die, Unauthorized: Effect.die };
 
 export const handler = Effect.gen(function* () {

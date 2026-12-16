@@ -20,10 +20,8 @@ const zenUrls = [
   "https://example.net/no-workspace",
 ];
 
-// No waiting in tests: retries back off from 1 ms, and the stub's rate limit asks for 0 s.
 const retry: BatchImporter.RetryOptions = { times: 3, baseDelay: "1 millis" };
 
-/** A client layer that fails the test if anything builds it, so nothing can reach the network. */
 const noClient: Layer.Layer<StashApiClient.StashApiClient, { readonly message: string }> =
   Layer.effectDiscard(Effect.die(new Error("--dry-run must not build the api client"))) as never;
 
@@ -35,7 +33,6 @@ const run = <E extends { readonly message: string }>(
     Effect.provide(NodeServices.layer),
   );
 
-/** Runs `f` against a fresh stub api: `client` for the command, `api` to inspect the stub. */
 const withStub = <A, E>(
   options: Parameters<typeof Stub.layer>[0],
   f: (

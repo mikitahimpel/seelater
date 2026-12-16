@@ -1,7 +1,3 @@
-// The OAuth provider on Node: OAuth 2.1 metadata, the bearer check on `/mcp`, consent, one api
-// token per grant, revocation, a server that moved hosts, and the sign-in through the web app's
-// session cookie. KV is in memory, the api is a stub that mints numbered tokens, and the MCP
-// handler echoes the api token it was called with. All values are synthetic.
 import { beforeEach, describe, expect, it } from "vitest";
 import * as OAuthHandler from "../src/oauth-handler.ts";
 import * as OAuthProvider from "../src/oauth-provider.ts";
@@ -11,7 +7,6 @@ const origin = "https://mcp.example.com";
 const mcpPath = "/mcp";
 const webSession = "synthetic-web-session";
 
-/** The api's side: tokens minted for a web session, and which of them are still active. */
 const makeApi = () => {
   const minted: Array<string> = [];
   const active = new Set<string>();
@@ -30,7 +25,6 @@ const makeApi = () => {
   };
 };
 
-/** The MCP endpoint behind the provider: answers with the api token it was given. */
 const echoMcp = async (_request: Request, apiToken: string) => Response.json({ apiToken });
 
 let api = makeApi();
@@ -39,7 +33,6 @@ let env = { OAUTH_KV: Testing.makeKv(kvStore) } as OAuthProvider.Bindings;
 
 const makeProvider = (options: Partial<OAuthProvider.Options> = {}) =>
   OAuthProvider.make({
-    // On a custom domain the MCP server shares the web app's host, so it sees the session cookie.
     env: { MCP_ORIGIN: origin, WEB_ORIGIN: origin },
     mcpPath,
     mcp: echoMcp,
@@ -67,7 +60,6 @@ const send: Testing.Send = (path, init) => sendTo(origin, path, init);
 const client = Testing.makeClient(origin, send);
 const grants = () => Testing.grants(kvStore);
 
-/** A request to `/mcp` with `token`, as a connector sends it. */
 const callMcp = (token: string) =>
   send(mcpPath, {
     method: "POST",
@@ -147,7 +139,6 @@ describe("api token per grant", () => {
     const stored = [...kvStore.entries()].flat().join("\n");
     expect(stored).not.toContain(api.minted[0]);
 
-    // The MCP handler is called with that grant's api token.
     const response = await callMcp(token);
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ apiToken: api.minted[0] });
@@ -173,7 +164,6 @@ describe("api token per grant", () => {
     expect(challenge).toContain(
       `resource_metadata="${origin}/.well-known/oauth-protected-resource/mcp"`,
     );
-    // The grant is gone, so a refresh cannot bring the revoked token back.
     expect(grants()).toEqual([]);
     expect((await callMcp(token)).status).toBe(401);
   });
@@ -188,8 +178,6 @@ describe("api token per grant", () => {
   });
 });
 
-// A deploy that moved the server to the site's host: the Worker is still reached at its old
-// `workers.dev` address and at a former custom domain by connectors added before the move.
 describe("a server that moved to another host", () => {
   const legacyOrigins = [
     "https://stash-mcp.example-account.workers.dev",
@@ -234,10 +222,7 @@ describe("a server that moved to another host", () => {
   });
 });
 
-// The web app's own sign-in (passkey or Google) through the session cookie, by redirects alone,
-// as the Claude iOS in-app sheet needs.
 describe("web sign-in on the site's host", () => {
-  /** Consent approved: returns where it sends the browser and its cookie. */
   const approveOnWeb = async () => {
     const clientId = await client.register();
     const approved = await client.approve(clientId);
@@ -254,17 +239,14 @@ describe("web sign-in on the site's host", () => {
     expect(location.pathname).toBe(OAuthHandler.sessionPath);
     const back = `${location.pathname}${location.search}`;
 
-    // Not signed in yet: the web app's login page, which comes back here.
     const toLogin = await send(back, { headers: { cookie } });
     expect(toLogin.status).toBe(302);
     const login = new URL(toLogin.headers.get("location")!);
     expect(login.pathname).toBe(OAuthHandler.loginPath);
     expect(login.searchParams.get("redirect")).toBe(back);
-    // An unknown or expired session goes there too, and the request still waits.
     const stale = await send(back, { headers: { cookie: `${cookie}; stash_session=expired` } });
     expect(new URL(stale.headers.get("location")!).pathname).toBe(OAuthHandler.loginPath);
 
-    // Signed in on the web app (a passkey, say): the session cookie rides along to this host.
     const signedIn = { cookie: `${cookie}; stash_session=${webSession}` };
     const granted = await send(back, { headers: signedIn });
     expect(granted.status).toBe(302);
@@ -275,13 +257,11 @@ describe("web sign-in on the site's host", () => {
     expect((await callMcp(token)).status).toBe(200);
     expect(grants()).toHaveLength(1);
 
-    // The transaction works once.
     const again = await send(back, { headers: signedIn });
     expect(again.status).toBeGreaterThanOrEqual(400);
     expect(grants()).toHaveLength(1);
   });
 
-  /** The minted tokens the api still accepts. */
   const stillActive = () => api.minted.filter((token) => api.active.has(token));
 
   it("gives no grant without the browser that approved, and leaves no token behind", async () => {
@@ -291,7 +271,6 @@ describe("web sign-in on the site's host", () => {
     });
     expect(response.status).toBeGreaterThanOrEqual(400);
     expect(grants()).toEqual([]);
-    // The token minted for it was revoked again: no unused `Claude (MCP)` in Settings.
     expect(api.minted).toHaveLength(1);
     expect(stillActive()).toEqual([]);
   });

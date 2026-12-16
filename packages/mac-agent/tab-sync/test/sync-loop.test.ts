@@ -40,9 +40,6 @@ const layer = (stub: StubApi.StubApi, read: CloudTabsReader.CloudTabsReader["Ser
     reader(read),
   );
 
-// The stub responds through `Response`, whose body is read on the real event loop, so give the
-// forked loop a few macrotasks to finish a run. `until` waits (by the real clock) for what must
-// happen; `settle` then gives what must not happen the same chance.
 const settle = Effect.promise(() => new Promise((resolve) => setTimeout(resolve, 50)));
 const until = (check: () => void) =>
   Effect.promise(() => vi.waitFor(check, { timeout: 5000, interval: 10 }));
@@ -102,7 +99,6 @@ describe("loop", () => {
       );
       yield* until(() => expect(puts(stub)).toBe(1));
 
-      // Safari writes the database, the WAL and the index in a burst: one read, after the pause.
       tabs = [];
       yield* Queue.offerAll(writes, [undefined, undefined, undefined]);
       yield* settle;
@@ -112,7 +108,6 @@ describe("loop", () => {
       yield* TestClock.adjust("1 second");
       yield* until(() => expect(puts(stub)).toBe(2));
 
-      // A write that changed no tab posts nothing.
       yield* Queue.offer(writes, undefined);
       yield* TestClock.adjust("2 seconds");
       yield* settle;

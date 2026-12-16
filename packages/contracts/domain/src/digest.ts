@@ -5,11 +5,6 @@ import * as Timestamp from "./timestamp.ts";
 
 const Count = Schema.Int.pipe(Schema.check(Schema.isGreaterThanOrEqualTo(0)));
 
-/**
- * What happened to the period's links. `done` counts the links marked done, by hand or by the
- * cron (which archived them before #193). A digest stored before #193 also has `archived`, which
- * decoding ignores.
- */
 export const DigestTotals = Schema.Struct({
   saved: Count,
   seen: Count,
@@ -37,14 +32,12 @@ export const DigestHighlight = Schema.Struct({
 }).annotate({ identifier: "DigestHighlight" });
 export type DigestHighlight = typeof DigestHighlight.Type;
 
-/** A summary of what happened to links over one period (weekly by default). */
 export const Digest = Schema.Struct({
   periodStart: Timestamp.Timestamp,
   periodEnd: Timestamp.Timestamp,
   generatedAt: Timestamp.Timestamp,
   totals: DigestTotals,
   topTags: Schema.Array(DigestTag),
-  /** Links of the period by type, most first. Links not classified yet are left out. */
   topTypes: Schema.Array(DigestType),
   highlights: Schema.Array(DigestHighlight),
 }).annotate({ identifier: "Digest" });

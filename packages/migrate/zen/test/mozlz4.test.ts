@@ -25,7 +25,6 @@ describe("decode", () => {
 
   it.effect("decodes an overlapping match (run-length)", () =>
     Effect.gen(function* () {
-      // Literal "ab", then a match at offset 2 of length 4 + 6, then literals "xyzzy".
       const block = Uint8Array.from([
         0x26, 0x61, 0x62, 0x02, 0x00, 0x50, 0x78, 0x79, 0x7a, 0x7a, 0x79,
       ]);

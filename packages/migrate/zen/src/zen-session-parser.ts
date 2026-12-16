@@ -1,12 +1,6 @@
 import { Data, DateTime, Effect, Schema } from "effect";
 import * as MozLz4 from "./mozlz4.ts";
 
-/**
- * Reads the parts of a Zen (Firefox) session store that an import needs: every window's tabs with
- * the URL and title of the entry the tab is showing, and the Zen workspace ("space") each tab
- * belongs to. Unknown fields are ignored, so newer Zen versions still parse.
- */
-
 const RawEntry = Schema.Struct({
   url: Schema.String,
   title: Schema.optional(Schema.String),
@@ -14,9 +8,7 @@ const RawEntry = Schema.Struct({
 
 const RawTab = Schema.Struct({
   entries: Schema.Array(RawEntry),
-  // 1-based index into `entries`; the entry the tab is currently showing.
   index: Schema.optional(Schema.Number),
-  // Epoch milliseconds.
   lastAccessed: Schema.optional(Schema.Number),
   pinned: Schema.optional(Schema.Boolean),
   zenWorkspace: Schema.optional(Schema.String),
@@ -106,7 +98,6 @@ const toTab = (
   };
 };
 
-/** Parses the JSON text of a session store. Tabs without history entries are skipped. */
 export const parse = (json: string): Effect.Effect<ZenSession, ZenSessionError> =>
   decodeRawSession(json).pipe(
     Effect.mapError((error) => new ZenSessionError({ message: error.message })),
@@ -122,7 +113,6 @@ export const parse = (json: string): Effect.Effect<ZenSession, ZenSessionError> 
     }),
   );
 
-/** Parses a `recovery.jsonlz4` (or `.baklz4`) file's bytes. */
 export const parseMozLz4 = (
   bytes: Uint8Array,
 ): Effect.Effect<ZenSession, ZenSessionError | MozLz4.MozLz4Error> =>

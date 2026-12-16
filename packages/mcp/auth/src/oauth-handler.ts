@@ -8,58 +8,27 @@ import {
 import * as Security from "@stash/contracts-api/security";
 import * as Pages from "./authorize-pages.ts";
 
-// The interactive part of OAuth 2.1, served by the provider's `defaultHandler`:
-//
-//   GET  /authorize          consent page for the client (name, redirect host)
-//   POST /authorize          Allow → the web sign-in (below), Deny → access_denied to the client
-//   GET  /authorize/session  the web sign-in: grant for the user of the web session cookie, or
-//                            send the browser to the web app's login page, which returns here
-//
-// The MCP server shares the web app's host (a custom domain), so it sees the web session cookie
-// (`webSignIn`): the user signs in there with a passkey or Google, in the same browser (the Claude
-// iOS sheet included) by redirects alone, and the api mints the grant's token for that session's
-// user. An origin without the web sign-in never gets here: `login-not-configured.ts` answers its
-// sign-in pages with 503.
-//
-// The approved request waits in the provider's upstream transaction (bound to the browser by a
-// cookie), keyed by the upstream `state`. The provider itself serves metadata, `/register`,
-// `/token` and the bearer check on `/mcp`.
-
 export const authorizePath = "/authorize";
 export const sessionPath = "/authorize/session";
 
-/** The web app's login page; it opens `redirect` (a path on this host) once signed in. */
 export const loginPath = "/login";
 
-/**
- * Props stored with the grant, encrypted by the provider. The MCP handler sees them as
- * `ctx.props`. `apiToken` is the api token minted for this grant (`Claude (MCP)` in Settings): the
- * tools call the api with it.
- */
 export interface Props {
-  /** The Stash user the grant acts for. */
   readonly userId: string;
   readonly apiToken: string;
 }
 
 export interface Options {
   readonly origin: string;
-  /**
-   * The web sign-in, when this origin is the web app's (a custom domain): mints the grant's api
-   * token for the user of a web session cookie, with that user's id. `null` when the session is
-   * unknown or expired (the browser is sent to sign in). Rejects if the api is unreachable.
-   */
   readonly webSignIn?: {
     readonly mintForSession: (session: string) => Promise<{
       readonly token: string;
       readonly userId: string;
-      /** Revokes the token again: the sign-in it was minted for did not finish. Never fails. */
       readonly revoke: () => Promise<void>;
     } | null>;
   };
 }
 
-/** A cookie's value from a request's `Cookie` header. */
 const cookieOf = (request: Request, name: string): string | undefined => {
   for (const part of (request.headers.get("cookie") ?? "").split(";")) {
     const at = part.indexOf("=");
@@ -84,13 +53,11 @@ const redirect = (location: string, headers = new Headers(), status = 302) => {
 export const make = (options: Options) => {
   const showConsent = async (request: Request, oauth: OAuthHelpers) => {
     const authRequest = await oauth.parseAuthRequest(request);
-    // Describe first: a failed client lookup leaves nothing in KV.
     const details = await oauth.describeConsent(authRequest);
     const consent = await oauth.beginConsent(authRequest);
     return html(Pages.consent(details, consent.handle), consent.headers);
   };
 
-  // Sends the approved request on to the web sign-in, which comes back to `sessionPath`.
   const toWebSignIn = async (
     oauth: OAuthHelpers,
     approved: { request: AuthRequest; headers: Headers },
@@ -134,8 +101,6 @@ export const make = (options: Options) => {
     return redirectTo;
   };
 
-  // The web sign-in's return: grant for the session's user, or sign in first. The session is
-  // checked (by minting) before the upstream transaction is taken, which works only once.
   const finishSession = async (request: Request, oauth: OAuthHelpers) => {
     const webSignIn = options.webSignIn;
     if (webSignIn === undefined) return text("Not found", 404);
@@ -147,8 +112,6 @@ export const make = (options: Options) => {
     if (session === undefined || session === "") return redirect(login.toString());
     const minted = await webSignIn.mintForSession(session).catch(() => undefined);
     if (minted === null) return redirect(login.toString());
-    // The upstream transaction works once, so it is taken only with a token in hand. When it can't
-    // be (a forged or stale `state`, another browser), the token goes again: none stays unused.
     const resumed = await oauth
       .finishUpstream(
         new Request(new URL(here, options.origin), {
@@ -189,7 +152,6 @@ export const make = (options: Options) => {
       }
       return text("Not found", 404);
     } catch (error) {
-      // See the provider's docs/consent-page.md: redirect only to a validated client.
       if (error instanceof AuthorizationError && error.redirectTo !== undefined) {
         return redirect(error.redirectTo);
       }

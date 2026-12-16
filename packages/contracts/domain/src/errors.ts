@@ -25,12 +25,10 @@ export class Conflict extends Schema.TaggedError<Conflict>()("Conflict", {
   message: Schema.String,
 }) {}
 
-/** The credential checked out, but it signs no one in (an unknown passkey, say). */
 export class LoginNotAllowed extends Schema.TaggedError<LoginNotAllowed>()("LoginNotAllowed", {
   message: Schema.String,
 }) {}
 
-/** The endpoint only speaks another protocol: `GET /events` is a WebSocket. */
 export class UpgradeRequired extends Schema.TaggedError<UpgradeRequired>()("UpgradeRequired", {
   message: Schema.String,
 }) {}

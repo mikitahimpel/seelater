@@ -1,5 +1,3 @@
-// `pnpm check:app-tests` (root): fails when a test in `apps/` is not a smoke or end-to-end check
-// of the whole app (see `app-tests.ts`). Turbo runs it before every package's `test`.
 import { execFileSync } from "node:child_process";
 import * as Fs from "node:fs";
 import * as Path from "node:path";
@@ -8,7 +6,6 @@ import * as AppTests from "./app-tests.ts";
 const repoRoot = Path.resolve(import.meta.dirname, "../../../..");
 const appsDir = Path.join(repoRoot, "apps");
 
-/** Tracked and untracked files under `apps/`, without what `.gitignore` leaves out. */
 const listAppsFiles = (): ReadonlyArray<string> =>
   execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "--", "apps"], {
     cwd: repoRoot,
@@ -17,7 +14,6 @@ const listAppsFiles = (): ReadonlyArray<string> =>
     .split("\n")
     .filter((path) => path !== "" && Fs.existsSync(Path.join(repoRoot, path)));
 
-/** `apps/<app>/<path>` as an `AppFile`, or `undefined` for a file directly in `apps/`. */
 const toAppFile = (repoRelative: string): AppTests.AppFile | undefined => {
   const [, app, ...rest] = repoRelative.split("/");
   const path = rest.join("/");

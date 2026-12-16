@@ -2,9 +2,6 @@ import { describe, expect, it } from "@effect/vitest";
 import { OpenApi } from "effect/http-api";
 import * as Api from "../src/stash-api.ts";
 
-// `openapi.json` is what non-TypeScript clients (the Swift generator) read. `pnpm openapi` in this
-// package rewrites it; this test fails when it is stale.
-
 const spec = OpenApi.fromApi(Api.StashApi);
 const specText = `${JSON.stringify(spec, null, 2)}\n`;
 const components: Record<string, any> = spec.components.schemas;

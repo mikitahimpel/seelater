@@ -58,7 +58,6 @@ const routes = [
   ["signIn", "accountRemove", "DELETE", "/auth/accounts/:id"],
 ] as const;
 
-// Loosely typed view of the definition, for reflection only.
 interface EndpointShape {
   readonly method: string;
   readonly path: string;
@@ -75,13 +74,11 @@ const endpoint = (group: string, name: string): EndpointShape => {
   return found;
 };
 
-// Group-level middleware is copied onto each endpoint, so the endpoint is the place to look.
 const isGuarded = (group: string, name: string) =>
   endpoint(group, name).middlewares.has(Security.Authorization);
 
 const spec = OpenApi.fromApi(Api.StashApi);
 
-// Response statuses as published in the OpenAPI document, without the generic 400 for bad input.
 const statuses = (group: string, name: string) => {
   const { method, path } = endpoint(group, name);
   const operation = (spec.paths as Record<string, Record<string, { responses: object }>>)[
@@ -202,7 +199,6 @@ describe("HttpApiClient", () => {
   it.effect("can be derived and encodes requests from the definition", () =>
     Effect.gen(function* () {
       const sent: Array<HttpClientRequest.HttpClientRequest> = [];
-      // Records each request and never answers: this test is about encoding, not transport.
       const recorder = HttpClient.make((request) => {
         sent.push(request);
         return Effect.die("stub transport");
@@ -251,7 +247,6 @@ describe("HttpApiClient", () => {
         sort: "recent",
       });
 
-      // The catch-up filters travel as one parameter each.
       yield* client.links
         .list({
           query: {

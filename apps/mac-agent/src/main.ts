@@ -1,16 +1,3 @@
-/**
- * The mac-agent process: wires the Node layers and runs the sync loop of
- * `@stash/mac-agent-tab-sync/sync-loop` (watch Safari's iCloud Tabs database, post what changed).
- *
- * Env:
- * - `STASH_API_URL`: base URL of the Stash API.
- * - `STASH_DEVICE_TOKEN`: the API token of this agent's device, a `pass://` reference resolved by
- *   `pp run`. Never commit it.
- * - `STASH_POLL_INTERVAL`: time between runs without a database write, for example `15 minutes`
- *   (the default).
- * - `STASH_CLOUD_TABS_DB`, `STASH_STATE_FILE`: optional path overrides, see `cloud-tabs-reader.ts`
- *   (`@stash/mac-agent-cloud-tabs`) and `device-map.ts` (`@stash/mac-agent-tab-sync`).
- */
 import { NodeFileSystem, NodeHttpClient, NodeRuntime } from "@effect/platform-node";
 import { Config, Duration, Effect, Layer } from "effect";
 import * as CloudTabsReader from "@stash/mac-agent-cloud-tabs/cloud-tabs-reader";

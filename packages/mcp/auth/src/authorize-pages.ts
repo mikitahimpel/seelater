@@ -1,9 +1,6 @@
 import type { ConsentDescription } from "@cloudflare/workers-oauth-provider";
 import * as StashMark from "./stash-mark.ts";
 
-// The server-rendered consent page; signing in happens in the web app. Minimal "Stash tactile"
-// (docs/design.md): dark or light from `prefers-color-scheme`, labels and data only.
-
 export const escape = (value: string) =>
   value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 

@@ -8,30 +8,21 @@ import { FetchHttpClient, HttpRouter, HttpServer } from "effect/http";
 import { HttpApi, HttpApiBuilder } from "effect/http-api";
 import * as StashApiClient from "../src/stash-api-client.ts";
 
-// A fake `apps/api` that serves the real links group from memory. It dedupes by URL like the real
-// api, so a rerun stores nothing twice. The importer reaches it through its own `StashApiClient`
-// layer over an in-process `fetch`, so requests take the real wire format. All data is synthetic.
-
-/** Synthetic placeholder, not a real token. The stub accepts only this one. */
 export const token = "synthetic-migrate-token";
 
 const baseUrl = "https://api.example.com";
 const now = DateTime.makeUnsafe("2026-01-02T03:04:05.000Z");
 
-/** How the stub answers one `POST /links/batch` call. */
 export type Answer = "ok" | "rate-limited" | "server-error";
 
 export class StubApi extends Context.Service<
   StubApi,
   {
-    /** Every link stored, once per URL. */
     readonly links: Effect.Effect<ReadonlyArray<Link.Link>>;
-    /** The size of every batch the stub received, failed calls included. */
     readonly calls: Effect.Effect<ReadonlyArray<number>>;
   }
 >()("@stash/migrate-importer/test/StubApi") {}
 
-// Only the links group: the full `StashApi` client calls the same paths.
 class LinksApi extends HttpApi.make("stash").add(Links.LinksGroup) {}
 
 const AuthorizationStub = Layer.succeed(
@@ -53,10 +44,6 @@ const AuthorizationStub = Layer.succeed(
 
 const unsupported = Effect.die(new Error("The stub api only implements saveBatch"));
 
-/**
- * `StashApiClient` backed by the stub, plus `StubApi` controls. Calls are answered from `answers` in
- * order, then with "ok".
- */
 export const layer = (
   options: { readonly answers?: ReadonlyArray<Answer>; readonly token?: string } = {},
 ): Layer.Layer<StashApiClient.StashApiClient | StubApi> =>

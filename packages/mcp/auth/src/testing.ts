@@ -1,10 +1,5 @@
 import * as OAuthHandler from "./oauth-handler.ts";
 
-// What a test needs to drive the provider as a connector and a browser would: KV in memory and
-// the OAuth client's steps (register, consent, the web sign-in, the code exchange). All values
-// are synthetic.
-
-/** A KV namespace in memory. Covers what the provider uses: get (text/json), put, delete, list. */
 export const makeKv = (store: Map<string, string>) => {
   const kv = {
     get: async (key: string, options?: unknown) => {
@@ -28,7 +23,6 @@ export const makeKv = (store: Map<string, string>) => {
   return kv as unknown as KVNamespace;
 };
 
-/** Sends a request for `path` on the server under test. */
 export type Send = (path: string, init?: RequestInit) => Promise<Response>;
 
 export const clientName = "Synthetic Client";
@@ -45,7 +39,6 @@ const base64Url = (bytes: Uint8Array) =>
 const s256 = async (value: string) =>
   base64Url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))));
 
-/** Fails the step with what the server answered instead. */
 const expectStatus = async (step: string, response: Response, status: number) => {
   if (response.status === status) return;
   throw new Error(`${step}: expected ${status}, got ${response.status}: ${await response.text()}`);
@@ -53,7 +46,6 @@ const expectStatus = async (step: string, response: Response, status: number) =>
 
 const location = (response: Response) => new URL(response.headers.get("location")!);
 
-/** Collects `name=value` from Set-Cookie headers into one Cookie header, as a browser would. */
 export const cookies = (...responses: ReadonlyArray<Response>) =>
   responses
     .flatMap((response) => response.headers.getSetCookie())
@@ -61,11 +53,9 @@ export const cookies = (...responses: ReadonlyArray<Response>) =>
     .filter((cookie) => !cookie.endsWith("="))
     .join("; ");
 
-/** The keys of the grants in `store`. */
 export const grants = (store: Map<string, string>) =>
   [...store.keys()].filter((key) => key.startsWith("grant:"));
 
-/** A connector of the server at `origin`, and the browser it opens for the sign-in. */
 export const makeClient = (origin: string, send: Send) => {
   const resource = `${origin}/mcp`;
 
@@ -84,7 +74,6 @@ export const makeClient = (origin: string, send: Send) => {
     return client_id;
   };
 
-  /** Opens the consent page for a new authorization request: the page, its HTML and handle. */
   const consent = async (clientId: string) => {
     const query = new URLSearchParams({
       response_type: "code",
@@ -103,7 +92,6 @@ export const makeClient = (origin: string, send: Send) => {
     return { page, html, handle };
   };
 
-  /** Answers the consent page with `decision`; returns the server's answer. */
   const approve = async (clientId: string, decision = "approve") => {
     const { page, handle } = await consent(clientId);
     return send(OAuthHandler.authorizePath, {
@@ -113,7 +101,6 @@ export const makeClient = (origin: string, send: Send) => {
     });
   };
 
-  /** Approves, then returns from the web sign-in with `session`: the final redirect. */
   const authorize = async (clientId: string, session: string) => {
     const approved = await approve(clientId);
     await expectStatus("approve", approved, 303);
@@ -123,7 +110,6 @@ export const makeClient = (origin: string, send: Send) => {
     });
   };
 
-  /** Exchanges an authorization code for the access token. */
   const exchange = async (clientId: string, code: string) => {
     const response = await send("/token", {
       method: "POST",
@@ -143,7 +129,6 @@ export const makeClient = (origin: string, send: Send) => {
     return body.access_token;
   };
 
-  /** The whole sign-in with the web `session`: the access token for `/mcp`. */
   const issueToken = async (session: string) => {
     const clientId = await register();
     const granted = await authorize(clientId, session);

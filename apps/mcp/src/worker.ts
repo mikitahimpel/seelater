@@ -9,10 +9,7 @@ import type { WorkerEnv } from "./worker-env.ts";
 
 const workerEnv = env as unknown as WorkerEnv;
 
-// Built once per isolate at module scope, as Workers require: fibers started inside `fetch` would
-// capture that request's context. Global scope allows no timers, so fibers run on a sync scheduler.
 const syncScheduler = Layer.succeed(Scheduler.Scheduler)(new Scheduler.MixedScheduler("sync"));
-// One api client for every grant: each request provides its grant's token as `GrantApiToken`.
 const mcp = HttpRouter.toWebHandler(
   McpServer.layer(ApiClient.layer(workerEnv)).pipe(Layer.provideMerge(syncScheduler)),
 );
@@ -31,7 +28,6 @@ const provider = OAuthProvider.make({
           revoke: () =>
             Effect.runPromise(ApiClient.revokeOwnToken(workerEnv, token, id).pipe(Effect.ignore)),
         })),
-        // The session is unknown or expired: sign in again.
         Effect.catchTag("Unauthorized", () => Effect.succeed(null)),
       ),
     ),

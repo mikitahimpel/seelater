@@ -2,8 +2,6 @@ import { describe, expect, it } from "@effect/vitest";
 import * as Schema from "effect/Schema";
 import * as SignInGroup from "../src/sign-in-group.ts";
 
-// The iPhone app's Google sign-in: what `googleStart` and `googleExchange` accept.
-
 const verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
 const decodeStart = Schema.decodeUnknownSync(SignInGroup.GoogleStart);
 const decodeExchange = Schema.decodeUnknownSync(SignInGroup.GoogleExchange);

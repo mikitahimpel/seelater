@@ -2,10 +2,6 @@ import * as Errors from "@stash/contracts-domain/errors";
 import { Schema } from "effect";
 import { HttpApiSchema } from "effect/http-api";
 
-// The domain errors carry no HTTP knowledge. These are the same schemas with the status each one
-// maps to on the wire. Private to this package: groups attach them to endpoints. The identifier
-// sits on the encoded side, so the OpenAPI component is `NotFound`, not `NotFoundEncoded`.
-
 export const NotFound = Errors.NotFound.pipe(
   Schema.annotateEncoded({ identifier: "NotFound" }),
   HttpApiSchema.status(404),

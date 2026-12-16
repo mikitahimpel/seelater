@@ -1,6 +1,5 @@
 import { Schema } from "effect";
 
-/** A tag name: trimmed, lowercase, 1–64 characters. */
 export const TagName = Schema.String.pipe(
   Schema.check(
     Schema.isNonEmpty(),

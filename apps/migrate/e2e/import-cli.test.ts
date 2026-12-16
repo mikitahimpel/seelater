@@ -4,10 +4,6 @@ import * as CraftTesting from "@stash/migrate-craft/testing";
 import * as ZenTesting from "@stash/migrate-zen/testing";
 import { describe, expect, it } from "vitest";
 
-// The CLI as `pnpm --filter @stash/migrate import` runs it: `src/main.ts` in its own Node process.
-// Only `--dry-run`, so nothing needs the api, env or network. The import itself is tested in
-// `@stash/migrate-importer` (`import-command.test.ts`). The fixtures are synthetic.
-
 const appDir = Path.resolve(import.meta.dirname, "..");
 
 const runCli = (args: ReadonlyArray<string>) =>

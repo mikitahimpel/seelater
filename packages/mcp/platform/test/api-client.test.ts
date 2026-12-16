@@ -3,7 +3,6 @@ import * as Errors from "@stash/contracts-domain/errors";
 import { Effect, Redacted } from "effect";
 import * as ApiClient from "../src/api-client.ts";
 
-// Synthetic placeholder, not a real token.
 const token = "synthetic-live-token";
 
 const digest = {
@@ -16,7 +15,6 @@ const digest = {
   highlights: [],
 };
 
-/** A binding that records each request and answers with `respond`. */
 const recordingBinding = (respond: (request: Request) => Response) => {
   const requests: Array<Request> = [];
   const binding: Fetcher = {
