@@ -2,13 +2,13 @@
 import PackageDescription
 
 let package = Package(
-    name: "StashPlatform",
+    name: "SeeLaterPlatform",
     platforms: [.iOS(.v26), .macOS(.v26)],
     products: [
-        .library(name: "StashPlatform", targets: ["StashPlatform"]),
+        .library(name: "SeeLaterPlatform", targets: ["SeeLaterPlatform"]),
     ],
     targets: [
-        .target(name: "StashPlatform"),
-        .testTarget(name: "StashPlatformTests", dependencies: ["StashPlatform"]),
+        .target(name: "SeeLaterPlatform"),
+        .testTarget(name: "SeeLaterPlatformTests", dependencies: ["SeeLaterPlatform"]),
     ]
 )

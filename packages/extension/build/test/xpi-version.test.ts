@@ -15,9 +15,9 @@ describe("package-xpi: signed version", () => {
   });
 
   it("replaces only the manifest version", () => {
-    const manifest = JSON.stringify({ name: "Stash", version: "0.0.0", manifest_version: 2 });
+    const manifest = JSON.stringify({ name: "SeeLater", version: "0.0.0", manifest_version: 2 });
     expect(JSON.parse(XpiVersion.withVersion(manifest, "1.20260102.0"))).toEqual({
-      name: "Stash",
+      name: "SeeLater",
       version: "1.20260102.0",
       manifest_version: 2,
     });

@@ -8,7 +8,7 @@ export class CloudTabsWatcher extends Context.Service<
   {
     readonly changes: Stream.Stream<void>;
   }
->()("@stash/mac-agent/CloudTabsWatcher") {}
+>()("@seelater/mac-agent/CloudTabsWatcher") {}
 
 export const isDatabaseFile = (dbPath: string, path: string): boolean =>
   basename(path).startsWith(basename(dbPath));

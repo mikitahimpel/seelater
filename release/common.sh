@@ -26,19 +26,19 @@ trap cleanup EXIT
 
 find_repo_root() {
   release_root="$(git rev-parse --show-toplevel 2>/dev/null)" ||
-    die "run this inside the stash repository"
+    die "run this inside the seelater repository"
 }
 
 load_secrets() {
   local reason="$1"
   shift
-  if [[ "${STASH_RELEASE_SECRETS:-}" == "1" ]]; then
+  if [[ "${SEELATER_RELEASE_SECRETS:-}" == "1" ]]; then
     return 0
   fi
   if [[ ! -f "$release_root/.env" ]]; then
     die "no .env at the repo root: copy .env.example to .env (it holds references only)"
   fi
-  export STASH_RELEASE_SECRETS=1
+  export SEELATER_RELEASE_SECRETS=1
   export PROTON_PASS_AGENT_REASON="$reason"
   exec pp run --env-file "$release_root/.env" -- "$0" "$@"
 }
@@ -84,7 +84,7 @@ require_green_ci() {
 make_checkout() {
   local sha="$1"
   local parent
-  parent="$(mktemp -d "${TMPDIR:-/tmp}/stash-release.XXXXXX")"
+  parent="$(mktemp -d "${TMPDIR:-/tmp}/seelater-release.XXXXXX")"
   release_checkout="$parent/checkout"
   git -C "$release_root" worktree add --detach --quiet "$release_checkout" "$sha"
 }

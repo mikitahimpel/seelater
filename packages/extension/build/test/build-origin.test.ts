@@ -3,11 +3,11 @@ import * as BuildOrigin from "../src/build-origin.ts";
 
 describe("build-time origin", () => {
   it.each([
-    ["https://stash.example.com", "https://stash.example.com"],
-    ["https://stash.example.com/", "https://stash.example.com"],
+    ["https://seelater.example.com", "https://seelater.example.com"],
+    ["https://seelater.example.com/", "https://seelater.example.com"],
     ["  http://localhost:8791/connect  ", "http://localhost:8791"],
-    ["stash.example.com", ""],
-    ["ftp://stash.example.com", ""],
+    ["seelater.example.com", ""],
+    ["ftp://seelater.example.com", ""],
     ["https://", ""],
     ["", ""],
     [undefined, ""],
@@ -16,8 +16,8 @@ describe("build-time origin", () => {
   });
 
   it("defines the origin for the bundle, as a JSON string", () => {
-    expect(BuildOrigin.define({ STASH_WEB_ORIGIN: "https://stash.example.com/" })).toEqual({
-      "import.meta.env.STASH_WEB_ORIGIN": '"https://stash.example.com"',
+    expect(BuildOrigin.define({ STASH_WEB_ORIGIN: "https://seelater.example.com/" })).toEqual({
+      "import.meta.env.STASH_WEB_ORIGIN": '"https://seelater.example.com"',
     });
     expect(BuildOrigin.define({})).toEqual({ "import.meta.env.STASH_WEB_ORIGIN": '""' });
   });

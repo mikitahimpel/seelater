@@ -1,5 +1,5 @@
 {
-  "name": "@stash/config-oxlint",
+  "name": "@seelater/config-oxlint",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -17,8 +17,8 @@
     "oxlint-plugin-vue-sfc": "catalog:"
   },
   "devDependencies": {
-    "@stash/config-tsconfig": "workspace:*",
-    "@stash/config-vitest": "workspace:*",
+    "@seelater/config-tsconfig": "workspace:*",
+    "@seelater/config-vitest": "workspace:*",
     "@types/node": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Testing from "@stash/backend-platform/testing";
-import * as Link from "@stash/contracts-domain/link";
-import type * as Space from "@stash/contracts-domain/space";
+import * as Testing from "@seelater/backend-platform/testing";
+import * as Link from "@seelater/contracts-domain/link";
+import type * as Space from "@seelater/contracts-domain/space";
 import * as Effect from "effect/Effect";
 import * as GetLink from "../src/details/get-link.ts";
 import * as ListLinks from "../src/list/list-links.ts";

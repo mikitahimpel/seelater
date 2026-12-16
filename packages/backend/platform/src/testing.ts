@@ -1,5 +1,5 @@
-import * as Security from "@stash/contracts-api/security";
-import * as User from "@stash/contracts-domain/user";
+import * as Security from "@seelater/contracts-api/security";
+import * as User from "@seelater/contracts-domain/user";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -18,7 +18,7 @@ import * as Kv from "./kv.ts";
 import * as LinkEvents from "./link-events.ts";
 import type * as Live from "./live.ts";
 import * as SqliteD1 from "./sqlite-d1.ts";
-import * as StashConfig from "./stash-config.ts";
+import * as SeeLaterConfig from "./seelater-config.ts";
 import * as TestingSchema from "./testing-schema.ts";
 import * as Vectors from "./vectors.ts";
 
@@ -76,7 +76,7 @@ export class TestEnrichmentQueue extends Context.Service<
     readonly receive: Effect.Effect<EnrichmentQueue.EnrichmentMessage>;
     readonly drain: Effect.Effect<ReadonlyArray<EnrichmentQueue.EnrichmentMessage>>;
   }
->()("@stash/backend-platform/TestEnrichmentQueue") {}
+>()("@seelater/backend-platform/TestEnrichmentQueue") {}
 
 export const layerEnrichmentQueue: Layer.Layer<
   EnrichmentQueue.EnrichmentQueue | TestEnrichmentQueue
@@ -227,12 +227,12 @@ export const layerAi = (options: { readonly dimensions?: number } = {}): Layer.L
     embed: (texts) => Effect.succeed(texts.map((text) => fakeEmbedding(text, options.dimensions))),
   });
 
-export const layerStashConfig = (
-  overrides: Partial<StashConfig.StashConfig["Service"]> = {},
-): Layer.Layer<StashConfig.StashConfig> =>
-  Layer.succeed(StashConfig.StashConfig)({
+export const layerSeeLaterConfig = (
+  overrides: Partial<SeeLaterConfig.SeeLaterConfig["Service"]> = {},
+): Layer.Layer<SeeLaterConfig.SeeLaterConfig> =>
+  Layer.succeed(SeeLaterConfig.SeeLaterConfig)({
     webOrigin: "https://example.com",
-    archiveAfterDays: StashConfig.defaultArchiveAfterDays,
+    archiveAfterDays: SeeLaterConfig.defaultArchiveAfterDays,
     ...overrides,
   });
 
@@ -261,7 +261,7 @@ export class TestLinkEvents extends Context.Service<
     readonly publishedTo: (userId: string) => Effect.Effect<ReadonlyArray<LinkEvents.Published>>;
     readonly closed: Effect.Effect<ReadonlyArray<string>>;
   }
->()("@stash/backend-platform/TestLinkEvents") {}
+>()("@seelater/backend-platform/TestLinkEvents") {}
 
 export const layerLinkEvents: Layer.Layer<LinkEvents.LinkEvents | TestLinkEvents> =
   Layer.effectContext(
@@ -295,5 +295,5 @@ export const layer: Layer.Layer<Live.Services | TestEnrichmentQueue | TestLinkEv
     layerBlobs,
     layerKv,
     layerAi(),
-    layerStashConfig(),
+    layerSeeLaterConfig(),
   );

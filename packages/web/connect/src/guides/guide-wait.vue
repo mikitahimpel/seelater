@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { injectRegistry, useAtomValue } from "@effect/atom-vue";
 import { Check } from "@lucide/vue";
-import StatusDot from "@stash/web-ui/status-dot";
+import StatusDot from "@seelater/web-ui/status-dot";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { computed, onBeforeUnmount, watch } from "vue";
 import * as ConnectAtoms from "../connect-atoms.ts";
@@ -41,7 +41,7 @@ const message = computed(() => {
   const arrived = arrival.value;
   if (arrived === undefined) return undefined;
   if (arrived._tag === "Link") return `Connected ✓ — “${arrived.title}” arrived`;
-  if (arrived._tag === "Claude") return "Connected ✓ — Claude used Stash";
+  if (arrived._tag === "Claude") return "Connected ✓ — Claude used SeeLater";
   return `Connected ✓ — ${props.contact ?? "it got in touch"}`;
 });
 </script>

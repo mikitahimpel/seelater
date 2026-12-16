@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import Button from "@stash/web-ui/button";
-import Dialog from "@stash/web-ui/dialog";
-import DialogClose from "@stash/web-ui/dialog-close";
-import DialogContent from "@stash/web-ui/dialog-content";
-import DialogDescription from "@stash/web-ui/dialog-description";
-import DialogFooter from "@stash/web-ui/dialog-footer";
-import DialogHeader from "@stash/web-ui/dialog-header";
-import DialogTitle from "@stash/web-ui/dialog-title";
+import Button from "@seelater/web-ui/button";
+import Dialog from "@seelater/web-ui/dialog";
+import DialogClose from "@seelater/web-ui/dialog-close";
+import DialogContent from "@seelater/web-ui/dialog-content";
+import DialogDescription from "@seelater/web-ui/dialog-description";
+import DialogFooter from "@seelater/web-ui/dialog-footer";
+import DialogHeader from "@seelater/web-ui/dialog-header";
+import DialogTitle from "@seelater/web-ui/dialog-title";
 
 defineProps<{ deviceName: string | undefined; pending: boolean; error: string | undefined }>();
 const emit = defineEmits<{ confirm: []; cancel: [] }>();
@@ -18,7 +18,7 @@ const emit = defineEmits<{ confirm: []; cancel: [] }>();
       <DialogHeader>
         <DialogTitle>Revoke token?</DialogTitle>
         <DialogDescription>
-          {{ deviceName }} can no longer reach Stash with this token. This can't be undone.
+          {{ deviceName }} can no longer reach SeeLater with this token. This can't be undone.
         </DialogDescription>
       </DialogHeader>
       <p v-if="error" role="alert" class="text-body text-destructive">{{ error }}</p>

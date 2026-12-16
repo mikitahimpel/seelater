@@ -3,10 +3,10 @@
 Root [CLAUDE.md](../../CLAUDE.md) and [packages/backend/CLAUDE.md](../../packages/backend/CLAUDE.md) first.
 
 Cloudflare Worker that owns all data: builds the live platform layers from `env` and serves
-`@stash/backend-server`. No business logic.
+`@seelater/backend-server`. No business logic.
 
 - Dependencies: `contracts-*`, `backend-*`, `config-*`, catalog packages. Never `mcp-*`, `web-*`,
-  `ext-*`. tsconfig `@stash/config-tsconfig/workers.json`.
+  `ext-*`. tsconfig `@seelater/config-tsconfig/workers.json`.
 - Only the entry touches `env` and the `fetch` / `queue` / `scheduled` arguments; keep it small.
 
 ## Rules
@@ -15,7 +15,7 @@ Cloudflare Worker that owns all data: builds the live platform layers from `env`
   are `pass://` references in `.env`.
 - `apps/mcp` reaches this Worker through a Service Binding; every endpoint it uses is in the
   contracts `HttpApi`.
-- Default `fetch` (the `workers.dev` route and the web Worker's `/api/*` proxy) serves `StashApi`
+- Default `fetch` (the `workers.dev` route and the web Worker's `/api/*` proxy) serves `SeeLaterApi`
   only. The named entrypoint `InternalApi` (`api-layer` `internalLayer`) adds the contracts
   `InternalApi`; only `apps/mcp`'s `API` binding targets it. Never add internal routes to the
   default `fetch`.
@@ -24,7 +24,7 @@ Cloudflare Worker that owns all data: builds the live platform layers from `env`
 
 Whole-Worker only ([docs/architecture.md](../../docs/architecture.md#tests-in-apps)): `smoke/` (D1
 migrations as files) and `e2e/` (the real Worker under `alchemy dev`). Layer, wiring and isolation
-are tested in `@stash/backend-server`.
+are tested in `@seelater/backend-server`.
 
 ## Files
 
@@ -33,7 +33,7 @@ are tested in `@stash/backend-server`.
   503 on `/auth/google/*` until `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. Hands the
   `GET /events` upgrade to `handleEvents`.
 - `src/smoke-routes.ts`: dev-only `/_smoke/*` routes (only under `alchemy dev`), data from
-  `@stash/backend-testing/smoke-seed`.
+  `@seelater/backend-testing/smoke-seed`.
 - `src/worker-env.ts`: binding types; keep in sync with the `Api` Worker's `env` in
   `alchemy.run.ts` ([docs/alchemy.md](../../docs/alchemy.md)).
 - `migrations/NNNN-<name>.sql`: forward-only, never edit an applied file. A table with user data

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Button from "@stash/web-ui/button";
+import Button from "@seelater/web-ui/button";
 import { onBeforeUnmount, onMounted, useTemplateRef } from "vue";
 
 const props = defineProps<{ loading: boolean }>();

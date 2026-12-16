@@ -1,4 +1,4 @@
-import * as LinkEvent from "@stash/contracts-domain/link-event";
+import * as LinkEvent from "@seelater/contracts-domain/link-event";
 import { JsonSchema, Schema } from "effect";
 
 const jsonSchemaOptions = { onExcessProperty: "error" } as const;

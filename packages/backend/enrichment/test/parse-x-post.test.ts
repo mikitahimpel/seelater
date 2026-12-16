@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import type * as Link from "@stash/contracts-domain/link";
+import type * as Link from "@seelater/contracts-domain/link";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import * as ParseXPost from "../src/parse-x-post.ts";

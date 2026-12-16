@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import * as Link from "@stash/contracts-domain/link";
+import * as Link from "@seelater/contracts-domain/link";
 import type * as PopupLink from "../src/popup-link.ts";
 import type * as PopupView from "../src/popup-view.ts";
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
@@ -33,7 +33,7 @@ const link: PopupLink.PopupLink = {
 const connection: PopupView.Connection = {
   _tag: "Connected",
   deviceName: "Test browser",
-  webOrigin: "https://stash.example.com",
+  webOrigin: "https://seelater.example.com",
 };
 
 const mountPopup = async (options: {
@@ -57,7 +57,7 @@ const mountPopup = async (options: {
     undo: vi.fn(async () => ({ _tag: "Removed" as const })),
     watch: vi.fn(async () => {}),
     catchUp: vi.fn(async () => {}),
-    openStash: vi.fn(async () => {}),
+    openSeeLater: vi.fn(async () => {}),
     search: vi.fn(async () => {}),
     openLink: vi.fn(async () => {}),
     connect: vi.fn(async () => {}),
@@ -90,13 +90,13 @@ describe("popup page", () => {
     expect(actions.undo).not.toHaveBeenCalled();
   });
 
-  it("says Not connected when Stash rejects the token, with a one-click Reconnect (#224)", async () => {
+  it("says Not connected when SeeLater rejects the token, with a one-click Reconnect (#224)", async () => {
     const { wrapper, actions } = await mountPopup({
       saved: null,
       connection: { _tag: "NotPaired", rejected: true },
     });
     expect(wrapper.text()).toContain("Not connected");
-    expect(wrapper.text()).toContain("Stash no longer accepts this browser");
+    expect(wrapper.text()).toContain("SeeLater no longer accepts this browser");
     const reconnect = wrapper.findAll("button").find((button) => button.text() === "Reconnect");
     await reconnect!.trigger("click");
     expect(actions.connect).toHaveBeenCalledOnce();
@@ -134,7 +134,7 @@ describe("popup page", () => {
 
     await wrapper.find("button[name=remove]").trigger("click");
     expect(actions.undo).not.toHaveBeenCalled();
-    expect(wrapper.text()).toContain("Remove from Stash?");
+    expect(wrapper.text()).toContain("Remove from SeeLater?");
     expect(focused()?.textContent?.trim()).toBe("Keep");
     await pressEnter();
     expect(actions.undo).not.toHaveBeenCalled();
@@ -148,7 +148,7 @@ describe("popup page", () => {
     expect(wrapper.text()).not.toContain("Saved");
   });
 
-  it("asks as well when Save found the page in Stash already", async () => {
+  it("asks as well when Save found the page in SeeLater already", async () => {
     const { wrapper, actions } = await mountPopup({ saved: null, created: false });
     await wrapper.find("button.wide").trigger("click");
     await flushPromises();

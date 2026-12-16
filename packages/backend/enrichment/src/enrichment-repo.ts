@@ -1,8 +1,8 @@
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as Security from "@stash/contracts-api/security";
-import * as Link from "@stash/contracts-domain/link";
-import type * as Tag from "@stash/contracts-domain/tag";
-import * as User from "@stash/contracts-domain/user";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Security from "@seelater/contracts-api/security";
+import * as Link from "@seelater/contracts-domain/link";
+import type * as Tag from "@seelater/contracts-domain/tag";
+import * as User from "@seelater/contracts-domain/user";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -88,7 +88,7 @@ export class EnrichmentRepo extends Context.Service<
       id: Link.LinkId,
     ) => Effect.Effect<Option.Option<Security.CurrentUser["Service"]>, D1Database.DatabaseError>;
   }
->()("@stash/backend-enrichment/EnrichmentRepo") {}
+>()("@seelater/backend-enrichment/EnrichmentRepo") {}
 
 const PendingRow = Schema.Struct({ id: Link.LinkId });
 const OwnerRow = Schema.Struct({ id: User.UserId, role: User.UserRole });

@@ -19,9 +19,9 @@ afterEach(() => {
 
 describe("wxt.config.ts", () => {
   it("takes the build-time origin from the environment", async () => {
-    vi.stubEnv("STASH_WEB_ORIGIN", "https://stash.example.com/");
+    vi.stubEnv("STASH_WEB_ORIGIN", "https://seelater.example.com/");
     expect(await viteDefine()).toEqual({
-      "import.meta.env.STASH_WEB_ORIGIN": '"https://stash.example.com"',
+      "import.meta.env.STASH_WEB_ORIGIN": '"https://seelater.example.com"',
     });
   });
 

@@ -1,8 +1,8 @@
-import * as Link from "@stash/contracts-domain/link";
+import * as Link from "@seelater/contracts-domain/link";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as HtmlText from "./html-text.ts";
-import * as XPostUrl from "@stash/backend-links/x-post-url";
+import * as XPostUrl from "@seelater/backend-links/x-post-url";
 
 const opt = <S extends Schema.Constraint>(schema: S) => Schema.optionalKey(Schema.NullOr(schema));
 

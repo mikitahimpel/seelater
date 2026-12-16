@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Link from "@stash/contracts-domain/link";
+import * as Link from "@seelater/contracts-domain/link";
 import * as CanonicalizeUrl from "../src/save/canonicalize-url.ts";
 
 const canonical = (url: string) => CanonicalizeUrl.canonicalize(Link.Url.make(url));

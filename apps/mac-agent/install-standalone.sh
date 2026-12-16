@@ -12,7 +12,7 @@ STASH_URL="${STASH_URL:-}"
 STASH_URL="${STASH_URL%/}"
 
 die() {
-  echo "stash mac-agent: $*" >&2
+  echo "seelater mac-agent: $*" >&2
   exit 1
 }
 
@@ -68,7 +68,7 @@ case "${1:-}" in
     [[ "$(uname -s)" == "Darwin" ]] || die "launchd needs macOS"
     launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
     rm -f "$TARGET" "$AGENT"
-    echo "Stopped and removed the Stash mac-agent. Logs stay in $LOG_DIR."
+    echo "Stopped and removed the SeeLater mac-agent. Logs stay in $LOG_DIR."
     exit 0
     ;;
   --print | "") ;;
@@ -76,7 +76,7 @@ case "${1:-}" in
 esac
 
 [[ -n "$NODE_BIN" ]] || die "Node.js not found. Install Node 24 or newer (brew install node), then run this again."
-[[ "$STASH_URL" =~ ^https?:// ]] || die "set STASH_URL to your Stash address, for example https://stash.example.com"
+[[ "$STASH_URL" =~ ^https?:// ]] || die "set STASH_URL to your SeeLater address, for example https://seelater.example.com"
 if [[ -z "${STASH_DEVICE_TOKEN:-}" ]]; then
   tty="${STASH_TOKEN_TTY:-/dev/tty}"
   if { exec 3<"$tty"; } 2>/dev/null; then
@@ -111,7 +111,7 @@ launchctl bootstrap "gui/$(id -u)" "$TARGET"
 
 node_real="$(realpath "$NODE_BIN" 2>/dev/null || echo "$NODE_BIN")"
 cat <<DONE
-The Stash mac-agent is running. It posts your iPhone's Safari tabs whenever they change.
+The SeeLater mac-agent is running. It posts your iPhone's Safari tabs whenever they change.
 
 One more step: give Node Full Disk Access, so it can read Safari's iCloud Tabs.
   1. Open System Settings → Privacy & Security → Full Disk Access.

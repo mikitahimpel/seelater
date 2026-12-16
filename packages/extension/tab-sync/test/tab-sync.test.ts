@@ -1,8 +1,8 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Alarms from "@stash/ext-platform/browser-alarms";
-import * as Storage from "@stash/ext-platform/browser-storage";
-import * as ExtensionConfig from "@stash/ext-platform/extension-config";
-import * as Testing from "@stash/ext-platform/testing";
+import * as Alarms from "@seelater/ext-platform/browser-alarms";
+import * as Storage from "@seelater/ext-platform/browser-storage";
+import * as ExtensionConfig from "@seelater/ext-platform/extension-config";
+import * as Testing from "@seelater/ext-platform/testing";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -71,7 +71,7 @@ describe("tab sync", () => {
     }).pipe(Effect.scoped, Effect.provide(platform));
   });
 
-  it.effect("remembers when Stash last had the tabs, and sends again on demand", () => {
+  it.effect("remembers when SeeLater last had the tabs, and sends again on demand", () => {
     const api = fakeApi();
     const platform = Testing.make({ tabs, config, handler: api.handler });
     return Effect.gen(function* () {

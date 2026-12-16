@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "@effect/vitest";
-import * as Tab from "@stash/contracts-domain/tab";
+import * as Tab from "@seelater/contracts-domain/tab";
 import { Effect, Fiber, Layer, Queue, Redacted, Schema, Stream } from "effect";
 import { TestClock } from "effect/testing";
-import * as CloudTabsReader from "@stash/mac-agent-cloud-tabs/cloud-tabs-reader";
+import * as CloudTabsReader from "@seelater/mac-agent-cloud-tabs/cloud-tabs-reader";
 import * as DeviceMap from "../src/device-map.ts";
 import * as SyncLoop from "../src/sync-loop.ts";
 import * as PostSnapshots from "../src/post-snapshots.ts";

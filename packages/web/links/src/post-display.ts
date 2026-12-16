@@ -1,5 +1,5 @@
-import type * as Link from "@stash/contracts-domain/link";
-import type * as PostMediaItems from "@stash/web-ui/post-media-items";
+import type * as Link from "@seelater/contracts-domain/link";
+import type * as PostMediaItems from "@seelater/web-ui/post-media-items";
 import * as DateTime from "effect/DateTime";
 
 export const available = (link: Link.Link): Link.Post | undefined =>

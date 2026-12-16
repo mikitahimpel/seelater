@@ -19,10 +19,10 @@ onMounted(async () => {
 });
 
 const problems: Record<SaveAllAndClose.Problem, string> = {
-  RateLimited: "Stash is rate limiting saves. Try again in a minute.",
-  Offline: "Stash is unreachable. Try again later.",
-  NeedsSetup: "Connect this browser in the Stash settings first.",
-  Rejected: "Stash rejected some links.",
+  RateLimited: "SeeLater is rate limiting saves. Try again in a minute.",
+  Offline: "SeeLater is unreachable. Try again later.",
+  NeedsSetup: "Connect this browser in the SeeLater settings first.",
+  Rejected: "SeeLater rejected some links.",
   CloseFailed: "The links are saved, but the tabs could not be closed.",
 };
 
@@ -63,7 +63,7 @@ const submit = async () => {
     </template>
     <template v-else>
       <p>
-        Save {{ plural(plan.entries.length, "tab") }} to Stash and close them?
+        Save {{ plural(plan.entries.length, "tab") }} to SeeLater and close them?
         <template v-if="plan.skipped.length > 0">
           {{ plural(plan.skipped.length, "pinned or internal tab") }} stay open.
         </template>

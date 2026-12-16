@@ -1,6 +1,6 @@
-# stash
+# SeeLater
 
-Links and open tabs from every device in one AI-organized, searchable stash, with a Claude MCP
+Links and open tabs from every device in one AI-organized, searchable store, with a Claude MCP
 connector. Runs at https://app.seelater.link (api under `/api`, MCP at `/mcp`); only the owner can
 sign in. Design: [docs/architecture.md](docs/architecture.md). Deploy: [docs/deploy.md](docs/deploy.md).
 ```sh

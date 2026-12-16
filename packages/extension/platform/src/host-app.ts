@@ -10,7 +10,7 @@ export class HostApp extends Context.Service<
   {
     readonly request: (message: unknown) => Effect.Effect<unknown, BrowserError>;
   }
->()("@stash/ext-platform/HostApp") {}
+>()("@seelater/ext-platform/HostApp") {}
 
 export const layer: Layer.Layer<HostApp> = Layer.succeed(HostApp)({
   request: (message) =>

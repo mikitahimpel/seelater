@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Testing from "@stash/backend-platform/testing";
-import * as Errors from "@stash/contracts-domain/errors";
+import * as Testing from "@seelater/backend-platform/testing";
+import * as Errors from "@seelater/contracts-domain/errors";
 import * as Effect from "effect/Effect";
 import * as TestClock from "effect/testing/TestClock";
 import * as SaveRateLimiter from "../src/save/save-rate-limiter.ts";

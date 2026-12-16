@@ -1,10 +1,10 @@
-import type * as Device from "@stash/contracts-domain/device";
-import * as DeviceMode from "@stash/ext-device-commands/device-mode";
-import * as OpenStash from "@stash/ext-popup/open-stash";
-import * as Tabs from "@stash/ext-platform/browser-tabs";
-import * as ExtensionConfig from "@stash/ext-platform/extension-config";
-import type * as Live from "@stash/ext-platform/live";
-import * as TabSync from "@stash/ext-tab-sync/tab-sync";
+import type * as Device from "@seelater/contracts-domain/device";
+import * as DeviceMode from "@seelater/ext-device-commands/device-mode";
+import * as OpenSeeLater from "@seelater/ext-popup/open-seelater";
+import * as Tabs from "@seelater/ext-platform/browser-tabs";
+import * as ExtensionConfig from "@seelater/ext-platform/extension-config";
+import type * as Live from "@seelater/ext-platform/live";
+import * as TabSync from "@seelater/ext-tab-sync/tab-sync";
 import * as Effect from "effect/Effect";
 import type * as ManagedRuntime from "effect/ManagedRuntime";
 import * as OptionsView from "./options-view.ts";
@@ -27,7 +27,7 @@ export interface Actions {
     signal: AbortSignal,
   ) => Promise<PairExtension.Result>;
   readonly saveToken: (input: SaveConfig.Input) => Promise<SaveConfig.Result>;
-  readonly openStash: (webOrigin: string) => Promise<void>;
+  readonly openSeeLater: (webOrigin: string) => Promise<void>;
   readonly setMode: (mode: Device.DeviceMode) => Promise<ModeResult>;
   readonly syncTabs: () => Promise<SyncResult>;
   readonly disconnect: () => Promise<void>;
@@ -37,7 +37,7 @@ export interface Actions {
 const isAt = (origin: string) => (tab: Tabs.Tab) =>
   tab.url !== null && (tab.url === origin || tab.url.startsWith(`${origin}/`));
 
-export const openStash = (webOrigin: string) =>
+export const openSeeLater = (webOrigin: string) =>
   Effect.gen(function* () {
     const tabs = yield* Tabs.Tabs;
     const open = (yield* tabs.query()).find(isAt(webOrigin));
@@ -49,7 +49,7 @@ export const syncTabs = TabSync.syncNow.pipe(
   Effect.catchCause(() =>
     Effect.succeed<SyncResult>({
       _tag: "Failed",
-      message: "Could not send the open tabs. Stash did not answer.",
+      message: "Could not send the open tabs. SeeLater did not answer.",
     }),
   ),
 );
@@ -60,7 +60,7 @@ export const setMode = (mode: Device.DeviceMode) =>
     Effect.catchCause(() =>
       Effect.succeed<ModeResult>({
         _tag: "Failed",
-        message: "Could not change it. Stash did not answer.",
+        message: "Could not change it. SeeLater did not answer.",
       }),
     ),
   );
@@ -78,9 +78,9 @@ export const make = (
   connect: (webOrigin, onCheck, signal) =>
     runtime.runPromise(PairExtension.connect(webOrigin, onCheck), { signal }),
   saveToken: (input) => runtime.runPromise(SaveConfig.submit(input)),
-  openStash: (webOrigin) => runtime.runPromise(openStash(webOrigin)),
+  openSeeLater: (webOrigin) => runtime.runPromise(openSeeLater(webOrigin)),
   setMode: (mode) => runtime.runPromise(setMode(mode)),
   syncTabs: () => runtime.runPromise(syncTabs),
   disconnect: () => runtime.runPromise(disconnect),
-  takeConnectRequest: () => runtime.runPromise(OpenStash.takeConnectRequest),
+  takeConnectRequest: () => runtime.runPromise(OpenSeeLater.takeConnectRequest),
 });

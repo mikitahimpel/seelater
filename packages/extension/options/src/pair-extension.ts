@@ -1,7 +1,7 @@
-import * as Pairing from "@stash/contracts-domain/pairing";
-import * as Tabs from "@stash/ext-platform/browser-tabs";
-import * as ExtensionConfig from "@stash/ext-platform/extension-config";
-import * as StashApiClient from "@stash/ext-platform/stash-api-client";
+import * as Pairing from "@seelater/contracts-domain/pairing";
+import * as Tabs from "@seelater/ext-platform/browser-tabs";
+import * as ExtensionConfig from "@seelater/ext-platform/extension-config";
+import * as SeeLaterApiClient from "@seelater/ext-platform/seelater-api-client";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -55,7 +55,7 @@ export const pair = Effect.fnUntraced(function* (
   const here = yield* tabs.current;
   yield* tabs.open(approveUrl(origin, code));
   const apiBaseUrl = `${origin}/api`;
-  const client = yield* StashApiClient.anonymous(apiBaseUrl);
+  const client = yield* SeeLaterApiClient.anonymous(apiBaseUrl);
   const created = yield* client.pairings.claim({ payload: { code } }).pipe(
     Effect.retry({
       while: (error) => error._tag === "NotFound",
@@ -75,7 +75,7 @@ export const pair = Effect.fnUntraced(function* (
 const message = (error: Effect.Error<ReturnType<typeof pair>>): string => {
   switch (error._tag) {
     case "InvalidOrigin":
-      return "Enter the address of your Stash, for example https://stash.example.com.";
+      return "Enter the address of your SeeLater, for example https://seelater.example.com.";
     case "TimeoutError":
     case "NotFound":
       return "Not approved in time. Connect again to retry.";
@@ -83,7 +83,7 @@ const message = (error: Effect.Error<ReturnType<typeof pair>>): string => {
     case "BrowserError":
       return "Could not save the connection in the extension's storage.";
     default:
-      return "Could not reach Stash at this address. Check your connection and try again.";
+      return "Could not reach SeeLater at this address. Check your connection and try again.";
   }
 };
 

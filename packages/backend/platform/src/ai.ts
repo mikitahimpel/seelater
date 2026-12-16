@@ -26,7 +26,7 @@ export class Ai extends Context.Service<
       texts: ReadonlyArray<string>,
     ) => Effect.Effect<ReadonlyArray<Embedding>, AiError>;
   }
->()("@stash/backend-platform/Ai") {}
+>()("@seelater/backend-platform/Ai") {}
 
 const EmbeddingOutput = Schema.Struct({ data: Schema.Array(Schema.Array(Schema.Number)) });
 

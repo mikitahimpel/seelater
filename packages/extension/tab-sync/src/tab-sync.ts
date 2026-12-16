@@ -1,9 +1,9 @@
-import * as Alarms from "@stash/ext-platform/browser-alarms";
-import * as Storage from "@stash/ext-platform/browser-storage";
-import * as Spaces from "@stash/ext-platform/browser-spaces";
-import * as Tabs from "@stash/ext-platform/browser-tabs";
-import * as ExtensionConfig from "@stash/ext-platform/extension-config";
-import * as StashApiClient from "@stash/ext-platform/stash-api-client";
+import * as Alarms from "@seelater/ext-platform/browser-alarms";
+import * as Storage from "@seelater/ext-platform/browser-storage";
+import * as Spaces from "@seelater/ext-platform/browser-spaces";
+import * as Tabs from "@seelater/ext-platform/browser-tabs";
+import * as ExtensionConfig from "@seelater/ext-platform/extension-config";
+import * as SeeLaterApiClient from "@seelater/ext-platform/seelater-api-client";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
@@ -55,7 +55,7 @@ export type Outcome = "posted" | "skipped";
 export const sync = Effect.gen(function* () {
   const tabs = yield* Tabs.Tabs;
   const storage = yield* Storage.Storage;
-  const client = yield* StashApiClient.StashApiClient;
+  const client = yield* SeeLaterApiClient.SeeLaterApiClient;
 
   const now = yield* DateTime.now;
   const open = yield* tabs.query();
@@ -170,5 +170,5 @@ export const layer = (
 ): Layer.Layer<
   never,
   never,
-  Alarms.Alarms | Tabs.Tabs | Spaces.SpaceOf | Storage.Storage | StashApiClient.StashApiClient
+  Alarms.Alarms | Tabs.Tabs | Spaces.SpaceOf | Storage.Storage | SeeLaterApiClient.SeeLaterApiClient
 > => Layer.effectDiscard(Effect.forkScoped(run(options)));

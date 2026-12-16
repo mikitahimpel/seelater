@@ -1,6 +1,6 @@
-import * as EnrichmentQueue from "@stash/backend-platform/enrichment-queue";
-import type * as Security from "@stash/contracts-api/security";
-import * as Link from "@stash/contracts-domain/link";
+import * as EnrichmentQueue from "@seelater/backend-platform/enrichment-queue";
+import type * as Security from "@seelater/contracts-api/security";
+import * as Link from "@seelater/contracts-domain/link";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as LinksRepo from "../links-repo.ts";

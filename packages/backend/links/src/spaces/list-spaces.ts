@@ -1,4 +1,4 @@
-import type * as LinksGroup from "@stash/contracts-api/links";
+import type * as LinksGroup from "@seelater/contracts-api/links";
 import * as Effect from "effect/Effect";
 import * as LinksRepo from "../links-repo.ts";
 

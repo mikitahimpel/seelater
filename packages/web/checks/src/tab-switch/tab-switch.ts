@@ -7,16 +7,17 @@ import * as PreviewImages from "../fixtures/preview-images.ts";
 import * as PreviewServer from "../fixtures/preview-server.ts";
 import { arm, read, type Switch } from "./tab-switch-probe.ts";
 
-const port = Number(process.env["STASH_AUDIT_PORT"] ?? 4179);
+const port = Number(process.env["SEELATER_AUDIT_PORT"] ?? 4179);
 const baseUrl = `http://localhost:${port}`;
 
 export const budgetMillis = 100;
 
-const cpu = Number(process.env["STASH_SWITCH_CPU"] ?? 1);
-const apiDelay = Number(process.env["STASH_SWITCH_API_DELAY"] ?? 300);
-const slowNetwork = process.env["STASH_SWITCH_NETWORK"] === "slow";
-const profileDir = process.env["STASH_SWITCH_PROFILE"];
-const measuring = cpu !== 1 || slowNetwork || process.env["STASH_SWITCH_API_DELAY"] !== undefined;
+const cpu = Number(process.env["SEELATER_SWITCH_CPU"] ?? 1);
+const apiDelay = Number(process.env["SEELATER_SWITCH_API_DELAY"] ?? 300);
+const slowNetwork = process.env["SEELATER_SWITCH_NETWORK"] === "slow";
+const profileDir = process.env["SEELATER_SWITCH_PROFILE"];
+const measuring =
+  cpu !== 1 || slowNetwork || process.env["SEELATER_SWITCH_API_DELAY"] !== undefined;
 
 interface Tab {
   readonly label: string;

@@ -17,7 +17,7 @@ export class Commands extends Context.Service<
     readonly list: Effect.Effect<ReadonlyArray<Command>, BrowserError>;
     readonly triggered: Stream.Stream<string>;
   }
->()("@stash/ext-platform/Commands") {}
+>()("@seelater/ext-platform/Commands") {}
 
 export const layer: Layer.Layer<Commands> = Layer.succeed(Commands)({
   list: Effect.map(

@@ -2,7 +2,7 @@
 
 Root [CLAUDE.md](../../CLAUDE.md) first. Deployable: `apps/web`.
 
-## Packages (`@stash/web-<dir>`)
+## Packages (`@seelater/web-<dir>`)
 
 | Dir | Contents |
 |---|---|
@@ -22,7 +22,7 @@ Root [CLAUDE.md](../../CLAUDE.md) first. Deployable: `apps/web`.
 
 - `contracts-*` (call the API only through `web-api-client`), `web-*`, `config-*`, catalog
   packages. Never `backend-*`, `mcp-*`, `ext-*`.
-- tsconfig `@stash/config-tsconfig/web.json`. A package with `.vue` files uses
+- tsconfig `@seelater/config-tsconfig/web.json`. A package with `.vue` files uses
   `vue-tsc --noEmit -p tsconfig.json` and `"typescript": "catalog:vue"`; others `tsc` and
   `catalog:` (see `packages/config/oxlint/README.md`).
 - Only `web-platform` touches `window`, `document`, `localStorage`, `sessionStorage`,
@@ -40,15 +40,15 @@ Root [CLAUDE.md](../../CLAUDE.md) first. Deployable: `apps/web`.
 - **Nothing moves when data arrives.** A skeleton is the real layout with placeholder blocks
   (`MediaRowSkeleton`, `CompactRowSkeleton`, `ListRowSkeleton`, `GroupHeader placeholder`,
   `Skeleton`); a page frame is identical loading, loaded, empty, failed (`PageHeader subtitle=""`
-  until counts exist). `pnpm --filter @stash/web check:loading` measures it.
-- **Links update live, in place.** `@stash/web-api-client/live-links` holds one WebSocket to
+  until counts exist). `pnpm --filter @seelater/web check:loading` measures it.
+- **Links update live, in place.** `@seelater/web-api-client/live-links` holds one WebSocket to
   `/events` while the tab is visible and records events in `link-patches`; `ApiAtoms.query` and
   `pages` lay patches over answers (`updatedAt` decides; deleted links leave lists). A
   newest-first list passing `accepts` to `ApiAtoms.pages` also gets unseen links by `createdAt`.
   Features need no code: keep api answers plain data with whole `Link`s. `tabs.updated` and
   `device.updated` go to `tab-patches`, laid over `GET /tabs` by `OpenTabsAtoms.live`. Catch-up
   uses `GET /links?updatedSince=`. `check:live-updates` checks it.
-- Any 401 goes to login and back (`@stash/web-auth/auth-guard`); pages don't handle `Unauthorized`.
+- Any 401 goes to login and back (`@seelater/web-auth/auth-guard`); pages don't handle `Unauthorized`.
 - Rows: links are `<MediaRow>` under `<GroupHeader>` (a post on X: `<MediaRow meta-first>` with
   `<PostByline size="row">`); open tabs `<CompactRow>`; other lists `<ListRow>`. All media rows in
   a list share one height; a list with tags passes the `tags` slot on every row. See
@@ -56,51 +56,51 @@ Root [CLAUDE.md](../../CLAUDE.md) first. Deployable: `apps/web`.
 - A post's page uses `<PostCard>`, `<PostByline>`, `<PostText>`, `<PostMedia>`. Remote pictures
   load lazily with `referrerpolicy="no-referrer"`; video only inside `<PostMedia>`.
 - Pictures use `<MediaFit>`; pass `aspect` when known. Big media at most `min(70vh, 640px)`
-  (`@stash/web-ui/media-shape`).
+  (`@seelater/web-ui/media-shape`).
 - A page starts with `<PageHeader>`; spacing and hierarchy follow
   [docs/design.md](../../docs/design.md) ("Layout rules"). At most one `primary` per screen.
-- Shared visual components go in `@stash/web-ui`; feature-specific ones stay in the feature.
+- Shared visual components go in `@seelater/web-ui`; feature-specific ones stay in the feature.
 - **Feature code doesn't style controls or rows.** In `links`, `search`, `open-tabs`, `settings`,
   `auth`, `connect`, `shell` and `/_ui`, templates use only layout utilities (`flex`, `grid`,
   `gap-*`, `w-*`/`min-w-*`/`max-w-*`, `overflow-*`, `truncate`, `hidden`/`sm:`), the kit's text
   roles and colors (`text-meta`, `text-body`, `text-label`, `text-muted-foreground`,
   `text-signal`) and SVG `fill-*`/`stroke-*`. No `h-*`, padding, margins (except `*-auto`),
   `rounded-*`, `border-*`, `bg-*`, `font-*`, `text-xs|sm|[..]`, `tactile-*`. Controls and rows come
-  from `@stash/web-ui` at a kit size (`sm` 32, `md` 36, `lg` 44); a missing look goes into the
+  from `@seelater/web-ui` at a kit size (`sm` 32, `md` 36, `lg` 44); a missing look goes into the
   kit. Enforced by `apps/web/smoke/feature-classes.test.ts` and
-  `pnpm --filter @stash/web audit:layout` ([docs/design.md](../../docs/design.md#layout-audit)).
+  `pnpm --filter @seelater/web audit:layout` ([docs/design.md](../../docs/design.md#layout-audit)).
 
 ## Shell
 
-`@stash/web-shell` (router, layout, header, atom registry) is mounted by `apps/web`;
+`@seelater/web-shell` (router, layout, header, atom registry) is mounted by `apps/web`;
 `test/app-shell.test.ts` tests it whole.
 
 - New page: export routes from the feature, mount in `featureRoutes` of `src/app-router.ts`.
   Route names: `links`, `open-tabs`, `settings`, `settings-<section>`.
 - ⌘K / Ctrl+K and `/` focus the header search (`AppShortcuts.searchField`); Inbox keys in
-  `@stash/web-links/inbox-shortcuts`.
+  `@seelater/web-links/inbox-shortcuts`.
 - Redirects kept for old links and the extension: `/search?q=…` to `/links?q=…`,
   `/connect[?guide=…]` to `/settings/devices[?guide=…]`, old one-page Settings addresses to their
-  section (`@stash/web-settings/routes`).
+  section (`@seelater/web-settings/routes`).
 - `src/app-header.vue` uses the kit's `AppBar`: tabs (Inbox, Open now), `search-box` (the only
-  search entry and the only place to type a link to save), `@stash/web-auth/account-menu`.
+  search entry and the only place to type a link to save), `@seelater/web-auth/account-menu`.
   Phones get a bottom nav.
-- Theme atoms: `@stash/web-settings/theme-atoms`; `app-registry.ts` provides the `Theme` layer.
+- Theme atoms: `@seelater/web-settings/theme-atoms`; `app-registry.ts` provides the `Theme` layer.
 - `src/ui-gallery-route.vue`: dev-only `/_ui` (`devRoutes`). `src/app-prefetch.ts`: header-tab and
   Settings prefetch. `app-network.ts`, `app-shortcuts.ts`, `app-registry.ts` wire platform services.
 
 ## Checks
 
-`@stash/web-checks` (under `checks/src/`): each runner exports `run(appDir)`; `apps/web/scripts`
+`@seelater/web-checks` (under `checks/src/`): each runner exports `run(appDir)`; `apps/web/scripts`
 has one entry per runner. PNGs go to `docs/screenshots/` (commit them with any visual change).
-Browser checks share `STASH_AUDIT_PORT` (default 4179) and reuse whatever answers there.
+Browser checks share `SEELATER_AUDIT_PORT` (default 4179) and reuse whatever answers there.
 
-| Script (`pnpm --filter @stash/web …`) | Runner | Checks |
+| Script (`pnpm --filter @seelater/web …`) | Runner | Checks |
 |---|---|---|
-| `check:live` | `live-session/live-session-check.ts` | deployed origin: same-origin api, session cookie, live stream; `STASH_MCP_URL`, `STASH_OLD_WEB_URL` add more ([docs/deploy.md](../../docs/deploy.md#check-a-deploy)) |
+| `check:live` | `live-session/live-session-check.ts` | deployed origin: same-origin api, session cookie, live stream; `SEELATER_MCP_URL`, `SEELATER_OLD_WEB_URL` add more ([docs/deploy.md](../../docs/deploy.md#check-a-deploy)) |
 | `screenshots` | `screenshots/screenshots.ts` | every page, both themes, 1440 and 390 wide, seeded and empty; fails on horizontal scroll or an unnamed button |
 | `audit:layout` | `layout-audit/layout-audit.ts` | control tokens and spacing ([docs/design.md](../../docs/design.md#layout-audit)); CI `layout-audit` |
-| `check:tab-switch` | `tab-switch/tab-switch.ts` | visited tab under 100 ms, no skeleton, no refetch, scroll kept; `STASH_SWITCH_CPU`, `STASH_SWITCH_NETWORK=slow`, `STASH_SWITCH_API_DELAY`, `STASH_SWITCH_PROFILE=<dir>` |
+| `check:tab-switch` | `tab-switch/tab-switch.ts` | visited tab under 100 ms, no skeleton, no refetch, scroll kept; `SEELATER_SWITCH_CPU`, `SEELATER_SWITCH_NETWORK=slow`, `SEELATER_SWITCH_API_DELAY`, `SEELATER_SWITCH_PROFILE=<dir>` |
 | `check:loading` | `loading-states/loading-states.ts` | skeleton boxes vs loaded content, CLS; `--screenshots` |
 | `check:live-updates` | `live-updates/live-updates.ts` | event stream: pending row to summary, new link on top, tab opened and closed, CLS at most 0.01, no reload |
 | `walk:sign-in` | `walks/sign-in-walk.ts` | passkey and Google sign-up and sign-in against the real api (`alchemy dev`, fake OpenID) |
@@ -115,5 +115,5 @@ context with `CheckClock.newContext` and date fixtures with `CheckClock.now()`, 
 
 ## Testing
 
-Vitest: atoms, actions and data shaping through Layers with `@stash/web-platform/testing` and a
+Vitest: atoms, actions and data shaping through Layers with `@seelater/web-platform/testing` and a
 fake api client. Component tests only for real behavior, no markup snapshots.

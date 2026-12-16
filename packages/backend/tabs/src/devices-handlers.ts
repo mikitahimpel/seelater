@@ -1,7 +1,7 @@
-import type * as LinkEvents from "@stash/backend-platform/link-events";
-import * as ServiceContext from "@stash/backend-platform/service-context";
-import * as Api from "@stash/contracts-api/api";
-import * as Security from "@stash/contracts-api/security";
+import type * as LinkEvents from "@seelater/backend-platform/link-events";
+import * as ServiceContext from "@seelater/backend-platform/service-context";
+import * as Api from "@seelater/contracts-api/api";
+import * as Security from "@seelater/contracts-api/security";
 import * as Effect from "effect/Effect";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import * as AckCommand from "./commands/ack-command.ts";
@@ -15,7 +15,7 @@ import * as RegisterDevice from "./devices/register-device.ts";
 import * as RemoveDevice from "./devices/remove-device.ts";
 import * as UpdateDevice from "./devices/update-device.ts";
 
-export const layer = HttpApiBuilder.group(Api.StashApi, "devices", (handlers) =>
+export const layer = HttpApiBuilder.group(Api.SeeLaterApi, "devices", (handlers) =>
   Effect.gen(function* () {
     const context = yield* ServiceContext.capture<
       DevicesRepo.DevicesRepo | CommandsRepo.CommandsRepo | LinkEvents.LinkEvents

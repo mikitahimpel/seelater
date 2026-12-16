@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as ExtensionConfig from "@stash/ext-platform/extension-config";
-import * as Testing from "@stash/ext-platform/testing";
+import * as ExtensionConfig from "@seelater/ext-platform/extension-config";
+import * as Testing from "@seelater/ext-platform/testing";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";
@@ -45,18 +45,18 @@ const fakeApi = () => {
 
 describe("options page: pair with the web app", () => {
   it.each([
-    ["stash.example.com", "https://stash.example.com"],
-    ["https://stash.example.com/connect", "https://stash.example.com"],
+    ["seelater.example.com", "https://seelater.example.com"],
+    ["https://seelater.example.com/connect", "https://seelater.example.com"],
     ["http://localhost:8791/", "http://localhost:8791"],
     ["  ", undefined],
-    ["ftp://stash.example.com", undefined],
+    ["ftp://seelater.example.com", undefined],
   ])("reads the web origin from %j", (input, origin) => {
     expect(PairExtension.webOrigin(input)).toBe(origin);
   });
 
   it("prefills the web origin from a saved api URL", () => {
-    expect(PairExtension.webOriginOfApi("https://stash.example.com/api")).toBe(
-      "https://stash.example.com",
+    expect(PairExtension.webOriginOfApi("https://seelater.example.com/api")).toBe(
+      "https://seelater.example.com",
     );
     expect(PairExtension.webOriginOfApi("")).toBe("");
   });
@@ -66,12 +66,14 @@ describe("options page: pair with the web app", () => {
     return Effect.gen(function* () {
       const checks: Array<string> = [];
       const fiber = yield* Effect.forkChild(
-        PairExtension.connect("stash.example.com", (check) => checks.push(check)),
+        PairExtension.connect("seelater.example.com", (check) => checks.push(check)),
       );
       yield* TestClock.adjust("1 second");
 
       const opened = (yield* (yield* Testing.TestTabs).all).at(-1)?.url ?? "";
-      expect(opened).toMatch(/^https:\/\/stash\.example\.com\/connect\/extension\?code=[\w-]{43}$/);
+      expect(opened).toMatch(
+        /^https:\/\/seelater\.example\.com\/connect\/extension\?code=[\w-]{43}$/,
+      );
       const code = new URL(opened).searchParams.get("code");
       expect(checks).toEqual([code?.slice(0, 4)]);
 
@@ -80,14 +82,14 @@ describe("options page: pair with the web app", () => {
       yield* TestClock.adjust("2 seconds");
       expect(yield* Fiber.join(fiber)).toEqual({
         _tag: "Connected",
-        webOrigin: "https://stash.example.com",
+        webOrigin: "https://seelater.example.com",
       });
 
       expect(api.requests.length).toBeGreaterThanOrEqual(3);
       for (const request of api.requests) {
         expect([request.method, request.url]).toEqual([
           "POST",
-          "https://stash.example.com/api/pairings/claim",
+          "https://seelater.example.com/api/pairings/claim",
         ]);
         expect(request.headers["authorization"]).toBeUndefined();
       }
@@ -97,7 +99,7 @@ describe("options page: pair with the web app", () => {
       ).toEqual({ code });
 
       const config = yield* Effect.flatMap(ExtensionConfig.ExtensionConfig, (it) => it.get);
-      expect(config.apiBaseUrl.toString()).toBe("https://stash.example.com/api");
+      expect(config.apiBaseUrl.toString()).toBe("https://seelater.example.com/api");
       expect(Redacted.value(config.deviceToken)).toBe("stash_synthetic-paired-token");
     }).pipe(Effect.provide(Testing.make({ handler: api.handler })));
   });
@@ -105,7 +107,7 @@ describe("options page: pair with the web app", () => {
   it.effect("gives up when nobody approves in time", () => {
     const api = fakeApi();
     return Effect.gen(function* () {
-      const fiber = yield* Effect.forkChild(PairExtension.connect("https://stash.example.com"));
+      const fiber = yield* Effect.forkChild(PairExtension.connect("https://seelater.example.com"));
       yield* TestClock.adjust(PairExtension.waitAtMost);
       expect(yield* Fiber.join(fiber)).toEqual({
         _tag: "Failed",

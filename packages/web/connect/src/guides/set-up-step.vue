@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useAtomSet } from "@effect/atom-vue";
-import type * as Device from "@stash/contracts-domain/device";
-import Button from "@stash/web-ui/button";
-import Input from "@stash/web-ui/input";
-import Step from "@stash/web-ui/step";
+import type * as Device from "@seelater/contracts-domain/device";
+import Button from "@seelater/web-ui/button";
+import Input from "@seelater/web-ui/input";
+import Step from "@seelater/web-ui/step";
 import * as Exit from "effect/Exit";
 import type * as Redacted from "effect/Redacted";
 import { computed, ref } from "vue";

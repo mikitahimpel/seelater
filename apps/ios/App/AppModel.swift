@@ -1,9 +1,9 @@
 import Foundation
 import Observation
-import StashAPI
-import StashAuth
-import StashCapture
-import StashPlatform
+import SeeLaterAPI
+import SeeLaterAuth
+import SeeLaterCapture
+import SeeLaterPlatform
 
 @MainActor
 @Observable

@@ -1,4 +1,4 @@
-import * as ApiAtoms from "@stash/web-api-client/api-atoms";
+import * as ApiAtoms from "@seelater/web-api-client/api-atoms";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as LinksAtoms from "./links-atoms.ts";
 import * as SavedRead from "./list/saved-read.ts";

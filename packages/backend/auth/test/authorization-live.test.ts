@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Api from "@stash/contracts-api/api";
-import * as Security from "@stash/contracts-api/security";
-import * as Errors from "@stash/contracts-domain/errors";
+import * as Api from "@seelater/contracts-api/api";
+import * as Security from "@seelater/contracts-api/security";
+import * as Errors from "@seelater/contracts-domain/errors";
 import * as Effect from "effect/Effect";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as HttpServer from "effect/http/HttpServer";
@@ -17,7 +17,7 @@ import * as TokensHandlers from "../src/api-tokens/tokens-handlers.ts";
 import * as CreateMcpToken from "../src/mcp-tokens/create-mcp-token.ts";
 import * as PairingsHandlers from "../src/pairings/pairings-handlers.ts";
 import * as PairingsRepo from "../src/pairings/pairings-repo.ts";
-import * as Testing from "@stash/backend-platform/testing";
+import * as Testing from "@seelater/backend-platform/testing";
 import * as AuthorizationLive from "../src/authorization/authorization-live.ts";
 import * as SessionVerifier from "../src/authorization/session-verifier.ts";
 import * as AuthTestLayer from "./auth-test-layer.ts";
@@ -31,7 +31,7 @@ const layerSessionStub = Layer.succeed(SessionVerifier.SessionVerifier)({
       : Effect.fail(new Errors.Unauthorized({ message: "Unknown session" })),
 });
 
-const meHandlers = HttpApiBuilder.group(Api.StashApi, "auth", (handlers) =>
+const meHandlers = HttpApiBuilder.group(Api.SeeLaterApi, "auth", (handlers) =>
   handlers
     .handle("me", () => Effect.service(Security.CurrentPrincipal))
     .handle("logout", () => Effect.die("not under test")),
@@ -44,7 +44,7 @@ const server = (sessions: Layer.Layer<SessionVerifier.SessionVerifier>) =>
     Layer.provideMerge(Layer.merge(ApiTokensRepo.layer, PairingsRepo.layer)),
     Layer.provideMerge(AuthTestLayer.layerDatabase),
     Layer.merge(HttpServer.layerServices),
-    Layer.merge(Testing.layerStashConfig()),
+    Layer.merge(Testing.layerSeeLaterConfig()),
   );
 
 interface Credentials {
@@ -53,7 +53,7 @@ interface Credentials {
 }
 
 const clientWith = (credentials: Credentials) =>
-  HttpApiTest.groups(Api.StashApi, ["tokens"]).pipe(
+  HttpApiTest.groups(Api.SeeLaterApi, ["tokens"]).pipe(
     Effect.provide(
       HttpApiMiddleware.layerClient(Security.Authorization, ({ next, request }) => {
         let req = request;
@@ -110,7 +110,7 @@ describe("Authorization (live)", () => {
           Redacted.make(validSession),
         ).pipe(Effect.provide(layerSessionStub));
         const bearer = Redacted.value(created.token);
-        const client = yield* HttpApiTest.groups(Api.StashApi, ["auth"]).pipe(
+        const client = yield* HttpApiTest.groups(Api.SeeLaterApi, ["auth"]).pipe(
           Effect.provide(
             HttpApiMiddleware.layerClient(Security.Authorization, ({ next, request }) =>
               next(HttpClientRequest.bearerToken(request, bearer)),
@@ -207,7 +207,7 @@ describe("pairings handlers", () => {
 
   it.effect("lets the extension claim with no credential once the owner approves", () =>
     Effect.gen(function* () {
-      const anonymous = yield* HttpApiTest.groups(Api.StashApi, ["pairings"]).pipe(
+      const anonymous = yield* HttpApiTest.groups(Api.SeeLaterApi, ["pairings"]).pipe(
         Effect.provide(
           HttpApiMiddleware.layerClient(Security.Authorization, ({ next, request }) =>
             next(request),
@@ -222,7 +222,7 @@ describe("pairings handlers", () => {
         .pipe(Effect.flip);
       expect(denied).toBeInstanceOf(Errors.Unauthorized);
 
-      const owner = yield* HttpApiTest.groups(Api.StashApi, ["pairings"]).pipe(
+      const owner = yield* HttpApiTest.groups(Api.SeeLaterApi, ["pairings"]).pipe(
         Effect.provide(
           HttpApiMiddleware.layerClient(Security.Authorization, ({ next, request }) =>
             next(

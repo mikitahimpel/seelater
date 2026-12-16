@@ -1,5 +1,5 @@
-import * as Digest from "@stash/contracts-domain/digest";
-import * as ApiClient from "@stash/mcp-platform/api-client";
+import * as Digest from "@seelater/contracts-domain/digest";
+import * as ApiClient from "@seelater/mcp-platform/api-client";
 import { Effect, Schema } from "effect";
 import { Tool } from "effect/ai";
 
@@ -18,7 +18,7 @@ export const tool = Tool.make("get_latest_digest", {
   .annotate(Tool.OpenWorld, false);
 
 export const handler = Effect.gen(function* () {
-  const client = yield* ApiClient.StashApiClient;
+  const client = yield* ApiClient.SeeLaterApiClient;
   return Effect.fn("get_latest_digest")(function* () {
     const digest = yield* client.digest.latest().pipe(
       Effect.catchTag("NotFound", () => Effect.succeed(null)),

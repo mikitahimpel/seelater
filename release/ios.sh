@@ -16,7 +16,7 @@ for argument in "$@"; do
 done
 
 find_repo_root
-load_secrets "stash ios release" "$@"
+load_secrets "seelater ios release" "$@"
 
 say "Xcode"
 # sed reads all of the output: `head -1` closes the pipe early, and under pipefail the SIGPIPE
@@ -64,7 +64,7 @@ version="$(sed -n -E 's/^ *MARKETING_VERSION: "([^"]+)"$/\1/p' apps/ios/project.
 
 auth=()
 if [[ "$asc_values" == "3" ]]; then
-  release_key_file="$(mktemp "${TMPDIR:-/tmp}/stash-asc-key.XXXXXX")"
+  release_key_file="$(mktemp "${TMPDIR:-/tmp}/seelater-asc-key.XXXXXX")"
   chmod 600 "$release_key_file"
   printf '%s\n' "$ASC_KEY_P8" >"$release_key_file"
   auth=(
@@ -81,11 +81,11 @@ fi
 
 say "Archive $version ($build_number)"
 /usr/bin/xcodebuild \
-  -project apps/ios/Stash.xcodeproj \
-  -scheme Stash \
+  -project apps/ios/SeeLater.xcodeproj \
+  -scheme SeeLater \
   -configuration Release \
   -destination "generic/platform=iOS" \
-  -archivePath "$output/Stash.xcarchive" \
+  -archivePath "$output/SeeLater.xcarchive" \
   -derivedDataPath "$release_checkout/apps/ios/build/DerivedData" \
   -allowProvisioningUpdates \
   "${auth[@]}" \
@@ -103,7 +103,7 @@ else
 fi
 /usr/bin/xcodebuild \
   -exportArchive \
-  -archivePath "$output/Stash.xcarchive" \
+  -archivePath "$output/SeeLater.xcarchive" \
   -exportPath "$output/export" \
   -exportOptionsPlist "$export_options" \
   -allowProvisioningUpdates \

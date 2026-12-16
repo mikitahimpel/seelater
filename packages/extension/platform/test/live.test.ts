@@ -16,7 +16,7 @@ import * as ExtensionConfig from "../src/extension-config.ts";
 import * as ExtensionPages from "../src/extension-pages.ts";
 import * as HostApp from "../src/host-app.ts";
 import * as Live from "../src/live.ts";
-import * as StashApiClient from "../src/stash-api-client.ts";
+import * as SeeLaterApiClient from "../src/seelater-api-client.ts";
 
 const settle = Effect.repeat(Effect.yieldNow, { times: 10 });
 
@@ -441,7 +441,7 @@ describe("live layer", () => {
       return Response.json({ kind: "device", deviceId: "device-1" });
     });
     return Effect.gen(function* () {
-      const client = yield* StashApiClient.StashApiClient;
+      const client = yield* SeeLaterApiClient.SeeLaterApiClient;
       expect(yield* client.auth.me()).toEqual({ kind: "device", deviceId: "device-1" });
       expect(seen).toEqual([
         { url: "https://api.example.com/auth/me", authorization: "Bearer synthetic-token" },
@@ -460,7 +460,7 @@ describe("live layer", () => {
           messages.push({ application, message });
           return {
             state: "signed-in",
-            apiBaseUrl: "https://stash.example.com/api",
+            apiBaseUrl: "https://seelater.example.com/api",
             deviceToken: "synthetic-ios-token",
           };
         },
@@ -473,11 +473,11 @@ describe("live layer", () => {
       return Response.json({ kind: "device", deviceId: "device-ios" });
     };
     return Effect.gen(function* () {
-      const client = yield* StashApiClient.StashApiClient;
+      const client = yield* SeeLaterApiClient.SeeLaterApiClient;
       expect(yield* client.auth.me()).toEqual({ kind: "device", deviceId: "device-ios" });
       expect(seen).toEqual([
         {
-          url: "https://stash.example.com/api/auth/me",
+          url: "https://seelater.example.com/api/auth/me",
           authorization: "Bearer synthetic-ios-token",
         },
       ]);

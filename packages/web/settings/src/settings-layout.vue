@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { useAtomValue } from "@effect/atom-vue";
 import { ArrowLeft } from "@lucide/vue";
-import Button from "@stash/web-ui/button";
-import PageHeader from "@stash/web-ui/page-header";
-import SectionLayout from "@stash/web-ui/section-layout";
-import SectionNav from "@stash/web-ui/section-nav";
-import SectionNavItem from "@stash/web-ui/section-nav-item";
+import Button from "@seelater/web-ui/button";
+import PageHeader from "@seelater/web-ui/page-header";
+import SectionLayout from "@seelater/web-ui/section-layout";
+import SectionNav from "@seelater/web-ui/section-nav";
+import SectionNavItem from "@seelater/web-ui/section-nav-item";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { computed } from "vue";
 import { RouterLink, RouterView, useRoute } from "vue-router";

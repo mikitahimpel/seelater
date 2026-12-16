@@ -1,5 +1,5 @@
-import * as Security from "@stash/contracts-api/security";
-import * as Errors from "@stash/contracts-domain/errors";
+import * as Security from "@seelater/contracts-api/security";
+import * as Errors from "@seelater/contracts-domain/errors";
 import * as Effect from "effect/Effect";
 import type * as HttpServerRequest from "effect/http/HttpServerRequest";
 

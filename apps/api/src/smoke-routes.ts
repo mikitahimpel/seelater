@@ -1,4 +1,4 @@
-import * as SmokeSeed from "@stash/backend-testing/smoke-seed";
+import * as SmokeSeed from "@seelater/backend-testing/smoke-seed";
 import type { WorkerEnv } from "./worker-env.ts";
 
 export const handleSmoke = async (

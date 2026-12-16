@@ -1,4 +1,4 @@
-import * as ToolbarAction from "@stash/ext-platform/browser-action";
+import * as ToolbarAction from "@seelater/ext-platform/browser-action";
 import * as Effect from "effect/Effect";
 import * as FiberHandle from "effect/FiberHandle";
 import type * as Scope from "effect/Scope";
@@ -22,31 +22,31 @@ const grey = "#616161";
 export const badge = (state: State): ToolbarAction.Badge => {
   switch (state._tag) {
     case "Saving":
-      return { text: "…", color: grey, title: "Saving to Stash…" };
+      return { text: "…", color: grey, title: "Saving to SeeLater…" };
     case "Saved":
-      return { text: "✓", color: green, title: "Saved to Stash" };
+      return { text: "✓", color: green, title: "Saved to SeeLater" };
     case "RateLimited":
       return {
         text: "wait",
         color: amber,
-        title: `Stash is rate limiting saves. Queued, retrying in ${state.retryInSeconds} s.`,
+        title: `SeeLater is rate limiting saves. Queued, retrying in ${state.retryInSeconds} s.`,
       };
     case "Offline":
       return {
         text: "off",
         color: amber,
-        title: `Stash is unreachable. Queued, retrying in ${state.retryInSeconds} s.`,
+        title: `SeeLater is unreachable. Queued, retrying in ${state.retryInSeconds} s.`,
       };
     case "NeedsSetup":
       return {
         text: "!",
         color: red,
-        title: "Queued. Connect this browser in the Stash settings.",
+        title: "Queued. Connect this browser in the SeeLater settings.",
       };
     case "Unsupported":
-      return { text: "!", color: red, title: "Only http(s) pages can be saved to Stash." };
+      return { text: "!", color: red, title: "Only http(s) pages can be saved to SeeLater." };
     case "Failed":
-      return { text: "!", color: red, title: "Stash could not save this tab." };
+      return { text: "!", color: red, title: "SeeLater could not save this tab." };
   }
 };
 

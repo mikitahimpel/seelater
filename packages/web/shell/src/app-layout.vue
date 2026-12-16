@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import * as Auth from "@stash/web-auth/routes";
-import AppFrame from "@stash/web-ui/app-frame";
-import AppMain from "@stash/web-ui/app-main";
+import * as Auth from "@seelater/web-auth/routes";
+import AppFrame from "@seelater/web-ui/app-frame";
+import AppMain from "@seelater/web-ui/app-main";
 import { RouterView, useRoute } from "vue-router";
 import AppHeader from "./app-header.vue";
 

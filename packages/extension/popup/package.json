@@ -1,18 +1,18 @@
 {
-  "name": "@stash/ext-popup",
+  "name": "@seelater/ext-popup",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "sideEffects": false,
   "exports": {
-    "./open-stash": "./src/open-stash.ts",
+    "./open-seelater": "./src/open-seelater.ts",
     "./popup-actions": "./src/popup-actions.ts",
     "./popup-link": "./src/popup-link.ts",
     "./popup-page": "./src/popup-page.vue",
     "./popup-view": "./src/popup-view.ts",
     "./save-page": "./src/save-page.ts",
-    "./stash-mark.svg": "./src/stash-mark.svg",
-    "./stash-mark-sm.svg": "./src/stash-mark-sm.svg",
+    "./seelater-mark.svg": "./src/seelater-mark.svg",
+    "./seelater-mark-sm.svg": "./src/seelater-mark-sm.svg",
     "./tokens.css": "./src/tokens.css"
   },
   "scripts": {
@@ -23,18 +23,18 @@
   },
   "dependencies": {
     "@fontsource-variable/geist": "catalog:",
-    "@stash/contracts-api": "workspace:*",
-    "@stash/contracts-domain": "workspace:*",
-    "@stash/ext-capture": "workspace:*",
-    "@stash/ext-device-commands": "workspace:*",
-    "@stash/ext-platform": "workspace:*",
+    "@seelater/contracts-api": "workspace:*",
+    "@seelater/contracts-domain": "workspace:*",
+    "@seelater/ext-capture": "workspace:*",
+    "@seelater/ext-device-commands": "workspace:*",
+    "@seelater/ext-platform": "workspace:*",
     "effect": "catalog:",
     "vue": "catalog:"
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
-    "@stash/config-tsconfig": "workspace:*",
-    "@stash/config-vitest": "workspace:*",
+    "@seelater/config-tsconfig": "workspace:*",
+    "@seelater/config-vitest": "workspace:*",
     "@types/firefox-webext-browser": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
     "@vue/test-utils": "catalog:",

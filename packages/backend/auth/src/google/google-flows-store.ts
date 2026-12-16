@@ -1,6 +1,6 @@
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as Invite from "@stash/contracts-domain/invite";
-import * as User from "@stash/contracts-domain/user";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Invite from "@seelater/contracts-domain/invite";
+import * as User from "@seelater/contracts-domain/user";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -29,7 +29,7 @@ export class GoogleFlowsStore extends Context.Service<
     readonly put: (state: string, flow: StoredGoogleFlow) => Effect.Effect<void>;
     readonly take: (state: string) => Effect.Effect<Option.Option<StoredGoogleFlow>>;
   }
->()("@stash/backend-auth/GoogleFlowsStore") {}
+>()("@seelater/backend-auth/GoogleFlowsStore") {}
 
 export const make = Effect.gen(function* () {
   const db = yield* D1Database.Database;

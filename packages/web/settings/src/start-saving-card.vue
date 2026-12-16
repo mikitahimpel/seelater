@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import Button from "@stash/web-ui/button";
-import Card from "@stash/web-ui/card";
-import CardHeader from "@stash/web-ui/card-header";
-import CardTitle from "@stash/web-ui/card-title";
-import ListRow from "@stash/web-ui/list-row";
-import ListRowTitle from "@stash/web-ui/list-row-title";
+import Button from "@seelater/web-ui/button";
+import Card from "@seelater/web-ui/card";
+import CardHeader from "@seelater/web-ui/card-header";
+import CardTitle from "@seelater/web-ui/card-title";
+import ListRow from "@seelater/web-ui/list-row";
+import ListRowTitle from "@seelater/web-ui/list-row-title";
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
 
@@ -62,7 +62,7 @@ const cards: Readonly<
       {
         id: "iphone",
         title: "iPhone",
-        description: "Needs a Mac running the Stash agent, which reads your iCloud Tabs",
+        description: "Needs a Mac running the SeeLater agent, which reads your iCloud Tabs",
         action: "Add Mac",
         guide: "mac",
       },

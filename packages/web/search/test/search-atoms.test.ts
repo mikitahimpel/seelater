@@ -1,5 +1,5 @@
-import * as ApiTesting from "@stash/web-api-client/testing";
-import * as PlatformTesting from "@stash/web-platform/testing";
+import * as ApiTesting from "@seelater/web-api-client/testing";
+import * as PlatformTesting from "@seelater/web-platform/testing";
 import * as UrlParams from "effect/http/UrlParams";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

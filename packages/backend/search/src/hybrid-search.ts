@@ -1,7 +1,7 @@
-import type * as Ai from "@stash/backend-platform/ai";
-import type * as D1Database from "@stash/backend-platform/d1-database";
-import type * as Vectors from "@stash/backend-platform/vectors";
-import type * as Security from "@stash/contracts-api/security";
+import type * as Ai from "@seelater/backend-platform/ai";
+import type * as D1Database from "@seelater/backend-platform/d1-database";
+import type * as Vectors from "@seelater/backend-platform/vectors";
+import type * as Security from "@seelater/contracts-api/security";
 import * as Effect from "effect/Effect";
 import * as KeywordSearch from "./keyword-search.ts";
 import type * as SearchRepo from "./search-repo.ts";

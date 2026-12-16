@@ -16,7 +16,7 @@ export type Route = Reply | ((attempt: number) => Reply);
 export class FakeHttp extends Context.Service<
   FakeHttp,
   { readonly requests: Effect.Effect<ReadonlyArray<HttpClientRequest.HttpClientRequest>> }
->()("@stash/backend-enrichment/test/FakeHttp") {}
+>()("@seelater/backend-enrichment/test/FakeHttp") {}
 
 const keyOf = (url: URL) => `${url.origin}${url.pathname}${url.search}`;
 

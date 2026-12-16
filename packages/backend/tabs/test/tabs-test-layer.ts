@@ -1,9 +1,9 @@
-import * as LinksRepo from "@stash/backend-links/links-repo";
-import * as SaveRateLimiter from "@stash/backend-links/save-rate-limiter";
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as Testing from "@stash/backend-platform/testing";
-import type * as Security from "@stash/contracts-api/security";
-import * as Device from "@stash/contracts-domain/device";
+import * as LinksRepo from "@seelater/backend-links/links-repo";
+import * as SaveRateLimiter from "@seelater/backend-links/save-rate-limiter";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Testing from "@seelater/backend-platform/testing";
+import type * as Security from "@seelater/contracts-api/security";
+import * as Device from "@seelater/contracts-domain/device";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as CommandsRepo from "../src/commands/commands-repo.ts";

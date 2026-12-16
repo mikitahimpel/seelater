@@ -5,10 +5,10 @@ import * as D1Database from "./d1-database.ts";
 import * as EnrichmentQueue from "./enrichment-queue.ts";
 import * as Kv from "./kv.ts";
 import * as LinkEvents from "./link-events.ts";
-import * as StashConfig from "./stash-config.ts";
+import * as SeeLaterConfig from "./seelater-config.ts";
 import * as Vectors from "./vectors.ts";
 
-export interface PlatformEnv extends StashConfig.Env {
+export interface PlatformEnv extends SeeLaterConfig.Env {
   readonly DB: D1Database;
   readonly ENRICHMENT_QUEUE: Queue<typeof EnrichmentQueue.EnrichmentMessage.Encoded>;
   readonly VECTORS: Vectorize;
@@ -26,9 +26,11 @@ export type Services =
   | Kv.Kv
   | Ai.Ai
   | LinkEvents.LinkEvents
-  | StashConfig.StashConfig;
+  | SeeLaterConfig.SeeLaterConfig;
 
-export const layer = (env: PlatformEnv): Layer.Layer<Services, StashConfig.StashConfigError> =>
+export const layer = (
+  env: PlatformEnv,
+): Layer.Layer<Services, SeeLaterConfig.SeeLaterConfigError> =>
   Layer.mergeAll(
     D1Database.layer(env.DB),
     EnrichmentQueue.layer(env.ENRICHMENT_QUEUE),
@@ -37,5 +39,5 @@ export const layer = (env: PlatformEnv): Layer.Layer<Services, StashConfig.Stash
     Kv.layer(env.KV),
     Ai.layer(env.AI),
     LinkEvents.layer(env.LINK_EVENTS),
-    StashConfig.layerFromEnv(env),
+    SeeLaterConfig.layerFromEnv(env),
   );

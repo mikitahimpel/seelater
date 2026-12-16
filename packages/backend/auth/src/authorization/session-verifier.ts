@@ -1,5 +1,5 @@
-import type * as Security from "@stash/contracts-api/security";
-import * as Errors from "@stash/contracts-domain/errors";
+import type * as Security from "@seelater/contracts-api/security";
+import * as Errors from "@seelater/contracts-domain/errors";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -17,7 +17,7 @@ export class SessionVerifier extends Context.Service<
       session: Redacted.Redacted<string>,
     ) => Effect.Effect<Verified, Errors.Unauthorized>;
   }
->()("@stash/backend-auth/SessionVerifier") {}
+>()("@seelater/backend-auth/SessionVerifier") {}
 
 export const layerDenyAll: Layer.Layer<SessionVerifier> = Layer.succeed(SessionVerifier)({
   verify: () => Effect.fail(new Errors.Unauthorized({ message: "Sessions are not supported" })),

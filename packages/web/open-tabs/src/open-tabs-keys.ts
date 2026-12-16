@@ -1,5 +1,5 @@
-import * as Keyboard from "@stash/web-platform/keyboard";
-import * as WebPlatform from "@stash/web-platform/live";
+import * as Keyboard from "@seelater/web-platform/keyboard";
+import * as WebPlatform from "@seelater/web-platform/live";
 import * as Effect from "effect/Effect";
 import type * as Layer from "effect/Layer";
 import * as Atom from "effect/reactivity/Atom";

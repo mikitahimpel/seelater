@@ -1,5 +1,5 @@
 import * as AtomVue from "@effect/atom-vue";
-import type * as Link from "@stash/contracts-domain/link";
+import type * as Link from "@seelater/contracts-domain/link";
 import * as Exit from "effect/Exit";
 import * as LinksAtoms from "../links-atoms.ts";
 

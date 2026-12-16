@@ -13,7 +13,7 @@ const template = join(agentDir, "launchd/com.stash.mac-agent.plist");
 const env = {
   NODE_BIN: "/opt/example/bin/node",
   PP_BIN: "/opt/example/bin/pp",
-  STASH_AGENT_ENV_FILE: "/Users/example/stash & <co>|x\\y/.env",
+  STASH_AGENT_ENV_FILE: "/Users/example/seelater & <co>|x\\y/.env",
   STASH_AGENT_LOG_DIR: "/Users/example/Library/Logs/stash-mac-agent",
 };
 
@@ -43,7 +43,7 @@ describe("launchd plist", () => {
       WorkingDirectory: agentDir,
       EnvironmentVariables: {
         PATH: "/opt/example/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
-        PROTON_PASS_AGENT_REASON: "stash mac-agent: post iCloud tabs",
+        PROTON_PASS_AGENT_REASON: "seelater mac-agent: post iCloud tabs",
       },
       RunAtLoad: true,
       KeepAlive: true,
@@ -77,7 +77,7 @@ describe("standalone installer", () => {
     });
   const values = {
     NODE_BIN: "/opt/example/bin/node",
-    STASH_URL: "https://stash.example.com/",
+    STASH_URL: "https://seelater.example.com/",
     STASH_DEVICE_TOKEN: "stash_synthetic<&>token",
   };
 
@@ -92,7 +92,7 @@ describe("standalone installer", () => {
       WorkingDirectory: "/Users/example/Library/Application Support/stash-mac-agent",
       EnvironmentVariables: {
         PATH: "/opt/example/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
-        STASH_API_URL: "https://stash.example.com/api",
+        STASH_API_URL: "https://seelater.example.com/api",
         STASH_DEVICE_TOKEN: values.STASH_DEVICE_TOKEN,
       },
       RunAtLoad: true,
@@ -112,7 +112,7 @@ describe("standalone installer", () => {
   });
 
   it("asks for the token in the terminal when it is not in env", () => {
-    const tty = join(mkdtempSync(join(tmpdir(), "stash-tty-")), "tty");
+    const tty = join(mkdtempSync(join(tmpdir(), "seelater-tty-")), "tty");
     writeFileSync(tty, "stash_synthetic_typed_token\n");
     const plist = Plist.parse(
       run(["--print"], { ...values, STASH_DEVICE_TOKEN: "", STASH_TOKEN_TTY: tty }),

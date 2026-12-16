@@ -2,7 +2,7 @@
   "$schema": "../../../node_modules/oxlint/configuration_schema.json",
   "extends": ["./node_modules/oxlint-plugin-vue-sfc/configs/recommended.json"],
   "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "vue"],
-  "jsPlugins": ["./plugins/stash-plugin.ts"],
+  "jsPlugins": ["./plugins/seelater-plugin.ts"],
   "categories": {
     "correctness": "error"
   },
@@ -14,7 +14,7 @@
       }
     ],
     "import/no-cycle": "error",
-    "stash/no-relative-packages": "error",
+    "seelater/no-relative-packages": "error",
     "no-restricted-globals": [
       "error",
       {
@@ -68,12 +68,12 @@
                   "*",
                   "!effect",
                   "!effect/**",
-                  "!@stash/contracts-*",
-                  "!@stash/contracts-*/**",
+                  "!@seelater/contracts-*",
+                  "!@seelater/contracts-*/**",
                   "!./**",
                   "!../**"
                 ],
-                "message": "packages/contracts/* may only import effect and @stash/contracts-* (see Context isolation rules in docs/architecture.md)."
+                "message": "packages/contracts/* may only import effect and @seelater/contracts-* (see Context isolation rules in docs/architecture.md)."
               }
             ]
           }
@@ -96,18 +96,18 @@
                   "*",
                   "!effect",
                   "!effect/**",
-                  "!@stash/contracts-*",
-                  "!@stash/contracts-*/**",
+                  "!@seelater/contracts-*",
+                  "!@seelater/contracts-*/**",
                   "!./**",
                   "!../**",
                   "!vitest",
                   "!vitest/**",
                   "!@effect/vitest",
                   "!@effect/vitest/**",
-                  "!@stash/config-vitest",
-                  "!@stash/config-vitest/**"
+                  "!@seelater/config-vitest",
+                  "!@seelater/config-vitest/**"
                 ],
-                "message": "packages/contracts/* may only import effect and @stash/contracts-* (see Context isolation rules in docs/architecture.md)."
+                "message": "packages/contracts/* may only import effect and @seelater/contracts-* (see Context isolation rules in docs/architecture.md)."
               }
             ]
           }
@@ -123,16 +123,16 @@
             "patterns": [
               {
                 "group": [
-                  "@stash/*",
-                  "@stash/*/**",
-                  "!@stash/contracts-*",
-                  "!@stash/contracts-*/**",
-                  "!@stash/backend-*",
-                  "!@stash/backend-*/**",
-                  "!@stash/config-*",
-                  "!@stash/config-*/**"
+                  "@seelater/*",
+                  "@seelater/*/**",
+                  "!@seelater/contracts-*",
+                  "!@seelater/contracts-*/**",
+                  "!@seelater/backend-*",
+                  "!@seelater/backend-*/**",
+                  "!@seelater/config-*",
+                  "!@seelater/config-*/**"
                 ],
-                "message": "backend may only import @stash/{contracts,backend}-* and @stash/config-* (see Context isolation rules in docs/architecture.md)."
+                "message": "backend may only import @seelater/{contracts,backend}-* and @seelater/config-* (see Context isolation rules in docs/architecture.md)."
               }
             ]
           }
@@ -148,16 +148,16 @@
             "patterns": [
               {
                 "group": [
-                  "@stash/*",
-                  "@stash/*/**",
-                  "!@stash/contracts-*",
-                  "!@stash/contracts-*/**",
-                  "!@stash/mcp-*",
-                  "!@stash/mcp-*/**",
-                  "!@stash/config-*",
-                  "!@stash/config-*/**"
+                  "@seelater/*",
+                  "@seelater/*/**",
+                  "!@seelater/contracts-*",
+                  "!@seelater/contracts-*/**",
+                  "!@seelater/mcp-*",
+                  "!@seelater/mcp-*/**",
+                  "!@seelater/config-*",
+                  "!@seelater/config-*/**"
                 ],
-                "message": "mcp may only import @stash/{contracts,mcp}-* and @stash/config-* (see Context isolation rules in docs/architecture.md)."
+                "message": "mcp may only import @seelater/{contracts,mcp}-* and @seelater/config-* (see Context isolation rules in docs/architecture.md)."
               }
             ]
           }
@@ -173,16 +173,16 @@
             "patterns": [
               {
                 "group": [
-                  "@stash/*",
-                  "@stash/*/**",
-                  "!@stash/contracts-*",
-                  "!@stash/contracts-*/**",
-                  "!@stash/web-*",
-                  "!@stash/web-*/**",
-                  "!@stash/config-*",
-                  "!@stash/config-*/**"
+                  "@seelater/*",
+                  "@seelater/*/**",
+                  "!@seelater/contracts-*",
+                  "!@seelater/contracts-*/**",
+                  "!@seelater/web-*",
+                  "!@seelater/web-*/**",
+                  "!@seelater/config-*",
+                  "!@seelater/config-*/**"
                 ],
-                "message": "web may only import @stash/{contracts,web}-* and @stash/config-* (see Context isolation rules in docs/architecture.md)."
+                "message": "web may only import @seelater/{contracts,web}-* and @seelater/config-* (see Context isolation rules in docs/architecture.md)."
               }
             ]
           }
@@ -198,16 +198,16 @@
             "patterns": [
               {
                 "group": [
-                  "@stash/*",
-                  "@stash/*/**",
-                  "!@stash/contracts-*",
-                  "!@stash/contracts-*/**",
-                  "!@stash/ext-*",
-                  "!@stash/ext-*/**",
-                  "!@stash/config-*",
-                  "!@stash/config-*/**"
+                  "@seelater/*",
+                  "@seelater/*/**",
+                  "!@seelater/contracts-*",
+                  "!@seelater/contracts-*/**",
+                  "!@seelater/ext-*",
+                  "!@seelater/ext-*/**",
+                  "!@seelater/config-*",
+                  "!@seelater/config-*/**"
                 ],
-                "message": "extension may only import @stash/{contracts,ext}-* and @stash/config-* (see Context isolation rules in docs/architecture.md)."
+                "message": "extension may only import @seelater/{contracts,ext}-* and @seelater/config-* (see Context isolation rules in docs/architecture.md)."
               }
             ]
           }
@@ -223,16 +223,16 @@
             "patterns": [
               {
                 "group": [
-                  "@stash/*",
-                  "@stash/*/**",
-                  "!@stash/contracts-*",
-                  "!@stash/contracts-*/**",
-                  "!@stash/migrate-*",
-                  "!@stash/migrate-*/**",
-                  "!@stash/config-*",
-                  "!@stash/config-*/**"
+                  "@seelater/*",
+                  "@seelater/*/**",
+                  "!@seelater/contracts-*",
+                  "!@seelater/contracts-*/**",
+                  "!@seelater/migrate-*",
+                  "!@seelater/migrate-*/**",
+                  "!@seelater/config-*",
+                  "!@seelater/config-*/**"
                 ],
-                "message": "migrate may only import @stash/{contracts,migrate}-* and @stash/config-* (see Context isolation rules in docs/architecture.md)."
+                "message": "migrate may only import @seelater/{contracts,migrate}-* and @seelater/config-* (see Context isolation rules in docs/architecture.md)."
               }
             ]
           }
@@ -248,16 +248,16 @@
             "patterns": [
               {
                 "group": [
-                  "@stash/*",
-                  "@stash/*/**",
-                  "!@stash/contracts-*",
-                  "!@stash/contracts-*/**",
-                  "!@stash/mac-agent-*",
-                  "!@stash/mac-agent-*/**",
-                  "!@stash/config-*",
-                  "!@stash/config-*/**"
+                  "@seelater/*",
+                  "@seelater/*/**",
+                  "!@seelater/contracts-*",
+                  "!@seelater/contracts-*/**",
+                  "!@seelater/mac-agent-*",
+                  "!@seelater/mac-agent-*/**",
+                  "!@seelater/config-*",
+                  "!@seelater/config-*/**"
                 ],
-                "message": "mac-agent may only import @stash/{contracts,mac-agent}-* and @stash/config-* (see Context isolation rules in docs/architecture.md)."
+                "message": "mac-agent may only import @seelater/{contracts,mac-agent}-* and @seelater/config-* (see Context isolation rules in docs/architecture.md)."
               }
             ]
           }
@@ -273,14 +273,14 @@
             "patterns": [
               {
                 "group": [
-                  "@stash/*",
-                  "@stash/*/**",
-                  "!@stash/contracts-*",
-                  "!@stash/contracts-*/**",
-                  "!@stash/config-*",
-                  "!@stash/config-*/**"
+                  "@seelater/*",
+                  "@seelater/*/**",
+                  "!@seelater/contracts-*",
+                  "!@seelater/contracts-*/**",
+                  "!@seelater/config-*",
+                  "!@seelater/config-*/**"
                 ],
-                "message": "apps/codegen may only import @stash/contracts-* and @stash/config-* (see Context isolation rules in docs/architecture.md)."
+                "message": "apps/codegen may only import @seelater/contracts-* and @seelater/config-* (see Context isolation rules in docs/architecture.md)."
               }
             ]
           }
@@ -295,8 +295,13 @@
           {
             "patterns": [
               {
-                "group": ["@stash/*", "@stash/*/**", "!@stash/config-*", "!@stash/config-*/**"],
-                "message": "apps/landing may only import @stash/config-* (see Context isolation rules in docs/architecture.md)."
+                "group": [
+                  "@seelater/*",
+                  "@seelater/*/**",
+                  "!@seelater/config-*",
+                  "!@seelater/config-*/**"
+                ],
+                "message": "apps/landing may only import @seelater/config-* (see Context isolation rules in docs/architecture.md)."
               }
             ]
           }

@@ -1,4 +1,4 @@
-import type * as Link from "@stash/contracts-domain/link";
+import type * as Link from "@seelater/contracts-domain/link";
 import * as Effect from "effect/Effect";
 import * as LinksRepo from "../links-repo.ts";
 import * as PublishLinkEvent from "../publish-link-event.ts";

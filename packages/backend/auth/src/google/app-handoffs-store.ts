@@ -1,7 +1,7 @@
-import * as D1Database from "@stash/backend-platform/d1-database";
-import type * as Security from "@stash/contracts-api/security";
-import * as SignInGroup from "@stash/contracts-api/sign-in";
-import * as User from "@stash/contracts-domain/user";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import type * as Security from "@seelater/contracts-api/security";
+import * as SignInGroup from "@seelater/contracts-api/sign-in";
+import * as User from "@seelater/contracts-domain/user";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -24,7 +24,7 @@ export class AppHandoffsStore extends Context.Service<
     }) => Effect.Effect<void>;
     readonly take: (codeHash: string) => Effect.Effect<Option.Option<Taken>>;
   }
->()("@stash/backend-auth/AppHandoffsStore") {}
+>()("@seelater/backend-auth/AppHandoffsStore") {}
 
 const TakenRow = Schema.Struct({
   userId: User.UserId,

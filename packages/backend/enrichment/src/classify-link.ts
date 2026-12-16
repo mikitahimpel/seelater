@@ -1,8 +1,8 @@
 import * as AnthropicClient from "@effect/ai-anthropic/AnthropicClient";
 import * as AnthropicLanguageModel from "@effect/ai-anthropic/AnthropicLanguageModel";
-import * as AnthropicConfig from "@stash/backend-platform/anthropic-config";
-import * as Link from "@stash/contracts-domain/link";
-import * as Tag from "@stash/contracts-domain/tag";
+import * as AnthropicConfig from "@seelater/backend-platform/anthropic-config";
+import * as Link from "@seelater/contracts-domain/link";
+import * as Tag from "@seelater/contracts-domain/tag";
 import * as AiError from "effect/ai/AiError";
 import * as LanguageModel from "effect/ai/LanguageModel";
 import * as Data from "effect/Data";

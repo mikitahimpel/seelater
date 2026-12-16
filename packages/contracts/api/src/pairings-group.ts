@@ -1,6 +1,6 @@
-import * as ApiToken from "@stash/contracts-domain/api-token";
-import * as Device from "@stash/contracts-domain/device";
-import * as Pairing from "@stash/contracts-domain/pairing";
+import * as ApiToken from "@seelater/contracts-domain/api-token";
+import * as Device from "@seelater/contracts-domain/device";
+import * as Pairing from "@seelater/contracts-domain/pairing";
 import { Schema } from "effect";
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api";
 import * as ErrorStatuses from "./error-statuses.ts";

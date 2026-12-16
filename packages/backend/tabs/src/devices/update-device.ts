@@ -1,8 +1,8 @@
-import type * as DevicesApi from "@stash/contracts-api/devices";
-import * as Security from "@stash/contracts-api/security";
-import type * as Device from "@stash/contracts-domain/device";
-import * as Errors from "@stash/contracts-domain/errors";
-import * as LinkEvents from "@stash/backend-platform/link-events";
+import type * as DevicesApi from "@seelater/contracts-api/devices";
+import * as Security from "@seelater/contracts-api/security";
+import type * as Device from "@seelater/contracts-domain/device";
+import * as Errors from "@seelater/contracts-domain/errors";
+import * as LinkEvents from "@seelater/backend-platform/link-events";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as DeviceAccess from "../device-access.ts";

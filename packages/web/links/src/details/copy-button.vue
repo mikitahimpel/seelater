@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import * as AtomVue from "@effect/atom-vue";
 import { Check, Copy } from "@lucide/vue";
-import Button from "@stash/web-ui/button";
+import Button from "@seelater/web-ui/button";
 import * as Exit from "effect/Exit";
 import { ref, watch } from "vue";
 import * as LinksAtoms from "../links-atoms.ts";

@@ -1,6 +1,6 @@
-import type * as Security from "@stash/contracts-api/security";
-import type * as Command from "@stash/contracts-domain/command";
-import * as Errors from "@stash/contracts-domain/errors";
+import type * as Security from "@seelater/contracts-api/security";
+import type * as Command from "@seelater/contracts-domain/command";
+import * as Errors from "@seelater/contracts-domain/errors";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as DeviceAccess from "../device-access.ts";

@@ -1,9 +1,9 @@
-import * as Links from "@stash/contracts-api/links";
-import * as Link from "@stash/contracts-domain/link";
+import * as Links from "@seelater/contracts-api/links";
+import * as Link from "@seelater/contracts-domain/link";
 import { Array as Arr, Console, Data, Duration, Effect, Option, Schedule, Schema } from "effect";
-import type * as CraftExportParser from "@stash/migrate-craft/craft-export-parser";
-import type * as ZenSessionParser from "@stash/migrate-zen/zen-session-parser";
-import * as StashApiClient from "./stash-api-client.ts";
+import type * as CraftExportParser from "@seelater/migrate-craft/craft-export-parser";
+import type * as ZenSessionParser from "@seelater/migrate-zen/zen-session-parser";
+import * as SeeLaterApiClient from "./seelater-api-client.ts";
 
 export class BatchImportError extends Data.TaggedError("BatchImportError")<{
   readonly message: string;
@@ -121,9 +121,9 @@ export interface ImportResult {
 export const importLinks = (
   set: ImportSet,
   options: ImportOptions,
-): Effect.Effect<ImportResult, BatchImportError, StashApiClient.StashApiClient> =>
+): Effect.Effect<ImportResult, BatchImportError, SeeLaterApiClient.SeeLaterApiClient> =>
   Effect.gen(function* () {
-    const client = yield* StashApiClient.StashApiClient;
+    const client = yield* SeeLaterApiClient.SeeLaterApiClient;
     const retry = options.retry ?? defaultRetry;
     const batches = toBatches(set.links, options.batchSize);
     let saved = 0;

@@ -1,4 +1,4 @@
-import * as ApiTesting from "@stash/web-api-client/testing";
+import * as ApiTesting from "@seelater/web-api-client/testing";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";
 
 const body = (request: HttpClientRequest.HttpClientRequest): unknown =>

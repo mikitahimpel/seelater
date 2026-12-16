@@ -1,14 +1,14 @@
-import * as Link from "@stash/contracts-domain/link";
-import type * as Space from "@stash/contracts-domain/space";
-import type { BrowserError } from "@stash/ext-platform/browser-error";
-import * as ToolbarAction from "@stash/ext-platform/browser-action";
-import * as Alarms from "@stash/ext-platform/browser-alarms";
-import * as Commands from "@stash/ext-platform/browser-commands";
-import * as Spaces from "@stash/ext-platform/browser-spaces";
-import * as Storage from "@stash/ext-platform/browser-storage";
-import * as Tabs from "@stash/ext-platform/browser-tabs";
-import * as ExtensionConfig from "@stash/ext-platform/extension-config";
-import type * as StashApiClient from "@stash/ext-platform/stash-api-client";
+import * as Link from "@seelater/contracts-domain/link";
+import type * as Space from "@seelater/contracts-domain/space";
+import type { BrowserError } from "@seelater/ext-platform/browser-error";
+import * as ToolbarAction from "@seelater/ext-platform/browser-action";
+import * as Alarms from "@seelater/ext-platform/browser-alarms";
+import * as Commands from "@seelater/ext-platform/browser-commands";
+import * as Spaces from "@seelater/ext-platform/browser-spaces";
+import * as Storage from "@seelater/ext-platform/browser-storage";
+import * as Tabs from "@seelater/ext-platform/browser-tabs";
+import * as ExtensionConfig from "@seelater/ext-platform/extension-config";
+import type * as SeeLaterApiClient from "@seelater/ext-platform/seelater-api-client";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -53,7 +53,7 @@ export const saveCurrentTab = (
 ): Effect.Effect<
   CaptureBadge.State,
   never,
-  Tabs.Tabs | Spaces.SpaceOf | StashApiClient.StashApiClient
+  Tabs.Tabs | Spaces.SpaceOf | SeeLaterApiClient.SeeLaterApiClient
 > =>
   Effect.gen(function* () {
     const input = yield* currentInput;
@@ -89,7 +89,7 @@ export const layer: Layer.Layer<
   | Alarms.Alarms
   | Commands.Commands
   | ToolbarAction.ToolbarAction
-  | StashApiClient.StashApiClient
+  | SeeLaterApiClient.SeeLaterApiClient
 > = Layer.effectDiscard(
   Effect.gen(function* () {
     const queue = yield* RetryQueue.make;

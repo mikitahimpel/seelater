@@ -1,7 +1,7 @@
-import type * as TabsGroup from "@stash/contracts-api/tabs";
-import type * as ApiToken from "@stash/contracts-domain/api-token";
-import type * as Device from "@stash/contracts-domain/device";
-import type * as LinkEvent from "@stash/contracts-domain/link-event";
+import type * as TabsGroup from "@seelater/contracts-api/tabs";
+import type * as ApiToken from "@seelater/contracts-domain/api-token";
+import type * as Device from "@seelater/contracts-domain/device";
+import type * as LinkEvent from "@seelater/contracts-domain/link-event";
 import * as DateTime from "effect/DateTime";
 
 export const modeOptions: ReadonlyArray<{
@@ -15,8 +15,8 @@ export const modeOptions: ReadonlyArray<{
 export const hasMode = (kind: Device.DeviceKind): boolean => kind === "zen";
 
 export const modeHints: Readonly<Record<Device.DeviceMode, string>> = {
-  view: "Shows its tabs. Stash changes nothing in it.",
-  control: "Stash may close its tabs and open saved links in their spaces.",
+  view: "Shows its tabs. SeeLater changes nothing in it.",
+  control: "SeeLater may close its tabs and open saved links in their spaces.",
 };
 
 export interface DeviceRow {

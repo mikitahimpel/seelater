@@ -1,9 +1,9 @@
-import * as ServiceContext from "@stash/backend-platform/service-context";
-import * as BackfillMetadata from "@stash/backend-enrichment/backfill-metadata";
-import * as EnrichLink from "@stash/backend-enrichment/enrich-link";
-import * as EnrichmentRepo from "@stash/backend-enrichment/enrichment-repo";
-import * as EnrichmentQueue from "@stash/backend-platform/enrichment-queue";
-import * as Security from "@stash/contracts-api/security";
+import * as ServiceContext from "@seelater/backend-platform/service-context";
+import * as BackfillMetadata from "@seelater/backend-enrichment/backfill-metadata";
+import * as EnrichLink from "@seelater/backend-enrichment/enrich-link";
+import * as EnrichmentRepo from "@seelater/backend-enrichment/enrichment-repo";
+import * as EnrichmentQueue from "@seelater/backend-platform/enrichment-queue";
+import * as Security from "@seelater/contracts-api/security";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -15,7 +15,7 @@ export class EnrichmentConsumer extends Context.Service<
   {
     readonly consume: (message: EnrichmentQueue.EnrichmentMessage) => Effect.Effect<void, unknown>;
   }
->()("@stash/backend-server/EnrichmentConsumer") {}
+>()("@seelater/backend-server/EnrichmentConsumer") {}
 
 const received = (message: EnrichmentQueue.EnrichmentMessage) =>
   Effect.log(

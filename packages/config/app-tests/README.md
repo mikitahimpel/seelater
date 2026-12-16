@@ -1,4 +1,4 @@
-# @stash/config-app-tests
+# @seelater/config-app-tests
 
 `pnpm check:app-tests` fails when a test in `apps/` is not a smoke or e2e check of the whole app
 ([rule](../../../docs/architecture.md#tests-in-apps)). Turbo runs it as `//#check:app-tests`; every

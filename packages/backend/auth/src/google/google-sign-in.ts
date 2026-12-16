@@ -1,12 +1,12 @@
-import * as GoogleConfig from "@stash/backend-platform/google-config";
-import * as StashConfig from "@stash/backend-platform/stash-config";
-import * as AcceptInvite from "@stash/backend-users/accept-invite";
-import * as SecretHash from "@stash/backend-users/secret-hash";
-import * as UsersRepo from "@stash/backend-users/users-repo";
-import type * as Security from "@stash/contracts-api/security";
-import * as SignInGroup from "@stash/contracts-api/sign-in";
-import * as Invite from "@stash/contracts-domain/invite";
-import type * as User from "@stash/contracts-domain/user";
+import * as GoogleConfig from "@seelater/backend-platform/google-config";
+import * as SeeLaterConfig from "@seelater/backend-platform/seelater-config";
+import * as AcceptInvite from "@seelater/backend-users/accept-invite";
+import * as SecretHash from "@seelater/backend-users/secret-hash";
+import * as UsersRepo from "@seelater/backend-users/users-repo";
+import type * as Security from "@seelater/contracts-api/security";
+import * as SignInGroup from "@seelater/contracts-api/sign-in";
+import * as Invite from "@seelater/contracts-domain/invite";
+import type * as User from "@seelater/contracts-domain/user";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -36,7 +36,7 @@ export interface StartOptions {
 
 export const start = Effect.fn("googleStart")(function* (options: StartOptions) {
   const config = yield* GoogleConfig.GoogleConfig;
-  const stash = yield* StashConfig.StashConfig;
+  const seeLater = yield* SeeLaterConfig.SeeLaterConfig;
   const store = yield* GoogleFlowsStore.GoogleFlowsStore;
   if (!config.configured) return yield* Effect.die("Google sign-in is not configured");
 
@@ -59,7 +59,7 @@ export const start = Effect.fn("googleStart")(function* (options: StartOptions) 
   url.search = new URLSearchParams({
     response_type: "code",
     client_id: config.clientId,
-    redirect_uri: redirectUri(stash.webOrigin),
+    redirect_uri: redirectUri(seeLater.webOrigin),
     scope,
     state,
     nonce,
@@ -98,8 +98,8 @@ const isOwnerEmail = (email: string | null, ownerEmail: string | undefined) =>
 
 const claimOwner = (account: GoogleClient.GoogleAccount) =>
   Effect.gen(function* () {
-    const stash = yield* StashConfig.StashConfig;
-    if (!isOwnerEmail(account.email, stash.ownerEmail)) return false;
+    const seeLater = yield* SeeLaterConfig.SeeLaterConfig;
+    if (!isOwnerEmail(account.email, seeLater.ownerEmail)) return false;
     const users = yield* UsersRepo.UsersRepo;
     const identity = {
       provider: "google" as const,
@@ -146,7 +146,7 @@ export const callback = Effect.fn("googleCallback")(function* (
   query: SignInGroup.GoogleCallback,
   binding: string | undefined,
 ) {
-  const stash = yield* StashConfig.StashConfig;
+  const seeLater = yield* SeeLaterConfig.SeeLaterConfig;
   const store = yield* GoogleFlowsStore.GoogleFlowsStore;
   const google = yield* GoogleClient.GoogleClient;
   const users = yield* UsersRepo.UsersRepo;
@@ -166,7 +166,7 @@ export const callback = Effect.fn("googleCallback")(function* (
     .exchangeCode({
       code: query.code,
       verifier: Redacted.make(flow.verifier),
-      redirectUri: redirectUri(stash.webOrigin),
+      redirectUri: redirectUri(seeLater.webOrigin),
     })
     .pipe(
       Effect.flatMap((idToken) => google.verifyIdToken(idToken, flow.nonce)),

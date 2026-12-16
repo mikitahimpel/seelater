@@ -1,6 +1,6 @@
-import type * as D1Database from "@stash/backend-platform/d1-database";
-import * as Vectors from "@stash/backend-platform/vectors";
-import * as Security from "@stash/contracts-api/security";
+import type * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Vectors from "@seelater/backend-platform/vectors";
+import * as Security from "@seelater/contracts-api/security";
 import * as Effect from "effect/Effect";
 import * as EnrichPolicy from "./enrich-policy.ts";
 import * as EnrichmentRepo from "./enrichment-repo.ts";

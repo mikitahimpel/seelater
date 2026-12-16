@@ -1,5 +1,5 @@
-import * as Blobs from "@stash/backend-platform/blobs";
-import type * as Link from "@stash/contracts-domain/link";
+import * as Blobs from "@seelater/backend-platform/blobs";
+import type * as Link from "@seelater/contracts-domain/link";
 import type * as Effect from "effect/Effect";
 import type * as Option from "effect/Option";
 

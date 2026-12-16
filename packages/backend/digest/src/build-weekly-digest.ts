@@ -1,6 +1,6 @@
-import * as LinksRepo from "@stash/backend-links/links-repo";
-import type * as Digest from "@stash/contracts-domain/digest";
-import type * as Link from "@stash/contracts-domain/link";
+import * as LinksRepo from "@seelater/backend-links/links-repo";
+import type * as Digest from "@seelater/contracts-domain/digest";
+import type * as Link from "@seelater/contracts-domain/link";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as DigestsRepo from "./digests-repo.ts";

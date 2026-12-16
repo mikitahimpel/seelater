@@ -1,5 +1,5 @@
 {
-  "name": "@stash/mac-agent-cloud-tabs",
+  "name": "@seelater/mac-agent-cloud-tabs",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -16,13 +16,13 @@
     "fixture:cloud-tabs": "node test/fixtures/make-cloud-tabs-db.ts"
   },
   "dependencies": {
-    "@stash/contracts-domain": "workspace:*",
+    "@seelater/contracts-domain": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
-    "@stash/config-tsconfig": "workspace:*",
-    "@stash/config-vitest": "workspace:*",
+    "@seelater/config-tsconfig": "workspace:*",
+    "@seelater/config-vitest": "workspace:*",
     "@types/node": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",

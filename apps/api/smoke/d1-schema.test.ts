@@ -1,7 +1,7 @@
 import * as Fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import * as Path from "node:path";
-import * as TestingSchema from "@stash/backend-platform/testing-schema";
+import * as TestingSchema from "@seelater/backend-platform/testing-schema";
 import { beforeEach, describe, expect, it } from "vitest";
 
 const migrationsDir = `${Path.resolve(import.meta.dirname, "../migrations")}/`;

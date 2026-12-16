@@ -2,7 +2,7 @@ import * as Effect from "effect/Effect";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";
 
 export const config = {
-  apiBaseUrl: "https://stash.example.com/api",
+  apiBaseUrl: "https://seelater.example.com/api",
   deviceToken: "synthetic-token",
 };
 

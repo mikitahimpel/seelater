@@ -5,7 +5,7 @@ import {
   type AuthRequest,
   type OAuthHelpers,
 } from "@cloudflare/workers-oauth-provider";
-import * as Security from "@stash/contracts-api/security";
+import * as Security from "@seelater/contracts-api/security";
 import * as Pages from "./authorize-pages.ts";
 
 export const authorizePath = "/authorize";
@@ -127,7 +127,7 @@ export const make = (options: Options) => {
         authorizationErrorRedirect(
           resumed.request,
           "server_error",
-          "Stash could not issue a token",
+          "SeeLater could not issue a token",
         ),
         resumed.headers,
       );

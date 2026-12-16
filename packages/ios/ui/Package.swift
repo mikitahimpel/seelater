@@ -2,13 +2,13 @@
 import PackageDescription
 
 let package = Package(
-    name: "StashUI",
+    name: "SeeLaterUI",
     platforms: [.iOS(.v26), .macOS(.v26)],
     products: [
-        .library(name: "StashUI", targets: ["StashUI"]),
+        .library(name: "SeeLaterUI", targets: ["SeeLaterUI"]),
     ],
     targets: [
-        .target(name: "StashUI", resources: [.process("Resources")]),
-        .testTarget(name: "StashUIUnitTests", dependencies: ["StashUI"]),
+        .target(name: "SeeLaterUI", resources: [.process("Resources")]),
+        .testTarget(name: "SeeLaterUIUnitTests", dependencies: ["SeeLaterUI"]),
     ]
 )

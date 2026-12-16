@@ -1,8 +1,8 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Command from "@stash/contracts-domain/command";
-import * as Device from "@stash/contracts-domain/device";
-import * as Errors from "@stash/contracts-domain/errors";
-import * as Link from "@stash/contracts-domain/link";
+import * as Command from "@seelater/contracts-domain/command";
+import * as Device from "@seelater/contracts-domain/device";
+import * as Errors from "@seelater/contracts-domain/errors";
+import * as Link from "@seelater/contracts-domain/link";
 import * as Effect from "effect/Effect";
 import * as AckCommand from "../src/commands/ack-command.ts";
 import * as EnqueueCommand from "../src/commands/enqueue-command.ts";

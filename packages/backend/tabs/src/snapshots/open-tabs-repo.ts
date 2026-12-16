@@ -1,16 +1,16 @@
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as Security from "@stash/contracts-api/security";
-import * as Device from "@stash/contracts-domain/device";
-import * as Link from "@stash/contracts-domain/link";
-import * as Space from "@stash/contracts-domain/space";
-import * as Tab from "@stash/contracts-domain/tab";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Security from "@seelater/contracts-api/security";
+import * as Device from "@seelater/contracts-domain/device";
+import * as Link from "@seelater/contracts-domain/link";
+import * as Space from "@seelater/contracts-domain/space";
+import * as Tab from "@seelater/contracts-domain/tab";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import * as SpaceColumns from "@stash/backend-links/space-columns";
+import * as SpaceColumns from "@seelater/backend-links/space-columns";
 
 export interface DeviceSnapshot {
   readonly device: Device.Device;
@@ -40,7 +40,7 @@ export class OpenTabsRepo extends Context.Service<
       Security.CurrentUser
     >;
   }
->()("@stash/backend-tabs/OpenTabsRepo") {}
+>()("@seelater/backend-tabs/OpenTabsRepo") {}
 
 const DeviceRow = Schema.Struct({
   ...Device.Device.fields,

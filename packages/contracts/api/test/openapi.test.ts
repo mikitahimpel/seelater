@@ -1,15 +1,15 @@
 import { describe, expect, it } from "@effect/vitest";
 import { OpenApi } from "effect/http-api";
-import * as Api from "../src/stash-api.ts";
+import * as Api from "../src/seelater-api.ts";
 
-const spec = OpenApi.fromApi(Api.StashApi);
+const spec = OpenApi.fromApi(Api.SeeLaterApi);
 const specText = `${JSON.stringify(spec, null, 2)}\n`;
 const components: Record<string, any> = spec.components.schemas;
 
 const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
 
 describe("openapi.json", () => {
-  it("is up to date (run `pnpm --filter @stash/contracts-api openapi` to rewrite it)", async () => {
+  it("is up to date (run `pnpm --filter @seelater/contracts-api openapi` to rewrite it)", async () => {
     await expect(specText).toMatchFileSnapshot("../openapi.json");
   });
 

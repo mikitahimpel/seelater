@@ -1,5 +1,5 @@
 {
-  "name": "@stash/ext-tab-sync",
+  "name": "@seelater/ext-tab-sync",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -15,15 +15,15 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@stash/contracts-api": "workspace:*",
-    "@stash/contracts-domain": "workspace:*",
-    "@stash/ext-platform": "workspace:*",
+    "@seelater/contracts-api": "workspace:*",
+    "@seelater/contracts-domain": "workspace:*",
+    "@seelater/ext-platform": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
-    "@stash/config-tsconfig": "workspace:*",
-    "@stash/config-vitest": "workspace:*",
+    "@seelater/config-tsconfig": "workspace:*",
+    "@seelater/config-vitest": "workspace:*",
     "@types/firefox-webext-browser": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",

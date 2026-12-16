@@ -1,9 +1,9 @@
-import type * as SearchGroup from "@stash/contracts-api/search";
-import type * as Link from "@stash/contracts-domain/link";
-import * as ApiAtoms from "@stash/web-api-client/api-atoms";
+import type * as SearchGroup from "@seelater/contracts-api/search";
+import type * as Link from "@seelater/contracts-domain/link";
+import * as ApiAtoms from "@seelater/web-api-client/api-atoms";
 import * as Effect from "effect/Effect";
-import * as WebPlatform from "@stash/web-platform/live";
-import * as RecentSearches from "@stash/web-platform/recent-searches";
+import * as WebPlatform from "@seelater/web-platform/live";
+import * as RecentSearches from "@seelater/web-platform/recent-searches";
 import type * as Layer from "effect/Layer";
 import * as Atom from "effect/reactivity/Atom";
 import * as Reactivity from "effect/reactivity/Reactivity";

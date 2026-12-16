@@ -1,5 +1,5 @@
-import * as ApiClient from "@stash/mcp-platform/api-client";
-import * as Testing from "@stash/mcp-platform/testing";
+import * as ApiClient from "@seelater/mcp-platform/api-client";
+import * as Testing from "@seelater/mcp-platform/testing";
 import { Context, Effect, Layer } from "effect";
 import { McpProtocol, McpServer } from "effect/ai";
 import { HttpRouter } from "effect/http";
@@ -29,7 +29,7 @@ export class McpClient extends Context.Service<
   }
 >()("test/McpClient") {}
 
-const server = (api: ApiClient.StashApiClient["Service"]) =>
+const server = (api: ApiClient.SeeLaterApiClient["Service"]) =>
   LinksTools.layer.pipe(
     Layer.provideMerge(
       McpServer.layerHttp({
@@ -39,14 +39,14 @@ const server = (api: ApiClient.StashApiClient["Service"]) =>
         protocols: [McpProtocol.v2026_07_28],
       }),
     ),
-    Layer.provide(Layer.succeed(ApiClient.StashApiClient, api)),
+    Layer.provide(Layer.succeed(ApiClient.SeeLaterApiClient, api)),
     Layer.orDie,
   );
 
 export const layer = (seed: Testing.Seed = {}): Layer.Layer<McpClient | Testing.TestApi> =>
   Layer.effectContext(
     Effect.gen(function* () {
-      const api = yield* ApiClient.StashApiClient;
+      const api = yield* ApiClient.SeeLaterApiClient;
       const testApi = yield* Testing.TestApi;
       const web = yield* Effect.acquireRelease(
         Effect.sync(() => HttpRouter.toWebHandler(server(api), { disableLogger: true })),

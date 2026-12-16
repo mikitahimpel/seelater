@@ -7,7 +7,7 @@ import type * as OptionsView from "../src/options-view.ts";
 
 enableAutoUnmount(afterEach);
 
-const webOrigin = "https://stash.example.com";
+const webOrigin = "https://seelater.example.com";
 
 const paired: OptionsView.View = {
   _tag: "Paired",
@@ -39,7 +39,7 @@ const mountPage = async (
         }),
     ),
     saveToken: vi.fn(async () => ({ _tag: "Failed" as const, message: "no" })),
-    openStash: vi.fn(async () => {}),
+    openSeeLater: vi.fn(async () => {}),
     setMode: vi.fn(async (_mode: "view" | "control") =>
       typeof modeResult === "function" ? modeResult() : modeResult,
     ),
@@ -63,12 +63,12 @@ const mountPage = async (
 };
 
 describe("options page", () => {
-  it("connects to the built-in Stash with one button and nothing to type", async () => {
+  it("connects to the built-in SeeLater with one button and nothing to type", async () => {
     const { wrapper, actions, approve } = await mountPage({ _tag: "NotPaired", webOrigin });
     expect(wrapper.findAll("input")).toHaveLength(0);
-    expect(wrapper.text()).toContain("stash.example.com");
+    expect(wrapper.text()).toContain("seelater.example.com");
     const connect = wrapper.find("button[name=connect]");
-    expect(connect.text()).toBe("Connect to Stash");
+    expect(connect.text()).toBe("Connect to SeeLater");
 
     await connect.trigger("click");
     await flushPromises();
@@ -79,11 +79,11 @@ describe("options page", () => {
     expect(wrapper.find("button[name=other]").exists()).toBe(false);
 
     await approve();
-    expect(wrapper.text()).toContain("Connected to Stash");
+    expect(wrapper.text()).toContain("Connected to SeeLater");
     expect(wrapper.text()).toContain("Test browser");
     expect(wrapper.text()).toContain("A saved page");
     expect(wrapper.text()).toContain("3 tabs in sync");
-    for (const name of ["open-stash", "sync", "disconnect"]) {
+    for (const name of ["open-seelater", "sync", "disconnect"]) {
       expect(wrapper.find(`button[name=${name}]`).exists(), name).toBe(true);
     }
   });
@@ -98,7 +98,7 @@ describe("options page", () => {
     expect(wrapper.find("[role=alert]").exists()).toBe(false);
   });
 
-  it("keeps the address and the token by hand behind 'Use a different Stash'", async () => {
+  it("keeps the address and the token by hand behind 'Use a different SeeLater'", async () => {
     const { wrapper, actions } = await mountPage({ _tag: "NotPaired", webOrigin });
     await wrapper.find("button[name=other]").trigger("click");
     expect(wrapper.findAll("input").map((input) => input.attributes("id"))).toEqual(["address"]);
@@ -115,7 +115,7 @@ describe("options page", () => {
     expect(actions.connect.mock.calls[0]?.[0]).toBe("other.example.com");
   });
 
-  it("asks for the address when the build has no Stash", async () => {
+  it("asks for the address when the build has no SeeLater", async () => {
     const { wrapper } = await mountPage({ _tag: "NotPaired", webOrigin: "" });
     expect(wrapper.find("button[name=connect]").exists()).toBe(false);
     expect(wrapper.find("#address").exists()).toBe(true);
@@ -158,7 +158,7 @@ describe("options page", () => {
     expect(wrapper.find(".code").text()).toBe("k3Xf");
   });
 
-  it("waits for Stash's answer before the mode changes again, and shows that answer", async () => {
+  it("waits for SeeLater's answer before the mode changes again, and shows that answer", async () => {
     let answer = (_result: OptionsActions.ModeResult) => {};
     const { wrapper, actions } = await mountPage(
       paired,
@@ -180,15 +180,15 @@ describe("options page", () => {
   it("brings the old mode back and says why when the change fails", async () => {
     const { wrapper } = await mountPage(paired, {
       _tag: "Failed",
-      message: "Stash did not answer.",
+      message: "SeeLater did not answer.",
     });
     await wrapper.find("[name=mode-control]").trigger("click");
     await flushPromises();
     expect(wrapper.find("[aria-checked=true]").text()).toBe("View only");
-    expect(wrapper.find("[role=alert]").text()).toContain("Stash did not answer.");
+    expect(wrapper.find("[role=alert]").text()).toContain("SeeLater did not answer.");
   });
 
-  it("says so when Stash is unreachable, and tries again", async () => {
+  it("says so when SeeLater is unreachable, and tries again", async () => {
     const { wrapper, actions } = await mountPage({ _tag: "Unreachable", webOrigin });
     expect(wrapper.find("[role=alert]").text()).toContain("did not answer");
     await wrapper.find("button[name=retry]").trigger("click");

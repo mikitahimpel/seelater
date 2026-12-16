@@ -68,7 +68,7 @@ describe("list_links", () => {
     }).pipe(Effect.provide(McpClient.layer(Fixtures.seed))),
   );
 
-  it.effect("says so when the stash is empty", () =>
+  it.effect("says so when SeeLater is empty", () =>
     Effect.gen(function* () {
       const client = yield* McpClient.McpClient;
       const result = yield* client.callTool("list_links", {});

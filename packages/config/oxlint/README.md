@@ -1,4 +1,4 @@
-# @stash/config-oxlint
+# @seelater/config-oxlint
 
 Shared oxlint config enforcing [docs/architecture.md](../../../docs/architecture.md). The root
 `.oxlintrc.json` extends `oxlintrc.json`; every package keeps `"lint": "oxlint ."`. Override globs
@@ -8,15 +8,15 @@ are relative to the repo root.
 |---|---|
 | `no-restricted-imports` | context isolation by package-name prefix (table below) |
 | `no-restricted-globals` | `window`, `document`, `localStorage`, `sessionStorage`, `indexedDB`, `navigator`, `fetch`, `chrome`, `browser` outside `packages/*/platform/**` |
-| `stash/no-relative-packages` | a relative import must resolve inside the importing file's package |
+| `seelater/no-relative-packages` | a relative import must resolve inside the importing file's package |
 | `unicorn/filename-case` | kebab-case, `.vue` included |
 | `import/no-cycle` | no cycles |
 | `vue-sfc/*` | `oxlint-plugin-vue-sfc` `recommended` |
 | `correctness` | everything else oxlint rates as wrong |
 
-| Files | May import `@stash/*` |
+| Files | May import `@seelater/*` |
 |---|---|
-| `packages/contracts/**` | `contracts-*` only; any other bare specifier except `effect`/`effect/*` is banned (tests and `vitest.config.ts` may also import `vitest`, `@effect/vitest`, `@stash/config-vitest`) |
+| `packages/contracts/**` | `contracts-*` only; any other bare specifier except `effect`/`effect/*` is banned (tests and `vitest.config.ts` may also import `vitest`, `@effect/vitest`, `@seelater/config-vitest`) |
 | `packages/backend/**`, `apps/api/**` | `contracts-*`, `backend-*`, `config-*` |
 | `packages/mcp/**`, `apps/mcp/**` | `contracts-*`, `mcp-*`, `config-*` |
 | `packages/web/**`, `apps/web/**` | `contracts-*`, `web-*`, `config-*` |
@@ -24,7 +24,7 @@ are relative to the repo root.
 | `packages/migrate/**`, `apps/migrate/**` | `contracts-*`, `migrate-*`, `config-*` |
 | `packages/mac-agent/**`, `apps/mac-agent/**` | `contracts-*`, `mac-agent-*`, `config-*` |
 
-- `stash/no-relative-packages` is the local plugin [`plugins/stash-plugin.ts`](plugins/stash-plugin.ts)
+- `seelater/no-relative-packages` is the local plugin [`plugins/seelater-plugin.ts`](plugins/seelater-plugin.ts)
   (Node type stripping, so TypeScript). `test/boundaries.test.ts` runs the real oxlint on a
   synthetic repo for each rule.
 - `oxlintrc.json` extends `./node_modules/oxlint-plugin-vue-sfc/configs/recommended.json`, which
@@ -42,11 +42,11 @@ A package with `.vue` files uses `vue-tsc` and `typescript` from the `vue` catal
 {
   "scripts": { "typecheck": "vue-tsc --noEmit -p tsconfig.json" },
   "devDependencies": {
-    "@stash/config-tsconfig": "workspace:*",
+    "@seelater/config-tsconfig": "workspace:*",
     "typescript": "catalog:vue",
     "vue-tsc": "catalog:"
   }
 }
 // tsconfig.json
-{ "extends": "@stash/config-tsconfig/web.json", "include": ["src", "test"] }
+{ "extends": "@seelater/config-tsconfig/web.json", "include": ["src", "test"] }
 ```

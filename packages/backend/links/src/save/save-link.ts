@@ -1,5 +1,5 @@
-import type * as Security from "@stash/contracts-api/security";
-import type * as Link from "@stash/contracts-domain/link";
+import type * as Security from "@seelater/contracts-api/security";
+import type * as Link from "@seelater/contracts-domain/link";
 import * as Effect from "effect/Effect";
 import * as SaveLinksBatch from "./save-links-batch.ts";
 import * as SaveRateLimiter from "./save-rate-limiter.ts";

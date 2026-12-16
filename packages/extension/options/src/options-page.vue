@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type * as Device from "@stash/contracts-domain/device";
-import * as PopupLink from "@stash/ext-popup/popup-link";
+import type * as Device from "@seelater/contracts-domain/device";
+import * as PopupLink from "@seelater/ext-popup/popup-link";
 import { computed, nextTick, onMounted, ref } from "vue";
-import markUrl from "@stash/ext-popup/stash-mark.svg";
+import markUrl from "@seelater/ext-popup/seelater-mark.svg";
 import type * as OptionsActions from "./options-actions.ts";
 import type * as OptionsView from "./options-view.ts";
 
@@ -139,8 +139,8 @@ const modes: ReadonlyArray<{ readonly value: Device.DeviceMode; readonly label: 
   { value: "control", label: "Control browser" },
 ];
 const modeHints: Readonly<Record<Device.DeviceMode, string>> = {
-  view: "Stash shows this browser's tabs and changes nothing in it.",
-  control: "Stash may close tabs here and open saved links in their spaces.",
+  view: "SeeLater shows this browser's tabs and changes nothing in it.",
+  control: "SeeLater may close tabs here and open saved links in their spaces.",
 };
 const modeError = ref<string | null>(null);
 const modeBusy = ref(false);
@@ -180,16 +180,16 @@ const onModeKey = async (event: KeyboardEvent, index: number) => {
   <main class="page">
     <h1 class="brand">
       <img :src="markUrl" alt="" width="32" height="32" />
-      <span>stash</span>
+      <span>SeeLater</span>
     </h1>
 
     <section class="card" aria-live="polite">
       <p v-if="view === null" class="muted">Checking the connection…</p>
 
       <template v-else-if="pairing">
-        <h2>Approve this browser in Stash</h2>
+        <h2>Approve this browser in SeeLater</h2>
         <p class="muted">
-          A Stash tab just opened. Approve the request there, and this page finishes by itself.
+          A SeeLater tab just opened. Approve the request there, and this page finishes by itself.
         </p>
         <div v-if="pairing.check" class="check tactile-sunken">
           <span class="muted">Both pages show this code</span>
@@ -208,12 +208,12 @@ const onModeKey = async (event: KeyboardEvent, index: number) => {
 
       <template v-else-if="view._tag === 'Paired'">
         <div class="headline">
-          <h2>Connected to Stash</h2>
+          <h2>Connected to SeeLater</h2>
           <span class="status"><span class="dot ok" aria-hidden="true" />Connected</span>
         </div>
         <dl class="facts">
           <div class="fact">
-            <dt>Stash</dt>
+            <dt>SeeLater</dt>
             <dd>{{ host }}</dd>
           </div>
           <div class="fact">
@@ -221,12 +221,12 @@ const onModeKey = async (event: KeyboardEvent, index: number) => {
             <dd>{{ view.deviceName ?? "A device token entered by hand" }}</dd>
           </div>
           <div v-if="view.mode !== null" class="fact mode">
-            <dt>Stash may</dt>
+            <dt>SeeLater may</dt>
             <dd>
               <span
                 class="segmented tactile-sunken"
                 role="radiogroup"
-                aria-label="What Stash may do in this browser"
+                aria-label="What SeeLater may do in this browser"
                 :aria-busy="modeBusy"
               >
                 <button
@@ -297,10 +297,10 @@ const onModeKey = async (event: KeyboardEvent, index: number) => {
             <button
               class="button tactile-primary"
               type="button"
-              name="open-stash"
-              @click="props.actions.openStash(view.webOrigin)"
+              name="open-seelater"
+              @click="props.actions.openSeeLater(view.webOrigin)"
             >
-              Open Stash
+              Open SeeLater
             </button>
             <button
               class="button tactile-raised"
@@ -325,12 +325,12 @@ const onModeKey = async (event: KeyboardEvent, index: number) => {
 
       <template v-else-if="view._tag === 'Unreachable'">
         <div class="headline">
-          <h2>Can't reach Stash</h2>
+          <h2>Can't reach SeeLater</h2>
           <span class="status"><span class="dot warn" aria-hidden="true" />Offline</span>
         </div>
         <p class="muted" role="alert">
           This browser is connected to <strong>{{ host }}</strong
-          >, but Stash did not answer. Check your connection. Pages you save with the hotkey are
+          >, but SeeLater did not answer. Check your connection. Pages you save with the hotkey are
           kept and sent later.
         </p>
         <div v-if="confirming" class="actions" role="group" aria-labelledby="ask">
@@ -362,10 +362,10 @@ const onModeKey = async (event: KeyboardEvent, index: number) => {
             <button
               class="button tactile-raised"
               type="button"
-              name="open-stash"
-              @click="props.actions.openStash(view.webOrigin)"
+              name="open-seelater"
+              @click="props.actions.openSeeLater(view.webOrigin)"
             >
-              Open Stash
+              Open SeeLater
             </button>
           </span>
           <button
@@ -382,13 +382,15 @@ const onModeKey = async (event: KeyboardEvent, index: number) => {
       <template v-else>
         <h2>Connect this browser</h2>
         <p v-if="needsAddress" class="muted">
-          Save pages with one key and keep your open tabs in Stash. Enter the address of your Stash
-          below to connect.
+          Save pages with one key and keep your open tabs in SeeLater. Enter the address of your
+          SeeLater below to connect.
         </p>
         <template v-else>
           <p class="muted">
-            Save pages with one key and keep your open tabs in Stash at <strong>{{ host }}</strong
-            >. Stash opens in a tab and asks you to approve this browser. There is nothing to copy.
+            Save pages with one key and keep your open tabs in SeeLater at
+            <strong>{{ host }}</strong
+            >. SeeLater opens in a tab and asks you to approve this browser. There is nothing to
+            copy.
           </p>
           <button
             class="button tactile-primary wide"
@@ -396,7 +398,7 @@ const onModeKey = async (event: KeyboardEvent, index: number) => {
             name="connect"
             @click="connect(view.webOrigin)"
           >
-            Connect to Stash
+            Connect to SeeLater
           </button>
         </template>
         <p v-if="error" class="alert" role="alert">{{ error }}</p>
@@ -404,9 +406,9 @@ const onModeKey = async (event: KeyboardEvent, index: number) => {
     </section>
 
     <section v-if="showOther" class="card" aria-labelledby="other-title">
-      <h2 id="other-title">{{ needsAddress ? "Your Stash" : "A different Stash" }}</h2>
+      <h2 id="other-title">{{ needsAddress ? "Your SeeLater" : "A different SeeLater" }}</h2>
       <form class="form" @submit.prevent="connect(address)">
-        <label class="label" for="address">Stash address</label>
+        <label class="label" for="address">SeeLater address</label>
         <div class="inline">
           <input
             id="address"
@@ -416,7 +418,7 @@ const onModeKey = async (event: KeyboardEvent, index: number) => {
             type="text"
             inputmode="url"
             required
-            placeholder="https://stash.example.com"
+            placeholder="https://seelater.example.com"
             autocomplete="url"
             spellcheck="false"
           />
@@ -438,7 +440,7 @@ const onModeKey = async (event: KeyboardEvent, index: number) => {
           class="field tactile-sunken"
           type="url"
           required
-          placeholder="https://stash.example.com/api"
+          placeholder="https://seelater.example.com/api"
           autocomplete="url"
           spellcheck="false"
         />
@@ -460,13 +462,13 @@ const onModeKey = async (event: KeyboardEvent, index: number) => {
 
     <p v-if="view !== null && !pairing && !needsAddress" class="foot">
       <button class="link" type="button" name="other" :aria-expanded="other" @click="toggleOther">
-        {{ other ? "Never mind" : "Use a different Stash" }}
+        {{ other ? "Never mind" : "Use a different SeeLater" }}
       </button>
     </p>
   </main>
 </template>
 
-<style src="@stash/ext-popup/tokens.css"></style>
+<style src="@seelater/ext-popup/tokens.css"></style>
 
 <style scoped>
 .page {

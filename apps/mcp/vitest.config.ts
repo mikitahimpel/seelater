@@ -1,5 +1,5 @@
 import * as Path from "node:path";
-import * as VitestBase from "@stash/config-vitest/vitest-base";
+import * as VitestBase from "@seelater/config-vitest/vitest-base";
 import { defineProject, mergeConfig } from "vitest/config";
 
 export default mergeConfig(

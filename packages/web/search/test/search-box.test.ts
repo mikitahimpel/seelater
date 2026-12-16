@@ -1,7 +1,7 @@
 import * as AtomVue from "@effect/atom-vue";
-import * as ApiTesting from "@stash/web-api-client/testing";
-import * as RecentSearches from "@stash/web-platform/recent-searches";
-import * as PlatformTesting from "@stash/web-platform/testing";
+import * as ApiTesting from "@seelater/web-api-client/testing";
+import * as RecentSearches from "@seelater/web-platform/recent-searches";
+import * as PlatformTesting from "@seelater/web-platform/testing";
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

@@ -1,9 +1,9 @@
-# @stash/config-vitest
+# @seelater/config-vitest
 
 Every package's `vitest.config.ts` merges `vitest-base.ts`:
 
 ```ts
-import * as VitestBase from "@stash/config-vitest/vitest-base";
+import * as VitestBase from "@seelater/config-vitest/vitest-base";
 import { defineProject, mergeConfig } from "vitest/config";
 
 export default mergeConfig(VitestBase.base, defineProject({ test: { name: "<package>" } }));

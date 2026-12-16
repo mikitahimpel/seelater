@@ -154,7 +154,7 @@ const cookieHeader = (jar: ReadonlyArray<Cookie>, to: URL): string =>
 const d1 = async () => {
   const accountId = required("CLOUDFLARE_ACCOUNT_ID");
   const token = required("CLOUDFLARE_API_TOKEN");
-  const name = required("STASH_D1_DATABASE");
+  const name = required("SEELATER_D1_DATABASE");
   const base = `https://api.cloudflare.com/client/v4/accounts/${accountId}/d1/database`;
   const headers = { authorization: `Bearer ${token}`, "content-type": "application/json" };
   const list = await request("GET", `${base}?name=${encodeURIComponent(name)}`, { headers });
@@ -174,7 +174,7 @@ const d1 = async () => {
 };
 
 const main = async () => {
-  const web = new URL(required("STASH_WEB_URL"));
+  const web = new URL(required("SEELATER_WEB_URL"));
   const at = (path: string) => new URL(path, web);
 
   const providers = await request("GET", at("/api/auth/providers").href);
@@ -288,7 +288,7 @@ const main = async () => {
     for (const token of tokens) await query("DELETE FROM sessions WHERE id = ?", [hash(token)]);
   }
 
-  const mcpUrl = process.env["STASH_MCP_URL"];
+  const mcpUrl = process.env["SEELATER_MCP_URL"];
   if (mcpUrl !== undefined && mcpUrl !== "") {
     const mcp = new URL(mcpUrl);
     const json = async (path: string) => {
@@ -322,7 +322,7 @@ const main = async () => {
     );
   }
 
-  const oldWebUrl = process.env["STASH_OLD_WEB_URL"];
+  const oldWebUrl = process.env["SEELATER_OLD_WEB_URL"];
   if (oldWebUrl !== undefined && oldWebUrl !== "") {
     const old = new URL(oldWebUrl);
     for (const path of ["/", "/links?q=check"]) {

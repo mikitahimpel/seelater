@@ -1,4 +1,4 @@
-import * as Invite from "@stash/contracts-domain/invite";
+import * as Invite from "@seelater/contracts-domain/invite";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Base64Url from "effect/encoding/Base64Url";

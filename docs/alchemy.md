@@ -38,14 +38,14 @@ Cloudflare infrastructure is declared with [Alchemy](https://alchemy.run) v2 in 
   profile, read only by `deploy`. `OWNER_EMAIL` comes from env only.
 - State: `prod` in D1 `stash-alchemy-state` ([deploy.md](deploy.md#state)); other stages in
   `.alchemy/` (gitignored). It holds the account id and Worker secrets in plaintext.
-- A stage with a domain (`STASH_DOMAIN`) gives `Web` the `domain` prop and serves MCP under `/mcp`;
+- A stage with a domain (`SEELATER_DOMAIN`) gives `Web` the `domain` prop and serves MCP under `/mcp`;
   both origins are `https://<domain>`. `alchemy dev` never has one.
 
-Config env vars (optional under `alchemy dev`): `STASH_API_PORT` 8787, `STASH_MCP_PORT` 8790,
-`STASH_WEB_PORT` 8791 (and `*_HOST` `0.0.0.0`); `STASH_DOMAIN` (none; `PROD_DOMAIN` on `prod`; empty
+Config env vars (optional under `alchemy dev`): `SEELATER_API_PORT` 8787, `SEELATER_MCP_PORT` 8790,
+`SEELATER_WEB_PORT` 8791 (and `*_HOST` `0.0.0.0`); `SEELATER_DOMAIN` (none; `PROD_DOMAIN` on `prod`; empty
 keeps `workers.dev`); `STASH_WEB_ORIGIN` (`http://localhost:5173` in dev, else the `workers.dev`
 address): `WEB_ORIGIN` on `Api`, the only CORS origin and the only `Origin` of a cookie-authenticated
-live stream, baked into the served extension; `STASH_MCP_ORIGIN` (`http://localhost:$STASH_MCP_PORT`
+live stream, baked into the served extension; `SEELATER_MCP_ORIGIN` (`http://localhost:$SEELATER_MCP_PORT`
 in dev): `MCP_ORIGIN` on `Mcp`, the OAuth issuer and resource origin; `OWNER_EMAIL`
 ([deploy.md](deploy.md#the-owners-first-sign-in)); `ANTHROPIC_API_KEY` (not read by `alchemy dev`);
 `CLOUDFLARE_WORKERS_SUBDOMAIN` (from the API); `ALCHEMY_STAGE` (`dev_$USER`, `live_$USER` on deploy).
@@ -61,7 +61,7 @@ curl -sf http://localhost:8791/links    # the SPA's index.html (SPA fallback)
 
 - `Web` builds `apps/web` (memoized: `apps/web/scripts/build-memo.ts`) and serves `dist`; `/api/*`
   goes to the local `Api`. Hot reload: `pnpm dev:web` (port 5173) proxies `/api` to
-  `http://localhost:8787` (or `STASH_DEV_API_URL`).
+  `http://localhost:8787` (or `SEELATER_DEV_API_URL`).
 - `alchemy dev` makes no Cloudflare API calls: `Api` runs in workerd on `0.0.0.0:8787` and hot
   reloads; D1 and KV are local simulators (`.alchemy/local/`); the queue is a local broker with
   batching, retry and dead-letter. Logs: terminal and `.alchemy/log/<stage>/Api/*.log`.
@@ -69,9 +69,9 @@ curl -sf http://localhost:8791/links    # the SPA's index.html (SPA fallback)
 
 ### Smoke test
 
-`apps/api/e2e/local-dev-smoke.test.ts` (run by `pnpm --filter @stash/api test`) spawns
-`alchemy dev --stage smoke` with every `CLOUDFLARE_*` variable removed and `STASH_API_PORT=8788`
-(or `STASH_SMOKE_PORT`), then checks:
+`apps/api/e2e/local-dev-smoke.test.ts` (run by `pnpm --filter @seelater/api test`) spawns
+`alchemy dev --stage smoke` with every `CLOUDFLARE_*` variable removed and `SEELATER_API_PORT=8788`
+(or `SEELATER_SMOKE_PORT`), then checks:
 
 1. `GET /health` is 200.
 2. `GET /links` without credentials is 401. `POST /_smoke/api-token` seeds a device and token; that
@@ -93,7 +93,7 @@ when `ALCHEMY_DEV` is true); `/_smoke/seed` and `/_smoke/session` serve the web 
   behind backend services so tests use fakes and `pnpm dev:api` stays credential-free.
 
 ```sh
-PROTON_PASS_AGENT_REASON="stash deploy" pp run --env-file .env -- pnpm exec alchemy deploy --stage prod --yes
+PROTON_PASS_AGENT_REASON="seelater deploy" pp run --env-file .env -- pnpm exec alchemy deploy --stage prod --yes
 ```
 
 Never pass `--env-file .env` to `alchemy`: it would read the literal `pass://` references.

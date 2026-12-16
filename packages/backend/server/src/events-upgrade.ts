@@ -1,5 +1,5 @@
-import * as LinkEvents from "@stash/backend-platform/link-events";
-import * as Events from "@stash/contracts-api/events";
+import * as LinkEvents from "@seelater/backend-platform/link-events";
+import * as Events from "@seelater/contracts-api/events";
 
 const upgradeHeaders = /^(?:upgrade|connection|sec-websocket-.*)$/i;
 

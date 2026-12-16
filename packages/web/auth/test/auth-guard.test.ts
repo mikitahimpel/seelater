@@ -1,6 +1,6 @@
 import * as AtomVue from "@effect/atom-vue";
-import * as ApiTesting from "@stash/web-api-client/testing";
-import * as Unauthenticated from "@stash/web-api-client/unauthenticated";
+import * as ApiTesting from "@seelater/web-api-client/testing";
+import * as Unauthenticated from "@seelater/web-api-client/unauthenticated";
 import { DOMWrapper, enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import * as Effect from "effect/Effect";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";

@@ -26,7 +26,7 @@ export class RecentSearches extends Context.Service<
     readonly remove: (query: string) => Effect.Effect<ReadonlyArray<Entry>>;
     readonly clear: Effect.Effect<void>;
   }
->()("@stash/web-platform/RecentSearches") {}
+>()("@seelater/web-platform/RecentSearches") {}
 
 const Stored = Schema.fromJsonString(Schema.Array(Entry));
 const decode = Schema.decodeUnknownOption(Stored);

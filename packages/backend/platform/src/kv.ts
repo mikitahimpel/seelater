@@ -31,7 +31,7 @@ export class Kv extends Context.Service<
     ) => Effect.Effect<void, KvError>;
     readonly delete: (key: string) => Effect.Effect<void, KvError>;
   }
->()("@stash/backend-platform/Kv") {}
+>()("@seelater/backend-platform/Kv") {}
 
 export const make = (kv: KvBinding): Kv["Service"] => {
   const call = <A>(operation: KvError["operation"], key: string, f: () => Promise<A>) =>

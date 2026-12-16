@@ -1,6 +1,6 @@
 import * as AtomVue from "@effect/atom-vue";
-import * as ApiTesting from "@stash/web-api-client/testing";
-import * as PlatformTesting from "@stash/web-platform/testing";
+import * as ApiTesting from "@seelater/web-api-client/testing";
+import * as PlatformTesting from "@seelater/web-platform/testing";
 import {
   DOMWrapper,
   enableAutoUnmount,
@@ -114,7 +114,7 @@ describe("Connect section", () => {
         .map((row) => row.find("[data-slot=list-row-title]").text()),
     ).toEqual(["Receive URLs from Share Sheet", "Open URLs"]);
     expect(value(wrapper, "Shortcut URL")).toBe(
-      "https://stash.example.com/save?device=device-1&url=",
+      "https://seelater.example.com/save?device=device-1&url=",
     );
     expect(wrapper.find("[data-test=waiting]").text()).toBe("Waiting for your first save…");
 
@@ -139,9 +139,9 @@ describe("Connect section", () => {
     await settle();
 
     expect(api.calls).toEqual(["register iPhone ios", "create token device-1"]);
-    expect(value(wrapper, "API address")).toBe("https://stash.example.com/api/links");
+    expect(value(wrapper, "API address")).toBe("https://seelater.example.com/api/links");
     expect(value(wrapper, "Authorization header")).toBe("Bearer stash_synthetic_token-1");
-    expect(value(wrapper, "Bookmarklet")).toContain("https://stash.example.com/save?title=");
+    expect(value(wrapper, "Bookmarklet")).toContain("https://seelater.example.com/save?title=");
   });
 
   it("copies a prefilled value", async () => {
@@ -160,7 +160,7 @@ describe("Connect section", () => {
 
     expect(api.calls).toEqual(["register Mac mac-agent", "create token device-1"]);
     const command = value(wrapper, "Install command");
-    expect(command).toContain("'https://stash.example.com/downloads/install-mac-agent.sh'");
+    expect(command).toContain("'https://seelater.example.com/downloads/install-mac-agent.sh'");
     expect(command).toContain("STASH_DEVICE_TOKEN='stash_synthetic_token-1'");
     expect(value(wrapper, "Install command without the token")).not.toContain("STASH_DEVICE_TOKEN");
     expect(value(wrapper, "Device token")).toBe("stash_synthetic_token-1");
@@ -178,7 +178,7 @@ describe("Connect section", () => {
   it("offers the extension download from this deploy", async () => {
     const { wrapper } = await mountPage("extension", fakeApi(), true);
     expect(wrapper.find("[data-action=download]").attributes("href")).toBe(
-      "https://stash.example.com/downloads/stash-extension.xpi",
+      "https://seelater.example.com/downloads/stash-extension.xpi",
     );
     expect(wrapper.find("[data-guide=extension]").attributes("data-signed")).toBe("true");
     expect(wrapper.find("[data-test=install]").text()).toContain("choose Add");
@@ -206,7 +206,9 @@ describe("Connect section", () => {
     api.useClaude(recently());
     await vi.waitFor(
       () =>
-        expect(wrapper.find("[data-test=arrived]").text()).toBe("Connected ✓ — Claude used Stash"),
+        expect(wrapper.find("[data-test=arrived]").text()).toBe(
+          "Connected ✓ — Claude used SeeLater",
+        ),
       { timeout: ConnectAtoms.pollMillis * 2 },
     );
   });

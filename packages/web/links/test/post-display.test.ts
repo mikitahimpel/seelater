@@ -1,4 +1,4 @@
-import * as Link from "@stash/contracts-domain/link";
+import * as Link from "@seelater/contracts-domain/link";
 import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vitest";
 import * as PostDisplay from "../src/post-display.ts";

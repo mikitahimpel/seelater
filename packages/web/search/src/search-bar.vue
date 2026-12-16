@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import type * as SearchGroup from "@stash/contracts-api/search";
-import type * as Link from "@stash/contracts-domain/link";
-import FilterMenu from "@stash/web-ui/filter-menu";
-import ScrollRow from "@stash/web-ui/scroll-row";
-import type { SegmentedControlOption } from "@stash/web-ui/segmented-control-option";
-import ToggleChip from "@stash/web-ui/toggle-chip";
+import type * as SearchGroup from "@seelater/contracts-api/search";
+import type * as Link from "@seelater/contracts-domain/link";
+import FilterMenu from "@seelater/web-ui/filter-menu";
+import ScrollRow from "@seelater/web-ui/scroll-row";
+import type { SegmentedControlOption } from "@seelater/web-ui/segmented-control-option";
+import ToggleChip from "@seelater/web-ui/toggle-chip";
 import { computed } from "vue";
 import * as SearchRequest from "./search-request.ts";
 

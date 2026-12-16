@@ -1,11 +1,11 @@
 import { DOMWrapper, enableAutoUnmount, type VueWrapper } from "@vue/test-utils";
-import * as LinkEvent from "@stash/contracts-domain/link-event";
-import * as LinkPatches from "@stash/web-api-client/link-patches";
-import * as ApiTesting from "@stash/web-api-client/testing";
+import * as LinkEvent from "@seelater/contracts-domain/link-event";
+import * as LinkPatches from "@seelater/web-api-client/link-patches";
+import * as ApiTesting from "@seelater/web-api-client/testing";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import * as SearchAtoms from "@stash/web-search/search-atoms";
+import * as SearchAtoms from "@seelater/web-search/search-atoms";
 import * as LinksAtoms from "../src/links-atoms.ts";
 import * as Fixtures from "./fixtures.ts";
 import { mountAt, settle } from "./mount-page.ts";

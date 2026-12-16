@@ -1,5 +1,5 @@
 {
-  "name": "@stash/mac-agent-tab-sync",
+  "name": "@seelater/mac-agent-tab-sync",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -16,16 +16,16 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@stash/contracts-api": "workspace:*",
-    "@stash/contracts-domain": "workspace:*",
-    "@stash/mac-agent-cloud-tabs": "workspace:*",
+    "@seelater/contracts-api": "workspace:*",
+    "@seelater/contracts-domain": "workspace:*",
+    "@seelater/mac-agent-cloud-tabs": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
     "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
-    "@stash/config-tsconfig": "workspace:*",
-    "@stash/config-vitest": "workspace:*",
+    "@seelater/config-tsconfig": "workspace:*",
+    "@seelater/config-vitest": "workspace:*",
     "@types/node": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",

@@ -1,16 +1,16 @@
-import * as Api from "@stash/contracts-api/api";
-import * as InternalApi from "@stash/contracts-api/internal-api";
-import * as ApiToken from "@stash/contracts-domain/api-token";
-import * as Security from "@stash/contracts-api/security";
-import * as Command from "@stash/contracts-domain/command";
-import * as Device from "@stash/contracts-domain/device";
-import * as Digest from "@stash/contracts-domain/digest";
-import * as Errors from "@stash/contracts-domain/errors";
-import * as Link from "@stash/contracts-domain/link";
-import type * as Space from "@stash/contracts-domain/space";
-import * as Tab from "@stash/contracts-domain/tab";
-import type * as Tag from "@stash/contracts-domain/tag";
-import * as User from "@stash/contracts-domain/user";
+import * as Api from "@seelater/contracts-api/api";
+import * as InternalApi from "@seelater/contracts-api/internal-api";
+import * as ApiToken from "@seelater/contracts-domain/api-token";
+import * as Security from "@seelater/contracts-api/security";
+import * as Command from "@seelater/contracts-domain/command";
+import * as Device from "@seelater/contracts-domain/device";
+import * as Digest from "@seelater/contracts-domain/digest";
+import * as Errors from "@seelater/contracts-domain/errors";
+import * as Link from "@seelater/contracts-domain/link";
+import type * as Space from "@seelater/contracts-domain/space";
+import * as Tab from "@seelater/contracts-domain/tab";
+import type * as Tag from "@seelater/contracts-domain/tag";
+import * as User from "@seelater/contracts-domain/user";
 import { Context, DateTime, Effect, Layer, Option, Redacted } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
@@ -38,7 +38,7 @@ export class TestApi extends Context.Service<
     readonly activeTokens: Effect.Effect<ReadonlyArray<string>>;
     readonly revokeToken: (token: string) => Effect.Effect<void>;
   }
->()("@stash/mcp-platform/TestApi") {}
+>()("@seelater/mcp-platform/TestApi") {}
 
 interface State {
   readonly links: Map<Link.LinkId, Link.Link>;
@@ -180,7 +180,7 @@ const groups = (state: State) => {
       .map(({ space, linkCount }) => ({ ...space, linkCount }));
   };
 
-  const links = HttpApiBuilder.group(Api.StashApi, "links", (handlers) =>
+  const links = HttpApiBuilder.group(Api.SeeLaterApi, "links", (handlers) =>
     handlers
       .handle("save", ({ payload }) => Effect.sync(() => ({ ...save(payload), created: true })))
       .handle("saveBatch", ({ payload }) => Effect.sync(() => ({ links: payload.links.map(save) })))
@@ -215,7 +215,7 @@ const groups = (state: State) => {
       ),
   );
 
-  const search = HttpApiBuilder.group(Api.StashApi, "search", (handlers) =>
+  const search = HttpApiBuilder.group(Api.SeeLaterApi, "search", (handlers) =>
     handlers.handle("search", ({ query }) =>
       Effect.sync(() => {
         const q = query.q.toLowerCase();
@@ -231,7 +231,7 @@ const groups = (state: State) => {
     ),
   );
 
-  const tabs = HttpApiBuilder.group(Api.StashApi, "tabs", (handlers) =>
+  const tabs = HttpApiBuilder.group(Api.SeeLaterApi, "tabs", (handlers) =>
     handlers
       .handle("report", ({ params, payload }) =>
         Effect.map(findIn(state.devices, "device", params.id), (device) => {
@@ -264,7 +264,7 @@ const groups = (state: State) => {
       ),
   );
 
-  const devices = HttpApiBuilder.group(Api.StashApi, "devices", (handlers) =>
+  const devices = HttpApiBuilder.group(Api.SeeLaterApi, "devices", (handlers) =>
     handlers
       .handle("list", () => Effect.sync(() => [...state.devices.values()]))
       .handle("activity", () => unsupported("devices.activity"))
@@ -290,7 +290,7 @@ const groups = (state: State) => {
       .handle("ackCommand", () => unsupported("devices.ackCommand")),
   );
 
-  const tokens = HttpApiBuilder.group(Api.StashApi, "tokens", (handlers) =>
+  const tokens = HttpApiBuilder.group(Api.SeeLaterApi, "tokens", (handlers) =>
     handlers
       .handle("list", () => unsupported("tokens.list"))
       .handle("create", () => unsupported("tokens.create"))
@@ -305,7 +305,7 @@ const groups = (state: State) => {
       ),
   );
 
-  const auth = HttpApiBuilder.group(Api.StashApi, "auth", (handlers) =>
+  const auth = HttpApiBuilder.group(Api.SeeLaterApi, "auth", (handlers) =>
     handlers
       .handle("me", () =>
         Effect.gen(function* () {
@@ -315,7 +315,7 @@ const groups = (state: State) => {
       .handle("logout", () => unsupported("auth.logout")),
   );
 
-  const digest = HttpApiBuilder.group(Api.StashApi, "digest", (handlers) =>
+  const digest = HttpApiBuilder.group(Api.SeeLaterApi, "digest", (handlers) =>
     handlers.handle("latest", () =>
       state.digest === undefined
         ? Effect.fail(notFound("digest", "latest"))
@@ -323,28 +323,28 @@ const groups = (state: State) => {
     ),
   );
 
-  const pairings = HttpApiBuilder.group(Api.StashApi, "pairings", (handlers) =>
+  const pairings = HttpApiBuilder.group(Api.SeeLaterApi, "pairings", (handlers) =>
     handlers
       .handle("approve", () => unsupported("pairings.approve"))
       .handle("claim", () => unsupported("pairings.claim")),
   );
 
-  const connect = HttpApiBuilder.group(Api.StashApi, "connect", (handlers) =>
+  const connect = HttpApiBuilder.group(Api.SeeLaterApi, "connect", (handlers) =>
     handlers.handle("info", () => unsupported("connect.info")),
   );
 
-  const events = HttpApiBuilder.group(Api.StashApi, "events", (handlers) =>
+  const events = HttpApiBuilder.group(Api.SeeLaterApi, "events", (handlers) =>
     handlers.handle("stream", () => unsupported("events.stream")),
   );
 
-  const members = HttpApiBuilder.group(Api.StashApi, "members", (handlers) =>
+  const members = HttpApiBuilder.group(Api.SeeLaterApi, "members", (handlers) =>
     handlers
       .handle("me", () => unsupported("members.me"))
       .handle("list", () => unsupported("members.list"))
       .handle("remove", () => unsupported("members.remove")),
   );
 
-  const invites = HttpApiBuilder.group(Api.StashApi, "invites", (handlers) =>
+  const invites = HttpApiBuilder.group(Api.SeeLaterApi, "invites", (handlers) =>
     handlers
       .handle("list", () => unsupported("invites.list"))
       .handle("create", () => unsupported("invites.create"))
@@ -352,7 +352,7 @@ const groups = (state: State) => {
       .handle("check", () => unsupported("invites.check")),
   );
 
-  const signIn = HttpApiBuilder.group(Api.StashApi, "signIn", (handlers) =>
+  const signIn = HttpApiBuilder.group(Api.SeeLaterApi, "signIn", (handlers) =>
     handlers
       .handle("providers", () => unsupported("signIn.providers"))
       .handle("passkeyOptions", () => unsupported("signIn.passkeyOptions"))
@@ -399,7 +399,7 @@ export const layerFetcher = (seed: Seed = {}): Layer.Layer<FetcherService | Test
     Effect.gen(function* () {
       const state = makeState(seed);
       const app = Layer.mergeAll(
-        HttpApiBuilder.layer(Api.StashApi).pipe(
+        HttpApiBuilder.layer(Api.SeeLaterApi).pipe(
           Layer.provide(groups(state)),
           Layer.provide(authorizationStub(state)),
         ),
@@ -425,10 +425,10 @@ export const layerFetcher = (seed: Seed = {}): Layer.Layer<FetcherService | Test
   );
 
 export class FetcherService extends Context.Service<FetcherService, Fetcher>()(
-  "@stash/mcp-platform/testing/Fetcher",
+  "@seelater/mcp-platform/testing/Fetcher",
 ) {}
 
-export const layer = (seed: Seed = {}): Layer.Layer<ApiClient.StashApiClient | TestApi> =>
+export const layer = (seed: Seed = {}): Layer.Layer<ApiClient.SeeLaterApiClient | TestApi> =>
   Layer.unwrap(
     Effect.gen(function* () {
       const API = yield* FetcherService;

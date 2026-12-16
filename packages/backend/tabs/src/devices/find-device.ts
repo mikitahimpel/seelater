@@ -1,5 +1,5 @@
-import type * as Device from "@stash/contracts-domain/device";
-import * as Errors from "@stash/contracts-domain/errors";
+import type * as Device from "@seelater/contracts-domain/device";
+import * as Errors from "@seelater/contracts-domain/errors";
 import * as Effect from "effect/Effect";
 import * as DevicesRepo from "./devices-repo.ts";
 

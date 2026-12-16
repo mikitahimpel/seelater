@@ -1,5 +1,5 @@
 {
-  "name": "@stash/ext-platform",
+  "name": "@seelater/ext-platform",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -18,7 +18,7 @@
     "./extension-pages": "./src/extension-pages.ts",
     "./host-app": "./src/host-app.ts",
     "./live": "./src/live.ts",
-    "./stash-api-client": "./src/stash-api-client.ts",
+    "./seelater-api-client": "./src/seelater-api-client.ts",
     "./testing": "./src/testing.ts"
   },
   "scripts": {
@@ -28,14 +28,14 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@stash/contracts-api": "workspace:*",
-    "@stash/contracts-domain": "workspace:*",
+    "@seelater/contracts-api": "workspace:*",
+    "@seelater/contracts-domain": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
-    "@stash/config-tsconfig": "workspace:*",
-    "@stash/config-vitest": "workspace:*",
+    "@seelater/config-tsconfig": "workspace:*",
+    "@seelater/config-vitest": "workspace:*",
     "@types/firefox-webext-browser": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",

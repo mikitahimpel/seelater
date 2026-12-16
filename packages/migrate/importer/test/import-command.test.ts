@@ -1,14 +1,14 @@
 import { NodeServices } from "@effect/platform-node";
 import { describe, expect, it } from "@effect/vitest";
-import * as CraftTesting from "@stash/migrate-craft/testing";
+import * as CraftTesting from "@seelater/migrate-craft/testing";
 import * as BatchImporter from "../src/batch-importer.ts";
-import type * as StashApiClient from "../src/stash-api-client.ts";
-import * as ZenTesting from "@stash/migrate-zen/testing";
+import type * as SeeLaterApiClient from "../src/seelater-api-client.ts";
+import * as ZenTesting from "@seelater/migrate-zen/testing";
 import { Context, Effect, FileSystem, Layer } from "effect";
 import { Command } from "effect/cli";
 import { TestConsole } from "effect/testing";
 import * as ImportCommand from "../src/import-command.ts";
-import * as Stub from "./stash-api-stub.ts";
+import * as Stub from "./seelater-api-stub.ts";
 
 const zenFixture = ZenTesting.sessionFixture;
 const craftFixture = CraftTesting.exportFixture;
@@ -22,12 +22,12 @@ const zenUrls = [
 
 const retry: BatchImporter.RetryOptions = { times: 3, baseDelay: "1 millis" };
 
-const noClient: Layer.Layer<StashApiClient.StashApiClient, { readonly message: string }> =
+const noClient: Layer.Layer<SeeLaterApiClient.SeeLaterApiClient, { readonly message: string }> =
   Layer.effectDiscard(Effect.die(new Error("--dry-run must not build the api client"))) as never;
 
 const run = <E extends { readonly message: string }>(
   args: ReadonlyArray<string>,
-  apiClient: Layer.Layer<StashApiClient.StashApiClient, E>,
+  apiClient: Layer.Layer<SeeLaterApiClient.SeeLaterApiClient, E>,
 ) =>
   Command.runWith(ImportCommand.make(apiClient, { retry }), { version: "0.0.0" })(args).pipe(
     Effect.provide(NodeServices.layer),
@@ -36,7 +36,7 @@ const run = <E extends { readonly message: string }>(
 const withStub = <A, E>(
   options: Parameters<typeof Stub.layer>[0],
   f: (
-    client: Layer.Layer<StashApiClient.StashApiClient>,
+    client: Layer.Layer<SeeLaterApiClient.SeeLaterApiClient>,
     api: Stub.StubApi["Service"],
   ) => Effect.Effect<A, E>,
 ) =>

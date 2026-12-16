@@ -1,6 +1,6 @@
-import * as ServiceContext from "@stash/backend-platform/service-context";
-import * as Api from "@stash/contracts-api/api";
-import * as Errors from "@stash/contracts-domain/errors";
+import * as ServiceContext from "@seelater/backend-platform/service-context";
+import * as Api from "@seelater/contracts-api/api";
+import * as Errors from "@seelater/contracts-domain/errors";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
@@ -11,7 +11,7 @@ import * as AcceptInvite from "./accept-invite.ts";
 import * as CreateInvite from "./create-invite.ts";
 import * as InvitesRepo from "./invites-repo.ts";
 
-export const layer = HttpApiBuilder.group(Api.StashApi, "invites", (handlers) =>
+export const layer = HttpApiBuilder.group(Api.SeeLaterApi, "invites", (handlers) =>
   Effect.gen(function* () {
     const context = yield* ServiceContext.capture<InvitesRepo.InvitesRepo | UsersRepo.UsersRepo>();
     const withServices = Effect.provideContext(context);

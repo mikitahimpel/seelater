@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as Errors from "@stash/contracts-domain/errors";
-import * as Pairing from "@stash/contracts-domain/pairing";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Errors from "@seelater/contracts-domain/errors";
+import * as Pairing from "@seelater/contracts-domain/pairing";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";

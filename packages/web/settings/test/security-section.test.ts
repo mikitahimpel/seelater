@@ -1,7 +1,7 @@
 import * as AtomVue from "@effect/atom-vue";
-import * as ApiTesting from "@stash/web-api-client/testing";
-import * as PageNavigation from "@stash/web-platform/page-navigation";
-import * as WebTesting from "@stash/web-platform/testing";
+import * as ApiTesting from "@seelater/web-api-client/testing";
+import * as PageNavigation from "@seelater/web-platform/page-navigation";
+import * as WebTesting from "@seelater/web-platform/testing";
 import { DOMWrapper, enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -9,7 +9,7 @@ import { createMemoryHistory, createRouter } from "vue-router";
 import * as SecurityAtoms from "../src/security/security-atoms.ts";
 import SecuritySection from "../src/security/security-section.vue";
 
-vi.mock("@stash/web-platform/page-navigation", () => ({ navigateTo: vi.fn() }));
+vi.mock("@seelater/web-platform/page-navigation", () => ({ navigateTo: vi.fn() }));
 
 enableAutoUnmount(afterEach);
 let registry: AtomRegistry.AtomRegistry | undefined;

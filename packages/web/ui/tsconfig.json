@@ -1,5 +1,5 @@
 {
-  "extends": "@stash/config-tsconfig/web.json",
+  "extends": "@seelater/config-tsconfig/web.json",
   "include": ["src", "test", "vitest.config.ts"],
   "vueCompilerOptions": {
     // strictTemplates rejects unknown attributes; the kit marks parts with data-slot / data-variant.

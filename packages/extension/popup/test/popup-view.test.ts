@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Testing from "@stash/ext-platform/testing";
+import * as Testing from "@seelater/ext-platform/testing";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as TestClock from "effect/testing/TestClock";
@@ -80,7 +80,7 @@ describe("load", () => {
     const api = PopupApi.make({ status: 503 });
     return Effect.gen(function* () {
       expect(yield* PopupView.load).toEqual({
-        connection: { _tag: "Unreachable", webOrigin: "https://stash.example.com" },
+        connection: { _tag: "Unreachable", webOrigin: "https://seelater.example.com" },
         saved: null,
         recent: [],
       });
@@ -98,7 +98,7 @@ describe("load", () => {
       expect(view.connection).toEqual({
         _tag: "Connected",
         deviceName: "Zen on desk",
-        webOrigin: "https://stash.example.com",
+        webOrigin: "https://seelater.example.com",
       });
       expect(view.saved).toMatchObject({ id: "a", tags: ["invented"], enriched: false });
       expect(view.recent.map((link) => link.id)).toEqual(["a", "b", "c", "d", "e"]);

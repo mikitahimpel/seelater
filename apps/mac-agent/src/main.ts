@@ -1,10 +1,10 @@
 import { NodeFileSystem, NodeHttpClient, NodeRuntime } from "@effect/platform-node";
 import { Config, Duration, Effect, Layer } from "effect";
-import * as CloudTabsReader from "@stash/mac-agent-cloud-tabs/cloud-tabs-reader";
-import * as CloudTabsWatcher from "@stash/mac-agent-cloud-tabs/cloud-tabs-watcher";
-import * as DeviceMap from "@stash/mac-agent-tab-sync/device-map";
-import * as PostSnapshots from "@stash/mac-agent-tab-sync/post-snapshots";
-import * as SyncLoop from "@stash/mac-agent-tab-sync/sync-loop";
+import * as CloudTabsReader from "@seelater/mac-agent-cloud-tabs/cloud-tabs-reader";
+import * as CloudTabsWatcher from "@seelater/mac-agent-cloud-tabs/cloud-tabs-watcher";
+import * as DeviceMap from "@seelater/mac-agent-tab-sync/device-map";
+import * as PostSnapshots from "@seelater/mac-agent-tab-sync/post-snapshots";
+import * as SyncLoop from "@seelater/mac-agent-tab-sync/sync-loop";
 
 const ApiConfig = Config.all({
   baseUrl: Config.String("STASH_API_URL"),

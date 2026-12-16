@@ -18,7 +18,7 @@ const props = withDefaults(defineProps<PrimitiveProps & { size?: "md" | "xl" }>(
   >
     <slot>
       <LogoMark :size="props.size === 'xl' ? 'md' : 'sm'" />
-      <span>stash</span>
+      <span>SeeLater</span>
     </slot>
   </Primitive>
 </template>

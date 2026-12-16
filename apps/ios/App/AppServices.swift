@@ -1,5 +1,5 @@
 import Foundation
-import StashCapture
+import SeeLaterCapture
 
 @MainActor
 enum AppServices {

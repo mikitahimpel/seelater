@@ -1,6 +1,6 @@
 import * as AtomVue from "@effect/atom-vue";
-import * as ApiTesting from "@stash/web-api-client/testing";
-import type * as Invite from "@stash/contracts-domain/invite";
+import * as ApiTesting from "@seelater/web-api-client/testing";
+import type * as Invite from "@seelater/contracts-domain/invite";
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -84,7 +84,7 @@ describe("login page opened by an invite link", () => {
     expect(checks).toEqual([{ token }]);
     const line = wrapper.find("[data-test=invite]");
     expect(line.attributes("data-state")).toBe("open");
-    expect(line.text()).toContain("You were invited to Stash");
+    expect(line.text()).toContain("You were invited to SeeLater");
   });
 
   it("says so when the invite no longer works, and still lets an existing account sign in", async () => {

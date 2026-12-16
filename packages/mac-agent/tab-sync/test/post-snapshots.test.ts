@@ -1,8 +1,8 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Device from "@stash/contracts-domain/device";
-import * as Tab from "@stash/contracts-domain/tab";
+import * as Device from "@seelater/contracts-domain/device";
+import * as Tab from "@seelater/contracts-domain/tab";
 import { Effect, Layer, Option, Redacted, Schema } from "effect";
-import type * as CloudTabsReader from "@stash/mac-agent-cloud-tabs/cloud-tabs-reader";
+import type * as CloudTabsReader from "@seelater/mac-agent-cloud-tabs/cloud-tabs-reader";
 import * as DeviceMap from "../src/device-map.ts";
 import * as PostSnapshots from "../src/post-snapshots.ts";
 import * as StubApi from "./fixtures/stub-api.ts";
@@ -60,9 +60,9 @@ describe("SnapshotPoster", () => {
 
       expect(stub.requests.map((r) => `${r.method} ${r.path}`)).toEqual([
         "POST /devices",
-        "PUT /devices/stash-device-1/tabs",
+        "PUT /devices/seelater-device-1/tabs",
         "POST /devices",
-        "PUT /devices/stash-device-2/tabs",
+        "PUT /devices/seelater-device-2/tabs",
       ]);
       expect(stub.requests[0]?.body).toEqual({ name: "Test iPhone", kind: "ios" });
       expect(stub.requests[2]?.body).toEqual({ name: "iCloud device 00000000", kind: "ios" });
@@ -82,20 +82,20 @@ describe("SnapshotPoster", () => {
       }
 
       const map = yield* DeviceMap.DeviceMap;
-      expect(yield* map.get(phone)).toEqual(Option.some("stash-device-1"));
+      expect(yield* map.get(phone)).toEqual(Option.some("seelater-device-1"));
     }).pipe(Effect.provide(layer(stub)));
   });
 
   it.effect("reuses the persisted mapping instead of registering again", () => {
     const stub = StubApi.make();
-    stub.devices.add("stash-existing");
+    stub.devices.add("seelater-existing");
     return Effect.gen(function* () {
       const result = yield* post([device(phone, "Test iPhone", ["https://example.com/a"])]);
       expect(result).toEqual({ registered: [], posted: [phone], skipped: [] });
       expect(stub.requests.map((r) => `${r.method} ${r.path}`)).toEqual([
-        "PUT /devices/stash-existing/tabs",
+        "PUT /devices/seelater-existing/tabs",
       ]);
-    }).pipe(Effect.provide(layer(stub, { [phone]: deviceId("stash-existing") })));
+    }).pipe(Effect.provide(layer(stub, { [phone]: deviceId("seelater-existing") })));
   });
 
   it.effect("skips a snapshot whose tabs did not change", () => {
@@ -128,7 +128,7 @@ describe("SnapshotPoster", () => {
 
       const result = yield* post([device(phone, "Test iPhone", ["https://example.com/b"])]);
       expect(result.registered).toEqual([phone]);
-      expect(stub.requests.at(-1)?.path).toBe("/devices/stash-device-1/tabs");
+      expect(stub.requests.at(-1)?.path).toBe("/devices/seelater-device-1/tabs");
     }).pipe(Effect.provide(layer(stub)));
   });
 

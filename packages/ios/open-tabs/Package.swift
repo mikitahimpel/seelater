@@ -2,10 +2,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "StashOpenTabs",
+    name: "SeeLaterOpenTabs",
     platforms: [.iOS(.v26), .macOS(.v26)],
     products: [
-        .library(name: "StashOpenTabs", targets: ["StashOpenTabs"]),
+        .library(name: "SeeLaterOpenTabs", targets: ["SeeLaterOpenTabs"]),
     ],
     dependencies: [
         .package(path: "../api"),
@@ -14,13 +14,13 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "StashOpenTabs",
+            name: "SeeLaterOpenTabs",
             dependencies: [
-                .product(name: "StashAPI", package: "api"),
-                .product(name: "StashPlatform", package: "platform"),
-                .product(name: "StashUI", package: "ui"),
+                .product(name: "SeeLaterAPI", package: "api"),
+                .product(name: "SeeLaterPlatform", package: "platform"),
+                .product(name: "SeeLaterUI", package: "ui"),
             ]
         ),
-        .testTarget(name: "StashOpenTabsTests", dependencies: ["StashOpenTabs"]),
+        .testTarget(name: "SeeLaterOpenTabsTests", dependencies: ["SeeLaterOpenTabs"]),
     ]
 )

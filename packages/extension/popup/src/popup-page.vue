@@ -2,7 +2,7 @@
 import * as PopupLink from "./popup-link.ts";
 import type * as PopupView from "./popup-view.ts";
 import { computed, nextTick, onMounted, reactive, ref } from "vue";
-import markUrl from "./stash-mark-sm.svg";
+import markUrl from "./seelater-mark-sm.svg";
 import type * as PopupActions from "./popup-actions.ts";
 
 const props = defineProps<{ actions: PopupActions.Actions }>();
@@ -32,7 +32,7 @@ const status = computed(() => {
     case "Connected":
       return { tone: "ok", text: connection.value.deviceName ?? "Connected" };
     case "Unreachable":
-      return { tone: "warn", text: "Can't reach Stash" };
+      return { tone: "warn", text: "Can't reach SeeLater" };
     case "NotPaired":
       return { tone: "off", text: "Not connected" };
     default:
@@ -145,8 +145,8 @@ const ignoreRepeat = (event: KeyboardEvent) => {
 const search = () => {
   if (webOrigin.value !== null) void props.actions.search(webOrigin.value, query.value);
 };
-const openStash = () => {
-  if (webOrigin.value !== null) void props.actions.openStash(webOrigin.value);
+const openSeeLater = () => {
+  if (webOrigin.value !== null) void props.actions.openSeeLater(webOrigin.value);
 };
 </script>
 
@@ -155,7 +155,7 @@ const openStash = () => {
     <header class="bar">
       <span class="brand">
         <img :src="markUrl" alt="" width="20" height="20" />
-        <span>stash</span>
+        <span>SeeLater</span>
       </span>
       <span v-if="status" class="status" role="status">
         <span :class="['dot', status.tone]" aria-hidden="true" />
@@ -200,7 +200,8 @@ const openStash = () => {
       </template>
       <template v-else-if="!paired">
         <p v-if="rejected" class="meta">
-          Stash no longer accepts this browser. Reconnect to keep saving pages and sending its tabs.
+          SeeLater no longer accepts this browser. Reconnect to keep saving pages and sending its
+          tabs.
         </p>
         <p v-else class="meta">
           Connect this browser to save pages and see your recent links here.
@@ -215,7 +216,7 @@ const openStash = () => {
         </button>
       </template>
       <div v-else-if="saved && confirming" class="saved-row" role="group" aria-labelledby="ask">
-        <span id="ask" class="saved">Remove from Stash?</span>
+        <span id="ask" class="saved">Remove from SeeLater?</span>
         <span class="choices">
           <button ref="keep" class="button tactile-raised" type="button" @click="keepIt">
             Keep
@@ -275,12 +276,14 @@ const openStash = () => {
         v-model="query"
         class="field tactile-sunken"
         type="search"
-        placeholder="Search Stash"
-        aria-label="Search Stash"
+        placeholder="Search SeeLater"
+        aria-label="Search SeeLater"
         autocomplete="off"
         @keydown.enter="ignoreRepeat"
       />
-      <button class="button tactile-raised" type="button" @click="openStash">Open Stash</button>
+      <button class="button tactile-raised" type="button" @click="openSeeLater">
+        Open SeeLater
+      </button>
     </form>
 
     <section v-if="recent.length > 0" class="recent-section" aria-labelledby="recent-title">

@@ -1,6 +1,6 @@
-import * as ServiceContext from "@stash/backend-platform/service-context";
-import * as Api from "@stash/contracts-api/api";
-import * as Security from "@stash/contracts-api/security";
+import * as ServiceContext from "@seelater/backend-platform/service-context";
+import * as Api from "@seelater/contracts-api/api";
+import * as Security from "@seelater/contracts-api/security";
 import * as Effect from "effect/Effect";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
@@ -17,7 +17,7 @@ export const cookieOptions = {
 
 export const clientIpHeader = "cf-connecting-ip";
 
-export const layer = HttpApiBuilder.group(Api.StashApi, "auth", (handlers) =>
+export const layer = HttpApiBuilder.group(Api.SeeLaterApi, "auth", (handlers) =>
   Effect.gen(function* () {
     const context = yield* ServiceContext.capture<SessionsRepo.SessionsRepo>();
     const withContext = Effect.provideContext(context);

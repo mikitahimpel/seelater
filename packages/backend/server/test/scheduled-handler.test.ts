@@ -1,14 +1,14 @@
-import * as DigestsRepo from "@stash/backend-digest/digests-repo";
-import * as EnrichmentRepo from "@stash/backend-enrichment/enrichment-repo";
-import * as LinksRepo from "@stash/backend-links/links-repo";
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as Testing from "@stash/backend-platform/testing";
-import * as Vectors from "@stash/backend-platform/vectors";
-import * as CommandsRepo from "@stash/backend-tabs/commands-repo";
-import * as DevicesRepo from "@stash/backend-tabs/devices-repo";
-import * as OpenTabsRepo from "@stash/backend-tabs/open-tabs-repo";
-import * as AiQuota from "@stash/backend-users/ai-quota";
-import * as UsersRepo from "@stash/backend-users/users-repo";
+import * as DigestsRepo from "@seelater/backend-digest/digests-repo";
+import * as EnrichmentRepo from "@seelater/backend-enrichment/enrichment-repo";
+import * as LinksRepo from "@seelater/backend-links/links-repo";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Testing from "@seelater/backend-platform/testing";
+import * as Vectors from "@seelater/backend-platform/vectors";
+import * as CommandsRepo from "@seelater/backend-tabs/commands-repo";
+import * as DevicesRepo from "@seelater/backend-tabs/devices-repo";
+import * as OpenTabsRepo from "@seelater/backend-tabs/open-tabs-repo";
+import * as AiQuota from "@seelater/backend-users/ai-quota";
+import * as UsersRepo from "@seelater/backend-users/users-repo";
 import { describe, expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -55,7 +55,7 @@ const layer = ScheduledHandler.layer.pipe(
       Testing.layerKv,
       Testing.layerLinkEvents,
       Testing.layerVectors,
-      Testing.layerStashConfig(),
+      Testing.layerSeeLaterConfig(),
     ),
   ),
 );

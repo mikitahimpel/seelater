@@ -1,5 +1,5 @@
 {
-  description = "stash: the project's tools";
+  description = "seelater: the project's tools";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
@@ -85,7 +85,7 @@
           shellHook = ''
             # Corepack's shims go into the shell's own folder: the Nix store is read-only.
             export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-            shims="''${XDG_CACHE_HOME:-$HOME/.cache}/stash-dev-shell/bin"
+            shims="''${XDG_CACHE_HOME:-$HOME/.cache}/seelater-dev-shell/bin"
             mkdir -p "$shims"
             corepack enable --install-directory "$shims" pnpm
             export PATH="$shims:$PATH"

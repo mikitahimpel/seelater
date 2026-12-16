@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as SearchGroup from "@stash/contracts-api/search";
-import * as LinksGroup from "@stash/contracts-api/links";
-import * as Link from "@stash/contracts-domain/link";
+import * as SearchGroup from "@seelater/contracts-api/search";
+import * as LinksGroup from "@seelater/contracts-api/links";
+import * as Link from "@seelater/contracts-domain/link";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as Schema from "effect/Schema";
 import * as LinkPatches from "../src/link-patches.ts";

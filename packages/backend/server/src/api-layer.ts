@@ -1,37 +1,37 @@
-import * as ApiTokensRepo from "@stash/backend-auth/api-tokens-repo";
-import * as AuthorizationLive from "@stash/backend-auth/authorization-live";
-import * as GoogleClient from "@stash/backend-auth/google-client";
-import * as AppHandoffsStore from "@stash/backend-auth/app-handoffs-store";
-import * as GoogleFlowsStore from "@stash/backend-auth/google-flows-store";
-import * as PasskeyChallenges from "@stash/backend-auth/passkey-challenges";
-import * as PasskeysRepo from "@stash/backend-auth/passkeys-repo";
-import * as SignInRateLimiter from "@stash/backend-auth/sign-in-rate-limiter";
-import * as InternalHandlers from "@stash/backend-auth/internal-handlers";
-import * as SessionVerifierLive from "@stash/backend-auth/session-verifier-live";
-import * as PairingsRepo from "@stash/backend-auth/pairings-repo";
-import * as SessionsRepo from "@stash/backend-auth/sessions-repo";
-import * as DigestsRepo from "@stash/backend-digest/digests-repo";
-import type * as Ai from "@stash/backend-platform/ai";
-import type * as Blobs from "@stash/backend-platform/blobs";
-import * as LinksRepo from "@stash/backend-links/links-repo";
-import * as SaveRateLimiter from "@stash/backend-links/save-rate-limiter";
-import type * as D1Database from "@stash/backend-platform/d1-database";
-import type * as EnrichmentQueue from "@stash/backend-platform/enrichment-queue";
-import type * as GoogleConfig from "@stash/backend-platform/google-config";
-import type * as Kv from "@stash/backend-platform/kv";
-import type * as LinkEvents from "@stash/backend-platform/link-events";
-import * as StashConfig from "@stash/backend-platform/stash-config";
-import type * as Vectors from "@stash/backend-platform/vectors";
-import * as SearchRepo from "@stash/backend-search/search-repo";
-import * as SearchService from "@stash/backend-search/search-service";
-import * as AiQuota from "@stash/backend-users/ai-quota";
-import * as InvitesRepo from "@stash/backend-users/invites-repo";
-import * as UsersRepo from "@stash/backend-users/users-repo";
-import * as CommandsRepo from "@stash/backend-tabs/commands-repo";
-import * as DevicesRepo from "@stash/backend-tabs/devices-repo";
-import * as OpenTabsRepo from "@stash/backend-tabs/open-tabs-repo";
-import * as Api from "@stash/contracts-api/api";
-import * as InternalApi from "@stash/contracts-api/internal-api";
+import * as ApiTokensRepo from "@seelater/backend-auth/api-tokens-repo";
+import * as AuthorizationLive from "@seelater/backend-auth/authorization-live";
+import * as GoogleClient from "@seelater/backend-auth/google-client";
+import * as AppHandoffsStore from "@seelater/backend-auth/app-handoffs-store";
+import * as GoogleFlowsStore from "@seelater/backend-auth/google-flows-store";
+import * as PasskeyChallenges from "@seelater/backend-auth/passkey-challenges";
+import * as PasskeysRepo from "@seelater/backend-auth/passkeys-repo";
+import * as SignInRateLimiter from "@seelater/backend-auth/sign-in-rate-limiter";
+import * as InternalHandlers from "@seelater/backend-auth/internal-handlers";
+import * as SessionVerifierLive from "@seelater/backend-auth/session-verifier-live";
+import * as PairingsRepo from "@seelater/backend-auth/pairings-repo";
+import * as SessionsRepo from "@seelater/backend-auth/sessions-repo";
+import * as DigestsRepo from "@seelater/backend-digest/digests-repo";
+import type * as Ai from "@seelater/backend-platform/ai";
+import type * as Blobs from "@seelater/backend-platform/blobs";
+import * as LinksRepo from "@seelater/backend-links/links-repo";
+import * as SaveRateLimiter from "@seelater/backend-links/save-rate-limiter";
+import type * as D1Database from "@seelater/backend-platform/d1-database";
+import type * as EnrichmentQueue from "@seelater/backend-platform/enrichment-queue";
+import type * as GoogleConfig from "@seelater/backend-platform/google-config";
+import type * as Kv from "@seelater/backend-platform/kv";
+import type * as LinkEvents from "@seelater/backend-platform/link-events";
+import * as SeeLaterConfig from "@seelater/backend-platform/seelater-config";
+import type * as Vectors from "@seelater/backend-platform/vectors";
+import * as SearchRepo from "@seelater/backend-search/search-repo";
+import * as SearchService from "@seelater/backend-search/search-service";
+import * as AiQuota from "@seelater/backend-users/ai-quota";
+import * as InvitesRepo from "@seelater/backend-users/invites-repo";
+import * as UsersRepo from "@seelater/backend-users/users-repo";
+import * as CommandsRepo from "@seelater/backend-tabs/commands-repo";
+import * as DevicesRepo from "@seelater/backend-tabs/devices-repo";
+import * as OpenTabsRepo from "@seelater/backend-tabs/open-tabs-repo";
+import * as Api from "@seelater/contracts-api/api";
+import * as InternalApi from "@seelater/contracts-api/internal-api";
 import * as Effect from "effect/Effect";
 import type * as HttpClient from "effect/http/HttpClient";
 import * as HttpRouter from "effect/http/HttpRouter";
@@ -45,7 +45,7 @@ export type Requirements =
   | D1Database.Database
   | EnrichmentQueue.EnrichmentQueue
   | Kv.Kv
-  | StashConfig.StashConfig
+  | SeeLaterConfig.SeeLaterConfig
   | GoogleConfig.GoogleConfig
   | HttpClient.HttpClient
   | Ai.Ai
@@ -57,7 +57,7 @@ const health = HttpRouter.add("GET", "/health", HttpServerResponse.jsonUnsafe({ 
 
 const cors = Layer.unwrap(
   Effect.gen(function* () {
-    const config = yield* StashConfig.StashConfig;
+    const config = yield* SeeLaterConfig.SeeLaterConfig;
     return HttpRouter.cors({
       allowedOrigins: [config.webOrigin],
       allowedMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
@@ -70,7 +70,7 @@ const cors = Layer.unwrap(
 
 export const layer: Layer.Layer<never, never, HttpRouter.HttpRouter | Requirements> =
   Layer.mergeAll(
-    HttpApiBuilder.layer(Api.StashApi).pipe(
+    HttpApiBuilder.layer(Api.SeeLaterApi).pipe(
       Layer.provide(Handlers.layer),
       Layer.provide(AuthorizationLive.layer),
       Layer.provide(SessionVerifierLive.layer),

@@ -84,14 +84,15 @@ describe("smoke tests", () => {
   });
 
   it("reject a test that reaches neither an entry nor a file of the app", () => {
-    const source = 'import * as Link from "@stash/contracts-domain/link";\nit("parses", () => {});';
+    const source =
+      'import * as Link from "@seelater/contracts-domain/link";\nit("parses", () => {});';
     expect(problems([["api/smoke/link.test.ts", source]])).toEqual([
       expect.stringContaining("a smoke test loads an entry of apps/api (src/worker.ts)"),
     ]);
   });
 
   it("do not count node_modules or the test folders as the app's files", () => {
-    const source = '"node_modules/@stash/web-ui"; "smoke"; ".."';
+    const source = '"node_modules/@seelater/web-ui"; "smoke"; ".."';
     expect(problems([["web/smoke/kit.test.ts", source]])).toHaveLength(1);
   });
 
@@ -157,7 +158,7 @@ describe("Swift", () => {
   });
 
   it("leaves the app's own Swift alone", () => {
-    const source = "import SwiftUI\n@main struct StashApp: App {}";
-    expect(problems([["ios/App/StashApp.swift", source]])).toEqual([]);
+    const source = "import SwiftUI\n@main struct SeeLaterApp: App {}";
+    expect(problems([["ios/App/SeeLaterApp.swift", source]])).toEqual([]);
   });
 });

@@ -1,5 +1,5 @@
-import StashCapture
-import StashPlatform
+import SeeLaterCapture
+import SeeLaterPlatform
 import SwiftUI
 
 struct AddLinkSheet: View {

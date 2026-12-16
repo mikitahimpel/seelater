@@ -1,5 +1,5 @@
 import { DOMWrapper, enableAutoUnmount } from "@vue/test-utils";
-import * as ApiTesting from "@stash/web-api-client/testing";
+import * as ApiTesting from "@seelater/web-api-client/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as Fixtures from "./fixtures.ts";
 import { mountAt, settle } from "./mount-page.ts";

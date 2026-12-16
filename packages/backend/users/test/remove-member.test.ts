@@ -1,10 +1,10 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Blobs from "@stash/backend-platform/blobs";
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as Testing from "@stash/backend-platform/testing";
-import * as Vectors from "@stash/backend-platform/vectors";
-import * as Errors from "@stash/contracts-domain/errors";
-import * as User from "@stash/contracts-domain/user";
+import * as Blobs from "@seelater/backend-platform/blobs";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Testing from "@seelater/backend-platform/testing";
+import * as Vectors from "@seelater/backend-platform/vectors";
+import * as Errors from "@seelater/contracts-domain/errors";
+import * as User from "@seelater/contracts-domain/user";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as AiQuota from "../src/ai-quota.ts";

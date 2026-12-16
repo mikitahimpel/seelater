@@ -1,4 +1,4 @@
-import * as Unauthenticated from "@stash/web-api-client/unauthenticated";
+import * as Unauthenticated from "@seelater/web-api-client/unauthenticated";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as AsyncResult from "effect/reactivity/AsyncResult";

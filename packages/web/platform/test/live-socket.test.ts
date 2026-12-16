@@ -42,7 +42,7 @@ const messages = (url: string, keepAlive?: LiveSocket.KeepAlive) =>
 beforeEach(() => {
   FakeSocket.sockets = [];
   vi.stubGlobal("WebSocket", FakeSocket);
-  vi.stubGlobal("window", { location: { href: "https://stash.example.com/links?feed=all" } });
+  vi.stubGlobal("window", { location: { href: "https://seelater.example.com/links?feed=all" } });
 });
 
 afterEach(() => {
@@ -51,8 +51,8 @@ afterEach(() => {
 
 describe("socketUrl", () => {
   it("turns a path or an http(s) address into the ws(s) one", () => {
-    const base = "https://stash.example.com/links";
-    expect(LiveSocket.socketUrl("/api/events", base)).toBe("wss://stash.example.com/api/events");
+    const base = "https://seelater.example.com/links";
+    expect(LiveSocket.socketUrl("/api/events", base)).toBe("wss://seelater.example.com/api/events");
     expect(LiveSocket.socketUrl("/api/events", "http://localhost:5173/")).toBe(
       "ws://localhost:5173/api/events",
     );
@@ -72,7 +72,7 @@ describe("LiveSocket (live)", () => {
       );
       yield* settle;
       const socket = FakeSocket.sockets[0]!;
-      expect(socket.url).toBe("wss://stash.example.com/api/events");
+      expect(socket.url).toBe("wss://seelater.example.com/api/events");
       socket.accept();
       socket.message("one");
       socket.message(new ArrayBuffer(1));

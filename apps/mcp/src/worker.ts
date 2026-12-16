@@ -1,6 +1,6 @@
-import { handleLoginNotConfigured } from "@stash/mcp-auth/login-not-configured";
-import * as OAuthProvider from "@stash/mcp-auth/oauth-provider";
-import * as ApiClient from "@stash/mcp-platform/api-client";
+import { handleLoginNotConfigured } from "@seelater/mcp-auth/login-not-configured";
+import * as OAuthProvider from "@seelater/mcp-auth/oauth-provider";
+import * as ApiClient from "@seelater/mcp-platform/api-client";
 import { env } from "cloudflare:workers";
 import { Context, Effect, Layer, Redacted, Scheduler } from "effect";
 import { HttpRouter } from "effect/http";

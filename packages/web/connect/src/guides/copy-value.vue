@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useAtomSet } from "@effect/atom-vue";
 import { Check, Copy } from "@lucide/vue";
-import Button from "@stash/web-ui/button";
-import Input from "@stash/web-ui/input";
+import Button from "@seelater/web-ui/button";
+import Input from "@seelater/web-ui/input";
 import * as Exit from "effect/Exit";
 import { ref, watch } from "vue";
 import * as ConnectAtoms from "../connect-atoms.ts";

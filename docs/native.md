@@ -2,7 +2,7 @@
 
 A plan, not what exists ([architecture.md](architecture.md)). When a step lands, its part moves there.
 
-Goal: a native iPhone app with one sign-in, Stash in every share sheet, and iPhone tabs reported by
+Goal: a native iPhone app with one sign-in, SeeLater in every share sheet, and iPhone tabs reported by
 the phone (today: [ios-shortcut.md](ios-shortcut.md), tabs only through `mac-agent`).
 
 ## Decision: SwiftUI, not Effect UI
@@ -46,7 +46,7 @@ and `xcodebuild` run on a Mac and run `pnpm codegen` first, so they need Node an
 2. Written, not compiled: `apps/ios`, `packages/ios/{platform,auth,capture,ui}`, apple-app-site-association
    from `APPLE_TEAM_ID`. Next: a Mac builds, signs, uploads to TestFlight
    ([apps/ios/README.md](../apps/ios/README.md)).
-3. Written, not compiled: the Safari build of `apps/extension` (`build:safari`) as `StashSafari`.
+3. Written, not compiled: the Safari build of `apps/extension` (`build:safari`) as `SeeLaterSafari`.
    Next: a device ([apps/ios/README.md](../apps/ios/README.md#on-a-device-how-often-ios-runs-the-extension)).
 4. Written, not compiled: `packages/ios/links`, `packages/ios/open-tabs`, a `-demo` launch whose UI
    tests keep screenshots. Next: a Mac builds and tests it.

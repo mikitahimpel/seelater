@@ -98,12 +98,12 @@ describe("ExtensionConfig.layerHostApp", () => {
         const config = yield* ExtensionConfig.ExtensionConfig;
         const first = yield* config.get;
         yield* config.get;
-        expect(first.apiBaseUrl.href).toBe("https://stash.example.com/api");
+        expect(first.apiBaseUrl.href).toBe("https://seelater.example.com/api");
         expect(Redacted.value(first.deviceToken)).toBe(deviceToken);
         const messages = yield* (yield* Testing.TestHostApp).messages;
         expect(messages).toEqual([ExtensionConfig.hostAppRequest, ExtensionConfig.hostAppRequest]);
       }),
-      { state: "signed-in", apiBaseUrl: "https://stash.example.com/api", deviceToken },
+      { state: "signed-in", apiBaseUrl: "https://seelater.example.com/api", deviceToken },
     ),
   );
 
@@ -123,7 +123,7 @@ describe("ExtensionConfig.layerHostApp", () => {
         const error = yield* Effect.flip((yield* ExtensionConfig.ExtensionConfig).get);
         expect(error).toMatchObject({ _tag: "ConfigError", reason: "Invalid" });
       }),
-      { state: "signed-in", apiBaseUrl: "ftp://stash.example.com", deviceToken },
+      { state: "signed-in", apiBaseUrl: "ftp://seelater.example.com", deviceToken },
     ),
   );
 
@@ -139,9 +139,9 @@ describe("ExtensionConfig.layerHostApp", () => {
         );
         expect(error).toMatchObject({ _tag: "ConfigError", reason: "Managed" });
         yield* config.clear;
-        expect((yield* config.get).apiBaseUrl.host).toBe("stash.example.com");
+        expect((yield* config.get).apiBaseUrl.host).toBe("seelater.example.com");
       }),
-      { state: "signed-in", apiBaseUrl: "https://stash.example.com/api", deviceToken },
+      { state: "signed-in", apiBaseUrl: "https://seelater.example.com/api", deviceToken },
     ),
   );
 });

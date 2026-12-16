@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { useAtomValue } from "@effect/atom-vue";
 import { Download } from "@lucide/vue";
-import * as PageOrigin from "@stash/web-platform/page-origin";
-import Button from "@stash/web-ui/button";
-import Step from "@stash/web-ui/step";
-import StepList from "@stash/web-ui/step-list";
+import * as PageOrigin from "@seelater/web-platform/page-origin";
+import Button from "@seelater/web-ui/button";
+import Step from "@seelater/web-ui/step";
+import StepList from "@seelater/web-ui/step-list";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { computed } from "vue";
 import * as ConnectAtoms from "../connect-atoms.ts";
@@ -55,16 +55,16 @@ const debugging = "about:debugging#/runtime/this-firefox";
       </Step>
       <Step :number="3" title="Connect it">
         <p class="text-body text-muted-foreground">
-          Open the extension's settings (about:addons → Stash → Preferences) and choose Connect. A
-          Stash tab opens to approve it, and the extension signs in by itself: nothing to copy.
+          Open the extension's settings (about:addons → SeeLater → Preferences) and choose Connect.
+          A SeeLater tab opens to approve it, and the extension signs in by itself: nothing to copy.
         </p>
       </Step>
     </StepList>
     <div class="flex min-w-0 flex-col gap-2" data-test="zen-spaces">
       <p class="text-label">Spaces in Zen</p>
       <p class="text-body text-muted-foreground">
-        Zen doesn't show extensions which workspace a tab is in, so Stash names a tab's space after
-        its folder. A tab in no folder takes the name of its container, such as the default
+        Zen doesn't show extensions which workspace a tab is in, so SeeLater names a tab's space
+        after its folder. A tab in no folder takes the name of its container, such as the default
         container of its workspace. Zen also reports only the tabs of the workspace on screen, so
         Open now shows that workspace's tabs.
       </p>

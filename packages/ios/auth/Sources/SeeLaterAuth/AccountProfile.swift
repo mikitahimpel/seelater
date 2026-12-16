@@ -1,0 +1,117 @@
+import Foundation
+import Observation
+import SeeLaterAPI
+
+public struct AccountProfile: Sendable, Equatable {
+    public var name: String?
+    public var devices: [Device]
+
+    public init(name: String?, devices: [Device]) {
+        self.name = name
+        self.devices = devices
+    }
+
+    public var initials: String? {
+        let words = (name ?? "").split(whereSeparator: \.isWhitespace)
+        let letters = [words.first, words.count > 1 ? words.last : nil]
+            .compactMap { $0?.first }
+        return letters.isEmpty ? nil : String(letters).uppercased()
+    }
+}
+
+extension Device {
+    public var accountSymbol: String {
+        switch kind {
+        case .ios:
+            "iphone"
+        case .macAgent:
+            "laptopcomputer"
+        case .zen:
+            "globe"
+        }
+    }
+
+    public func accountDetail(isThisDevice: Bool) -> String {
+        if isThisDevice {
+            return "This iPhone"
+        }
+        switch kind {
+        case .ios:
+            return "iPhone"
+        case .macAgent:
+            return "Mac"
+        case .zen:
+            return mode == .view ? "Browser · view only" : "Browser"
+        }
+    }
+}
+
+public protocol AccountProfileLoading: Sendable {
+    func load() async -> AccountProfile?
+}
+
+public struct SeeLaterAccountProfileLoader: AccountProfileLoading {
+    let client: SeeLaterClient
+
+    public init(client: SeeLaterClient) {
+        self.client = client
+    }
+
+    public func load() async -> AccountProfile? {
+        async let account = try? await client.members.me()
+        async let devices = try? await client.devices.list()
+        let (name, list) = await (account?.displayName, devices)
+        guard name != nil || list != nil else {
+            return nil
+        }
+        return AccountProfile(name: name, devices: list ?? [])
+    }
+}
+
+public struct SampleAccountProfileLoader: AccountProfileLoading {
+    public static let profile = AccountProfile(
+        name: "Alex Example",
+        devices: [
+            Device(
+                id: DeviceID("device-phone"), name: "iPhone", kind: .ios, mode: .view,
+                createdAt: Date(timeIntervalSince1970: 1_750_000_000)
+            ),
+            Device(
+                id: DeviceID("device-mac"), name: "Work MacBook", kind: .macAgent, mode: .view,
+                createdAt: Date(timeIntervalSince1970: 1_740_000_000)
+            ),
+            Device(
+                id: DeviceID("device-laptop"), name: "Zen on the laptop", kind: .zen,
+                mode: .control, createdAt: Date(timeIntervalSince1970: 1_730_000_000)
+            ),
+        ]
+    )
+
+    private let result: AccountProfile?
+
+    public init(_ profile: AccountProfile? = SampleAccountProfileLoader.profile) {
+        self.result = profile
+    }
+
+    public func load() async -> AccountProfile? {
+        result
+    }
+}
+
+@MainActor
+@Observable
+public final class AccountProfileModel {
+    public private(set) var profile: AccountProfile?
+
+    @ObservationIgnored private let loader: any AccountProfileLoading
+
+    public init(loader: any AccountProfileLoading) {
+        self.loader = loader
+    }
+
+    public func load() async {
+        if let fresh = await loader.load() {
+            profile = fresh
+        }
+    }
+}

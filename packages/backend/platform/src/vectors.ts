@@ -63,7 +63,7 @@ export class Vectors extends Context.Service<
     ) => Effect.Effect<ReadonlyArray<Vector>, VectorsError>;
     readonly deleteByIds: (ids: ReadonlyArray<string>) => Effect.Effect<void, VectorsError>;
   }
->()("@stash/backend-platform/Vectors") {}
+>()("@seelater/backend-platform/Vectors") {}
 
 const isMetadataValue = (value: unknown): value is MetadataValue =>
   typeof value === "string" || typeof value === "number" || typeof value === "boolean";

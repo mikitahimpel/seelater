@@ -1,4 +1,4 @@
-import * as ApiTesting from "@stash/web-api-client/testing";
+import * as ApiTesting from "@seelater/web-api-client/testing";
 import * as Effect from "effect/Effect";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as UrlParams from "effect/http/UrlParams";

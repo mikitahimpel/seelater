@@ -1,7 +1,7 @@
-import * as ApiToken from "@stash/contracts-domain/api-token";
-import * as Api from "@stash/contracts-api/api";
-import * as InternalApi from "@stash/contracts-api/internal-api";
-import * as Security from "@stash/contracts-api/security";
+import * as ApiToken from "@seelater/contracts-domain/api-token";
+import * as Api from "@seelater/contracts-api/api";
+import * as InternalApi from "@seelater/contracts-api/internal-api";
+import * as Security from "@seelater/contracts-api/security";
 import { Context, Effect, Layer, Option, Redacted } from "effect";
 import { FetchHttpClient, HttpClientRequest } from "effect/http";
 import { HttpApiClient, HttpApiMiddleware } from "effect/http-api";
@@ -12,13 +12,13 @@ export interface ApiEnv {
 
 export const baseUrl = "https://api.internal";
 
-export class StashApiClient extends Context.Service<
-  StashApiClient,
-  HttpApiClient.ForApi<typeof Api.StashApi>
->()("@stash/mcp-platform/StashApiClient") {}
+export class SeeLaterApiClient extends Context.Service<
+  SeeLaterApiClient,
+  HttpApiClient.ForApi<typeof Api.SeeLaterApi>
+>()("@seelater/mcp-platform/SeeLaterApiClient") {}
 
 export class GrantApiToken extends Context.Service<GrantApiToken, Redacted.Redacted<string>>()(
-  "@stash/mcp-platform/GrantApiToken",
+  "@seelater/mcp-platform/GrantApiToken",
 ) {}
 
 export const layerHttpClient = (binding: Fetcher) =>
@@ -46,8 +46,8 @@ export interface Options {
   readonly token?: Redacted.Redacted<string>;
 }
 
-export const layer = (env: ApiEnv, options: Options = {}): Layer.Layer<StashApiClient> =>
-  Layer.effect(StashApiClient)(HttpApiClient.make(Api.StashApi, { baseUrl })).pipe(
+export const layer = (env: ApiEnv, options: Options = {}): Layer.Layer<SeeLaterApiClient> =>
+  Layer.effect(SeeLaterApiClient)(HttpApiClient.make(Api.SeeLaterApi, { baseUrl })).pipe(
     Layer.provide([
       layerHttpClient(env.API),
       layerAuthorization(Option.fromNullishOr(options.token)),
@@ -71,13 +71,13 @@ export const revokeOwnToken = (
   id: ApiToken.ApiTokenId,
 ) =>
   Effect.gen(function* () {
-    const client = yield* StashApiClient;
+    const client = yield* SeeLaterApiClient;
     yield* client.tokens.revoke({ params: { id } });
   }).pipe(Effect.provide(layer(env, { token })));
 
 export const isTokenActive = (env: ApiEnv, token: Redacted.Redacted<string>) =>
   Effect.gen(function* () {
-    const client = yield* StashApiClient;
+    const client = yield* SeeLaterApiClient;
     return yield* client.auth.me().pipe(
       Effect.as(true),
       Effect.catchTag("Unauthorized", () => Effect.succeed(false)),

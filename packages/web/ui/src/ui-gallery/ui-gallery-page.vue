@@ -237,7 +237,7 @@ const swatches = [
   <AppFrame>
     <AppMain>
       <div class="flex flex-col gap-12">
-        <PageHeader title="stash / ui" :subtitle="`Every primitive, every size · ${scheme}`">
+        <PageHeader title="SeeLater / ui" :subtitle="`Every primitive, every size · ${scheme}`">
           <template #actions>
             <SegmentedControl v-model="preference" :options="themes" label="Theme" size="sm" />
           </template>
@@ -599,7 +599,7 @@ const swatches = [
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>Revoke token?</DialogTitle>
-                  <DialogDescription>Work laptop can no longer reach Stash.</DialogDescription>
+                  <DialogDescription>Work laptop can no longer reach SeeLater.</DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
                   <DialogClose as-child><Button>Cancel</Button></DialogClose>

@@ -1,7 +1,7 @@
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as Security from "@stash/contracts-api/security";
-import * as Command from "@stash/contracts-domain/command";
-import type * as Device from "@stash/contracts-domain/device";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Security from "@seelater/contracts-api/security";
+import * as Command from "@seelater/contracts-domain/command";
+import type * as Device from "@seelater/contracts-domain/device";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -38,7 +38,7 @@ export class CommandsRepo extends Context.Service<
       completedAt: DateTime.Utc,
     ) => Effect.Effect<boolean, D1Database.DatabaseError, Security.CurrentUser>;
   }
->()("@stash/backend-tabs/CommandsRepo") {}
+>()("@seelater/backend-tabs/CommandsRepo") {}
 
 const CommandRow = Schema.Struct({
   ...Command.Command.fields,

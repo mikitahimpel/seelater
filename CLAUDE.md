@@ -1,6 +1,6 @@
-# CLAUDE.md — stash (repo root)
+# CLAUDE.md — SeeLater (repo root)
 
-Stash collects links and open tabs from every device into one searchable, AI-organized store.
+SeeLater collects links and open tabs from every device into one searchable, AI-organized store.
 Design: [docs/architecture.md](docs/architecture.md). Each context adds rules in its own
 `CLAUDE.md`; never read another context's code or `CLAUDE.md`.
 
@@ -27,7 +27,7 @@ nix develop                                                                # dev
 pnpm install
 pnpm turbo run lint format:check typecheck test --filter=...[origin/main]  # before every commit
 pnpm turbo run lint format:check typecheck test                            # everything (CI)
-pnpm --filter @stash/<package> test                                        # one package
+pnpm --filter @seelater/<package> test                                        # one package
 pnpm format                                                                # oxfmt --write
 pnpm dev:api                                                               # api + D1 + Queue + web via Alchemy, no credentials
 pnpm dev:web                                                               # Vite on 0.0.0.0:5173
@@ -48,7 +48,7 @@ nix run .#release-ios                                                      # Tes
 ## Resource limits
 
 - Turbo: 4 tasks (`"concurrency": "4"` in `turbo.json`).
-- Vitest: 2 workers (`maxWorkers: 2` in `@stash/config-vitest`; the root config too).
+- Vitest: 2 workers (`maxWorkers: 2` in `@seelater/config-vitest`; the root config too).
 - Agents must not raise these caps, and must not run full-repo runs in parallel. Prefer
   `--filter=...[origin/main]`.
 
@@ -69,7 +69,7 @@ nix run .#release-ios                                                      # Tes
 | `apps/ios` (Swift) | `packages/ios/*` |
 | `packages/config/*` | none (dev tooling) |
 
-- Names carry the context prefix: `@stash/contracts-*`, `backend-*`, `mcp-*`, `web-*`, `ext-*`,
+- Names carry the context prefix: `@seelater/contracts-*`, `backend-*`, `mcp-*`, `web-*`, `ext-*`,
   `migrate-*`, `mac-agent-*`, `config-*`. oxlint's `no-restricted-imports` enforces it.
 - Import only what `package.json` declares, by name through `exports`; never by relative path
   into another package.
@@ -92,7 +92,7 @@ nix run .#release-ios                                                      # Tes
 Every row of user data belongs to one user ([docs/architecture.md](docs/architecture.md#users)).
 
 - **Every query names its user.** Tables with user data have `user_id`; repo methods require
-  `CurrentUser` (`@stash/contracts-api/security`) and filter on it. Same for vector queries, R2
+  `CurrentUser` (`@seelater/contracts-api/security`) and filter on it. Same for vector queries, R2
   key listings and events. Never take a user id from a request body.
 - **Another user's thing does not exist:** answer 404, with nothing of theirs in it.
 - **A new endpoint gets a case** in `packages/backend/server/test/user-isolation.test.ts`, which

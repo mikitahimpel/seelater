@@ -1,4 +1,4 @@
-# Stash: architecture
+# SeeLater: architecture
 
 Links and open tabs from every device in one searchable, AI-organized store, also reachable from
 Claude through MCP.
@@ -7,7 +7,7 @@ Claude through MCP.
 
 | Client | Does |
 |---|---|
-| Zen / Firefox extension | Popup saves the page (Undo), opens Stash and search, lists latest saves. Hotkey saves the tab; "Save all & close" saves a window or workspace. Saves and tab reports carry the tab's [space](#spaces). Reports open tabs on change (debounced 1.5 s, private windows excluded), runs remote commands when [mode](#device-mode) allows. Options page switches mode. Popup says Not connected on a rejected token, with Reconnect. |
+| Zen / Firefox extension | Popup saves the page (Undo), opens SeeLater and search, lists latest saves. Hotkey saves the tab; "Save all & close" saves a window or workspace. Saves and tab reports carry the tab's [space](#spaces). Reports open tabs on change (debounced 1.5 s, private windows excluded), runs remote commands when [mode](#device-mode) allows. Options page switches mode. Popup says Not connected on a rejected token, with Reconnect. |
 | iPhone | `apps/ios` ([native.md](native.md)): web passkey sign-in, `ios` device, token in shared Keychain. Share extension and App Intent queue links in the App Group, upload via background `URLSession`. Safari Web Extension reports open tabs. Inbox, search, Open now, Today (`packages/ios/{links,open-tabs,digest}`), live through `GET /events` plus catch-up. Link screen edits title and tags, sends to a control-mode browser (`open-url`). Apple Shortcut POST is a fallback. `mac-agent` reads iPhone tabs from Safari's iCloud Tabs database on a Mac. |
 | Web app | Header field (⌘K): text filters the Inbox (semantic + keyword); one URL is looked up with `GET /links?url=` and shown or offered as save. `/save` page. Inbox (New, Seen, Done), tag/type/space filters. Open now: all devices' tabs, [silent devices](#silent-devices) under a banner. Settings `/settings/<section>`: Account, Devices & connections, Members (owner), Developer (API tokens). |
 | Claude (MCP) | Remote MCP connector. Link tools filter by space; `list_spaces`; `list_open_tabs` gives each device's mode; acting on a view-only device is refused (`close_tab_on_device` answers Conflict, `archive_tab` only saves). |
@@ -83,18 +83,18 @@ Repo map and isolation table: root `CLAUDE.md`. Contracts:
 ### OpenAPI spec
 
 Effect Schema in `packages/contracts` is the source. `packages/contracts/api/openapi.json` (OpenAPI
-3.1 of `StashApi`) is committed for non-TypeScript clients.
+3.1 of `SeeLaterApi`) is committed for non-TypeScript clients.
 
-- `pnpm --filter @stash/contracts-api openapi` rewrites it; `test/openapi.test.ts` fails when stale.
+- `pnpm --filter @seelater/contracts-api openapi` rewrites it; `test/openapi.test.ts` fails when stale.
   oxfmt skips it.
 - Every exported schema has an `identifier`. Transformation schemas (`Timestamp`, `LinkStatusInput`,
   `SpaceName`, errors) set it with `Schema.annotateEncoded`; names ending in `Encoded` fail a test.
 - Brands are lost: an ID is a string component named `…Id`.
-- Time fields use `Timestamp` (`@stash/contracts-domain/timestamp`, ISO 8601); effect@4.0.6 drops
+- Time fields use `Timestamp` (`@seelater/contracts-domain/timestamp`, ISO 8601); effect@4.0.6 drops
   `format: "date-time"`, so the name marks dates.
 - Unions of structs are `anyOf` without discriminator; each member has a one-value `type`, `kind`,
   `state` or `_tag` enum.
-- `LinkEvent` (the `GET /events` socket) is added by an `OpenApi.Transform` on `StashApi`
+- `LinkEvent` (the `GET /events` socket) is added by an `OpenApi.Transform` on `SeeLaterApi`
   (`api/src/link-event-component.ts`).
 
 ### Swift client
@@ -106,18 +106,18 @@ packages/contracts/api/openapi.json   committed; CI fails when stale
         │  packages/contracts/swift-gen (run by apps/codegen: `pnpm codegen`)
         ▼
 packages/ios/api                      Package.swift and hand-written code committed;
-                                      Sources/StashAPI/Generated and Tests/…/Generated gitignored
+                                      Sources/SeeLaterAPI/Generated and Tests/…/Generated gitignored
 ```
 
 - Run `pnpm codegen` before every Swift build and test (`swift test --package-path packages/ios/api`).
 - Generator tests (Vitest): snapshot of Swift for a fixture spec
   (`packages/contracts/swift-gen/test/snapshots/fixture/`); the real spec must generate; an
   unmapped schema fails (`UnsupportedSchema`).
-- Conformance fixtures: `@stash/contracts-api/conformance-fixtures` (synthetic wire values) are
-  written to `Tests/StashAPITests/Generated/fixtures.json`; Swift decodes and re-encodes each.
-- Client: hand-written `StashClient(baseURL:token:)` plus one generated client per `HttpApi` group
-  (`stash.links.get(id:)`; an endpoint named like its group is `callAsFunction`). `GET /events` is
-  `stash.events()`; Google redirects are not generated.
+- Conformance fixtures: `@seelater/contracts-api/conformance-fixtures` (synthetic wire values) are
+  written to `Tests/SeeLaterAPITests/Generated/fixtures.json`; Swift decodes and re-encodes each.
+- Client: hand-written `SeeLaterClient(baseURL:token:)` plus one generated client per `HttpApi` group
+  (`seelater.links.get(id:)`; an endpoint named like its group is `callAsFunction`). `GET /events` is
+  `seelater.events()`; Google redirects are not generated.
 
 | Schema | Swift |
 |---|---|
@@ -130,7 +130,7 @@ packages/ios/api                      Package.swift and hand-written code commit
 | object without properties | `JSONValue` |
 | `NullOr(x)`, optional key | `x?`; required nullable key encodes `null` |
 | endpoint | `async throws(…Error)` on a group client |
-| endpoint errors | one `enum` per endpoint, plus `unexpected(StashFailure)` |
+| endpoint errors | one `enum` per endpoint, plus `unexpected(SeeLaterFailure)` |
 
 ## Platform packages
 
@@ -199,7 +199,7 @@ request, queue message, cron run, search or event reads or changes another's.
   rows, close the stream object and clear its storage. Safe to repeat.
 - **AI quota**: a member has `daily_ai_quota` enrichments per UTC day (default 200; owner
   uncapped). Over the cap a link stays pending; the hourly requeue retries next day.
-- **Test**: `packages/backend/server/test/user-isolation.test.ts` reads endpoints from `StashApi`
+- **Test**: `packages/backend/server/test/user-isolation.test.ts` reads endpoints from `SeeLaterApi`
   and calls each as one user against another's data; an endpoint without a case fails.
 
 ## Spaces
@@ -219,7 +219,7 @@ Zen:
 
 Model:
 
-- `Space` (`@stash/contracts-domain/space`) is `{ name, color? }`: name trimmed, at most 200 chars;
+- `Space` (`@seelater/contracts-domain/space`) is `{ name, color? }`: name trimmed, at most 200 chars;
   color from the tab-group palette. Names equal ignoring case are one space (`space_key`).
 - A link keeps the space of its last save that had one. Not editable.
 - `GET /links?space=`, `GET /search?space=`; `GET /spaces` lists spaces with link counts (done
@@ -230,14 +230,14 @@ Model:
 
 `Device.mode`:
 
-- **`view`** (default): reports tabs and spaces; Stash changes nothing. `POST
+- **`view`** (default): reports tabs and spaces; SeeLater changes nothing. `POST
   /devices/:id/commands` answers 409 `Conflict`; Done only saves (`POST /tabs/archive` answers
   `command: null`); auto-done skips the device; the extension acks `failed` on a stray command.
 - **`control`**: Close on device and Done close the tab; iPhone "Open on <device>" sends `open-url`
   with the space. The popup and that command open a link in its space: tab group of that name in
   the current window, created with the space's color (`OpenInSpace` in
-  `@stash/ext-platform/browser-spaces`; Zen workspaces are their folder group).
-- Only a `zen` device takes commands (`takesCommands` in `@stash/backend-tabs`, `controlled` in
+  `@seelater/ext-platform/browser-spaces`; Zen workspaces are their folder group).
+- Only a `zen` device takes commands (`takesCommands` in `@seelater/backend-tabs`, `controlled` in
   Open now); a Mac agent in `control` is refused like view. Devices from before migration 0029 are
   `control`.
 - `PATCH /devices/:id` `{ mode }`: signed-in user for any own device (Settings → Devices &
@@ -249,7 +249,7 @@ Model:
 
 A browser that stops reporting must not pass its last snapshot off as live.
 
-- Rule in `device-silence.ts` (`@stash/backend-tabs`): a device is in touch when its token is used
+- Rule in `device-silence.ts` (`@seelater/backend-tabs`): a device is in touch when its token is used
   (written at most 1/min), it saves or reports tabs; latest is `lastSeenAt`. Heartbeat is tab-sync's
   5-minute alarm. A `zen` device that has reported tabs and has been out of touch over 3 heartbeats
   (15 min) is **silent**. iPhone and Mac agent are never silent.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Testing from "@stash/ext-platform/testing";
+import * as Testing from "@seelater/ext-platform/testing";
 import * as Effect from "effect/Effect";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 import * as PopupActions from "../src/popup-actions.ts";
@@ -17,13 +17,13 @@ describe("popup actions", () => {
     expect(await actions.save()).toMatchObject({ _tag: "Failed" });
 
     await actions.connect();
-    await actions.openStash("https://stash.example.com");
+    await actions.openSeeLater("https://seelater.example.com");
     const state = Effect.gen(function* () {
       const pages = yield* Testing.TestExtensionPages;
       const tabs = yield* (yield* Testing.TestTabs).all;
       return [yield* pages.optionsOpened, yield* pages.closed, tabs.at(-1)?.url];
     });
-    expect(await runtime.runPromise(state)).toEqual([1, 2, "https://stash.example.com/"]);
+    expect(await runtime.runPromise(state)).toEqual([1, 2, "https://seelater.example.com/"]);
     await runtime.dispose();
   });
 });

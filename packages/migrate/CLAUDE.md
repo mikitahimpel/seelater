@@ -4,15 +4,15 @@ Root [CLAUDE.md](../../CLAUDE.md) first. Deployable: [apps/migrate](../../apps/m
 
 | Dir | Name | Contents |
 |---|---|---|
-| `zen/` | `@stash/migrate-zen` | `mozlz4` decoder, `zen-session-parser` (`recovery.jsonlz4`, `*.baklz4` or JSON) |
-| `craft/` | `@stash/migrate-craft` | `craft-export-parser`: links of a Markdown export, deduped by URL |
-| `importer/` | `@stash/migrate-importer` | `batch-importer` (dedupe, `POST /links/batch` with retries), `stash-api-client` (from env), `import-command` (tested against `test/stash-api-stub.ts`) |
+| `zen/` | `@seelater/migrate-zen` | `mozlz4` decoder, `zen-session-parser` (`recovery.jsonlz4`, `*.baklz4` or JSON) |
+| `craft/` | `@seelater/migrate-craft` | `craft-export-parser`: links of a Markdown export, deduped by URL |
+| `importer/` | `@seelater/migrate-importer` | `batch-importer` (dedupe, `POST /links/batch` with retries), `seelater-api-client` (from env), `import-command` (tested against `test/seelater-api-stub.ts`) |
 
 `zen` and `craft` export `./testing` (synthetic fixture paths; an LZ4 encoder in `zen`).
 
 - Dependencies: `contracts-*` (`HttpApiClient`), `migrate-*`, `config-*`, catalog packages
   (`@effect/platform-node` in tests only). Never another context.
-- tsconfig `@stash/config-tsconfig/node.json` with `@types/node` (`catalog:`).
+- tsconfig `@seelater/config-tsconfig/node.json` with `@types/node` (`catalog:`).
 - No platform package: `FileSystem`, `Path`, `HttpClient` from `effect`; parsers are pure.
 
 ## Rules

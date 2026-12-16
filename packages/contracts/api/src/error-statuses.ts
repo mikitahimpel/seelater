@@ -1,4 +1,4 @@
-import * as Errors from "@stash/contracts-domain/errors";
+import * as Errors from "@seelater/contracts-domain/errors";
 import { Schema } from "effect";
 import { HttpApiSchema } from "effect/http-api";
 

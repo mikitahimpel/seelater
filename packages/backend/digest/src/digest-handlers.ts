@@ -1,11 +1,11 @@
-import * as ServiceContext from "@stash/backend-platform/service-context";
-import * as Api from "@stash/contracts-api/api";
+import * as ServiceContext from "@seelater/backend-platform/service-context";
+import * as Api from "@seelater/contracts-api/api";
 import * as Effect from "effect/Effect";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import type * as DigestsRepo from "./digests-repo.ts";
 import * as GetLatestDigest from "./get-latest-digest.ts";
 
-export const layer = HttpApiBuilder.group(Api.StashApi, "digest", (handlers) =>
+export const layer = HttpApiBuilder.group(Api.SeeLaterApi, "digest", (handlers) =>
   Effect.gen(function* () {
     const context = yield* ServiceContext.capture<DigestsRepo.DigestsRepo>();
     return handlers.handle("latest", () =>

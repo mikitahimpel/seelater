@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import type * as ApiToken from "@stash/contracts-domain/api-token";
-import Button from "@stash/web-ui/button";
-import Dialog from "@stash/web-ui/dialog";
-import DialogContent from "@stash/web-ui/dialog-content";
-import DialogDescription from "@stash/web-ui/dialog-description";
-import DialogFooter from "@stash/web-ui/dialog-footer";
-import DialogHeader from "@stash/web-ui/dialog-header";
-import DialogTitle from "@stash/web-ui/dialog-title";
-import Input from "@stash/web-ui/input";
+import type * as ApiToken from "@seelater/contracts-domain/api-token";
+import Button from "@seelater/web-ui/button";
+import Dialog from "@seelater/web-ui/dialog";
+import DialogContent from "@seelater/web-ui/dialog-content";
+import DialogDescription from "@seelater/web-ui/dialog-description";
+import DialogFooter from "@seelater/web-ui/dialog-footer";
+import DialogHeader from "@seelater/web-ui/dialog-header";
+import DialogTitle from "@seelater/web-ui/dialog-title";
+import Input from "@seelater/web-ui/input";
 import * as Redacted from "effect/Redacted";
 
 defineProps<{

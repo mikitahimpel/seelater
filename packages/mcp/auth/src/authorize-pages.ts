@@ -1,5 +1,5 @@
 import type { ConsentDescription } from "@cloudflare/workers-oauth-provider";
-import * as StashMark from "./stash-mark.ts";
+import * as SeeLaterMark from "./seelater-mark.ts";
 
 export const escape = (value: string) =>
   value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
@@ -38,7 +38,7 @@ const page = (title: string, body: string) =>
 <title>${escape(title)}</title>
 <style>${styles}</style>
 <main>
-<p class="mark">${StashMark.svg}<span>stash</span></p>
+<p class="mark">${SeeLaterMark.svg}<span>SeeLater</span></p>
 ${body}
 </main>
 </html>`;
@@ -53,7 +53,7 @@ export const consent = (details: ConsentDescription, handle: string) => {
     : "";
   return page(
     `Authorize ${details.clientName}`,
-    `<h1>Allow ${name} to use your Stash?</h1>
+    `<h1>Allow ${name} to use your SeeLater?</h1>
 <p class="muted">${origin} Access goes to <span class="mono">${escape(details.redirectHost)}</span>.</p>
 ${loopback}
 <form method="post">

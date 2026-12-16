@@ -19,7 +19,7 @@ export class Storage extends Context.Service<
     readonly remove: (key: string) => Effect.Effect<void, BrowserError>;
     readonly changes: Stream.Stream<StorageChange>;
   }
->()("@stash/ext-platform/Storage") {}
+>()("@seelater/ext-platform/Storage") {}
 
 export const layer: Layer.Layer<Storage> = Layer.succeed(Storage)({
   get: (key) =>

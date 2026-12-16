@@ -1,10 +1,10 @@
-import StashAuth
-import StashCapture
-import StashDigest
-import StashLinks
-import StashOpenTabs
-import StashPlatform
-import StashUI
+import SeeLaterAuth
+import SeeLaterCapture
+import SeeLaterDigest
+import SeeLaterLinks
+import SeeLaterOpenTabs
+import SeeLaterPlatform
+import SeeLaterUI
 import SwiftUI
 
 struct SignedInView<Account: View>: View {

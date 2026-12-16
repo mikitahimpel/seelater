@@ -1,4 +1,4 @@
-// A standalone copy of @stash/config-tsconfig/node.json. config-tsconfig's own vitest config uses
+// A standalone copy of @seelater/config-tsconfig/node.json. config-tsconfig's own vitest config uses
 // this package, so extending it would make a dependency cycle.
 {
   "$schema": "https://json.schemastore.org/tsconfig",

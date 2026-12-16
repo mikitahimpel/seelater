@@ -1,21 +1,21 @@
 <script setup lang="ts">
 import { Monitor, Moon, Settings, Sun } from "@lucide/vue";
-import AccountMenu from "@stash/web-auth/account-menu";
-import * as Theme from "@stash/web-platform/theme";
-import { useSaveTypedLink } from "@stash/web-links/save-typed-link";
-import SearchBox from "@stash/web-search/search-box";
-import AppBar from "@stash/web-ui/app-bar";
-import AppBarSearch from "@stash/web-ui/app-bar-search";
-import DropdownMenuItem from "@stash/web-ui/dropdown-menu-item";
-import DropdownMenuLabel from "@stash/web-ui/dropdown-menu-label";
-import DropdownMenuRadioGroup from "@stash/web-ui/dropdown-menu-radio-group";
-import DropdownMenuRadioItem from "@stash/web-ui/dropdown-menu-radio-item";
-import DropdownMenuSeparator from "@stash/web-ui/dropdown-menu-separator";
-import LogoMark from "@stash/web-ui/logo-mark";
-import NavBar from "@stash/web-ui/nav-bar";
-import NavTab from "@stash/web-ui/nav-tab";
-import StatusDot from "@stash/web-ui/status-dot";
-import Wordmark from "@stash/web-ui/wordmark";
+import AccountMenu from "@seelater/web-auth/account-menu";
+import * as Theme from "@seelater/web-platform/theme";
+import { useSaveTypedLink } from "@seelater/web-links/save-typed-link";
+import SearchBox from "@seelater/web-search/search-box";
+import AppBar from "@seelater/web-ui/app-bar";
+import AppBarSearch from "@seelater/web-ui/app-bar-search";
+import DropdownMenuItem from "@seelater/web-ui/dropdown-menu-item";
+import DropdownMenuLabel from "@seelater/web-ui/dropdown-menu-label";
+import DropdownMenuRadioGroup from "@seelater/web-ui/dropdown-menu-radio-group";
+import DropdownMenuRadioItem from "@seelater/web-ui/dropdown-menu-radio-item";
+import DropdownMenuSeparator from "@seelater/web-ui/dropdown-menu-separator";
+import LogoMark from "@seelater/web-ui/logo-mark";
+import NavBar from "@seelater/web-ui/nav-bar";
+import NavTab from "@seelater/web-ui/nav-tab";
+import StatusDot from "@seelater/web-ui/status-dot";
+import Wordmark from "@seelater/web-ui/wordmark";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { injectRegistry, useAtomSet, useAtomValue } from "@effect/atom-vue";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
@@ -23,8 +23,8 @@ import { RouterLink, useRoute, useRouter } from "vue-router";
 import * as AppNetwork from "./app-network.ts";
 import * as AppPrefetch from "./app-prefetch.ts";
 import * as AppShortcuts from "./app-shortcuts.ts";
-import * as MembersAtoms from "@stash/web-settings/members-atoms";
-import * as ThemeAtoms from "@stash/web-settings/theme-atoms";
+import * as MembersAtoms from "@seelater/web-settings/members-atoms";
+import * as ThemeAtoms from "@seelater/web-settings/theme-atoms";
 
 const route = useRoute();
 const router = useRouter();
@@ -102,7 +102,7 @@ const pickTheme = (value: unknown) => {
 <template>
   <AppBar>
     <Wordmark as-child>
-      <RouterLink :to="{ name: 'links' }"><LogoMark /><span>stash</span></RouterLink>
+      <RouterLink :to="{ name: 'links' }"><LogoMark /><span>SeeLater</span></RouterLink>
     </Wordmark>
 
     <NavBar label="Main">

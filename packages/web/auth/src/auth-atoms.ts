@@ -1,4 +1,4 @@
-import * as ApiAtoms from "@stash/web-api-client/api-atoms";
+import * as ApiAtoms from "@seelater/web-api-client/api-atoms";
 import * as Atom from "effect/reactivity/Atom";
 
 export const me = ApiAtoms.query(["auth"], (client) => client.auth.me());

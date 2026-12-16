@@ -1,4 +1,4 @@
-import * as StashConfig from "@stash/backend-platform/stash-config";
+import * as SeeLaterConfig from "@seelater/backend-platform/seelater-config";
 import * as Effect from "effect/Effect";
 
 export interface RelyingParty {
@@ -7,12 +7,10 @@ export interface RelyingParty {
   readonly name: string;
 }
 
-export const name = "Stash";
+export const name = "SeeLater";
 
-export const relyingParty: Effect.Effect<RelyingParty, never, StashConfig.StashConfig> = Effect.map(
-  Effect.service(StashConfig.StashConfig),
-  (config) => {
+export const relyingParty: Effect.Effect<RelyingParty, never, SeeLaterConfig.SeeLaterConfig> =
+  Effect.map(Effect.service(SeeLaterConfig.SeeLaterConfig), (config) => {
     const origin = new URL(config.webOrigin);
     return { id: origin.hostname, origin: origin.origin, name };
-  },
-);
+  });

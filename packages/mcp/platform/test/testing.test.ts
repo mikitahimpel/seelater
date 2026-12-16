@@ -1,8 +1,8 @@
 import { assert, describe, it } from "@effect/vitest";
-import * as Device from "@stash/contracts-domain/device";
-import * as Errors from "@stash/contracts-domain/errors";
-import * as Link from "@stash/contracts-domain/link";
-import * as Tag from "@stash/contracts-domain/tag";
+import * as Device from "@seelater/contracts-domain/device";
+import * as Errors from "@seelater/contracts-domain/errors";
+import * as Link from "@seelater/contracts-domain/link";
+import * as Tag from "@seelater/contracts-domain/tag";
 import { Effect, Layer, Redacted, Schema } from "effect";
 import * as ApiClient from "../src/api-client.ts";
 import * as Testing from "../src/testing.ts";
@@ -43,7 +43,7 @@ const openTab = {
 describe("Testing.layer", () => {
   it.effect("saves, gets, updates and lists links", () =>
     Effect.gen(function* () {
-      const client = yield* ApiClient.StashApiClient;
+      const client = yield* ApiClient.SeeLaterApiClient;
       const { created, ...saved } = yield* client.links.save({
         payload: { url: url("https://example.com/new"), title: "New" },
       });
@@ -79,7 +79,7 @@ describe("Testing.layer", () => {
 
   it.effect("fails with NotFound for a missing link", () =>
     Effect.gen(function* () {
-      const client = yield* ApiClient.StashApiClient;
+      const client = yield* ApiClient.SeeLaterApiClient;
       const error = yield* client.links
         .get({ params: { id: Link.LinkId.make("missing") } })
         .pipe(Effect.flip);
@@ -89,7 +89,7 @@ describe("Testing.layer", () => {
 
   it.effect("searches by keyword and filters", () =>
     Effect.gen(function* () {
-      const client = yield* ApiClient.StashApiClient;
+      const client = yield* ApiClient.SeeLaterApiClient;
       const hits = yield* client.search.search({ query: { q: "ECONOMICS" } });
       assert.deepStrictEqual(
         hits.hits.map((hit) => hit.link.id),
@@ -102,7 +102,7 @@ describe("Testing.layer", () => {
 
   it.effect("lists tabs and archives one, queueing a close-tab command", () =>
     Effect.gen(function* () {
-      const client = yield* ApiClient.StashApiClient;
+      const client = yield* ApiClient.SeeLaterApiClient;
 
       const all = yield* client.tabs.list();
       assert.deepStrictEqual(all.devices[0]!.snapshot?.tabs, [openTab]);
@@ -136,7 +136,7 @@ describe("Testing.layer", () => {
 
   it.effect("answers the latest digest, or NotFound before the first one", () =>
     Effect.gen(function* () {
-      const client = yield* ApiClient.StashApiClient;
+      const client = yield* ApiClient.SeeLaterApiClient;
       const error = yield* client.digest.latest().pipe(Effect.flip);
       assert.instanceOf(error, Errors.NotFound);
     }).pipe(Effect.provide(Testing.layer())),
@@ -144,14 +144,14 @@ describe("Testing.layer", () => {
 
   it.effect("acts as the user principal", () =>
     Effect.gen(function* () {
-      const client = yield* ApiClient.StashApiClient;
+      const client = yield* ApiClient.SeeLaterApiClient;
       assert.deepStrictEqual(yield* client.auth.me(), { kind: "user" });
     }).pipe(Effect.provide(Testing.layer())),
   );
 
   it.effect("starts every build from the seed", () =>
     Effect.gen(function* () {
-      const client = yield* ApiClient.StashApiClient;
+      const client = yield* ApiClient.SeeLaterApiClient;
       const page = yield* client.links.list({ query: {} });
       assert.deepStrictEqual(
         page.items.map((link) => link.id),
@@ -164,7 +164,7 @@ describe("Testing.layer", () => {
 describe("Testing.layerFetcher", () => {
   it.effect("rejects a wrong token with Unauthorized", () =>
     Effect.gen(function* () {
-      const client = yield* ApiClient.StashApiClient;
+      const client = yield* ApiClient.SeeLaterApiClient;
       const error = yield* client.links.list({ query: {} }).pipe(Effect.flip);
       assert.instanceOf(error, Errors.Unauthorized);
     }).pipe(

@@ -1,5 +1,5 @@
 import * as Cloudflare from "@alchemy.run/cloudflare";
-import * as BuildMemo from "@stash/web/build-memo";
+import * as BuildMemo from "@seelater/web/build-memo";
 import * as Alchemy from "alchemy";
 import * as D1State from "./alchemy-d1-state.ts";
 import * as State from "alchemy/State";
@@ -52,10 +52,10 @@ export default Alchemy.Stack(
     state,
   },
   Effect.gen(function* () {
-    const port = yield* Config.Port("STASH_API_PORT").pipe(Config.withDefault(8787));
-    const host = yield* Config.String("STASH_API_HOST").pipe(Config.withDefault("0.0.0.0"));
-    const webPort = yield* Config.Port("STASH_WEB_PORT").pipe(Config.withDefault(8791));
-    const webHost = yield* Config.String("STASH_WEB_HOST").pipe(Config.withDefault("0.0.0.0"));
+    const port = yield* Config.Port("SEELATER_API_PORT").pipe(Config.withDefault(8787));
+    const host = yield* Config.String("SEELATER_API_HOST").pipe(Config.withDefault("0.0.0.0"));
+    const webPort = yield* Config.Port("SEELATER_WEB_PORT").pipe(Config.withDefault(8791));
+    const webHost = yield* Config.String("SEELATER_WEB_HOST").pipe(Config.withDefault("0.0.0.0"));
     const dev = yield* Alchemy.ALCHEMY_DEV;
     const stage = yield* Alchemy.Stage;
     const ownerEmail = yield* Config.option(Config.String("OWNER_EMAIL"));
@@ -66,7 +66,7 @@ export default Alchemy.Stack(
       : Option.none<string>();
     const appleTeamId = yield* Config.option(Config.String("APPLE_TEAM_ID"));
     const appleBundleId = yield* Config.option(Config.String("APPLE_BUNDLE_ID"));
-    const mcpPort = yield* Config.Port("STASH_MCP_PORT").pipe(Config.withDefault(8790));
+    const mcpPort = yield* Config.Port("SEELATER_MCP_PORT").pipe(Config.withDefault(8790));
     const anthropicApiKey = dev
       ? Option.none<Redacted.Redacted<string>>()
       : yield* Config.option(Config.Redacted("ANTHROPIC_API_KEY"));
@@ -81,8 +81,8 @@ export default Alchemy.Stack(
       : Option.filter(
           yield* Config.option(
             stage === "prod"
-              ? Config.String("STASH_DOMAIN").pipe(Config.withDefault(PROD_DOMAIN))
-              : Config.String("STASH_DOMAIN"),
+              ? Config.String("SEELATER_DOMAIN").pipe(Config.withDefault(PROD_DOMAIN))
+              : Config.String("SEELATER_DOMAIN"),
           ),
           (name) => name !== "",
         );
@@ -97,7 +97,7 @@ export default Alchemy.Stack(
           web: yield* Config.String("STASH_WEB_ORIGIN").pipe(
             Config.withDefault("http://localhost:5173"),
           ),
-          mcp: yield* Config.String("STASH_MCP_ORIGIN").pipe(
+          mcp: yield* Config.String("SEELATER_MCP_ORIGIN").pipe(
             Config.withDefault(`http://localhost:${mcpPort}`),
           ),
         }
@@ -114,7 +114,7 @@ export default Alchemy.Stack(
             web: yield* Config.String("STASH_WEB_ORIGIN").pipe(
               Config.withDefault(workersDev("web")),
             ),
-            mcp: yield* Config.String("STASH_MCP_ORIGIN").pipe(
+            mcp: yield* Config.String("SEELATER_MCP_ORIGIN").pipe(
               Config.withDefault(workersDev("mcp")),
             ),
           };
@@ -241,7 +241,7 @@ export default Alchemy.Stack(
           ),
           (name) => name !== "",
         );
-    const landingPort = yield* Config.Port("STASH_LANDING_PORT").pipe(Config.withDefault(8792));
+    const landingPort = yield* Config.Port("SEELATER_LANDING_PORT").pipe(Config.withDefault(8792));
     yield* Cloudflare.Website.StaticSite("Landing", {
       cwd: "./apps/landing",
       command: "pnpm run build",

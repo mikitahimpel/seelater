@@ -1,6 +1,6 @@
-import * as TabsGroup from "@stash/contracts-api/tabs";
-import type * as Device from "@stash/contracts-domain/device";
-import type * as Link from "@stash/contracts-domain/link";
+import * as TabsGroup from "@seelater/contracts-api/tabs";
+import type * as Device from "@seelater/contracts-domain/device";
+import type * as Link from "@seelater/contracts-domain/link";
 import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vitest";

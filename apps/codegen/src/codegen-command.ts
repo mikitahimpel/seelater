@@ -1,11 +1,11 @@
-import * as ConformanceFixtures from "@stash/contracts-api/conformance-fixtures";
-import spec from "@stash/contracts-api/openapi.json" with { type: "json" };
-import * as Generate from "@stash/contracts-swift-gen/generate";
-import type * as OpenApi from "@stash/contracts-swift-gen/open-api";
+import * as ConformanceFixtures from "@seelater/contracts-api/conformance-fixtures";
+import spec from "@seelater/contracts-api/openapi.json" with { type: "json" };
+import * as Generate from "@seelater/contracts-swift-gen/generate";
+import type * as OpenApi from "@seelater/contracts-swift-gen/open-api";
 import { Console, Effect, FileSystem, Option, Path } from "effect";
 import { CliError, Command, Flag } from "effect/cli";
 
-const fixturesPath = "Tests/StashAPITests/Generated/fixtures.json";
+const fixturesPath = "Tests/SeeLaterAPITests/Generated/fixtures.json";
 
 const defaultOut = Effect.gen(function* () {
   const path = yield* Path.Path;

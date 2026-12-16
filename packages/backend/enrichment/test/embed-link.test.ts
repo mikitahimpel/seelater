@@ -1,7 +1,7 @@
-import * as Ai from "@stash/backend-platform/ai";
-import * as Testing from "@stash/backend-platform/testing";
-import * as Vectors from "@stash/backend-platform/vectors";
-import * as Link from "@stash/contracts-domain/link";
+import * as Ai from "@seelater/backend-platform/ai";
+import * as Testing from "@seelater/backend-platform/testing";
+import * as Vectors from "@seelater/backend-platform/vectors";
+import * as Link from "@seelater/contracts-domain/link";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

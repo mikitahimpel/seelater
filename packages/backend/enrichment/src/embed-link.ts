@@ -1,7 +1,7 @@
-import * as Ai from "@stash/backend-platform/ai";
-import * as Vectors from "@stash/backend-platform/vectors";
-import * as Security from "@stash/contracts-api/security";
-import type * as Link from "@stash/contracts-domain/link";
+import * as Ai from "@seelater/backend-platform/ai";
+import * as Vectors from "@seelater/backend-platform/vectors";
+import * as Security from "@seelater/contracts-api/security";
+import type * as Link from "@seelater/contracts-domain/link";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as ContentText from "./content-text.ts";

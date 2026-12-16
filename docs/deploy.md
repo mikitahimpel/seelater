@@ -1,9 +1,9 @@
-# Deploying Stash
+# Deploying SeeLater
 
 Cloudflare, with Alchemy, from the root [`alchemy.run.ts`](../alchemy.run.ts). Stage `prod` is
 served on `app.seelater.link` ([Custom domain](#custom-domain)); the former `stash.mikitahimpel.com`
 stays attached ([Former domain](#former-domain)). Other stages stay on `*.workers.dev` unless
-`STASH_DOMAIN` is set. Stack and config table: [alchemy.md](alchemy.md).
+`SEELATER_DOMAIN` is set. Stack and config table: [alchemy.md](alchemy.md).
 
 ## Credentials
 
@@ -24,7 +24,7 @@ That is all `prod` needs. Optional:
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | button hidden, `/api/auth/google/*` answers 503 `NotConfigured`; passkeys work. [Google sign-in](#google-sign-in) |
 | `APPLE_TEAM_ID` | `/.well-known/apple-app-site-association` answers 404 (iPhone app has no passkeys). `APPLE_BUNDLE_ID` overrides `link.seelater.ios`. [apps/ios/README.md](../apps/ios/README.md) |
 | `ANTHROPIC_API_KEY` | enrichment consumer fails each message, queue retries |
-| `STASH_DOMAIN` | `prod` uses `PROD_DOMAIN`; other stages none. Empty keeps `workers.dev` |
+| `SEELATER_DOMAIN` | `prod` uses `PROD_DOMAIN`; other stages none. Empty keeps `workers.dev` |
 | `LANDING_DOMAIN` | `prod` serves the apex `seelater.link`; others none. [The landing page](#the-landing-page) |
 
 ## Deploy
@@ -41,7 +41,7 @@ has not passed, deploys from a clean checkout of it, then runs `check:live`
 deploy step alone:
 
 ```sh
-PROTON_PASS_AGENT_REASON="stash deploy" \
+PROTON_PASS_AGENT_REASON="seelater deploy" \
   pp run --env-file .env -- pnpm exec alchemy deploy --stage prod --yes
 ```
 
@@ -85,7 +85,7 @@ cookie (`Secure; HttpOnly; SameSite=Lax; Path=/`, no `Domain`) is first-party on
 
 ## Custom domain
 
-A stage with a domain (`STASH_DOMAIN`, by default only `prod`) serves everything on one hostname:
+A stage with a domain (`SEELATER_DOMAIN`, by default only `prod`) serves everything on one hostname:
 the SPA at `/`, the api at `/api/*` (`stash-web`'s `API` binding; `/api/events` is a WebSocket), and
 the MCP server at `/mcp`, `/authorize*`, `/token`, `/register` and
 `/.well-known/oauth-{authorization-server,protected-resource*}` (the `MCP` binding).
@@ -136,7 +136,7 @@ parking page blocks the custom domain).
 
 Check after a deploy: `https://seelater.link/` answers 200, every Sign in link goes to
 `https://app.seelater.link`, nothing loads from another origin. Locally:
-`pnpm --filter @stash/landing dev` (port 5174) or `screenshots <dir>`
+`pnpm --filter @seelater/landing dev` (port 5174) or `screenshots <dir>`
 ([apps/landing/CLAUDE.md](../apps/landing/CLAUDE.md)).
 
 ## State
@@ -144,7 +144,7 @@ Check after a deploy: `https://seelater.link/` answers 200, every Sign in link g
 `prod` keeps Alchemy state in the D1 database `stash-alchemy-state` of the same account, through
 [`alchemy-d1-state.ts`](../alchemy-d1-state.ts) (Cloudflare REST API, the deploy token). The first
 deploy creates it; `alchemy destroy` keeps it. Any checkout can deploy, plan or destroy `prod`.
-Other stages keep state in `.alchemy/state/stash/<stage>/`. The rows hold the account id and Worker
+Other stages keep state in `.alchemy/state/seelater/<stage>/`. The rows hold the account id and Worker
 secrets in plaintext: never share them. `Cloudflare.state()` is not used (it needs Secrets Store
 access the token lacks). `PROD_NAMES` lets a deploy adopt existing resources by name. There is no CI
 deploy job.
@@ -164,34 +164,34 @@ curl -s https://stash-api.<sub>.workers.dev/auth/providers                      
 curl -s $W/api/auth/providers                                                            # same, via the web Worker
 ```
 
-`pnpm --filter @stash/web check:live` (`packages/web/checks/src/live-session/live-session-check.ts`)
+`pnpm --filter @seelater/web check:live` (`packages/web/checks/src/live-session/live-session-check.ts`)
 checks the web origin:
 
 - `/api/auth/providers` answers; no bundled asset names a `stash-api.` origin.
 - It seeds a synthetic session into the prod D1 `sessions` table, checks a cookie jar sends the
   logout `Set-Cookie` attributes back on `/api/auth/me` (200), and opens `/api/events` with
-  `Origin: <STASH_WEB_URL>` (`stream.ready`, `pong`; no session 401; another origin 403). It
+  `Origin: <SEELATER_WEB_URL>` (`stream.ready`, `pong`; no session 401; another origin 403). It
   changes no link, then deletes its rows.
 
 ```sh
-PROTON_PASS_AGENT_REASON="stash live session check" pp run --env-file .env -- env \
-  STASH_WEB_URL=https://<domain> \
-  STASH_MCP_URL=https://<domain>/mcp \
-  STASH_OLD_WEB_URL=https://stash-web.<sub>.workers.dev \
-  STASH_D1_DATABASE=<PROD_NAMES.Database in alchemy.run.ts> \
-  pnpm --filter @stash/web check:live
+PROTON_PASS_AGENT_REASON="seelater live session check" pp run --env-file .env -- env \
+  SEELATER_WEB_URL=https://<domain> \
+  SEELATER_MCP_URL=https://<domain>/mcp \
+  SEELATER_OLD_WEB_URL=https://stash-web.<sub>.workers.dev \
+  SEELATER_D1_DATABASE=<PROD_NAMES.Database in alchemy.run.ts> \
+  pnpm --filter @seelater/web check:live
 ```
 
-Optional `STASH_MCP_URL` adds an OAuth discovery check (issuer, resource) and a 401 without token;
-`STASH_OLD_WEB_URL` adds a 301 on a page `GET` and `/api` still served. Omit both without a domain.
+Optional `SEELATER_MCP_URL` adds an OAuth discovery check (issuer, resource) and a 401 without token;
+`SEELATER_OLD_WEB_URL` adds a 301 on a page `GET` and `/api` still served. Omit both without a domain.
 
 `{"google":true}` says both Google values are bound; Google itself is checked by
 [signing in](#sign-in-end-to-end-manual). MCP: [Check the MCP login](#check-the-mcp-login).
 
-Applied D1 migrations (database id: `attr.databaseId` in `.alchemy/state/stash/prod/Database.json`):
+Applied D1 migrations (database id: `attr.databaseId` in `.alchemy/state/seelater/prod/Database.json`):
 
 ```sh
-PROTON_PASS_AGENT_REASON="stash d1 check" pp run --env-file .env -- sh -c 'curl -s \
+PROTON_PASS_AGENT_REASON="seelater d1 check" pp run --env-file .env -- sh -c 'curl -s \
   -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" \
   "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database/<database id>/query" \
   -d "{\"sql\":\"SELECT name, applied_at FROM __alchemy_migrations ORDER BY id\"}"'
@@ -235,5 +235,5 @@ curl -s -c $J -b $J -o /dev/null -w '%{http_code} %{redirect_url}\n' "$S"   # to
 
 ## Tear down
 
-`PROTON_PASS_AGENT_REASON="stash destroy" pp run --env-file .env -- pnpm exec alchemy destroy --stage prod`
+`PROTON_PASS_AGENT_REASON="seelater destroy" pp run --env-file .env -- pnpm exec alchemy destroy --stage prod`
 deletes exactly the stage's resources, including D1 data, R2 and Vectorize.

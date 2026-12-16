@@ -1,5 +1,5 @@
 import { createApp } from "vue";
-import PopupPage from "@stash/ext-popup/popup-page";
+import PopupPage from "@seelater/ext-popup/popup-page";
 import * as PreviewStates from "./preview-states.ts";
 
 const wanted = location.hash.slice(1);

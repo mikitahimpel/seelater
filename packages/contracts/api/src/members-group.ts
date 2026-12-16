@@ -1,4 +1,4 @@
-import * as User from "@stash/contracts-domain/user";
+import * as User from "@seelater/contracts-domain/user";
 import { Schema } from "effect";
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api";
 import * as ErrorStatuses from "./error-statuses.ts";

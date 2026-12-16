@@ -1,4 +1,4 @@
-import * as Invite from "@stash/contracts-domain/invite";
+import * as Invite from "@seelater/contracts-domain/invite";
 import { Schema } from "effect";
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api";
 import * as ErrorStatuses from "./error-statuses.ts";

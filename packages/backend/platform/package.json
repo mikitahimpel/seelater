@@ -1,5 +1,5 @@
 {
-  "name": "@stash/backend-platform",
+  "name": "@seelater/backend-platform",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -17,7 +17,7 @@
     "./link-events-object": "./src/link-events-object.ts",
     "./live": "./src/live.ts",
     "./service-context": "./src/service-context.ts",
-    "./stash-config": "./src/stash-config.ts",
+    "./seelater-config": "./src/seelater-config.ts",
     "./testing": "./src/testing.ts",
     "./testing-schema": "./src/testing-schema.ts",
     "./vectors": "./src/vectors.ts"
@@ -29,15 +29,15 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@stash/contracts-api": "workspace:*",
-    "@stash/contracts-domain": "workspace:*",
+    "@seelater/contracts-api": "workspace:*",
+    "@seelater/contracts-domain": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:",
     "@effect/vitest": "catalog:",
-    "@stash/config-tsconfig": "workspace:*",
-    "@stash/config-vitest": "workspace:*",
+    "@seelater/config-tsconfig": "workspace:*",
+    "@seelater/config-vitest": "workspace:*",
     "@types/node": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",

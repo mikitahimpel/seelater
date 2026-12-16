@@ -21,7 +21,7 @@ export const defaultPolicy: Policy = {
   maxTextLength: 100_000,
 };
 
-export const FetchPolicy = Context.Reference<Policy>("@stash/backend-enrichment/FetchPolicy", {
+export const FetchPolicy = Context.Reference<Policy>("@seelater/backend-enrichment/FetchPolicy", {
   defaultValue: () => defaultPolicy,
 });
 
@@ -56,7 +56,7 @@ export interface TextResponse {
   readonly body: string;
 }
 
-export const userAgent = "Mozilla/5.0 (compatible; StashBot/1.0)";
+export const userAgent = "Mozilla/5.0 (compatible; SeeLaterBot/1.0)";
 
 const toError = (url: string, cause: unknown): ContentFetchError => {
   if (Cause.isTimeoutError(cause)) return new ContentFetchError({ url, reason: "Timeout", cause });

@@ -1,5 +1,5 @@
 {
-  "name": "@stash/migrate-importer",
+  "name": "@seelater/migrate-importer",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -7,7 +7,7 @@
   "exports": {
     "./batch-importer": "./src/batch-importer.ts",
     "./import-command": "./src/import-command.ts",
-    "./stash-api-client": "./src/stash-api-client.ts"
+    "./seelater-api-client": "./src/seelater-api-client.ts"
   },
   "scripts": {
     "lint": "oxlint .",
@@ -16,17 +16,17 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@stash/contracts-api": "workspace:*",
-    "@stash/contracts-domain": "workspace:*",
-    "@stash/migrate-craft": "workspace:*",
-    "@stash/migrate-zen": "workspace:*",
+    "@seelater/contracts-api": "workspace:*",
+    "@seelater/contracts-domain": "workspace:*",
+    "@seelater/migrate-craft": "workspace:*",
+    "@seelater/migrate-zen": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
     "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
-    "@stash/config-tsconfig": "workspace:*",
-    "@stash/config-vitest": "workspace:*",
+    "@seelater/config-tsconfig": "workspace:*",
+    "@seelater/config-vitest": "workspace:*",
     "@types/node": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",

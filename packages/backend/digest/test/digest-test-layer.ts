@@ -1,11 +1,11 @@
-import * as LinksRepo from "@stash/backend-links/links-repo";
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as Testing from "@stash/backend-platform/testing";
-import * as CommandsRepo from "@stash/backend-tabs/commands-repo";
-import * as DevicesRepo from "@stash/backend-tabs/devices-repo";
-import * as OpenTabsRepo from "@stash/backend-tabs/open-tabs-repo";
-import type * as StashConfig from "@stash/backend-platform/stash-config";
-import * as Device from "@stash/contracts-domain/device";
+import * as LinksRepo from "@seelater/backend-links/links-repo";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Testing from "@seelater/backend-platform/testing";
+import * as CommandsRepo from "@seelater/backend-tabs/commands-repo";
+import * as DevicesRepo from "@seelater/backend-tabs/devices-repo";
+import * as OpenTabsRepo from "@seelater/backend-tabs/open-tabs-repo";
+import type * as SeeLaterConfig from "@seelater/backend-platform/seelater-config";
+import * as Device from "@seelater/contracts-domain/device";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -40,7 +40,7 @@ export const inTouch = (deviceId: Device.DeviceId, userId: string = Testing.owne
     );
   }).pipe(Effect.orDie);
 
-export const layer = (config: Partial<StashConfig.StashConfig["Service"]> = {}) =>
+export const layer = (config: Partial<SeeLaterConfig.SeeLaterConfig["Service"]> = {}) =>
   Layer.mergeAll(
     DigestsRepo.layer,
     LinksRepo.layer,
@@ -55,7 +55,7 @@ export const layer = (config: Partial<StashConfig.StashConfig["Service"]> = {}) 
         Testing.layerKv,
         Testing.layerLinkEvents,
         Testing.layerCurrentUser(),
-        Testing.layerStashConfig(config),
+        Testing.layerSeeLaterConfig(config),
       ),
     ),
   );

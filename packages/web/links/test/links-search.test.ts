@@ -1,6 +1,6 @@
 import { DOMWrapper, enableAutoUnmount, type VueWrapper } from "@vue/test-utils";
-import * as ApiTesting from "@stash/web-api-client/testing";
-import * as SearchAtoms from "@stash/web-search/search-atoms";
+import * as ApiTesting from "@seelater/web-api-client/testing";
+import * as SearchAtoms from "@seelater/web-search/search-atoms";
 import * as Effect from "effect/Effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as Fixtures from "./fixtures.ts";

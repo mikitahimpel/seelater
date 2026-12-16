@@ -7,8 +7,8 @@ const appDir = Path.resolve(import.meta.dirname, "..");
 const outDir = Path.join(appDir, "public/icon");
 const read = (specifier: string) =>
   Fs.readFileSync(fileURLToPath(import.meta.resolve(specifier)), "utf8");
-const full = read("@stash/ext-popup/stash-mark.svg");
-const small = read("@stash/ext-popup/stash-mark-sm.svg");
+const full = read("@seelater/ext-popup/seelater-mark.svg");
+const small = read("@seelater/ext-popup/seelater-mark-sm.svg");
 
 const icons = [
   { size: 16, svg: small },

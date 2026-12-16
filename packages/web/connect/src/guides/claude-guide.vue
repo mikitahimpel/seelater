@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useAtomValue } from "@effect/atom-vue";
-import Step from "@stash/web-ui/step";
-import StepList from "@stash/web-ui/step-list";
+import Step from "@seelater/web-ui/step";
+import StepList from "@seelater/web-ui/step-list";
 import * as DateTime from "effect/DateTime";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { computed } from "vue";
@@ -38,11 +38,11 @@ const since = DateTime.nowUnsafe();
       <Step :number="3" title="Sign in and try it">
         <p class="text-body text-muted-foreground">
           Choose Connect, approve, and sign in with a passkey or Google. Then ask Claude: “Save
-          https://example.com to Stash”.
+          https://example.com to SeeLater”.
         </p>
         <GuideWait
           :awaited="{ _tag: 'Claude', since }"
-          waiting="Waiting for Claude to use Stash…"
+          waiting="Waiting for Claude to use SeeLater…"
         />
       </Step>
     </StepList>

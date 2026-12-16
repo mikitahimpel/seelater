@@ -44,14 +44,14 @@ describe("/save address", () => {
   });
 
   it("builds the address a guide or bookmarklet uses, and reads it back", () => {
-    expect(SaveRequest.address("https://stash.example.com", { deviceId: "device-ios" })).toBe(
-      "https://stash.example.com/save?device=device-ios&url=",
+    expect(SaveRequest.address("https://seelater.example.com", { deviceId: "device-ios" })).toBe(
+      "https://seelater.example.com/save?device=device-ios&url=",
     );
-    const full = SaveRequest.address("https://stash.example.com", {
+    const full = SaveRequest.address("https://seelater.example.com", {
       title: "A & B",
       url: "https://example.com/a?b=1&c=2",
     });
-    expect(SaveRequest.parse(full.slice("https://stash.example.com".length))).toEqual({
+    expect(SaveRequest.parse(full.slice("https://seelater.example.com".length))).toEqual({
       url: "https://example.com/a?b=1&c=2",
       title: "A & B",
     });

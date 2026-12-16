@@ -1,10 +1,10 @@
-import * as SaveAllAndClose from "@stash/ext-capture/save-all-and-close";
-import * as SaveCurrentTab from "@stash/ext-capture/save-current-tab";
-import * as CommandsPoller from "@stash/ext-device-commands/commands-poller";
-import * as ExtensionPages from "@stash/ext-platform/extension-pages";
-import * as Tabs from "@stash/ext-platform/browser-tabs";
-import * as Live from "@stash/ext-platform/live";
-import * as TabSync from "@stash/ext-tab-sync/tab-sync";
+import * as SaveAllAndClose from "@seelater/ext-capture/save-all-and-close";
+import * as SaveCurrentTab from "@seelater/ext-capture/save-current-tab";
+import * as CommandsPoller from "@seelater/ext-device-commands/commands-poller";
+import * as ExtensionPages from "@seelater/ext-platform/extension-pages";
+import * as Tabs from "@seelater/ext-platform/browser-tabs";
+import * as Live from "@seelater/ext-platform/live";
+import * as TabSync from "@seelater/ext-tab-sync/tab-sync";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";

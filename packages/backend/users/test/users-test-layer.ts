@@ -1,6 +1,6 @@
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as Testing from "@stash/backend-platform/testing";
-import type * as Security from "@stash/contracts-api/security";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Testing from "@seelater/backend-platform/testing";
+import type * as Security from "@seelater/contracts-api/security";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as AiQuota from "../src/ai-quota.ts";

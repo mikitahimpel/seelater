@@ -1,6 +1,6 @@
-import * as Device from "@stash/contracts-domain/device";
-import * as Errors from "@stash/contracts-domain/errors";
-import * as Pairing from "@stash/contracts-domain/pairing";
+import * as Device from "@seelater/contracts-domain/device";
+import * as Errors from "@seelater/contracts-domain/errors";
+import * as Pairing from "@seelater/contracts-domain/pairing";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Redacted from "effect/Redacted";

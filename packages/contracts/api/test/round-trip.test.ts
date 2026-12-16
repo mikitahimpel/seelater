@@ -1,16 +1,16 @@
 import { assert, describe, layer } from "@effect/vitest";
-import * as Command from "@stash/contracts-domain/command";
-import * as Device from "@stash/contracts-domain/device";
-import * as Errors from "@stash/contracts-domain/errors";
-import * as Link from "@stash/contracts-domain/link";
-import * as Space from "@stash/contracts-domain/space";
-import * as Tab from "@stash/contracts-domain/tab";
-import * as Tag from "@stash/contracts-domain/tag";
-import * as User from "@stash/contracts-domain/user";
+import * as Command from "@seelater/contracts-domain/command";
+import * as Device from "@seelater/contracts-domain/device";
+import * as Errors from "@seelater/contracts-domain/errors";
+import * as Link from "@seelater/contracts-domain/link";
+import * as Space from "@seelater/contracts-domain/space";
+import * as Tab from "@seelater/contracts-domain/tab";
+import * as Tag from "@seelater/contracts-domain/tag";
+import * as User from "@seelater/contracts-domain/user";
 import { DateTime, Effect, Layer, Option, Redacted, Schema } from "effect";
 import { HttpClientRequest, HttpServer } from "effect/http";
 import { HttpApiBuilder, HttpApiMiddleware, HttpApiTest } from "effect/http-api";
-import * as Api from "../src/stash-api.ts";
+import * as Api from "../src/seelater-api.ts";
 import * as Security from "../src/security.ts";
 
 const deviceToken = "synthetic-test-token";
@@ -72,7 +72,7 @@ const find = (id: Link.LinkId) =>
     Effect.mapError(() => new Errors.NotFound({ resource: "link", id })),
   );
 
-const LinksStub = HttpApiBuilder.group(Api.StashApi, "links", (handlers) =>
+const LinksStub = HttpApiBuilder.group(Api.SeeLaterApi, "links", (handlers) =>
   handlers
     .handle("save", ({ payload }) =>
       payload.url.includes("rate-limited")
@@ -121,7 +121,7 @@ const LinksStub = HttpApiBuilder.group(Api.StashApi, "links", (handlers) =>
     ),
 );
 
-const TabsStub = HttpApiBuilder.group(Api.StashApi, "tabs", (handlers) =>
+const TabsStub = HttpApiBuilder.group(Api.SeeLaterApi, "tabs", (handlers) =>
   handlers
     .handle("report", ({ params, payload }) =>
       Effect.sync(() => {
@@ -157,7 +157,7 @@ const TabsStub = HttpApiBuilder.group(Api.StashApi, "tabs", (handlers) =>
     ),
 );
 
-const AuthStub = HttpApiBuilder.group(Api.StashApi, "auth", (handlers) =>
+const AuthStub = HttpApiBuilder.group(Api.SeeLaterApi, "auth", (handlers) =>
   handlers
     .handle("me", () => Effect.service(Security.CurrentPrincipal))
     .handle("logout", () => Effect.void),
@@ -173,7 +173,7 @@ const withToken = (token: string) =>
     next(HttpClientRequest.bearerToken(request, token)),
   );
 
-const makeClient = HttpApiTest.groups(Api.StashApi, ["links", "tabs", "auth"]);
+const makeClient = HttpApiTest.groups(Api.SeeLaterApi, ["links", "tabs", "auth"]);
 
 const url = (value: string) => Schema.decodeUnknownSync(Link.Url)(value);
 

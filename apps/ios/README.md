@@ -1,4 +1,4 @@
-# Stash for iPhone (apps/ios)
+# SeeLater for iPhone (apps/ios)
 
 Composition root of the iPhone app. The code lives in Swift packages under `packages/ios/` (see
 [packages/ios/CLAUDE.md](../../packages/ios/CLAUDE.md)).
@@ -9,10 +9,10 @@ apps/ios/
   App/                 @main, app delegate, AppModel, SignedInSession, SignedInView
   ShareExtension/      share sheet: reads the shared link, hands it to capture
   SafariExtension/     native handler (device token for the extension), build-web-extension.sh
-  Intents/             SaveToStashIntent and the App Shortcut
+  Intents/             SaveToSeeLaterIntent and the App Shortcut
   Widget/              Next to read widget
   Shared/              CaptureWiring, compiled into the app and the extensions
-  e2e/                 XCUITests only (StashUITests: sign-in, StashDemoUITests: demo screens)
+  e2e/                 XCUITests only (SeeLaterUITests: sign-in, SeeLaterDemoUITests: demo screens)
 ```
 
 ## Identifiers
@@ -25,7 +25,7 @@ Change them in `project.yml` and the Worker's `APPLE_BUNDLE_ID` together.
 | URL scheme | `seelater` |
 | App Group | `group.link.seelater.ios` |
 | Keychain group | `$(AppIdentifierPrefix)link.seelater.ios.shared` |
-| Associated domain | `webcredentials:app.seelater.link` (`STASH_HOST`) |
+| Associated domain | `webcredentials:app.seelater.link` (`SEELATER_HOST`) |
 
 ## Launch arguments
 
@@ -39,22 +39,22 @@ Change them in `project.yml` and the Worker's `APPLE_BUNDLE_ID` together.
 pnpm install
 pnpm codegen                                  # Swift client into packages/ios/api
 swift test --package-path packages/ios/<api|platform|auth|capture|links|open-tabs|digest>
-pnpm --filter @stash/extension build:safari   # the Safari extension's web part
+pnpm --filter @seelater/extension build:safari   # the Safari extension's web part
 
 cd apps/ios
 xcodegen generate
-xcodebuild -project Stash.xcodeproj -scheme Stash \
+xcodebuild -project SeeLater.xcodeproj -scheme SeeLater \
   -destination 'platform=iOS Simulator,name=iPhone 17' \
   -derivedDataPath build CODE_SIGN_IDENTITY=- build        # ad hoc signing: the App Group needs entitlements
 
-xcodebuild -project Stash.xcodeproj -scheme Stash \
+xcodebuild -project SeeLater.xcodeproj -scheme SeeLater \
   -destination 'platform=iOS Simulator,name=iPhone 17' \
-  -derivedDataPath build -resultBundlePath build/StashUITests.xcresult \
+  -derivedDataPath build -resultBundlePath build/SeeLaterUITests.xcresult \
   CODE_SIGN_IDENTITY=- test                                # remove the .xcresult before a second run
-xcrun xcresulttool export attachments --path build/StashUITests.xcresult --output-path build/screens
+xcrun xcresulttool export attachments --path build/SeeLaterUITests.xcresult --output-path build/screens
 ```
 
-- The scheme runs `pnpm codegen` as a pre-action; `StashSafari` runs the extension build in a
+- The scheme runs `pnpm codegen` as a pre-action; `SeeLaterSafari` runs the extension build in a
   pre-build script. Clean `apps/ios/build` after the extension's files change (`cp -R`, no delete).
 - Apps hold no unit tests (`pnpm check:app-tests`): library tests go in `packages/ios/<package>/Tests`.
 - `APPLE_TEAM_ID` (`pass://Stash/Apple/APPLE_TEAM_ID`) is needed for signing only. Never commit it.
@@ -80,8 +80,8 @@ and an App Store Connect record.
 
 ## Checked
 
-- `e2e/StashUITests`: the built app opens on the sign-in screen.
-- `e2e/StashDemoUITests`: Today, Inbox, a link's screen, Open now, search, Delete and Undo,
+- `e2e/SeeLaterUITests`: the built app opens on the sign-in screen.
+- `e2e/SeeLaterDemoUITests`: Today, Inbox, a link's screen, Open now, search, Delete and Undo,
   space filter, Account, in light and dark, with screenshots.
 - By hand, on a device: passkey and Google sign-in, share extension and App Intent saves (offline
   too), Safari tab reporting, live updates, evening reminder and widget.

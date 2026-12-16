@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
-import type * as TabsGroup from "@stash/contracts-api/tabs";
-import * as LinkEvent from "@stash/contracts-domain/link-event";
+import type * as TabsGroup from "@seelater/contracts-api/tabs";
+import * as LinkEvent from "@seelater/contracts-domain/link-event";
 import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";
 import * as TabPatches from "../src/tab-patches.ts";

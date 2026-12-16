@@ -1,4 +1,4 @@
-import * as Link from "@stash/contracts-domain/link";
+import * as Link from "@seelater/contracts-domain/link";
 import * as Context from "effect/Context";
 import * as Data from "effect/Data";
 import * as Effect from "effect/Effect";
@@ -28,7 +28,7 @@ export class EnrichmentQueue extends Context.Service<
       messages: ReadonlyArray<EnrichmentMessage>,
     ) => Effect.Effect<void, EnrichmentQueueError>;
   }
->()("@stash/backend-platform/EnrichmentQueue") {}
+>()("@seelater/backend-platform/EnrichmentQueue") {}
 
 const encode = Schema.encodeSync(EnrichmentMessage);
 

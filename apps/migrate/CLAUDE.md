@@ -7,7 +7,7 @@ One-off CLI importing links from Zen session backups or a Craft export. Wiring o
 
 - Dependencies: `contracts-*`, `migrate-*`, `config-*`, catalog packages (`effect`,
   `@effect/platform-node`).
-- tsconfig `@stash/config-tsconfig/node.json` with `@types/node` (`catalog:`).
+- tsconfig `@seelater/config-tsconfig/node.json` with `@types/node` (`catalog:`).
 - No platform package: `src/main.ts` provides `@effect/platform-node`.
 
 ## Rules
@@ -20,10 +20,10 @@ One-off CLI importing links from Zen session backups or a Craft export. Wiring o
 ## Running
 
 ```sh
-pnpm --filter @stash/migrate run import --zen <file> --dry-run   # counts only: no env, no network
-pnpm --filter @stash/migrate run import --craft <dir> --dry-run
-PROTON_PASS_AGENT_REASON="stash import" pp run --env-file .env -- \
-  pnpm --filter @stash/migrate run import --zen <file> [--batch-size <n>]
+pnpm --filter @seelater/migrate run import --zen <file> --dry-run   # counts only: no env, no network
+pnpm --filter @seelater/migrate run import --craft <dir> --dry-run
+PROTON_PASS_AGENT_REASON="seelater import" pp run --env-file .env -- \
+  pnpm --filter @seelater/migrate run import --zen <file> [--batch-size <n>]
 ```
 
 - Use `run import`: bare `pnpm import` is a pnpm built-in. Paths are relative to `INIT_CWD`.
@@ -35,4 +35,4 @@ PROTON_PASS_AGENT_REASON="stash import" pp run --env-file .env -- \
 
 `src/main.ts`; `e2e/import-cli.test.ts` runs the CLI with `--dry-run` on the `./testing` fixtures
 of `migrate-zen` and `migrate-craft`. The command against a stub API is tested in
-`@stash/migrate-importer`.
+`@seelater/migrate-importer`.

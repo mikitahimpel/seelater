@@ -1,6 +1,6 @@
-import type * as Security from "@stash/contracts-api/security";
-import * as ExtensionConfig from "@stash/ext-platform/extension-config";
-import * as StashApiClient from "@stash/ext-platform/stash-api-client";
+import type * as Security from "@seelater/contracts-api/security";
+import * as ExtensionConfig from "@seelater/ext-platform/extension-config";
+import * as SeeLaterApiClient from "@seelater/ext-platform/seelater-api-client";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
@@ -24,7 +24,7 @@ export const load: Effect.Effect<string, never, ExtensionConfig.ExtensionConfig>
 
 export const save = Effect.fnUntraced(function* (input: Input) {
   const config = yield* ExtensionConfig.ExtensionConfig;
-  const client = yield* StashApiClient.StashApiClient;
+  const client = yield* SeeLaterApiClient.SeeLaterApiClient;
   const previous = yield* config.get.pipe(
     Effect.map(Option.some),
     Effect.catchTag("ConfigError", () => Effect.succeed(Option.none())),

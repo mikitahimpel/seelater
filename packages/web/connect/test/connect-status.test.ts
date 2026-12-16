@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as ApiToken from "@stash/contracts-domain/api-token";
-import * as Device from "@stash/contracts-domain/device";
+import * as ApiToken from "@seelater/contracts-domain/api-token";
+import * as Device from "@seelater/contracts-domain/device";
 import * as DateTime from "effect/DateTime";
 import * as ConnectStatus from "../src/connect-status.ts";
 

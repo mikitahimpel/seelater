@@ -1,6 +1,6 @@
 import { NodeFileSystem } from "@effect/platform-node";
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
-import * as Device from "@stash/contracts-domain/device";
+import * as Device from "@seelater/contracts-domain/device";
 import { Effect, Option, Schema } from "effect";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -12,7 +12,7 @@ const phone = "00000000-0000-4000-8000-000000000001";
 
 let dir: string;
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), "stash-device-map-"));
+  dir = mkdtempSync(join(tmpdir(), "seelater-device-map-"));
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -36,12 +36,12 @@ describe("DeviceMap file layer", () => {
   it.effect("persists mappings across restarts, creating the directory", () =>
     Effect.gen(function* () {
       const path = join(dir, "nested", "state.json");
-      yield* withMap(path, (map) => map.set(phone, deviceId("stash-device-1")));
+      yield* withMap(path, (map) => map.set(phone, deviceId("seelater-device-1")));
       expect(JSON.parse(readFileSync(path, "utf8"))).toEqual({
-        devices: { [phone]: "stash-device-1" },
+        devices: { [phone]: "seelater-device-1" },
       });
       const found = yield* withMap(path, (map) => map.get(phone));
-      expect(found).toEqual(Option.some("stash-device-1"));
+      expect(found).toEqual(Option.some("seelater-device-1"));
 
       yield* withMap(path, (map) => map.remove(phone));
       expect(JSON.parse(readFileSync(path, "utf8"))).toEqual({ devices: {} });

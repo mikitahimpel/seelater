@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { injectRegistry, useAtom, useAtomSet, useAtomValue } from "@effect/atom-vue";
-import type * as Device from "@stash/contracts-domain/device";
-import ConnectSection from "@stash/web-connect/connect-section";
-import type * as ConnectStatus from "@stash/web-connect/connect-status";
-import Button from "@stash/web-ui/button";
-import ErrorState from "@stash/web-ui/error-state";
-import ListRow from "@stash/web-ui/list-row";
-import ListRowSkeleton from "@stash/web-ui/list-row-skeleton";
-import ListRowTitle from "@stash/web-ui/list-row-title";
-import SegmentedControl from "@stash/web-ui/segmented-control";
-import Skeleton from "@stash/web-ui/skeleton";
-import SectionHeader from "@stash/web-ui/section-header";
-import { useDelayedLoading } from "@stash/web-ui/use-delayed-loading";
+import type * as Device from "@seelater/contracts-domain/device";
+import ConnectSection from "@seelater/web-connect/connect-section";
+import type * as ConnectStatus from "@seelater/web-connect/connect-status";
+import Button from "@seelater/web-ui/button";
+import ErrorState from "@seelater/web-ui/error-state";
+import ListRow from "@seelater/web-ui/list-row";
+import ListRowSkeleton from "@seelater/web-ui/list-row-skeleton";
+import ListRowTitle from "@seelater/web-ui/list-row-title";
+import SegmentedControl from "@seelater/web-ui/segmented-control";
+import Skeleton from "@seelater/web-ui/skeleton";
+import SectionHeader from "@seelater/web-ui/section-header";
+import { useDelayedLoading } from "@seelater/web-ui/use-delayed-loading";
 import * as DateTime from "effect/DateTime";
 import * as Exit from "effect/Exit";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -161,7 +161,7 @@ const dismissCreated = () => {
         <div v-if="SettingsRows.hasMode(row.device.kind)" class="flex flex-col items-start gap-2">
           <SegmentedControl
             size="sm"
-            :label="`What Stash may do in ${row.device.name}`"
+            :label="`What SeeLater may do in ${row.device.name}`"
             :options="SettingsRows.modeOptions"
             :model-value="modeOf(row.device)"
             data-test="device-mode"
@@ -210,7 +210,7 @@ const dismissCreated = () => {
     <ConfirmDialog
       :open="removing !== undefined"
       :title="`Remove ${removing?.name ?? 'the device'}?`"
-      description="Its tokens and open tabs are removed from Stash. The links it saved stay. To use it again, connect it anew."
+      description="Its tokens and open tabs are removed from SeeLater. The links it saved stay. To use it again, connect it anew."
       action="Remove"
       pending-action="Removing…"
       :pending="removePending"

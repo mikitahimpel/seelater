@@ -1,5 +1,5 @@
-import type * as Link from "@stash/contracts-domain/link";
-import type * as Space from "@stash/contracts-domain/space";
+import type * as Link from "@seelater/contracts-domain/link";
+import type * as Space from "@seelater/contracts-domain/space";
 import * as DateTime from "effect/DateTime";
 
 export interface PopupLink {

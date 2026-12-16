@@ -1,5 +1,5 @@
-import * as AuthTesting from "@stash/mcp-auth/testing";
-import * as Testing from "@stash/mcp-platform/testing";
+import * as AuthTesting from "@seelater/mcp-auth/testing";
+import * as Testing from "@seelater/mcp-platform/testing";
 import { Context, Effect, Exit, Layer, Scope } from "effect";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import type { WorkerEnv } from "../src/worker-env.ts";
@@ -114,7 +114,7 @@ describe("MCP with a token from the web sign-in", () => {
     expect(init.response.status).toBe(200);
     expect(init.body).toMatchObject({
       id: 1,
-      result: { protocolVersion: "2025-06-18", serverInfo: { name: "stash" } },
+      result: { protocolVersion: "2025-06-18", serverInfo: { name: "seelater" } },
     });
     const session = init.response.headers.get("mcp-session-id");
     expect(session).toBeTruthy();

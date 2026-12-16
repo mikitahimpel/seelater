@@ -1,6 +1,6 @@
-import type * as Command from "@stash/contracts-domain/command";
-import * as Spaces from "@stash/ext-platform/browser-spaces";
-import * as Tabs from "@stash/ext-platform/browser-tabs";
+import type * as Command from "@seelater/contracts-domain/command";
+import * as Spaces from "@seelater/ext-platform/browser-spaces";
+import * as Tabs from "@seelater/ext-platform/browser-tabs";
 import * as Effect from "effect/Effect";
 
 export type Outcome = "done" | "failed";

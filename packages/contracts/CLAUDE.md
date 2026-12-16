@@ -5,14 +5,14 @@ HTTP API. No I/O.
 
 | Dir | Name | Contents |
 |---|---|---|
-| `domain/` | `@stash/contracts-domain` | Effect Schemas (link, `./link-event`, tag, device, tab, command, token, digest, `./user`, invite, `./sign-in`, tagged errors) |
-| `api/` | `@stash/contracts-api` | `StashApi` HttpApi, `InternalApi` (`./internal-api`), `./openapi.json` (committed spec plus `LinkEvent`), `./conformance-fixtures` (wire values the Swift tests decode) |
-| `swift-gen/` | `@stash/contracts-swift-gen` | `./generate`: Swift models, clients, conformance table from `openapi.json`; pure, `apps/codegen` writes them. Snapshots in `test/snapshots/fixture/`: after a change run `pnpm --filter @stash/contracts-swift-gen test -u` and read the diff |
+| `domain/` | `@seelater/contracts-domain` | Effect Schemas (link, `./link-event`, tag, device, tab, command, token, digest, `./user`, invite, `./sign-in`, tagged errors) |
+| `api/` | `@seelater/contracts-api` | `SeeLaterApi` HttpApi, `InternalApi` (`./internal-api`), `./openapi.json` (committed spec plus `LinkEvent`), `./conformance-fixtures` (wire values the Swift tests decode) |
+| `swift-gen/` | `@seelater/contracts-swift-gen` | `./generate`: Swift models, clients, conformance table from `openapi.json`; pure, `apps/codegen` writes them. Snapshots in `test/snapshots/fixture/`: after a change run `pnpm --filter @seelater/contracts-swift-gen test -u` and read the diff |
 
 - Dependencies: `effect` (`effect/http-api`, `effect/http` in `api/`), other `contracts-*` (`api`
   on `domain`, never reverse), `config-*` and `vitest` / `@effect/vitest` as dev. oxlint rejects
   any other bare import (`@effect/*`, Node built-ins).
-- tsconfig `@stash/config-tsconfig/base.json` (no DOM, Workers or Node types).
+- tsconfig `@seelater/config-tsconfig/base.json` (no DOM, Workers or Node types).
 
 ## Rules
 
@@ -25,7 +25,7 @@ HTTP API. No I/O.
   `<Id>Encoded`). A schema used only in a query or path gets none (`PageSize`).
 - Every time field is `Timestamp.Timestamp` (`domain/src/timestamp.ts`), never
   `Schema.DateTimeUtcFromString`.
-- After a schema or endpoint change run `pnpm --filter @stash/contracts-api openapi` and commit
+- After a schema or endpoint change run `pnpm --filter @seelater/contracts-api openapi` and commit
   `api/openapi.json` (`api/test/openapi.test.ts` fails while stale). A shape Swift cannot map fails
   swift-gen's tests (`UnsupportedSchema`).
 

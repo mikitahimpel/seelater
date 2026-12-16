@@ -1,34 +1,34 @@
-import * as DigestsRepo from "@stash/backend-digest/digests-repo";
-import * as LinksRepo from "@stash/backend-links/links-repo";
-import * as ClassifyLink from "@stash/backend-enrichment/classify-link";
-import * as EnrichmentRepo from "@stash/backend-enrichment/enrichment-repo";
-import * as Ai from "@stash/backend-platform/ai";
-import * as AnthropicConfig from "@stash/backend-platform/anthropic-config";
-import * as Blobs from "@stash/backend-platform/blobs";
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as EnrichmentQueue from "@stash/backend-platform/enrichment-queue";
-import * as GoogleConfig from "@stash/backend-platform/google-config";
-import * as HttpClientLive from "@stash/backend-platform/http-client";
-import * as Kv from "@stash/backend-platform/kv";
-import * as LinkEventsService from "@stash/backend-platform/link-events";
-import * as LinkEventsObject from "@stash/backend-platform/link-events-object";
-import * as StashConfig from "@stash/backend-platform/stash-config";
-import * as Vectors from "@stash/backend-platform/vectors";
-import * as AiQuota from "@stash/backend-users/ai-quota";
-import * as UsersRepo from "@stash/backend-users/users-repo";
-import * as CommandsRepo from "@stash/backend-tabs/commands-repo";
-import * as DevicesRepo from "@stash/backend-tabs/devices-repo";
-import * as OpenTabsRepo from "@stash/backend-tabs/open-tabs-repo";
+import * as DigestsRepo from "@seelater/backend-digest/digests-repo";
+import * as LinksRepo from "@seelater/backend-links/links-repo";
+import * as ClassifyLink from "@seelater/backend-enrichment/classify-link";
+import * as EnrichmentRepo from "@seelater/backend-enrichment/enrichment-repo";
+import * as Ai from "@seelater/backend-platform/ai";
+import * as AnthropicConfig from "@seelater/backend-platform/anthropic-config";
+import * as Blobs from "@seelater/backend-platform/blobs";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as EnrichmentQueue from "@seelater/backend-platform/enrichment-queue";
+import * as GoogleConfig from "@seelater/backend-platform/google-config";
+import * as HttpClientLive from "@seelater/backend-platform/http-client";
+import * as Kv from "@seelater/backend-platform/kv";
+import * as LinkEventsService from "@seelater/backend-platform/link-events";
+import * as LinkEventsObject from "@seelater/backend-platform/link-events-object";
+import * as SeeLaterConfig from "@seelater/backend-platform/seelater-config";
+import * as Vectors from "@seelater/backend-platform/vectors";
+import * as AiQuota from "@seelater/backend-users/ai-quota";
+import * as UsersRepo from "@seelater/backend-users/users-repo";
+import * as CommandsRepo from "@seelater/backend-tabs/commands-repo";
+import * as DevicesRepo from "@seelater/backend-tabs/devices-repo";
+import * as OpenTabsRepo from "@seelater/backend-tabs/open-tabs-repo";
 import { DurableObject, env, WorkerEntrypoint } from "cloudflare:workers";
 import * as Effect from "effect/Effect";
 import * as HttpRouter from "effect/http/HttpRouter";
 import * as Layer from "effect/Layer";
 import * as Scheduler from "effect/Scheduler";
-import * as ApiLayer from "@stash/backend-server/api-layer";
-import { handleEvents } from "@stash/backend-server/events-upgrade";
-import * as QueueHandler from "@stash/backend-server/queue-handler";
-import * as ScheduledHandler from "@stash/backend-server/scheduled-handler";
-import { handleLoginNotConfigured } from "@stash/backend-auth/login-not-configured";
+import * as ApiLayer from "@seelater/backend-server/api-layer";
+import { handleEvents } from "@seelater/backend-server/events-upgrade";
+import * as QueueHandler from "@seelater/backend-server/queue-handler";
+import * as ScheduledHandler from "@seelater/backend-server/scheduled-handler";
+import { handleLoginNotConfigured } from "@seelater/backend-auth/login-not-configured";
 import { handleSmoke } from "./smoke-routes.ts";
 import type { WorkerEnv } from "./worker-env.ts";
 
@@ -41,7 +41,7 @@ const platform = Layer.mergeAll(
   D1Database.layer(workerEnv.DB),
   EnrichmentQueue.layer(workerEnv.ENRICHMENT_QUEUE),
   Kv.layer(workerEnv.KV),
-  StashConfig.layerFromEnv(workerEnv),
+  SeeLaterConfig.layerFromEnv(workerEnv),
   GoogleConfig.layerFromEnv(workerEnv),
   HttpClientLive.layer,
   Ai.layer(workerEnv.AI ?? { run: missingBinding("AI") }),

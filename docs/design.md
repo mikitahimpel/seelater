@@ -1,7 +1,7 @@
-# Stash tactile: design system
+# SeeLater tactile: design system
 
-Code: `packages/web/ui` (`@stash/web-ui`: `src/styles.css`, components); theme switch in
-`@stash/web-platform/theme`. In dev `/_ui` shows every primitive.
+Code: `packages/web/ui` (`@seelater/web-ui`: `src/styles.css`, components); theme switch in
+`@seelater/web-platform/theme`. In dev `/_ui` shows every primitive.
 
 Keyboard-first, quiet chrome. Hierarchy from spacing and hairlines, not cards or badges. No glow,
 glass, gradient washes, emoji or explainer copy. Fonts: Geist (UI), Geist Mono (keys, device code,
@@ -20,7 +20,7 @@ These win over everything below. Defined in `packages/web/ui/src/styles.css` and
 | Surface | `raised` (button, segmented thumb, menu trigger, chip on) · `primary` (one per screen) · `sunken` (input, search, segmented track, chip off) · `ghost` (row and toolbar actions); one 1px border, one focus ring | `controlSurfaces` |
 | Text | title 28/600 · label 14/500 · body 14/400 · meta 13/400 muted; reading 16/1.6 | `text-title` `text-label` `text-body` `text-meta` `text-prose` |
 | Mono | only `Kbd`, device code, chart axis labels, read-only copyable values (`<Input mono>`) | `font-mono` |
-| Guides | `StepList`, `Step`, quiet `Disclosure` for advanced options | `@stash/web-ui/step-list`, `/step`, `/disclosure` |
+| Guides | `StepList`, `Step`, quiet `Disclosure` for advanced options | `@seelater/web-ui/step-list`, `/step`, `/disclosure` |
 | Spacing | 4 · 8 · 12 · 16 · 24 · 32 · 48 | `1 2 3 4 6 8 12` |
 | Content edge | header, section headers, rows, cards, empty states share one left/right x; `ListRow` background reaches 12px past; `MediaRow` box on the edges, content 12px inside | |
 
@@ -72,7 +72,7 @@ Page content: max 960px, centred, same width as the header.
 
 ### Page header
 
-`<PageHeader>` (`@stash/web-ui/page-header`): the page's only `h1` (28/600) and one muted line
+`<PageHeader>` (`@seelater/web-ui/page-header`): the page's only `h1` (28/600) and one muted line
 (`6 unread · 30 saved in 30 days`) that keeps its place when empty (`subtitle=""`). Primary action
 in `#actions` (Open now: Add device; Inbox, Settings: none). Sections use `<SectionHeader>`
 (14/500). Own 24px bottom margin.
@@ -106,7 +106,7 @@ Links (Inbox, Search, `/save` result) are `MediaRow`s.
   the host, favicon (28px, 20px phones; `/favicon.ico` of the origin, lazy, no referrer), host below;
   initial if the favicon fails. Non-web URL: neutral tile with initial.
 - Title 15/600 (`text-row-title`), one line ellipsis (two on phones), accent dot while new, full
-  title in `title`, without the site's own name (`@stash/web-ui/site-title`; stored title keeps
+  title in `title`, without the site's own name (`@seelater/web-ui/site-title`; stored title keeps
   it). It is the row's target (whole row).
 - One meta line, muted 13: host · channel or author · age · device (device hidden on phones). Only
   the author shortens. Link being enriched ends it with `summarizing…` on phones.
@@ -219,7 +219,7 @@ legend beside it, `role="img"` with `aria-label`, mono 12px labels, neutral mark
 One field in the app header on every page; `⌘K` / `Ctrl+K` and `/` focus, `esc` clears and leaves.
 It also saves a link: "Search or paste a link".
 
-- One URL alone is a link (`@stash/web-search/link-query`: scheme, or dotted name ending in letters,
+- One URL alone is a link (`@seelater/web-search/link-query`: scheme, or dotted name ending in letters,
   or port; no spaces); anything else searches. After typing pauses the field and Inbox look it up
   (`GET /links?url=`); until it answers nothing new shows.
   - Saved: Inbox shows that link alone under `Saved Mar 4, 2026`; field offers "<title> · Already
@@ -240,7 +240,7 @@ It also saves a link: "Search or paste a link".
 - No jump between queries: header and line stay, last results stay (`aria-busy`); skeleton only for
   a first answer over 150 ms.
 - Recent searches (last 6 of 8 kept) under the focused empty field (`FieldPopup`): click or
-  `↑`/`↓` + `↵`, removable. `localStorage` via `@stash/web-platform/recent-searches`, never sent to
+  `↑`/`↓` + `↵`, removable. `localStorage` via `@seelater/web-platform/recent-searches`, never sent to
   the api. Remembered on `↵` or opening a result.
 - `↵` or `↓` hands keys to results: `↑`/`↓` select, `↵` opens, `S` / `D` / `E` as in the Inbox.
 
@@ -270,7 +270,7 @@ only.
 
 One row, 56px, sticky, hairline below, 960px max, same side padding as `<main>`.
 
-- Left: `<Wordmark>` (28px Well mark and `stash`), text tabs (Inbox, Open now), 2px underline on the
+- Left: `<Wordmark>` (28px Well mark and `seelater`), text tabs (Inbox, Open now), 2px underline on the
   active one.
 - Right, before the account button: `<AppBarSearch>` (`sm` `SearchField`, `⌘K` keycap), 300px, 480px
   (or what is left) focused, growing left. The only Search entry.
@@ -278,7 +278,7 @@ One row, 56px, sticky, hairline below, 960px max, same side padding as `<main>`.
   older than 1.5 s (`ApiAtoms.prefetch`, `preload`/`prefetch` of the feature's `./routes` via
   `src/app-prefetch.ts`). A visited tab paints from cache in the first frame and refreshes behind
   it, no skeleton; marked from the click; keeps its scroll unless opened at another address.
-  `pnpm --filter @stash/web check:tab-switch`: under 100 ms click to painted rows, no skeleton,
+  `pnpm --filter @seelater/web check:tab-switch`: under 100 ms click to painted rows, no skeleton,
   refresh behind, scroll kept.
 - Far right: account menu button (initial on a round avatar): signed-in user, **Settings**, theme
   (System / Light / Dark radio items), sync status, Sign out. Same on phones. 8px accent dot only
@@ -300,7 +300,7 @@ Nothing moves when data arrives.
   the box.
 - Where the skeleton can't know the data (tab count, title lines), content replaces it in one frame.
 
-`pnpm --filter @stash/web check:loading` (after a build; CI job `layout-audit`) opens Inbox, Open
+`pnpm --filter @seelater/web check:loading` (after a build; CI job `layout-audit`) opens Inbox, Open
 now, a link page and Settings sections with an api answering in 800 ms, at 1440 and 390, and fails
 when a skeleton part is over 1px off the box of what replaces it or CLS is over 0.01 (first-run
 too). `--screenshots` writes `docs/screenshots/loading-<page>-<width>-skeleton.png` and
@@ -316,7 +316,7 @@ too). `--screenshots` writes `docs/screenshots/loading-<page>-<width>-skeleton.p
 
 ### Screenshots
 
-`pnpm --filter @stash/web screenshots` boots the api under `alchemy dev` (stage `screenshots`, no
+`pnpm --filter @seelater/web screenshots` boots the api under `alchemy dev` (stage `screenshots`, no
 credentials), seeds synthetic data and a session via dev-only `/_smoke/seed` and `/_smoke/session`,
 runs Vite against it and captures every page in dark and light at 1440×900 and 390×844 into
 [`docs/screenshots/`](screenshots/): Inbox states, app header, Open now states, `/save`, link pages
@@ -325,30 +325,30 @@ Settings (list, each section, each guide), extension approve page, Login, `/_ui`
 and Settings are also captured first-run (`inbox-empty-light-desktop.png`). Viewport grows to the
 page height; pages cut at 2000px except `/_ui`. Fails when a page scrolls sideways or a button has
 no accessible name. Chromium needs system libraries once per machine
-(`pnpm --filter @stash/web exec playwright install-deps chromium`).
+(`pnpm --filter @seelater/web exec playwright install-deps chromium`).
 
 ### Logo
 
 The **Well**: dark tactile squircle, three steps sinking toward a glowing orange core, each turned
-7° further clockwise, beside the wordmark `stash` (Geist 600, letter-spacing -0.05em). Dark in both
+7° further clockwise, beside the wordmark `SeeLater` (Geist 600, letter-spacing -0.05em). Dark in both
 themes.
 
-- Sources: `packages/web/ui/src/logo/stash-mark.svg` (full) and `stash-mark-sm.svg` (two steps 12°
-  apart and the core, for 32 and 16 px). Ids use different prefixes (`stash-well-…`,
-  `stash-well-sm-…`) so both inline in one page.
+- Sources: `packages/web/ui/src/logo/seelater-mark.svg` (full) and `seelater-mark-sm.svg` (two steps 12°
+  apart and the core, for 32 and 16 px). Ids use different prefixes (`seelater-well-…`,
+  `seelater-well-sm-…`) so both inline in one page.
 - Web: `<LogoMark>` (`<img>`; `sm` 28 and `md` 44 use the small mark, `lg` 96 the full one),
   `<Wordmark>` (`md` app bar, `xl` login).
-- Rasters are generated: `pnpm --filter @stash/web icons` (`apps/web/scripts/brand-icons.ts`)
+- Rasters are generated: `pnpm --filter @seelater/web icons` (`apps/web/scripts/brand-icons.ts`)
   writes `favicon.svg`, 32/16 favicons, 180px `apple-touch-icon`, 192/512 manifest icons (+
   maskable 512), `docs/screenshots/brand-icons.png`, iPhone `AppIcon` (1024px) and `AppMark` in
-  `StashUI` (512px). `pnpm --filter @stash/extension icons` writes the extension's icons.
+  `SeeLaterUI` (512px). `pnpm --filter @seelater/extension icons` writes the extension's icons.
 - Copies (contexts share no code): extension (`packages/extension/popup/src/`), MCP sign-in pages
-  (`packages/mcp/auth/src/stash-mark.ts`), landing (`apps/landing`: favicon, header). After changing
+  (`packages/mcp/auth/src/seelater-mark.ts`), landing (`apps/landing`: favicon, header). After changing
   a mark, update the copies and run both scripts.
 
 ## Layout audit
 
-`pnpm --filter @stash/web audit:layout` (CI job `layout-audit`) builds the app, serves it with
+`pnpm --filter @seelater/web audit:layout` (CI job `layout-audit`) builds the app, serves it with
 `vite preview` and opens each page in headless Chromium, light theme, at 1440 and 390: Inbox, Open
 now, Settings → Devices (seeded and first-run), Settings list and sections, selected-row, picking,
 long-list, two-device and silent-device states, Inbox searching, recent searches, each guide,
@@ -370,10 +370,10 @@ image), every post kind, Login. The api is answered in the browser from syntheti
 - every vertical gap between page-level blocks is on the spacing scale;
 - text is mono only in keys and the device code.
 
-It prints violations and exits 1 on any. Rules: plain functions in `@stash/web-checks`
+It prints violations and exits 1 on any. Rules: plain functions in `@seelater/web-checks`
 (`src/layout-audit/layout-audit-rules.ts`, tests `test/layout-audit-rules.test.ts`), measured by
 `src/layout-audit/layout-audit-probe.ts`. Chromium needs
-`pnpm --filter @stash/web exec playwright install --with-deps chromium`.
+`pnpm --filter @seelater/web exec playwright install --with-deps chromium`.
 
 ## In code
 
@@ -392,12 +392,12 @@ It prints violations and exits 1 on any. Rules: plain functions in `@stash/web-c
 - Accent is `signal` in code (shadcn's `accent` is the neutral hover surface). `primary`,
   `secondary`, `muted`, `border`, `input`, `ring` alias the tokens above.
 - `rounded-md` and `rounded-lg` alias `rounded-control`; `rounded-xl` aliases `rounded-surface`.
-- Theme: `@stash/web-platform/theme` keeps `system` | `light` | `dark` (default `system`) in the
+- Theme: `@seelater/web-platform/theme` keeps `system` | `light` | `dark` (default `system`) in the
   platform `KeyValueStore`, toggles `dark` on `<html>`, follows `prefers-color-scheme` on `system`.
 
 ### Components
 
-| Spec | `@stash/web-ui` export |
+| Spec | `@seelater/web-ui` export |
 |---|---|
 | Button (`raised`, `primary`, `ghost`) | `button`, `button-variants` |
 | SegmentedControl | `segmented-control` (radio group; arrows, Home, End) |

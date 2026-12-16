@@ -3,14 +3,14 @@ import * as Names from "./swift-names.ts";
 import * as SwiftLines from "./swift-lines.ts";
 import * as Types from "./swift-types.ts";
 
-// Renders the paths of the spec as group clients: `stash.links.get(id:)` is an
+// Renders the paths of the spec as group clients: `seelater.links.get(id:)` is an
 // `async throws(LinksGetError)` method on `LinksClient`, and `LinksGetError` has one case per error
 // response plus `unexpected` for everything the spec does not describe. The hand-written
-// `StashClient` (packages/ios/api) does the HTTP.
+// `SeeLaterClient` (packages/ios/api) does the HTTP.
 
 const jsonMediaType = "application/json";
 
-/** effect's `NumberFromString` in a query (Stash uses it for counts such as `limit`). */
+/** effect's `NumberFromString` in a query (SeeLater uses it for counts such as `limit`). */
 const numberStringPattern = "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$";
 
 /** A query flag (`seen=true`) is a two-value string enum on the wire. */
@@ -166,7 +166,7 @@ const operationName = (operationId: string): string =>
 
 /**
  * An endpoint named after its group (`search.search`) is the group's `callAsFunction`, so the call
- * reads `stash.search(q:)` instead of `stash.search.search(q:)`.
+ * reads `seelater.search(q:)` instead of `seelater.search.search(q:)`.
  */
 const isGroupCall = (operation: OpenApi.Operation): boolean =>
   operationName(operation.operationId) === groupKey(operation);
@@ -252,7 +252,7 @@ const encodeValue = (encoding: Encoding, value: string): string => {
     case "int":
       return `String(${value})`;
     case "date":
-      return `StashDate.string(from: ${value})`;
+      return `SeeLaterDate.string(from: ${value})`;
   }
 };
 
@@ -269,14 +269,14 @@ const escapeText = (text: string): string => JSON.stringify(text).slice(1, -1);
 
 const pathTemplate = /\{([^}]+)\}/g;
 
-/** `/links/{id}` → `"/links/\(StashRequest.pathSegment(id.rawValue))"`. */
+/** `/links/{id}` → `"/links/\(SeeLaterRequest.pathSegment(id.rawValue))"`. */
 const pathLiteral = (endpoint: Endpoint): string => {
   const interpolation = (jsonName: string): string => {
     const parameter =
       endpoint.pathParameters.find((p) => p.jsonName === jsonName) ??
       OpenApi.unsupported(endpoint.path, `no parameter for {${jsonName}}`);
     const value = encodeValue(parameter.encoding, Names.identifier(parameter.name));
-    return `\\(StashRequest.pathSegment(${value}))`;
+    return `\\(SeeLaterRequest.pathSegment(${value}))`;
   };
   // `split` with a capturing group alternates text and parameter names.
   const parts = endpoint.path.split(pathTemplate);
@@ -314,7 +314,7 @@ const requestLines = (endpoint: Endpoint): ReadonlyArray<string> => {
       ? []
       : [`request.body = try client.encode(body, orThrow: ${unexpected(endpoint)})`];
   return [
-    `${binding} request = StashRequest(method: ${method}, path: ${pathLiteral(endpoint)})`,
+    `${binding} request = SeeLaterRequest(method: ${method}, path: ${pathLiteral(endpoint)})`,
     ...endpoint.queryParameters.map(
       (p) => `request.addQuery(${JSON.stringify(p.jsonName)}, ${queryValue(p)})`,
     ),
@@ -358,7 +358,7 @@ const renderErrorEnum = (endpoint: Endpoint): ReadonlyArray<string> => [
   ...indent([
     ...endpoint.errors.map((error) => `case ${error.caseName}(${error.typeName})`),
     "/// A failure the spec does not describe: transport, an undeclared status, a bad body.",
-    "case unexpected(StashFailure)",
+    "case unexpected(SeeLaterFailure)",
   ]),
   "}",
 ];
@@ -367,7 +367,7 @@ const renderGroup = (group: Group): ReadonlyArray<string> => [
   "",
   `public struct ${group.typeName}: Sendable {`,
   ...indent([
-    "let client: StashClient",
+    "let client: SeeLaterClient",
     ...group.endpoints.flatMap((endpoint) => ["", ...renderMethod(endpoint)]),
   ]),
   "}",
@@ -376,7 +376,7 @@ const renderGroup = (group: Group): ReadonlyArray<string> => [
 
 const renderAccessors = (groups: ReadonlyArray<Group>): ReadonlyArray<string> => [
   "",
-  "extension StashClient {",
+  "extension SeeLaterClient {",
   ...indent(
     groups.map(
       (group) =>

@@ -12,7 +12,7 @@ export class ExtensionPages extends Context.Service<
     readonly closeCurrent: Effect.Effect<void>;
     readonly installed: Stream.Stream<void>;
   }
->()("@stash/ext-platform/ExtensionPages") {}
+>()("@seelater/ext-platform/ExtensionPages") {}
 
 export const layer: Layer.Layer<ExtensionPages> = Layer.succeed(ExtensionPages)({
   openOptions: tryCall("runtime.openOptionsPage", () => browser.runtime.openOptionsPage()),

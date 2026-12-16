@@ -6,14 +6,14 @@ Swift packages, outside pnpm and turbo; build and test on a Mac with `swift test
 
 | Dir | Module | Contents |
 |---|---|---|
-| `api/` | `StashAPI` | generated client (`pnpm codegen`) |
-| `platform/` | `StashPlatform` | runtime services: configuration, Keychain, shared container, background transfer, authenticators, share reader, device info, clipboard, site icons, on-device search intent |
-| `auth/` | `StashAuth` | sign-in flows, credentials, account model and views, Claude onboarding |
-| `capture/` | `StashCapture` | capture queue and uploader, add-link, copied-link banner, share view |
-| `links/` | `StashLinks` | links and devices services, feed, live updates, inbox, search, details |
-| `open-tabs/` | `StashOpenTabs` | open-tabs service, board, tab groups, site grouping |
-| `digest/` | `StashDigest` | Today, evening reminder, widget |
-| `ui/` | `StashUI` | shared views and brand (`BrandPalette`, `PhotosStyleHeader`, `FloatingGlassBar`, `ProgressiveEdgeScrim`, ...); `Well/` link covers |
+| `api/` | `SeeLaterAPI` | generated client (`pnpm codegen`) |
+| `platform/` | `SeeLaterPlatform` | runtime services: configuration, Keychain, shared container, background transfer, authenticators, share reader, device info, clipboard, site icons, on-device search intent |
+| `auth/` | `SeeLaterAuth` | sign-in flows, credentials, account model and views, Claude onboarding |
+| `capture/` | `SeeLaterCapture` | capture queue and uploader, add-link, copied-link banner, share view |
+| `links/` | `SeeLaterLinks` | links and devices services, feed, live updates, inbox, search, details |
+| `open-tabs/` | `SeeLaterOpenTabs` | open-tabs service, board, tab groups, site grouping |
+| `digest/` | `SeeLaterDigest` | Today, evening reminder, widget |
+| `ui/` | `SeeLaterUI` | shared views and brand (`BrandPalette`, `PhotosStyleHeader`, `FloatingGlassBar`, `ProgressiveEdgeScrim`, ...); `Well/` link covers |
 
 Every service has a live version and an in-memory `Sample…` version (tests, previews, `-demo`).
 
@@ -31,12 +31,12 @@ Every service has a live version and an in-memory `Sample…` version (tests, pr
   FoundationModels. Features use its protocols (`SecretStore`, `PasskeyAuthenticating`,
   `WebAuthenticating`, `LocalNotifying`); tests pass in-memory versions.
 - A feature talks to the api through its own service protocol (`LinksService`, ...) with a
-  `Sample…` version. The generated `StashAPI` client uses plain `URLSession`.
+  `Sample…` version. The generated `SeeLaterAPI` client uses plain `URLSession`.
 - `apps/ios` wires the live versions.
 
 ## Rules
 
-- Text uses `StashUI`'s named styles (`.stashText(_:)`, `.textStyle(_:)`, `Font.stash`); meta lines
+- Text uses `SeeLaterUI`'s named styles (`.seeLaterText(_:)`, `.textStyle(_:)`, `Font.seelater`); meta lines
   `MetaLine.text`.
 - SwiftUI with system font and controls. Liquid Glass (`.glass`, `.glassProminent`,
   `GlassEffectContainer`) for floating controls only. Monochrome: `.tint(.primary)`, no colour
@@ -50,7 +50,7 @@ Every service has a live version and an in-memory `Sample…` version (tests, pr
   content that is not a picture. A link's page shows its cover as a rounded card below the bar.
 - A stack showing link screens registers `LinkRoute` through `linkDestinations` (Today:
   `LinkStackDestinations`) on a value path. A custom bottom bar is a `safeAreaBar`.
-- **A link's picture** is one framework in `StashUI` (`Well/CoverLayout.swift`), never decided per
+- **A link's picture** is one framework in `SeeLaterUI` (`Well/CoverLayout.swift`), never decided per
   screen. `CoverPictureRules` accepts a picture only if at least 200 px wide and at most 3:1 after
   `Letterbox` cuts black bars; else the well. `CoverPicture` classifies it once into `CoverKind`:
   `photo` (varied edges), `card` (flat edge, text or graphics inside) or `logo` (flat edge and a

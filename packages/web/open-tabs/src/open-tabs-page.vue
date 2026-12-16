@@ -1,22 +1,22 @@
 <script setup lang="ts">
 import * as AtomVue from "@effect/atom-vue";
 import { CloudOff } from "@lucide/vue";
-import StartSavingCard from "@stash/web-settings/start-saving-card";
-import ActionBar from "@stash/web-ui/action-bar";
-import Button from "@stash/web-ui/button";
-import CompactRowLabel from "@stash/web-ui/compact-row-label";
-import * as CompactRowLeave from "@stash/web-ui/compact-row-leave";
-import CompactRowSkeleton from "@stash/web-ui/compact-row-skeleton";
-import EmptyState from "@stash/web-ui/empty-state";
-import ErrorState from "@stash/web-ui/error-state";
-import GroupHeader from "@stash/web-ui/group-header";
-import Kbd from "@stash/web-ui/kbd";
-import Notice from "@stash/web-ui/notice";
-import PageHeader from "@stash/web-ui/page-header";
-import SearchField from "@stash/web-ui/search-field";
-import Skeleton from "@stash/web-ui/skeleton";
-import Toaster from "@stash/web-ui/toaster";
-import { useDelayedLoading } from "@stash/web-ui/use-delayed-loading";
+import StartSavingCard from "@seelater/web-settings/start-saving-card";
+import ActionBar from "@seelater/web-ui/action-bar";
+import Button from "@seelater/web-ui/button";
+import CompactRowLabel from "@seelater/web-ui/compact-row-label";
+import * as CompactRowLeave from "@seelater/web-ui/compact-row-leave";
+import CompactRowSkeleton from "@seelater/web-ui/compact-row-skeleton";
+import EmptyState from "@seelater/web-ui/empty-state";
+import ErrorState from "@seelater/web-ui/error-state";
+import GroupHeader from "@seelater/web-ui/group-header";
+import Kbd from "@seelater/web-ui/kbd";
+import Notice from "@seelater/web-ui/notice";
+import PageHeader from "@seelater/web-ui/page-header";
+import SearchField from "@seelater/web-ui/search-field";
+import Skeleton from "@seelater/web-ui/skeleton";
+import Toaster from "@seelater/web-ui/toaster";
+import { useDelayedLoading } from "@seelater/web-ui/use-delayed-loading";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import { RouterLink } from "vue-router";
@@ -261,7 +261,7 @@ onMounted(() => listen({ enabled: () => !confirming.value, run }));
               :disabled="pickedTabs.every((tab) => tab.saved !== null)"
               @click="savePicked"
             >
-              Save to Stash
+              Save to SeeLater
             </button>
           </Button>
           <Button as-child variant="ghost" size="sm">

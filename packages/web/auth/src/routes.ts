@@ -1,4 +1,4 @@
-import * as Invite from "@stash/contracts-domain/invite";
+import * as Invite from "@seelater/contracts-domain/invite";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import type {

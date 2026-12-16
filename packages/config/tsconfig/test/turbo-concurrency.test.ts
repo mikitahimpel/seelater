@@ -17,7 +17,7 @@ const repoRoot = fileURLToPath(new URL("../../../../", import.meta.url));
 const turbo = join(repoRoot, "node_modules/.bin/turbo");
 const packages = 8;
 
-const root = mkdtempSync(join(tmpdir(), "stash-turbo-concurrency-"));
+const root = mkdtempSync(join(tmpdir(), "seelater-turbo-concurrency-"));
 const write = (path: string, content: unknown): void =>
   writeFileSync(join(root, path), typeof content === "string" ? content : JSON.stringify(content));
 

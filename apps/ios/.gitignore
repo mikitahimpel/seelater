@@ -1,12 +1,12 @@
 # Written by `xcodegen` from project.yml.
-Stash.xcodeproj/
+SeeLater.xcodeproj/
 App/Info.plist
-App/Stash.entitlements
+App/SeeLater.entitlements
 ShareExtension/Info.plist
-ShareExtension/StashShare.entitlements
+ShareExtension/SeeLaterShare.entitlements
 SafariExtension/Info.plist
-SafariExtension/StashSafari.entitlements
+SafariExtension/SeeLaterSafari.entitlements
 # xcodebuild -derivedDataPath build
 build/
 Widget/Info.plist
-Widget/StashWidget.entitlements
+Widget/SeeLaterWidget.entitlements

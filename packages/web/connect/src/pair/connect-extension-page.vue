@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { useAtomSet } from "@effect/atom-vue";
 import { TriangleAlert } from "@lucide/vue";
-import type * as Device from "@stash/contracts-domain/device";
-import * as Pairing from "@stash/contracts-domain/pairing";
-import Button from "@stash/web-ui/button";
-import DeviceCode from "@stash/web-ui/device-code";
-import EmptyState from "@stash/web-ui/empty-state";
-import Input from "@stash/web-ui/input";
-import PageHeader from "@stash/web-ui/page-header";
-import Step from "@stash/web-ui/step";
-import StepList from "@stash/web-ui/step-list";
+import type * as Device from "@seelater/contracts-domain/device";
+import * as Pairing from "@seelater/contracts-domain/pairing";
+import Button from "@seelater/web-ui/button";
+import DeviceCode from "@seelater/web-ui/device-code";
+import EmptyState from "@seelater/web-ui/empty-state";
+import Input from "@seelater/web-ui/input";
+import PageHeader from "@seelater/web-ui/page-header";
+import Step from "@seelater/web-ui/step";
+import StepList from "@seelater/web-ui/step-list";
 import * as Exit from "effect/Exit";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";

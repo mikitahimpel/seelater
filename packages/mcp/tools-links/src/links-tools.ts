@@ -1,4 +1,4 @@
-import * as ApiClient from "@stash/mcp-platform/api-client";
+import * as ApiClient from "@seelater/mcp-platform/api-client";
 import { Effect, Layer } from "effect";
 import { McpSchema, McpServer, Toolkit } from "effect/ai";
 import * as GetLinkTool from "./get-link-tool.ts";
@@ -19,7 +19,7 @@ export const toolkit = Toolkit.make(
 
 const handlers = toolkit.toLayer(
   Effect.gen(function* () {
-    const api = yield* ApiClient.StashApiClient;
+    const api = yield* ApiClient.SeeLaterApiClient;
     return toolkit.of({
       save_link: SaveLinkTool.handle(api),
       search_links: SearchLinksTool.handle(api),
@@ -56,7 +56,7 @@ const withText = (
     : result;
 };
 
-export const layer: Layer.Layer<never, never, ApiClient.StashApiClient> = Layer.effectDiscard(
+export const layer: Layer.Layer<never, never, ApiClient.SeeLaterApiClient> = Layer.effectDiscard(
   Effect.gen(function* () {
     const server = yield* McpServer.McpServer;
     yield* McpServer.registerToolkit(toolkit).pipe(

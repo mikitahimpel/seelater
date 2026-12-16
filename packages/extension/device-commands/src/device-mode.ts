@@ -1,6 +1,6 @@
-import * as Device from "@stash/contracts-domain/device";
-import * as Storage from "@stash/ext-platform/browser-storage";
-import * as StashApiClient from "@stash/ext-platform/stash-api-client";
+import * as Device from "@seelater/contracts-domain/device";
+import * as Storage from "@seelater/ext-platform/browser-storage";
+import * as SeeLaterApiClient from "@seelater/ext-platform/seelater-api-client";
 import * as Data from "effect/Data";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -13,7 +13,7 @@ export class NotADeviceError extends Data.TaggedError("NotADeviceError")<{}> {}
 const decodeMode = Schema.decodeUnknownOption(Device.DeviceMode);
 
 export const currentDevice = Effect.gen(function* () {
-  const client = yield* StashApiClient.StashApiClient;
+  const client = yield* SeeLaterApiClient.SeeLaterApiClient;
   const principal = yield* client.auth.me();
   if (principal.kind !== "device") return yield* new NotADeviceError();
   return principal.deviceId;
@@ -34,7 +34,7 @@ const keep = (mode: Device.DeviceMode) =>
   );
 
 export const refresh = Effect.fnUntraced(function* (deviceId: Device.DeviceId) {
-  const client = yield* StashApiClient.StashApiClient;
+  const client = yield* SeeLaterApiClient.SeeLaterApiClient;
   const devices = yield* client.devices.list();
   const mode = devices.find((device) => device.id === deviceId)?.mode ?? "view";
   return yield* keep(mode);
@@ -42,7 +42,7 @@ export const refresh = Effect.fnUntraced(function* (deviceId: Device.DeviceId) {
 
 export const set = Effect.fnUntraced(function* (mode: Device.DeviceMode) {
   const deviceId = yield* currentDevice;
-  const client = yield* StashApiClient.StashApiClient;
+  const client = yield* SeeLaterApiClient.SeeLaterApiClient;
   const device = yield* client.devices.update({ params: { id: deviceId }, payload: { mode } });
   return yield* keep(device.mode);
 });

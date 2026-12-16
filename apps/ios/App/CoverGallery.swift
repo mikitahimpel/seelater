@@ -1,5 +1,5 @@
 #if DEBUG
-import StashUI
+import SeeLaterUI
 import SwiftUI
 import UIKit
 

@@ -1,11 +1,11 @@
-import * as Links from "@stash/contracts-api/links";
+import * as Links from "@seelater/contracts-api/links";
 import { Config, Console, Effect, FileSystem, Layer, Option, Path } from "effect";
 import { CliError, Command, Flag } from "effect/cli";
-import * as CraftExportParser from "@stash/migrate-craft/craft-export-parser";
+import * as CraftExportParser from "@seelater/migrate-craft/craft-export-parser";
 import * as BatchImporter from "./batch-importer.ts";
-import type * as StashApiClient from "./stash-api-client.ts";
-import * as MozLz4 from "@stash/migrate-zen/mozlz4";
-import * as ZenSessionParser from "@stash/migrate-zen/zen-session-parser";
+import type * as SeeLaterApiClient from "./seelater-api-client.ts";
+import * as MozLz4 from "@seelater/migrate-zen/mozlz4";
+import * as ZenSessionParser from "@seelater/migrate-zen/zen-session-parser";
 
 const isMozLz4 = (bytes: Uint8Array): boolean =>
   bytes.length >= MozLz4.magic.length && MozLz4.magic.every((byte, i) => bytes[i] === byte);
@@ -37,7 +37,7 @@ const userError = (error: { readonly message: string }) =>
   new CliError.UserError({ cause: error, userMessage: error.message });
 
 export const make = <E extends { readonly message: string }>(
-  apiClient: Layer.Layer<StashApiClient.StashApiClient, E>,
+  apiClient: Layer.Layer<SeeLaterApiClient.SeeLaterApiClient, E>,
   options: { readonly retry?: BatchImporter.RetryOptions | undefined } = {},
 ) =>
   Command.make(
@@ -77,7 +77,7 @@ export const make = <E extends { readonly message: string }>(
         yield* Console.log(`done: ${result.saved} saved in ${result.batches} batches`);
       }).pipe(Effect.mapError(userError)),
   ).pipe(
-    Command.withDescription("Import links into the stash from a Zen session or a Craft export"),
+    Command.withDescription("Import links into SeeLater from a Zen session or a Craft export"),
     Command.validate(({ zen, craft, batchSize }) =>
       Option.isSome(zen) === Option.isSome(craft)
         ? Effect.fail(

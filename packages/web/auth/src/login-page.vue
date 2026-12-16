@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-vue";
-import type * as Invite from "@stash/contracts-domain/invite";
-import Button from "@stash/web-ui/button";
-import CenteredScreen from "@stash/web-ui/centered-screen";
-import TextLink from "@stash/web-ui/text-link";
-import * as PageNavigation from "@stash/web-platform/page-navigation";
-import Wordmark from "@stash/web-ui/wordmark";
+import type * as Invite from "@seelater/contracts-domain/invite";
+import Button from "@seelater/web-ui/button";
+import CenteredScreen from "@seelater/web-ui/centered-screen";
+import TextLink from "@seelater/web-ui/text-link";
+import * as PageNavigation from "@seelater/web-platform/page-navigation";
+import Wordmark from "@seelater/web-ui/wordmark";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { computed, ref, watch } from "vue";
@@ -74,7 +74,7 @@ const passkey = (mode: "in" | "up") => {
 const passkeyText = computed(() => {
   switch (passkeyOutcome.value) {
     case "unknown":
-      return "This passkey doesn't open an account in this stash.";
+      return "This passkey doesn't open an account in this seelater.";
     case "exists":
       return "This device already has a passkey for this account.";
     case "unsupported":
@@ -116,7 +116,7 @@ const googleText = computed(() => SignInAtoms.googleErrorText(route.query[SignIn
         {{
           inviteState === "closed"
             ? "This invite link no longer works. If you already have an account, sign in."
-            : "You were invited to Stash. Choose how you'll sign in."
+            : "You were invited to SeeLater. Choose how you'll sign in."
         }}
       </p>
       <p
@@ -156,7 +156,7 @@ const googleText = computed(() => SignInAtoms.googleErrorText(route.query[SignIn
     </template>
 
     <p v-else class="text-body text-muted-foreground" data-test="signed-in">
-      Signed in. Opening stash…
+      Signed in. Opening SeeLater…
     </p>
   </CenteredScreen>
 </template>

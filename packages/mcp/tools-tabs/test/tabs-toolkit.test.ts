@@ -1,8 +1,8 @@
 import { assert, describe, it } from "@effect/vitest";
-import * as Device from "@stash/contracts-domain/device";
-import * as Errors from "@stash/contracts-domain/errors";
-import * as Link from "@stash/contracts-domain/link";
-import * as Testing from "@stash/mcp-platform/testing";
+import * as Device from "@seelater/contracts-domain/device";
+import * as Errors from "@seelater/contracts-domain/errors";
+import * as Link from "@seelater/contracts-domain/link";
+import * as Testing from "@seelater/mcp-platform/testing";
 import { Effect, Layer, Option, Schema, Stream } from "effect";
 import type { Tool } from "effect/ai";
 import * as TabsToolkit from "../src/tabs-toolkit.ts";

@@ -4,7 +4,7 @@ import * as Layer from "effect/Layer";
 import * as ExtensionConfig from "./extension-config.ts";
 import * as ExtensionPages from "./extension-pages.ts";
 import * as HostApp from "./host-app.ts";
-import * as StashApiClient from "./stash-api-client.ts";
+import * as SeeLaterApiClient from "./seelater-api-client.ts";
 import * as ToolbarAction from "./browser-action.ts";
 import * as Alarms from "./browser-alarms.ts";
 import * as Commands from "./browser-commands.ts";
@@ -29,7 +29,7 @@ export type Services =
   | ExtensionPages.ExtensionPages
   | HttpClient.HttpClient
   | ExtensionConfig.ExtensionConfig
-  | StashApiClient.StashApiClient;
+  | SeeLaterApiClient.SeeLaterApiClient;
 
 export const layerHttpClient: Layer.Layer<HttpClient.HttpClient> = FetchHttpClient.layer;
 
@@ -47,13 +47,13 @@ const browserLayer = Layer.mergeAll(
   layerHttpClient,
 );
 
-export const layer: Layer.Layer<Services> = StashApiClient.layer.pipe(
+export const layer: Layer.Layer<Services> = SeeLaterApiClient.layer.pipe(
   Layer.provideMerge(ExtensionConfig.layer),
   Layer.provideMerge(Layer.mergeAll(Spaces.layer, Spaces.layerOpenInSpace)),
   Layer.provideMerge(browserLayer),
 );
 
-export const layerSafari: Layer.Layer<Services> = StashApiClient.layer.pipe(
+export const layerSafari: Layer.Layer<Services> = SeeLaterApiClient.layer.pipe(
   Layer.provideMerge(ExtensionConfig.layerHostApp.pipe(Layer.provide(HostApp.layer))),
   Layer.provideMerge(Layer.mergeAll(Spaces.layer, Spaces.layerOpenInSpace)),
   Layer.provideMerge(browserLayer),

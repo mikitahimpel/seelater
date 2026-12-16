@@ -6,11 +6,11 @@ import { type Box, boxes, record, shifts } from "./loading-states-probe.ts";
 import * as PreviewImages from "../fixtures/preview-images.ts";
 import * as PreviewServer from "../fixtures/preview-server.ts";
 
-const port = Number(process.env["STASH_AUDIT_PORT"] ?? 4179);
+const port = Number(process.env["SEELATER_AUDIT_PORT"] ?? 4179);
 const baseUrl = `http://localhost:${port}`;
 const shots = process.argv.includes("--screenshots");
 
-const apiDelay = Number(process.env["STASH_LOADING_API_DELAY"] ?? (shots ? 2500 : 800));
+const apiDelay = Number(process.env["SEELATER_LOADING_API_DELAY"] ?? (shots ? 2500 : 800));
 export const maxCls = 0.01;
 export const maxOff = 1;
 

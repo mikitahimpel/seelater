@@ -60,7 +60,7 @@ const makeFor = (origin: string, options: Options) => {
       status: 401,
       headers: {
         "cache-control": "no-store",
-        "www-authenticate": `Bearer realm="OAuth", resource_metadata="${origin}/.well-known/oauth-protected-resource${mcpPath}", error="invalid_token", error_description="The Stash token was revoked. Sign in again."`,
+        "www-authenticate": `Bearer realm="OAuth", resource_metadata="${origin}/.well-known/oauth-protected-resource${mcpPath}", error="invalid_token", error_description="The SeeLater token was revoked. Sign in again."`,
       },
     });
 
@@ -95,7 +95,7 @@ const makeFor = (origin: string, options: Options) => {
       resource: `${origin}${mcpPath}`,
       authorization_servers: [origin],
       bearer_methods_supported: ["header"],
-      resource_name: "Stash",
+      resource_name: "SeeLater",
     },
   });
 };

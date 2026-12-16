@@ -1,4 +1,4 @@
 {
-  "extends": "@stash/config-tsconfig/node.json",
+  "extends": "@seelater/config-tsconfig/node.json",
   "include": ["src", "e2e", "vitest.config.ts", "bundle.config.ts"]
 }

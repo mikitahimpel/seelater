@@ -10,7 +10,7 @@ export class Network extends Context.Service<
     readonly isOnline: Effect.Effect<boolean>;
     readonly changes: Stream.Stream<boolean>;
   }
->()("@stash/web-platform/Network") {}
+>()("@seelater/web-platform/Network") {}
 
 export const layer: Layer.Layer<Network> = Layer.succeed(Network)({
   isOnline: Effect.sync(() => navigator.onLine),

@@ -5,12 +5,12 @@ which wires these packages to Node layers.
 
 | Dir | Name | Contents |
 |---|---|---|
-| `cloud-tabs/` | `@stash/mac-agent-cloud-tabs` | `cloud-tabs-reader` (devices and tabs from `CloudTabs.db`, read-only, `node:sqlite`), `cloud-tabs-watcher` (`FileSystem.watch`) |
-| `tab-sync/` | `@stash/mac-agent-tab-sync` | `device-map` (iCloud device to Stash device, state file), `post-snapshots`, `sync-loop` (on start, after settled writes, slow poll) |
+| `cloud-tabs/` | `@seelater/mac-agent-cloud-tabs` | `cloud-tabs-reader` (devices and tabs from `CloudTabs.db`, read-only, `node:sqlite`), `cloud-tabs-watcher` (`FileSystem.watch`) |
+| `tab-sync/` | `@seelater/mac-agent-tab-sync` | `device-map` (iCloud device to SeeLater device, state file), `post-snapshots`, `sync-loop` (on start, after settled writes, slow poll) |
 
 - Dependencies: `contracts-*` (`HttpApiClient`), `mac-agent-*`, `config-*`, catalog packages
   (`effect`, `@effect/platform-node`). Never another context.
-- tsconfig `@stash/config-tsconfig/node.json` with `@types/node` (`catalog:`).
+- tsconfig `@seelater/config-tsconfig/node.json` with `@types/node` (`catalog:`).
 - No platform package: features take `FileSystem` and `HttpClient` as services, Node and SQLite
   behind small services. Only `apps/mac-agent` provides Node layers.
 

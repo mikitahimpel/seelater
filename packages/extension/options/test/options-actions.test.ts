@@ -1,11 +1,11 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Testing from "@stash/ext-platform/testing";
+import * as Testing from "@seelater/ext-platform/testing";
 import * as Effect from "effect/Effect";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 import * as OptionsActions from "../src/options-actions.ts";
 
-const builtIn = "https://stash.example.com";
+const builtIn = "https://seelater.example.com";
 const token = "stash_synthetic-paired-token";
 
 const fakeApi = () => {
@@ -78,7 +78,7 @@ const optionsTab = Testing.tab({
 });
 
 describe("options page: actions", () => {
-  it("pairs with the built-in Stash without an address, shows the connection, disconnects", async () => {
+  it("pairs with the built-in SeeLater without an address, shows the connection, disconnects", async () => {
     const api = fakeApi();
     const runtime = ManagedRuntime.make(
       Testing.make({
@@ -103,7 +103,7 @@ describe("options page: actions", () => {
       }),
     );
     expect(opened?.url).toMatch(
-      /^https:\/\/stash\.example\.com\/connect\/extension\?code=[\w-]{43}$/,
+      /^https:\/\/seelater\.example\.com\/connect\/extension\?code=[\w-]{43}$/,
     );
     expect(opened?.active).toBe(true);
     expect(checks).toEqual([new URL(opened?.url ?? "").searchParams.get("code")?.slice(0, 4)]);
@@ -157,7 +157,7 @@ describe("options page: actions", () => {
     await runtime.dispose();
   });
 
-  it("a rejected token is not paired, and keeps the Stash it was for", async () => {
+  it("a rejected token is not paired, and keeps the SeeLater it was for", async () => {
     const api = fakeApi();
     const runtime = ManagedRuntime.make(
       Testing.make({
@@ -170,7 +170,7 @@ describe("options page: actions", () => {
       _tag: "NotPaired",
       webOrigin: "https://other.example.com",
     });
-    await actions.openStash("https://other.example.com");
+    await actions.openSeeLater("https://other.example.com");
     const tabs = await runtime.runPromise(Effect.flatMap(Testing.TestTabs, (it) => it.all));
     expect(tabs.map((tab) => tab.url)).toEqual(["https://other.example.com/"]);
     await runtime.dispose();

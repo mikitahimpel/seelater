@@ -3,7 +3,7 @@ import * as CheckClock from "../fixtures/check-clock.ts";
 import * as Fixtures from "../fixtures/layout-fixtures.ts";
 import * as PreviewServer from "../fixtures/preview-server.ts";
 
-const port = Number(process.env["STASH_WALK_PORT"] ?? 4180);
+const port = Number(process.env["SEELATER_WALK_PORT"] ?? 4180);
 const baseUrl = `http://localhost:${port}`;
 const arrivalTimeout = 10_000;
 
@@ -123,7 +123,7 @@ const walks: ReadonlyArray<{
       const url = await value(page, "Connector URL");
       check(url === "https://mcp.example.com/mcp", `connector URL is ${url}`);
       api.useClaude();
-      await arrived(page, "Connected ✓ — Claude used Stash");
+      await arrived(page, "Connected ✓ — Claude used SeeLater");
     },
   },
   {

@@ -1,13 +1,13 @@
 import * as Clipboard from "@effect/platform-browser/Clipboard";
-import * as LinksGroup from "@stash/contracts-api/links";
-import type * as TabsGroup from "@stash/contracts-api/tabs";
-import type * as Link from "@stash/contracts-domain/link";
-import * as ApiAtoms from "@stash/web-api-client/api-atoms";
-import * as LinkPatches from "@stash/web-api-client/link-patches";
-import { StashApiClient } from "@stash/web-api-client/stash-api-client";
-import * as TabPatches from "@stash/web-api-client/tab-patches";
-import * as WebPlatform from "@stash/web-platform/live";
-import type { ToastMessage } from "@stash/web-ui/toast-message";
+import * as LinksGroup from "@seelater/contracts-api/links";
+import type * as TabsGroup from "@seelater/contracts-api/tabs";
+import type * as Link from "@seelater/contracts-domain/link";
+import * as ApiAtoms from "@seelater/web-api-client/api-atoms";
+import * as LinkPatches from "@seelater/web-api-client/link-patches";
+import { SeeLaterApiClient } from "@seelater/web-api-client/seelater-api-client";
+import * as TabPatches from "@seelater/web-api-client/tab-patches";
+import * as WebPlatform from "@seelater/web-platform/live";
+import type { ToastMessage } from "@seelater/web-ui/toast-message";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -110,7 +110,7 @@ const optimistic = <A, E>(
   invalidates: ApiAtoms.Keys,
   run: (client: ApiAtoms.Client, tab: OpenTabsView.TabRow) => Effect.Effect<A, E>,
 ) =>
-  StashApiClient.runtime.fn<OpenTabsView.TabRow>()(
+  SeeLaterApiClient.runtime.fn<OpenTabsView.TabRow>()(
     (tab, get) =>
       Effect.gen(function* () {
         const registry = get.registry;
@@ -120,7 +120,7 @@ const optimistic = <A, E>(
           since: yield* DateTime.now,
         };
         if (tab.controlled) registry.update(hidden, (all) => [...all, entry]);
-        return yield* StashApiClient.use((client) => run(client, tab)).pipe(
+        return yield* SeeLaterApiClient.use((client) => run(client, tab)).pipe(
           Reactivity.mutation(invalidates),
           Effect.onError(() =>
             Effect.sync(() => {
@@ -173,7 +173,7 @@ const closeFailure = (cause: Cause.Cause<unknown>): string | undefined => {
     : undefined;
 };
 
-export const closeOnDevice = StashApiClient.runtime
+export const closeOnDevice = SeeLaterApiClient.runtime
   .fn<OpenTabsView.TabRow>()(
     (tab, get) =>
       Effect.gen(function* () {
@@ -206,7 +206,7 @@ export const closeOnDevice = StashApiClient.runtime
           show();
           return null;
         }
-        return yield* StashApiClient.use((client) =>
+        return yield* SeeLaterApiClient.use((client) =>
           client.devices.sendCommand({
             params: { id: tab.deviceId },
             payload: { kind: "close-tab", url: tab.url },
@@ -236,7 +236,7 @@ const saveInput = (tab: OpenTabsView.TabRow): Link.SaveLinkInput => ({
   deviceId: tab.deviceId,
 });
 
-export const save = StashApiClient.runtime.fn<ReadonlyArray<OpenTabsView.TabRow>>()(
+export const save = SeeLaterApiClient.runtime.fn<ReadonlyArray<OpenTabsView.TabRow>>()(
   (tabs, get) =>
     Effect.gen(function* () {
       const registry = get.registry;
@@ -248,7 +248,7 @@ export const save = StashApiClient.runtime.fn<ReadonlyArray<OpenTabsView.TabRow>
       const wanted = [...fresh.values()].slice(0, LinksGroup.maxBatchSize);
       const left = fresh.size - wanted.length;
       if (wanted.length === 0) return 0;
-      const links = yield* StashApiClient.use((client) =>
+      const links = yield* SeeLaterApiClient.use((client) =>
         wanted.length === 1
           ? Effect.map(client.links.save({ payload: saveInput(wanted[0]!) }), (link) => [link])
           : Effect.map(

@@ -1,7 +1,7 @@
-import * as Links from "@stash/web-links/routes";
-import * as OpenTabs from "@stash/web-open-tabs/routes";
-import * as Idle from "@stash/web-platform/idle";
-import * as Settings from "@stash/web-settings/routes";
+import * as Links from "@seelater/web-links/routes";
+import * as OpenTabs from "@seelater/web-open-tabs/routes";
+import * as Idle from "@seelater/web-platform/idle";
+import * as Settings from "@seelater/web-settings/routes";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 const tabs: Readonly<

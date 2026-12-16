@@ -22,7 +22,7 @@ export class Windows extends Context.Service<
     ) => Effect.Effect<void, BrowserError>;
     readonly remove: (id: number) => Effect.Effect<void, BrowserError>;
   }
->()("@stash/ext-platform/Windows") {}
+>()("@seelater/ext-platform/Windows") {}
 
 const fromBrowser = (window: browser.windows.Window): Option.Option<Window> =>
   window.id === undefined || window.id === browser.windows.WINDOW_ID_NONE

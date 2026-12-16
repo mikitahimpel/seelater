@@ -1,10 +1,10 @@
-import * as SignInGroup from "@stash/contracts-api/sign-in";
-import type * as Invite from "@stash/contracts-domain/invite";
-import * as ApiAtoms from "@stash/web-api-client/api-atoms";
-import * as ApiBaseUrl from "@stash/web-api-client/api-base-url";
-import { StashApiClient } from "@stash/web-api-client/stash-api-client";
-import * as WebPlatform from "@stash/web-platform/live";
-import * as Passkeys from "@stash/web-platform/passkeys";
+import * as SignInGroup from "@seelater/contracts-api/sign-in";
+import type * as Invite from "@seelater/contracts-domain/invite";
+import * as ApiAtoms from "@seelater/web-api-client/api-atoms";
+import * as ApiBaseUrl from "@seelater/web-api-client/api-base-url";
+import { SeeLaterApiClient } from "@seelater/web-api-client/seelater-api-client";
+import * as WebPlatform from "@seelater/web-platform/live";
+import * as Passkeys from "@seelater/web-platform/passkeys";
 import * as Effect from "effect/Effect";
 import type * as Layer from "effect/Layer";
 import * as Atom from "effect/reactivity/Atom";
@@ -53,10 +53,10 @@ export const outcomeOf = <A, R>(
     }),
   );
 
-export const signInWithPasskey = StashApiClient.runtime.fn<void>()((_, get) =>
+export const signInWithPasskey = SeeLaterApiClient.runtime.fn<void>()((_, get) =>
   outcomeOf(
     Effect.gen(function* () {
-      const client = yield* StashApiClient;
+      const client = yield* SeeLaterApiClient;
       const authenticator = yield* Passkeys.Passkeys;
       const challenge = yield* client.signIn.passkeyOptions();
       const credential = yield* authenticator.get(challenge.options);
@@ -67,10 +67,10 @@ export const signInWithPasskey = StashApiClient.runtime.fn<void>()((_, get) =>
   ),
 );
 
-export const signUpWithPasskey = StashApiClient.runtime.fn<Invite.InviteToken>()((invite, get) =>
+export const signUpWithPasskey = SeeLaterApiClient.runtime.fn<Invite.InviteToken>()((invite, get) =>
   outcomeOf(
     Effect.gen(function* () {
-      const client = yield* StashApiClient;
+      const client = yield* SeeLaterApiClient;
       const authenticator = yield* Passkeys.Passkeys;
       const challenge = yield* client.signIn.passkeySignUpOptions({ payload: { invite } });
       const credential = yield* authenticator.create(challenge.options);
@@ -101,9 +101,9 @@ export const googleErrorText = (code: unknown): string | undefined => {
     case "google_expired":
       return "The Google sign-in took too long or was started elsewhere. Try again.";
     case "google_not_allowed":
-      return "This Google account has no account in this stash. Ask its owner for an invite link.";
+      return "This Google account has no account in this seelater. Ask its owner for an invite link.";
     case "google_taken":
-      return "This Google account already signs in another member of this stash.";
+      return "This Google account already signs in another member of this seelater.";
     case "google_failed":
       return "Google answered something unexpected. Try again.";
     default:

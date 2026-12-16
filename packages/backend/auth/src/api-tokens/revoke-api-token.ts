@@ -1,5 +1,5 @@
-import type * as ApiToken from "@stash/contracts-domain/api-token";
-import * as Errors from "@stash/contracts-domain/errors";
+import type * as ApiToken from "@seelater/contracts-domain/api-token";
+import * as Errors from "@seelater/contracts-domain/errors";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as ApiTokensRepo from "./api-tokens-repo.ts";

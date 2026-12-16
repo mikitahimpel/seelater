@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { injectRegistry, useAtomValue } from "@effect/atom-vue";
-import ErrorState from "@stash/web-ui/error-state";
-import ListRow from "@stash/web-ui/list-row";
-import ListRowSkeleton from "@stash/web-ui/list-row-skeleton";
-import ListRowTitle from "@stash/web-ui/list-row-title";
-import SectionHeader from "@stash/web-ui/section-header";
-import { useDelayedLoading } from "@stash/web-ui/use-delayed-loading";
+import ErrorState from "@seelater/web-ui/error-state";
+import ListRow from "@seelater/web-ui/list-row";
+import ListRowSkeleton from "@seelater/web-ui/list-row-skeleton";
+import ListRowTitle from "@seelater/web-ui/list-row-title";
+import SectionHeader from "@seelater/web-ui/section-header";
+import { useDelayedLoading } from "@seelater/web-ui/use-delayed-loading";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { computed } from "vue";
 import * as MembersAtoms from "../members/members-atoms.ts";

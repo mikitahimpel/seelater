@@ -1,6 +1,6 @@
-import * as Live from "@stash/ext-platform/live";
-import * as PopupActions from "@stash/ext-popup/popup-actions";
-import PopupPage from "@stash/ext-popup/popup-page";
+import * as Live from "@seelater/ext-platform/live";
+import * as PopupActions from "@seelater/ext-popup/popup-actions";
+import PopupPage from "@seelater/ext-popup/popup-page";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 import { createApp } from "vue";
 

@@ -1,6 +1,6 @@
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as SignIn from "@stash/contracts-domain/sign-in";
-import * as User from "@stash/contracts-domain/user";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as SignIn from "@seelater/contracts-domain/sign-in";
+import * as User from "@seelater/contracts-domain/user";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Clock from "effect/Clock";
@@ -31,7 +31,7 @@ export class PasskeyChallenges extends Context.Service<
     readonly put: (challenge: Challenge) => Effect.Effect<SignIn.ChallengeId>;
     readonly take: (id: SignIn.ChallengeId) => Effect.Effect<Option.Option<Challenge>>;
   }
->()("@stash/backend-auth/PasskeyChallenges") {}
+>()("@seelater/backend-auth/PasskeyChallenges") {}
 
 export const make = Effect.gen(function* () {
   const db = yield* D1Database.Database;

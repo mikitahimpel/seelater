@@ -17,7 +17,7 @@ export class ToolbarAction extends Context.Service<
     readonly setBadge: (badge: Badge | null) => Effect.Effect<void, BrowserError>;
     readonly clicked: Stream.Stream<void>;
   }
->()("@stash/ext-platform/ToolbarAction") {}
+>()("@seelater/ext-platform/ToolbarAction") {}
 
 const api = () => browser.action ?? browser.browserAction;
 

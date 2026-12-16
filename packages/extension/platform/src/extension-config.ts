@@ -41,7 +41,7 @@ export class ExtensionConfig extends Context.Service<
     }) => Effect.Effect<void, ConfigError | BrowserError>;
     readonly clear: Effect.Effect<void, BrowserError>;
   }
->()("@stash/ext-platform/ExtensionConfig") {}
+>()("@seelater/ext-platform/ExtensionConfig") {}
 
 const decode = Schema.decodeUnknownEffect(Stored);
 

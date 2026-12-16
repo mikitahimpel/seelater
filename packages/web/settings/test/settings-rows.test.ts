@@ -1,6 +1,6 @@
-import * as TabsGroup from "@stash/contracts-api/tabs";
-import * as ApiToken from "@stash/contracts-domain/api-token";
-import * as Device from "@stash/contracts-domain/device";
+import * as TabsGroup from "@seelater/contracts-api/tabs";
+import * as ApiToken from "@seelater/contracts-domain/api-token";
+import * as Device from "@seelater/contracts-domain/device";
 import { describe, expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";

@@ -1,6 +1,6 @@
 # mac-agent
 
-Reads open iPhone Safari tabs from the iCloud Tabs database and posts them to the Stash API. It
+Reads open iPhone Safari tabs from the iCloud Tabs database and posts them to the SeeLater API. It
 watches the database directory (FSEvents), posts about 2 s after writes settle, and polls every
 15 minutes as a fallback. Runs at login as a launchd user agent.
 
@@ -9,8 +9,8 @@ watches the database directory (FSEvents), posts about 2 s after writes settle, 
 The Connect page (Mac → Safari tabs) creates the device and token and shows the command:
 
 ```sh
-curl -fsSL 'https://<stash>/downloads/install-mac-agent.sh' | STASH_URL='https://<stash>' STASH_DEVICE_TOKEN='<token>' bash
-curl -fsSL 'https://<stash>/downloads/install-mac-agent.sh' | bash -s -- --uninstall
+curl -fsSL 'https://<seelater>/downloads/install-mac-agent.sh' | STASH_URL='https://<seelater>' STASH_DEVICE_TOKEN='<token>' bash
+curl -fsSL 'https://<seelater>/downloads/install-mac-agent.sh' | bash -s -- --uninstall
 ```
 
 Without `STASH_DEVICE_TOKEN=…` it asks for the token. Needs Node 24+. It downloads the bundle to
@@ -25,7 +25,7 @@ Needs macOS with iCloud Safari tab sync, the dev shell and a logged-in `pp`.
 2. Create the gitignored `apps/mac-agent/.env` (a URL and a `pass://` reference, never the token):
 
    ```sh
-   STASH_API_URL=https://stash.example.com
+   STASH_API_URL=https://seelater.example.com
    STASH_DEVICE_TOKEN=pass://<vault>/<item>/<field>
    # Optional: STASH_POLL_INTERVAL=15 minutes, STASH_CLOUD_TABS_DB=<path>, STASH_STATE_FILE=<path>
    ```

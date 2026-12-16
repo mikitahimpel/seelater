@@ -1,5 +1,5 @@
 {
-  "name": "@stash/config-tsconfig",
+  "name": "@seelater/config-tsconfig",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -19,7 +19,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:",
-    "@stash/config-vitest": "workspace:*",
+    "@seelater/config-vitest": "workspace:*",
     "@types/firefox-webext-browser": "catalog:",
     "@types/node": "catalog:",
     "oxfmt": "catalog:",

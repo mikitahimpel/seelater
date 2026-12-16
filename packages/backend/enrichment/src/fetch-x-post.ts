@@ -1,11 +1,11 @@
-import * as Link from "@stash/contracts-domain/link";
+import * as Link from "@seelater/contracts-domain/link";
 import * as Effect from "effect/Effect";
 import type * as HttpClient from "effect/http/HttpClient";
 import * as Option from "effect/Option";
 import * as ContentHttp from "./content-http.ts";
 import * as ContentText from "./content-text.ts";
 import * as ParseXPost from "./parse-x-post.ts";
-import * as XPostUrl from "@stash/backend-links/x-post-url";
+import * as XPostUrl from "@seelater/backend-links/x-post-url";
 
 export const syndicationToken = (id: string): string =>
   ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, "");

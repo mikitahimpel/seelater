@@ -22,7 +22,7 @@ export class Keyboard extends Context.Service<
     readonly presses: (match: (press: KeyPress) => boolean) => Stream.Stream<KeyPress>;
     readonly focus: (selector: string) => Effect.Effect<boolean>;
   }
->()("@stash/web-platform/Keyboard") {}
+>()("@seelater/web-platform/Keyboard") {}
 
 const textField =
   "input:not([type=button],[type=checkbox],[type=radio],[type=reset],[type=submit]), textarea, select, [contenteditable]:not([contenteditable=false])";
