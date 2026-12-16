@@ -1,8 +1,8 @@
 # Web and extension parity with the iPhone app
 
-Plan only. Paths are as of `main` before the SeeLater rename (`@stash/*` becomes the new scope;
-folders stay). Web = `apps/web` + `packages/web/*`. Extension = `apps/extension` +
-`packages/extension/*` (Zen/Firefox, WXT, popup). iPhone = `apps/ios` + `packages/ios/*`.
+Plan only. Packages are `@seelater/*`, Swift modules `SeeLater*`. Web = `apps/web` +
+`packages/web/*`. Extension = `apps/extension` + `packages/extension/*` (Zen/Firefox, WXT,
+popup). iPhone = `apps/ios` + `packages/ios/*`.
 
 ## 1. Feature matrix
 
@@ -90,7 +90,7 @@ Every new endpoint gets a case in `packages/backend/server/test/user-isolation.t
   Flat surfaces, no purple or amber gradients.
 - **Logo**: `docs/design.md#logo` already has the turned-steps mark. Web sign-in takes the iPhone's
   dark screen (mark over faint rings, dark in both themes). Regenerate with
-  `pnpm --filter @stash/web icons` and the extension's `icons`.
+  `pnpm --filter @seelater/web icons` and the extension's `icons`.
 - **Motion** (CSS and View Transitions, all behind `prefers-reduced-motion`): sink into the well on
   Done (steps scale down with a core flash, 350 ms, `cubic-bezier(0.32, 0.72, 0, 1)`); ripple on
   the sign-in mark (rings brighten in sequence, 800 ms); card to page with
