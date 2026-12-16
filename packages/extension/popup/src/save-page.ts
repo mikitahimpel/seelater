@@ -1,4 +1,5 @@
 import type * as Link from "@seelater/contracts-domain/link";
+import type * as Space from "@seelater/contracts-domain/space";
 import * as SaveCurrentTab from "@seelater/ext-capture/save-current-tab";
 import type * as Spaces from "@seelater/ext-platform/browser-spaces";
 import type * as Tabs from "@seelater/ext-platform/browser-tabs";
@@ -27,31 +28,59 @@ export type UndoResult =
 const unreachable = "Could not reach SeeLater. Try again.";
 const notConnected = "This browser is not connected to SeeLater.";
 
-export const save: Effect.Effect<
+export const save = (
+  space: Space.Space | null,
+): Effect.Effect<
   SaveResult,
   never,
   Tabs.Tabs | Spaces.SpaceOf | SeeLaterApiClient.SeeLaterApiClient
-> = Effect.gen(function* () {
-  const input = yield* SaveCurrentTab.currentInput;
-  if (Option.isNone(input)) {
-    return { _tag: "Failed", message: "Only http(s) pages can be saved to SeeLater." } as const;
-  }
-  const client = yield* SeeLaterApiClient.SeeLaterApiClient;
-  const { created, ...link } = yield* client.links.save({ payload: input.value });
-  return { _tag: "Saved", link: PopupLink.fromLink(link), created } as const;
-}).pipe(
-  Effect.catch((error) =>
-    Effect.succeed<SaveResult>({
-      _tag: "Failed",
-      message:
-        error._tag === "RateLimited"
-          ? `SeeLater is rate limiting saves. Try again in ${error.retryAfterSeconds} s.`
-          : error._tag === "Unauthorized" || error._tag === "ConfigError"
+> =>
+  Effect.gen(function* () {
+    const input = yield* SaveCurrentTab.currentInput;
+    if (Option.isNone(input)) {
+      return { _tag: "Failed", message: "Only http(s) pages can be saved to SeeLater." } as const;
+    }
+    const client = yield* SeeLaterApiClient.SeeLaterApiClient;
+    const { created, ...link } = yield* client.links.save({
+      payload: space === null ? input.value : { ...input.value, space },
+    });
+    return { _tag: "Saved", link: PopupLink.fromLink(link), created } as const;
+  }).pipe(
+    Effect.catch((error) =>
+      Effect.succeed<SaveResult>({
+        _tag: "Failed",
+        message:
+          error._tag === "RateLimited"
+            ? `SeeLater is rate limiting saves. Try again in ${error.retryAfterSeconds} s.`
+            : error._tag === "Unauthorized" || error._tag === "ConfigError"
+              ? notConnected
+              : unreachable,
+      }),
+    ),
+  );
+
+export type StatusResult =
+  | { readonly _tag: "Changed"; readonly link: PopupLink.PopupLink }
+  | { readonly _tag: "Failed"; readonly message: string };
+
+export const setStatus = (
+  id: Link.LinkId,
+  status: Link.LinkStatus,
+): Effect.Effect<StatusResult, never, SeeLaterApiClient.SeeLaterApiClient> =>
+  Effect.flatMap(SeeLaterApiClient.SeeLaterApiClient, (client) =>
+    client.links.update({ params: { id }, payload: { status } }),
+  ).pipe(
+    Effect.map((link): StatusResult => ({ _tag: "Changed", link: PopupLink.fromLink(link) })),
+    Effect.catch((error) =>
+      Effect.succeed<StatusResult>({
+        _tag: "Failed",
+        message:
+          error._tag === "Unauthorized" || error._tag === "ConfigError"
             ? notConnected
             : unreachable,
-    }),
-  ),
-);
+      }),
+    ),
+  );
 
 export const undo = (
   id: Link.LinkId,

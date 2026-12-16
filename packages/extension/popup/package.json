@@ -13,6 +13,7 @@
     "./save-page": "./src/save-page.ts",
     "./seelater-mark.svg": "./src/seelater-mark.svg",
     "./seelater-mark-sm.svg": "./src/seelater-mark-sm.svg",
+    "./well-cover": "./src/well-cover.vue",
     "./tokens.css": "./src/tokens.css"
   },
   "scripts": {

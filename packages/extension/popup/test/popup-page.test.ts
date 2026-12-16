@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import type * as Space from "@seelater/contracts-domain/space";
 import * as Link from "@seelater/contracts-domain/link";
 import type * as PopupLink from "../src/popup-link.ts";
 import type * as PopupView from "../src/popup-view.ts";
@@ -26,6 +27,7 @@ const link: PopupLink.PopupLink = {
   tags: ["reading"],
   savedAt: Date.now(),
   enriched: true,
+  status: "new",
   post: null,
   space: null,
 };
@@ -41,6 +43,7 @@ const mountPopup = async (options: {
   created?: boolean;
   recent?: ReadonlyArray<PopupLink.PopupLink>;
   connection?: PopupView.Connection;
+  spaces?: ReadonlyArray<Space.Space>;
 }) => {
   const actions = {
     page: vi.fn(async () => page),
@@ -48,11 +51,17 @@ const mountPopup = async (options: {
       connection: options.connection ?? connection,
       saved: options.saved,
       recent: options.recent ?? (options.saved === null ? [] : [options.saved]),
+      spaces: options.spaces ?? [],
+      pageSpace: null,
     })),
     save: vi.fn(async () => ({
       _tag: "Saved" as const,
       link,
       created: options.created ?? true,
+    })),
+    setStatus: vi.fn(async (_id: Link.LinkId, status: Link.LinkStatus) => ({
+      _tag: "Changed" as const,
+      link: { ...(options.saved ?? link), status },
     })),
     undo: vi.fn(async () => ({ _tag: "Removed" as const })),
     watch: vi.fn(async () => {}),
@@ -115,7 +124,7 @@ describe("popup page", () => {
 
   it("undoes a link this popup just created with one click", async () => {
     const { wrapper, actions, focused } = await mountPopup({ saved: null, created: true });
-    await wrapper.find("button.wide").trigger("click");
+    await wrapper.find("button.grow").trigger("click");
     await flushPromises();
 
     await wrapper.find("button[name=undo]").trigger("click");
@@ -150,12 +159,43 @@ describe("popup page", () => {
 
   it("asks as well when Save found the page in SeeLater already", async () => {
     const { wrapper, actions } = await mountPopup({ saved: null, created: false });
-    await wrapper.find("button.wide").trigger("click");
+    await wrapper.find("button.grow").trigger("click");
     await flushPromises();
     expect(wrapper.find("button[name=undo]").exists()).toBe(false);
     await wrapper.find("button[name=remove]").trigger("click");
     expect(actions.undo).not.toHaveBeenCalled();
     expect(wrapper.find("button[name=confirm-remove]").exists()).toBe(true);
+  });
+
+  it("marks a saved page Done and Reopen puts it back, in place", async () => {
+    const { wrapper, actions } = await mountPopup({ saved: link });
+    expect(wrapper.text()).toContain("Saved");
+    await wrapper.find("button[name=done]").trigger("click");
+    await flushPromises();
+    expect(actions.setStatus).toHaveBeenCalledExactlyOnceWith(link.id, "done");
+    expect(wrapper.text()).toContain("Done");
+    expect(wrapper.find("button[name=reopen]").exists()).toBe(true);
+    await wrapper.find("button[name=reopen]").trigger("click");
+    await flushPromises();
+    expect(actions.setStatus).toHaveBeenLastCalledWith(link.id, "seen");
+    expect(wrapper.find("button[name=done]").exists()).toBe(true);
+  });
+
+  it("saves into the space picked beside Save", async () => {
+    const work = { name: "Work" };
+    const { wrapper, actions } = await mountPopup({
+      saved: null,
+      spaces: [work, { name: "Home" }],
+    });
+    await wrapper.find("select[name=space]").setValue("Work");
+    await wrapper.find("button.grow").trigger("click");
+    await flushPromises();
+    expect(actions.save).toHaveBeenCalledExactlyOnceWith(work);
+  });
+
+  it("offers no space picker when there are no spaces", async () => {
+    const { wrapper } = await mountPopup({ saved: null });
+    expect(wrapper.find("select[name=space]").exists()).toBe(false);
   });
 
   it("shows a post on X in a post's order, and one that could not be read as unavailable", async () => {
