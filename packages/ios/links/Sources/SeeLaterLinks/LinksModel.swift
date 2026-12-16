@@ -263,6 +263,12 @@ public final class LinksModel {
         }
     }
 
+    public func saved() async {
+        signal(.success)
+        show(LinkNotice(message: "Link saved", systemImage: "checkmark.circle"))
+        await reload()
+    }
+
     public func copied() {
         signal(.success)
         show(LinkNotice(message: "Link copied", systemImage: "doc.on.doc"))

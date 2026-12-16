@@ -5,6 +5,8 @@ struct SearchField: View {
     var isFocused: FocusState<Bool>.Binding
     let onSubmit: () -> Void
 
+    @Environment(\.searchFieldTrailing) private var trailing
+
     var body: some View {
         GlassEffectContainer(spacing: 12) {
             HStack(spacing: 12) {
@@ -12,7 +14,7 @@ struct SearchField: View {
                 if isFocused.wrappedValue {
                     Button("Cancel", action: cancel)
                         .buttonStyle(.glass)
-                        .controlSize(.large)
+                        .controlSize(.regular)
                         .transition(.move(edge: .trailing).combined(with: .opacity))
                         .accessibilityIdentifier("search-cancel")
                 }
@@ -45,14 +47,17 @@ struct SearchField: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Clear text")
                 .accessibilityIdentifier("search-clear")
+            } else if let trailing {
+                trailing
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.leading, 12)
+        .padding(.trailing, text.isEmpty && trailing != nil ? 4 : 12)
         .frame(height: Self.height)
         .glassEffect(.regular.interactive(), in: .capsule)
     }
 
-    private static let height: CGFloat = 48
+    private static let height: CGFloat = 36
 
     private func cancel() {
         text = ""

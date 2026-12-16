@@ -48,7 +48,7 @@ private struct TabBarFollow: ViewModifier {
         content
             .environment(\.tabBarVisibility, visibility)
             #if os(iOS)
-            .toolbarVisibility(visibility.isHidden ? .hidden : .visible, for: .tabBar)
+            .toolbarVisibility(.hidden, for: .tabBar)
             #endif
     }
 }

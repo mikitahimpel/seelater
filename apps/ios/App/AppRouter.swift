@@ -11,7 +11,6 @@ final class AppRouter {
         case today
         case inbox
         case openNow
-        case add
     }
 
     var screen = Screen.today

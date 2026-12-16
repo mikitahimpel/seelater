@@ -47,8 +47,9 @@ private struct PhotosStyleHeader<Trailing: View, Accessory: View>: ViewModifier 
             .scrollEdgeEffectStyle(.soft, for: [.top, .bottom])
             .overlay(alignment: .top) {
                 GeometryReader { proxy in
-                    ProgressiveEdgeScrim(edge: .top)
-                        .frame(height: proxy.safeAreaInsets.top + headerHeight + Self.fadeBelow)
+                    let solid = proxy.safeAreaInsets.top + headerHeight
+                    ProgressiveEdgeScrim(edge: .top, solidFraction: solid / (solid + Self.fadeBelow))
+                        .frame(height: solid + Self.fadeBelow)
                         .ignoresSafeArea(edges: .top)
                 }
                 .allowsHitTesting(false)
@@ -68,7 +69,7 @@ private struct PhotosStyleHeader<Trailing: View, Accessory: View>: ViewModifier 
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             titleRow
             if let banner {
                 banner
@@ -77,7 +78,7 @@ private struct PhotosStyleHeader<Trailing: View, Accessory: View>: ViewModifier 
         }
         .padding(.horizontal, 20)
         .padding(.top, 4)
-        .padding(.bottom, 12)
+        .padding(.bottom, 8)
     }
 
     private var titleRow: some View {
@@ -132,5 +133,6 @@ extension ButtonStyle where Self == HeaderGlassButtonStyle {
 }
 
 extension EnvironmentValues {
+    @Entry public var searchFieldTrailing: AnyView?
     @Entry public var headerBanner: AnyView?
 }
