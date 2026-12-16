@@ -13,9 +13,6 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 
-// Eight independent packages driven by the repo's real turbo.json. Each `test` task marks itself
-// as running, records how many tasks run at that moment, and sleeps, so the largest record is the
-// concurrency turbo actually used. `turbo run --dry=json` does not report it.
 const repoRoot = fileURLToPath(new URL("../../../../", import.meta.url));
 const turbo = join(repoRoot, "node_modules/.bin/turbo");
 const packages = 8;
@@ -25,8 +22,6 @@ const write = (path: string, content: unknown): void =>
   writeFileSync(join(root, path), typeof content === "string" ? content : JSON.stringify(content));
 
 cpSync(join(repoRoot, "turbo.json"), join(root, "turbo.json"));
-// The root `check:app-tests` reads the repo's `apps/`, which the fixture has none of, and every
-// `test` waits for it. Keep the task (turbo.json names it) and make it do nothing.
 const rootManifest = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8")) as {
   scripts: Record<string, string>;
 };
@@ -57,7 +52,6 @@ for (let index = 0; index < packages; index++) {
   });
 }
 
-// Strip the outer turbo run's env so the nested run reads the fixture's config alone.
 const env = Object.fromEntries(
   Object.entries(process.env).filter(([key]) => !key.startsWith("TURBO_")),
 );

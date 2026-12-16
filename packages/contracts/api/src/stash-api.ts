@@ -14,10 +14,6 @@ import * as SignIn from "./sign-in-group.ts";
 import * as Tabs from "./tabs-group.ts";
 import * as Tokens from "./tokens-group.ts";
 
-/**
- * The whole Stash HTTP API. `apps/api` serves it and every client derives from it. Its OpenAPI
- * spec, with `LinkEvent` added for the live stream, is committed as `openapi.json`.
- */
 export class StashApi extends HttpApi.make("stash")
   .add(Links.LinksGroup)
   .add(Search.SearchGroup)

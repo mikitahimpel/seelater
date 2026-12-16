@@ -1,8 +1,3 @@
-# The Xcode project of the iPhone app, for XcodeGen (`xcodegen generate` in this folder). The
-# project, the Info.plists and the entitlements are generated and gitignored. See README.md.
-#
-# Personal values stay out of the repo: the Team ID comes from the environment
-# (`APPLE_TEAM_ID=… xcodegen generate`), never from this file.
 name: Stash
 options:
   deploymentTarget:
@@ -11,19 +6,12 @@ options:
   developmentLanguage: en
 settings:
   base:
-    # The bundle id of the app; the share extension is `<this>.share`. The web Worker's
-    # apple-app-site-association names it too (`APPLE_BUNDLE_ID`, default the same value).
     STASH_BUNDLE_ID: link.seelater.ios
-    # The Stash deploy the app talks to: the web app, `/api` and the passkeys' relying party.
     STASH_HOST: app.seelater.link
     DEVELOPMENT_TEAM: ${APPLE_TEAM_ID}
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "6.0"
-    # The version testers see. TestFlight lists the highest one first, and build 1 went up as 1.0,
-    # so it never goes below that.
     MARKETING_VERSION: "1.0.1"
-    # The build number of a local build. `nix run .#release-ios` sets its own: the commit count of
-    # main, which only grows.
     CURRENT_PROJECT_VERSION: "2"
     TARGETED_DEVICE_FAMILY: "1,2"
     ENABLE_USER_SCRIPT_SANDBOXING: YES
@@ -68,7 +56,6 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(STASH_BUNDLE_ID)
         PRODUCT_NAME: Stash
-        # `apps/web/scripts/brand-icons.ts` draws it from the web app's mark.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     info:
       path: App/Info.plist
@@ -76,7 +63,6 @@ targets:
         CFBundleDisplayName: SeeLater
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        # Only HTTPS and the system's own encryption: no export compliance documents.
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         UIApplicationSceneManifest:
@@ -91,12 +77,10 @@ targets:
         StashHost: $(STASH_HOST)
         StashAppGroup: group.$(STASH_BUNDLE_ID)
         StashKeychainGroup: $(AppIdentifierPrefix)$(STASH_BUNDLE_ID).shared
-        # The widget's links (`seelater://today…`, `TodayLink` in packages/ios/digest).
         CFBundleURLTypes:
           - CFBundleURLName: $(STASH_BUNDLE_ID)
             CFBundleURLSchemes:
               - seelater
-        # Today's background refresh before the evening reminder (`TodayWiring`).
         UIBackgroundModes:
           - fetch
         BGTaskSchedulerPermittedIdentifiers:
@@ -104,7 +88,6 @@ targets:
     entitlements:
       path: App/Stash.entitlements
       properties:
-        # The site's passkeys: the site lists the app in its apple-app-site-association.
         com.apple.developer.associated-domains:
           - webcredentials:$(STASH_HOST)
         com.apple.security.application-groups:
@@ -151,8 +134,6 @@ targets:
           - group.$(STASH_BUNDLE_ID)
         keychain-access-groups:
           - $(AppIdentifierPrefix)$(STASH_BUNDLE_ID).shared
-  # The Safari Web Extension: the Safari build of apps/extension, which reports this iPhone's open
-  # tabs with the app's device token (asked of SafariWebExtensionHandler over native messaging).
   StashSafari:
     type: app-extension
     platform: iOS
@@ -172,7 +153,6 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: $(STASH_BUNDLE_ID).safari
         PRODUCT_NAME: StashSafari
         APPLICATION_EXTENSION_API_ONLY: YES
-        # The script reads the repo and writes into the bundle, outside declared files.
         ENABLE_USER_SCRIPT_SANDBOXING: NO
     info:
       path: SafariExtension/Info.plist
@@ -191,8 +171,6 @@ targets:
       properties:
         keychain-access-groups:
           - $(AppIdentifierPrefix)$(STASH_BUNDLE_ID).shared
-  # The Home Screen and Lock Screen widget "Next to read". It reads the Today snapshot the app
-  # writes into the App Group and never the network or the token, so it needs no Keychain group.
   StashWidget:
     type: app-extension
     platform: iOS
@@ -223,8 +201,6 @@ targets:
       properties:
         com.apple.security.application-groups:
           - group.$(STASH_BUNDLE_ID)
-  # The only tests of the app itself: UI tests that launch the built app (XCUIApplication).
-  # Library code is tested in packages/ios/<package>/Tests (pnpm check:app-tests enforces it).
   StashUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -246,15 +222,11 @@ schemes:
         StashSafari: all
         StashWidget: all
         StashUITests: [test]
-      # The Swift client is generated, not committed: write it before Xcode resolves and builds
-      # the packages. A scheme pre-action runs before the package build; a target's script phase
-      # would run after it.
+      # Pre-action, not a script phase: the client must exist before packages build.
       preActions:
         - name: pnpm codegen
           settingsTarget: Stash
           script: |
-            # The caller's tools first (the flake's, under `nix run .#release-ios`), then where a
-            # Mac keeps them when Xcode itself starts the build with a bare PATH.
             export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin"
             cd "$SRCROOT/../.." && pnpm codegen
     run:

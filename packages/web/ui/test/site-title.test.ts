@@ -22,19 +22,14 @@ describe("SiteTitle.strip", () => {
   });
 
   it.each([
-    // Another name than the host's.
     ["Rates explained | Plain Economics", "https://example.com/rates"],
-    // The name is part of the title, not set off from it.
     ["Example driven development", "https://example.com/edd"],
     ["A well-known example", "https://example.com/known"],
-    // Nothing but the name.
     ["Example", "https://example.com/"],
-    // An IP host has no name: `2` and `2.1` are not the site's.
     ["2 - Router status", "http://192.0.2.1/status"],
     ["Router status | 2.1", "http://192.0.2.1/status"],
     ["192.0.2.1 - Router status", "http://192.0.2.1/status"],
     ["Router status - 2001:db8::1", "http://[2001:db8::1]/status"],
-    // Not a web page.
     ["Notes - blank", "about:blank"],
   ])("leaves %s as it is", (title, url) => {
     expect(SiteTitle.strip(title, url)).toBe(title);

@@ -10,7 +10,6 @@ const agentDir = dirname(dirname(fileURLToPath(import.meta.url)));
 const installScript = join(agentDir, "install.sh");
 const template = join(agentDir, "launchd/com.stash.mac-agent.plist");
 
-// Synthetic paths; the env file path has XML and sed special characters on purpose.
 const env = {
   NODE_BIN: "/opt/example/bin/node",
   PP_BIN: "/opt/example/bin/pp",
@@ -76,7 +75,6 @@ describe("standalone installer", () => {
       encoding: "utf8",
       env: { PATH: process.env["PATH"], HOME: "/Users/example", ...extra },
     });
-  // Synthetic values; the token has XML special characters on purpose.
   const values = {
     NODE_BIN: "/opt/example/bin/node",
     STASH_URL: "https://stash.example.com/",

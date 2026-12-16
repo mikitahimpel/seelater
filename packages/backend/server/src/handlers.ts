@@ -13,7 +13,6 @@ import * as DevicesHandlers from "@stash/backend-tabs/devices-handlers";
 import * as TabsHandlers from "@stash/backend-tabs/tabs-handlers";
 import * as Layer from "effect/Layer";
 
-// One handler layer per `StashApi` group.
 export const layer = Layer.mergeAll(
   LinksHandlers.layer,
   SearchHandlers.layer,

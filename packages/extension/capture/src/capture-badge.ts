@@ -3,19 +3,8 @@ import * as Effect from "effect/Effect";
 import * as FiberHandle from "effect/FiberHandle";
 import type * as Scope from "effect/Scope";
 
-/** How long a result stays on the toolbar button. */
 export const visibleSeconds = 4;
 
-/**
- * What the toolbar button shows:
- * - `Saving`: the request is in flight.
- * - `Saved`: stored.
- * - `RateLimited` / `Offline`: queued, the retry alarm sends it after `retryInSeconds`.
- * - `NeedsSetup`: queued, this browser is not connected on the options page (or the token was
- *   rejected).
- * - `Unsupported`: no tab, or a page that is not http(s) (for example `about:` pages).
- * - `Failed`: the API rejected it, or extension storage failed.
- */
 export type State =
   | { readonly _tag: "Saving" }
   | { readonly _tag: "Saved" }
@@ -61,20 +50,13 @@ export const badge = (state: State): ToolbarAction.Badge => {
   }
 };
 
-/** Shows a `State` on the toolbar button. */
 export interface CaptureBadge {
-  /**
-   * Replaces the badge at once. Every state but `Saving` is removed after `visibleSeconds`. The
-   * timer is a plain sleep and not an alarm: if the page is suspended first, the badge stays
-   * until the next save, which is harmless.
-   */
   readonly show: (state: State) => Effect.Effect<void>;
 }
 
 export const make: Effect.Effect<CaptureBadge, never, ToolbarAction.ToolbarAction | Scope.Scope> =
   Effect.gen(function* () {
     const action = yield* ToolbarAction.ToolbarAction;
-    // One fiber owns the badge, so a new state cancels the pending removal of the previous one.
     const handle = yield* FiberHandle.make<void, never>();
     const show = (state: State) =>
       Effect.asVoid(

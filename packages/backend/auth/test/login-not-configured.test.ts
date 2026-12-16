@@ -17,7 +17,6 @@ describe("handleLoginNotConfigured", () => {
       const response = handleLoginNotConfigured(request, { WEB_ORIGIN: webOrigin });
       expect(response?.headers.get("access-control-allow-origin")).toBe(webOrigin);
       expect(await response?.json()).toMatchObject({ _tag: "NotConfigured" });
-      // A client id without its secret is not enough.
       expect(
         handleLoginNotConfigured(request, {
           WEB_ORIGIN: webOrigin,

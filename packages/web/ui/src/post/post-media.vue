@@ -6,15 +6,6 @@ import PostLightbox from "./post-lightbox.vue";
 import * as PostMedia from "./post-media";
 import PostVideo from "./post-video.vue";
 
-// The media of a post in one rounded box: a single photo or video in its own shape, two side by
-// side, three as one tall and two small, four as a 2×2 grid. A photo opens the lightbox on
-// itself; a video plays in place. Everything is remote and loads lazily, without a referrer.
-// `compact` is the box of a quoted post: never taller than 16:9.
-//
-// A single medium is shown whole (#176): its box has its shape and is never taller than
-// `min(70vh, 640px)`, so a portrait photo or video stands in the middle of the card's width over
-// a blurred copy of itself (`<MediaFit>`). In a grid the cells keep their shape and a photo is
-// cropped from its upper third; the lightbox shows the whole photo.
 const props = withDefaults(
   defineProps<{ media: ReadonlyArray<PostMedia.Media>; compact?: boolean }>(),
   { compact: false },
@@ -34,7 +25,6 @@ const boxStyle = computed(() =>
         maxHeight: MediaShape.maxHeight,
       },
 );
-/** How a medium sits in its cell: whole when it is the only one, filling a cell of a grid. */
 const fit = computed(() =>
   single.value === undefined
     ? "cover"

@@ -1,9 +1,6 @@
 import type * as OptionsActions from "@stash/ext-options/options-actions";
 import type * as OptionsView from "@stash/ext-options/options-view";
 
-// Made-up states of the options page for `scripts/options-screenshots.ts`: no api, no browser.
-// The Stash address, the device and the saved page are invented.
-
 const webOrigin = "https://stash.example.com";
 const minute = 60_000;
 
@@ -11,7 +8,6 @@ const notPaired: OptionsView.View = { _tag: "NotPaired", webOrigin };
 
 const views = {
   unpaired: notPaired,
-  // The same page after a click on "Connect to Stash": `connect` below never answers.
   pairing: notPaired,
   paired: {
     _tag: "Paired",
@@ -31,7 +27,6 @@ export type State = keyof typeof views;
 
 export const states = Object.keys(views) as ReadonlyArray<State>;
 
-/** The options page's actions for one made-up state. Nothing leaves the page. */
 export const actions = (state: State): OptionsActions.Actions => ({
   load: async () => views[state],
   connect: (_webOrigin, onCheck, signal) => {

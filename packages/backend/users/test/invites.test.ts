@@ -34,13 +34,11 @@ describe("invites", () => {
       const { token, ...listed } = created;
       expect(yield* list).toEqual([listed]);
 
-      // Only the hash is stored.
       const rows = yield* D1Database.Database.use((db) =>
         db.all(D1Database.sql`SELECT * FROM invites`),
       );
       expect(JSON.stringify(rows)).not.toContain(token);
       expect(rows[0]?.["token_hash"]).toBe(yield* SecretHash.hash(token));
-      // Two invites never share a token.
       expect((yield* CreateInvite.createInvite).token).not.toBe(token);
     }).pipe(Effect.provide(UsersTestLayer.layer)),
   );
@@ -70,7 +68,6 @@ describe("invites", () => {
       expect(stored?.acceptedBy).toBe(member.id);
       expect(stored?.acceptedAt).not.toBeNull();
 
-      // Once: not for another account, and not for the same one again.
       expect(yield* AcceptInvite.acceptInvite(invite.token, account("7002"))).toEqual(
         Option.none(),
       );

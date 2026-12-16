@@ -34,7 +34,6 @@ import type { WorkerEnv } from "./worker-env.ts";
 
 const workerEnv = env as unknown as WorkerEnv;
 
-/** Stands in for a binding the Worker was deployed without: every call rejects. */
 const missingBinding = (name: string) => () =>
   Promise.reject(new Error(`binding ${name} is not configured`));
 
@@ -43,12 +42,9 @@ const platform = Layer.mergeAll(
   EnrichmentQueue.layer(workerEnv.ENRICHMENT_QUEUE),
   Kv.layer(workerEnv.KV),
   StashConfig.layerFromEnv(workerEnv),
-  // Sign in with Google is on only with both `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; without
-  // them its routes answer 503 before the api runs (see `handleLoginNotConfigured`).
   GoogleConfig.layerFromEnv(workerEnv),
   HttpClientLive.layer,
   Ai.layer(workerEnv.AI ?? { run: missingBinding("AI") }),
-  // The live stream of link changes: every write publishes to its user's own `LinkEvents` object.
   workerEnv.LINK_EVENTS === undefined
     ? LinkEventsService.layerNoop
     : LinkEventsService.layer(workerEnv.LINK_EVENTS),
@@ -60,7 +56,6 @@ const platform = Layer.mergeAll(
       deleteByIds: missingBinding("VECTORS"),
     },
   ),
-  // Page texts. Enrichment writes them; removing a member deletes theirs.
   Blobs.layer(
     workerEnv.BLOBS ?? {
       put: missingBinding("BLOBS"),
@@ -70,15 +65,11 @@ const platform = Layer.mergeAll(
   ),
 );
 
-// The enrichment consumer's services. The Anthropic key is a Worker secret. Without it, or without
-// the R2 bucket, every message fails and is retried, and nothing is marked as failed.
 const enrichment = QueueHandler.layer.pipe(
   Layer.provide(
     Layer.mergeAll(
       EnrichmentRepo.layer,
-      // To read the enriched link for its event on the live stream.
       LinksRepo.layer,
-      // The user's daily cap on AI enrichment.
       AiQuota.layer,
       workerEnv.ANTHROPIC_API_KEY === undefined
         ? ClassifyLink.layerMissingKey
@@ -91,8 +82,6 @@ const enrichment = QueueHandler.layer.pipe(
   Layer.provide(platform),
 );
 
-// The cron jobs, each run per user: auto-done of stale Zen tabs, the weekly digest, and the
-// requeue of links still waiting for enrichment.
 const scheduledJobs = ScheduledHandler.layer.pipe(
   Layer.provide(
     Layer.mergeAll(
@@ -109,34 +98,20 @@ const scheduledJobs = ScheduledHandler.layer.pipe(
   Layer.provideMerge(platform),
 );
 
-// Built once per isolate at module scope, as Workers require: fibers started inside `fetch` would
-// capture that request's context. Global scope allows no timers, so fibers run on a sync scheduler.
 const syncScheduler = Layer.succeed(Scheduler.Scheduler)(new Scheduler.MixedScheduler("sync"));
 const app = HttpRouter.toWebHandler(
   ApiLayer.layer.pipe(Layer.provide(platform), Layer.provideMerge(syncScheduler)),
 );
-// Its own router and layer build (the platform layers only wrap `env`), so the public `app` never
-// gets the internal routes.
 const internalApp = HttpRouter.toWebHandler(
   ApiLayer.internalLayer.pipe(Layer.provide(platform), Layer.provideMerge(syncScheduler)),
 );
 
-/**
- * The entrypoint `apps/mcp` binds its `API` Service Binding to. A named entrypoint is reachable
- * only through a binding, never from the internet, so it alone serves the `InternalApi`
- * (`POST /internal/mcp-tokens`) besides the public `StashApi`.
- */
 export class InternalApi extends WorkerEntrypoint<WorkerEnv> {
   override fetch(request: Request): Promise<Response> {
     return internalApp.handler(request);
   }
 }
 
-/**
- * The Durable Object behind `GET /events`: one per user, holding that user's open WebSockets with
- * the Hibernation API. The logic is `LinkEventsObject` in `@stash/backend-platform`. Bound as
- * `LINK_EVENTS` in the root `alchemy.run.ts`.
- */
 export class LinkEvents extends DurableObject<WorkerEnv> {
   readonly #object: LinkEventsObject.LinkEventsObject;
 

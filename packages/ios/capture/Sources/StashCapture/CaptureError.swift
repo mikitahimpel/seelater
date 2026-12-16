@@ -1,9 +1,7 @@
 import Foundation
 
 public enum CaptureError: Error, Equatable, Sendable, LocalizedError {
-    /// Only http and https links can be saved.
     case notAWebLink
-    /// The queue's folder or file could not be written.
     case storage(String)
 
     public var errorDescription: String? {

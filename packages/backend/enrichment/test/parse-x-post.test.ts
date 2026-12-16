@@ -46,7 +46,6 @@ describe("parseSyndication", () => {
     expect(p.text).toBe(
       "An example post 🙂 about parsers & tools, see example.com/parsers by @example_reader #parsing $EXMPL",
     );
-    // The offsets are UTF-16, after an emoji (two units) and an unescaped `&amp;`.
     expect(shown(p)).toEqual([
       ["link", "example.com/parsers", "https://example.com/parsers?from=post"],
       ["mention", "@example_reader", "https://x.com/example_reader"],
@@ -155,7 +154,6 @@ describe("parseOembed", () => {
   });
 
   it("takes the time from the id", () => {
-    // (1700000000000000001 >> 22) + the snowflake epoch.
     expect(ParseXPost.createdAtFromId(X.postId)).toBe("2023-09-08T04:15:59.129Z");
     expect(ParseXPost.createdAtFromId("20")).toBeNull();
   });

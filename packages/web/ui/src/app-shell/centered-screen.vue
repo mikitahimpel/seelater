@@ -1,6 +1,4 @@
-<script setup lang="ts">
-// A full screen with one centred column, for pages outside the app frame (login).
-</script>
+<script setup lang="ts"></script>
 
 <template>
   <main

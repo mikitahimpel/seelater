@@ -1,13 +1,6 @@
 import * as MozLz4 from "./mozlz4.ts";
 
-/**
- * Test-only LZ4 block encoder: a greedy matcher that emits real back-references, so the fixtures
- * exercise the decoder's match path and not just literals. Not tuned for ratio or speed.
- */
-
 const minMatch = 4;
-// The LZ4 format ends every block with at least 5 literals, and the last match starts at least
-// 12 bytes before the end.
 const lastLiterals = 5;
 const matchLimit = 12;
 
@@ -62,7 +55,6 @@ export const encodeBlock = (src: Uint8Array): Uint8Array => {
   return Uint8Array.from(out);
 };
 
-/** Wraps bytes in a `mozlz4` container, as Firefox writes `recovery.jsonlz4`. */
 export const encode = (bytes: Uint8Array): Uint8Array => {
   const block = encodeBlock(bytes);
   const out = new Uint8Array(MozLz4.magic.length + 4 + block.length);
@@ -75,5 +67,4 @@ export const encode = (bytes: Uint8Array): Uint8Array => {
 export const encodeJson = (value: unknown): Uint8Array =>
   encode(new TextEncoder().encode(JSON.stringify(value)));
 
-/** A synthetic Zen session store as plain JSON (invented URLs and titles). */
 export const sessionFixture = `${import.meta.dirname}/../test/fixtures/zen-session.synthetic.json`;

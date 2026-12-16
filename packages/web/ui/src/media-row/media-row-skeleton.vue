@@ -2,10 +2,6 @@
 import Skeleton from "../skeleton/skeleton.vue";
 import MediaRow from "./media-row.vue";
 
-// A media row that is still loading: the real `<MediaRow>` with placeholder blocks in its slots,
-// so it has the row's exact box (114px from `sm` up; 120px on phones with a tags line and 88px
-// without), preview, lines and gaps, and nothing moves when the rows arrive. `tags` as the list's
-// rows have it: on for links, off for open tabs.
 withDefaults(defineProps<{ as?: string; tags?: boolean }>(), { as: "div", tags: false });
 </script>
 

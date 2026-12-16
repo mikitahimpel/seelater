@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Stops mac-agent and removes its launchd plist. Logs and the device state file are kept.
-#
-# Overrides (env):
-#   LAUNCH_AGENTS_DIR  where install.sh put the plist (default: ~/Library/LaunchAgents)
 set -euo pipefail
 
 LABEL="com.stash.mac-agent"

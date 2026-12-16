@@ -19,14 +19,12 @@ describe("ApiAtoms.query", () => {
       client.links.get({ params: { id: "a" as never } }),
     );
 
-    // First visit: nothing cached, one request.
     const leave = reg.mount(link);
     await expect.poll(() => AsyncResult.isSuccess(reg.get(link))).toBe(true);
     expect(requests).toBe(1);
     leave();
     await tick();
 
-    // Second visit: the cached value shows at once, and a refresh runs behind it.
     const seen: Array<AsyncResult.AsyncResult<unknown, unknown>> = [];
     const stop = reg.subscribe(link, (result) => seen.push(result), { immediate: true });
     expect(AsyncResult.isSuccess(seen[0]!)).toBe(true);
@@ -61,7 +59,6 @@ describe("ApiAtoms.prefetch", () => {
     };
     return { count, reg, link, settled };
   };
-  // Only the clock the freshness reads is faked; the timers stay real.
   const later = (millis: number) => vi.setSystemTime(Date.now() + millis);
   beforeEach(() => vi.useFakeTimers({ toFake: ["Date"] }));
   afterEach(() => vi.useRealTimers());
@@ -72,7 +69,6 @@ describe("ApiAtoms.prefetch", () => {
     const release = ApiAtoms.prefetch(reg, [link]);
     await expect.poll(settled).toBe("v1");
 
-    // The page opens while the prefetch still holds the query: the result is there at once.
     const seen: Array<AsyncResult.AsyncResult<unknown, unknown>> = [];
     const stop = reg.subscribe(link, (result) => seen.push(result), { immediate: true });
     expect(AsyncResult.isSuccess(seen[0]!)).toBe(true);
@@ -105,13 +101,11 @@ describe("ApiAtoms.prefetch", () => {
     ApiAtoms.prefetch(reg, [link]);
     await expect.poll(settled).toBe("v1");
 
-    // Right away (the pointer is still on the tab): the answer is fresh, nothing is asked.
     later(ApiAtoms.prefetchFreshMillis - 100);
     ApiAtoms.prefetch(reg, [link]);
     await tick();
     expect(count.requests).toBe(1);
 
-    // Later, but before the hold ends: the query is still read, and it is asked again.
     later(200);
     expect(ApiAtoms.prefetchFreshMillis + 100).toBeLessThan(ApiAtoms.prefetchHoldMillis);
     const release = ApiAtoms.prefetch(reg, [link]);
@@ -123,7 +117,6 @@ describe("ApiAtoms.prefetch", () => {
 
   it("asks again for a query a page reads, once the answer is old", async () => {
     const { count, reg, link, settled } = counted();
-    // The page is open and stays open.
     const leave = reg.mount(link);
     await expect.poll(settled).toBe("v1");
 
@@ -149,7 +142,6 @@ describe("ApiAtoms.prefetch", () => {
     first();
     await tick();
 
-    // Nothing reads the query any more, so a page that opens it refreshes it.
     const leave = reg.mount(link);
     await expect.poll(settled).toBe("v2");
     expect(count.requests).toBe(2);

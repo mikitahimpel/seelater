@@ -12,12 +12,8 @@ import * as MembersAtoms from "../members/members-atoms.ts";
 import * as SettingsRows from "../settings-rows.ts";
 import SecuritySection from "../security/security-section.vue";
 
-// Settings → Account: who is signed in, today's AI summaries for a user with a daily cap (a
-// quiet line), then the ways this user signs in.
 const account = useAtomValue(() => MembersAtoms.account);
 const me = computed(() => (AsyncResult.isSuccess(account.value) ? account.value.value : undefined));
-// The skeleton shows only on a first load that takes a while; before that the row holds its
-// place unseen.
 const loading = useDelayedLoading(() => AsyncResult.isInitial(account.value));
 const registry = injectRegistry();
 const retry = () => registry.refresh(MembersAtoms.account);

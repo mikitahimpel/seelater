@@ -25,13 +25,9 @@ import { Share, ShareError, type ShareData } from "./share.ts";
 import * as Theme from "./theme.ts";
 import { Visibility, type VisibilityState } from "./visibility.ts";
 
-// In-memory layers for every service in `./live`. Each build starts from empty state, so a test
-// that provides a layer gets its own store, clipboard, database and so on.
-
 export const layerKeyValueStore: Layer.Layer<KeyValueStore.KeyValueStore> =
   KeyValueStore.layerMemory;
 
-/** A fresh, empty in-memory IndexedDB (`fake-indexeddb`) per build. */
 export const layerIndexedDb: Layer.Layer<IndexedDb.IndexedDb> = Layer.sync(IndexedDb.IndexedDb)(
   () => IndexedDb.make({ indexedDB: new IDBFactory(), IDBKeyRange }),
 );
@@ -50,7 +46,6 @@ export const layerClipboard: Layer.Layer<Clipboard.Clipboard> = Layer.effect(Cli
         write,
         writeString: (text) => Ref.set(state, { text, items: [] }),
       }),
-      // The default `writeBlob` needs the `ClipboardItem` constructor, which only browsers have.
       writeBlob: (blob: Blob) =>
         write([
           { presentationStyle: "unspecified", types: [blob.type], getType: async () => blob },
@@ -61,7 +56,6 @@ export const layerClipboard: Layer.Layer<Clipboard.Clipboard> = Layer.effect(Cli
 
 const PermissionsTypeId = "~@effect/platform-browser/Permissions";
 
-/** Answers `query` from `states`. Permissions not listed are `"prompt"`. */
 export const layerPermissions = (
   states: Partial<Record<PermissionName, PermissionState>> = {},
 ): Layer.Layer<Permissions.Permissions> =>
@@ -77,7 +71,6 @@ export const layerPermissions = (
       ),
   });
 
-/** Answers every request with `handler`. By default every request gets a 404. */
 export const layerHttpClient = (
   handler: (request: HttpClientRequest.HttpClientRequest) => Effect.Effect<Response> = () =>
     Effect.succeed(new Response(null, { status: 404 })),
@@ -88,19 +81,13 @@ export const layerHttpClient = (
     ),
   );
 
-/** Test controls for the in-memory `Share`. */
 export class TestShare extends Context.Service<
   TestShare,
   {
-    /** Everything shared so far, oldest first. */
     readonly shared: Effect.Effect<ReadonlyArray<ShareData>>;
   }
 >()("@stash/web-platform/TestShare") {}
 
-/**
- * Records what is shared. With `supported: false` it behaves like a browser without the Web
- * Share API: `canShare` is `false` and `share` fails with `Unsupported`.
- */
 export const layerShare = (
   options: { readonly supported?: boolean } = {},
 ): Layer.Layer<Share | TestShare> =>
@@ -118,13 +105,11 @@ export const layerShare = (
     }),
   );
 
-/** Test controls for the in-memory `Network`. */
 export class TestNetwork extends Context.Service<
   TestNetwork,
   { readonly setOnline: (online: boolean) => Effect.Effect<void> }
 >()("@stash/web-platform/TestNetwork") {}
 
-/** Starts online unless `online: false`. Change the state with `TestNetwork.setOnline`. */
 export const layerNetwork = (
   options: { readonly online?: boolean } = {},
 ): Layer.Layer<Network | TestNetwork> =>
@@ -140,17 +125,14 @@ export const layerNetwork = (
     }),
   );
 
-/** Test controls for the in-memory `Visibility`. */
 export class TestVisibility extends Context.Service<
   TestVisibility,
   {
     readonly setState: (state: VisibilityState) => Effect.Effect<void>;
-    /** The window gains the focus. */
     readonly focus: Effect.Effect<void>;
   }
 >()("@stash/web-platform/TestVisibility") {}
 
-/** Starts `"visible"` unless told otherwise. Change it with `TestVisibility.setState`. */
 export const layerVisibility = (
   options: { readonly state?: VisibilityState } = {},
 ): Layer.Layer<Visibility | TestVisibility> =>
@@ -171,24 +153,17 @@ export const layerVisibility = (
     }),
   );
 
-/** Test controls for the in-memory `LiveSocket`: the server's side of each connection. */
 export class TestLiveSocket extends Context.Service<
   TestLiveSocket,
   {
-    /** The address of every connection made so far, oldest first, open or not. */
     readonly opened: Effect.Effect<ReadonlyArray<string>>;
-    /** How many connections are open now. */
     readonly open: Effect.Effect<number>;
-    /** Sends a text message over every open connection. */
     readonly send: (message: string) => Effect.Effect<void>;
-    /** Drops every open connection: each stream fails with this reason. */
     readonly drop: (reason?: LiveSocketError["reason"]) => Effect.Effect<void>;
-    /** Whether connections can be made. While `false`, every new stream fails at once. */
     readonly setReachable: (reachable: boolean) => Effect.Effect<void>;
   }
 >()("@stash/web-platform/TestLiveSocket") {}
 
-/** A server that accepts every connection unless `reachable: false`. Drive it with `TestLiveSocket`. */
 export const layerLiveSocket = (
   options: { readonly reachable?: boolean } = {},
 ): Layer.Layer<LiveSocket | TestLiveSocket> =>
@@ -234,22 +209,14 @@ export const layerLiveSocket = (
     }),
   );
 
-/** Test controls for the in-memory `Theme`: a simulated OS scheme and `<html>` class list. */
 export class TestTheme extends Context.Service<
   TestTheme,
   {
-    /** Simulates a `prefers-color-scheme` change. */
     readonly setSystemScheme: (scheme: Theme.Scheme) => Effect.Effect<void>;
-    /** Whether the simulated `<html>` has the `dark` class. */
     readonly isDark: Effect.Effect<boolean>;
   }
 >()("@stash/web-platform/TestTheme") {}
 
-/**
- * The real theme logic on a simulated page. The OS scheme starts `"light"` unless told otherwise.
- * It keeps the preference in the provided `KeyValueStore`, so two builds that share a store see
- * the same preference.
- */
 export const layerTheme = (
   options: { readonly system?: Theme.Scheme } = {},
 ): Layer.Layer<Theme.Theme | TestTheme, never, KeyValueStore.KeyValueStore> =>
@@ -259,7 +226,6 @@ export const layerTheme = (
       const dark = yield* Ref.make(false);
       const theme = yield* Theme.make({
         systemScheme: SubscriptionRef.get(system),
-        // Skips the current value: the host reports changes only.
         systemChanges: SubscriptionRef.changes(system).pipe(Stream.drop(1)),
         apply: (scheme) => Ref.set(dark, scheme === "dark"),
       });
@@ -272,21 +238,14 @@ export const layerTheme = (
     }),
   );
 
-/** Test controls for the in-memory `Keyboard`. */
 export class TestKeyboard extends Context.Service<
   TestKeyboard,
   {
-    /**
-     * Simulates a key press. Modifiers, `typing`, `control`, `handled` and `modal` default to `false`. Answers whether a `presses`
-     * stream took it.
-     */
     readonly press: (press: Partial<KeyPress> & Pick<KeyPress, "key">) => Effect.Effect<boolean>;
-    /** Every selector `focus` was called with, oldest first. */
     readonly focused: Effect.Effect<ReadonlyArray<string>>;
   }
 >()("@stash/web-platform/TestKeyboard") {}
 
-/** Takes simulated key presses. `focus` records the selector and finds an element for any. */
 export const layerKeyboard: Layer.Layer<Keyboard | TestKeyboard> = Layer.effectContext(
   Effect.gen(function* () {
     const listeners = new Set<(press: KeyPress) => boolean>();
@@ -316,7 +275,6 @@ export const layerKeyboard: Layer.Layer<Keyboard | TestKeyboard> = Layer.effectC
               modal: false,
               ...press,
             };
-            // Every listener sees the press, as with `addEventListener`.
             return [...listeners].map((listener) => listener(full)).includes(true);
           }),
         focused: Ref.get(focused),
@@ -325,15 +283,9 @@ export const layerKeyboard: Layer.Layer<Keyboard | TestKeyboard> = Layer.effectC
   }),
 );
 
-/** The real recent-searches logic on a store of its own, in memory. */
 export const layerRecentSearches: Layer.Layer<RecentSearches.RecentSearches> =
   RecentSearches.layer.pipe(Layer.provide(layerKeyValueStore));
 
-/**
- * Passkeys answered by `authenticator` (a software one in tests). It gets each ceremony's options
- * and returns the credential, or a `PasskeyErrorReason` to fail with. Without one, every ceremony
- * fails as in a browser without WebAuthn.
- */
 export const layerPasskeys = (authenticator?: {
   readonly create: (options: Json) => Promise<Json | PasskeyErrorReason>;
   readonly get: (options: Json) => Promise<Json | PasskeyErrorReason>;
@@ -359,7 +311,6 @@ export const layerPasskeys = (authenticator?: {
   });
 };
 
-/** Every service from `./live`, in memory, plus the test controls. */
 export const layer: Layer.Layer<
   | Live.Services
   | TestShare

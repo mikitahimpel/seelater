@@ -41,7 +41,6 @@ describe("CompactRow", () => {
     expect(wrapper.attributes("data-compact-row")).toBe("");
     expect(wrapper.find("[data-slot=compact-row-meta]").text()).toBe("example.comopen 3 d");
     expect(actions(wrapper).classes()).toContain("hidden");
-    // Under the pointer and with keyboard focus they show by CSS alone.
     expect(actions(wrapper).classes()).toContain("group-hover/row:flex");
     expect(actions(wrapper).classes()).toContain("group-has-[:focus-visible]/row:flex");
   });
@@ -56,7 +55,6 @@ describe("CompactRow", () => {
     await wrapper.setProps({ selected: false, revealed: true });
     expect(wrapper.attributes("data-revealed")).toBe("");
     expect(actions(wrapper).classes()).toContain("flex");
-    // On a phone they take the place of what stands at the row's end.
     expect(wrapper.find("[data-slot=compact-row-trailing]").classes()).toContain("max-sm:hidden");
   });
 
@@ -67,7 +65,6 @@ describe("CompactRow", () => {
     expect(wrapper.emitted("update:revealed")).toBeUndefined();
     await wrapper.trigger("pointermove", touch(255, 105));
     expect(wrapper.emitted("update:revealed")).toEqual([[true]]);
-    // One swipe, one answer.
     await wrapper.trigger("pointermove", touch(200));
     expect(wrapper.emitted("update:revealed")).toHaveLength(1);
 
@@ -150,7 +147,6 @@ describe("SiteIcon", () => {
     expect(wrapper.find("[data-initial]").text()).toBe("e");
     expect(wrapper.find("[data-initial]").classes()).toContain("media-cover");
 
-    // Another site gets another try.
     await wrapper.setProps({ url: "https://example.com/" });
     expect(wrapper.find("img").attributes("src")).toBe("https://example.com/favicon.ico");
   });

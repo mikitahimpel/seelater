@@ -12,7 +12,6 @@ import * as TestClock from "effect/testing/TestClock";
 import * as RetryQueue from "../src/retry-queue.ts";
 import * as SaveCurrentTab from "../src/save-current-tab.ts";
 
-// Synthetic placeholders, not real values.
 const config = { apiBaseUrl: "https://api.example.com", deviceToken: "synthetic-token" };
 
 const tabs = [
@@ -45,7 +44,6 @@ interface Sent {
   readonly body: unknown;
 }
 
-/** A fake API whose answer to `POST /links` the test can change. */
 const api = () => {
   const sent: Array<Sent> = [];
   let answer: (body: { url: string }) => Response = (body) =>
@@ -76,10 +74,6 @@ const api = () => {
 const rateLimited = () =>
   Response.json({ _tag: "RateLimited", retryAfterSeconds: 120 }, { status: 429 });
 
-/**
- * Runs `assertions` until they pass, letting the feature's fibers and the fake API's promises run
- * in between. Wall-clock, not a number of rounds: a busy CI machine runs the rounds slowly.
- */
 const eventually = <A, E, R>(assertions: Effect.Effect<A, E, R>) =>
   Effect.gen(function* () {
     const deadline = Date.now() + 5_000;
@@ -91,7 +85,6 @@ const eventually = <A, E, R>(assertions: Effect.Effect<A, E, R>) =>
     return yield* assertions;
   });
 
-/** Gives the feature time to react to something it should ignore. */
 const settle = Effect.promise(() => new Promise((resolve) => setTimeout(resolve, 20)));
 
 const sentCount = (sent: ReadonlyArray<unknown>, count: number) =>
@@ -117,7 +110,6 @@ const retryAlarm = Effect.flatMap(Alarms.Alarms, (alarms) =>
   Effect.map(alarms.list, (all) => all.filter((alarm) => alarm.name === RetryQueue.alarmName)),
 );
 
-/** Runs `test` with the capture layer started on in-memory platform services. */
 const withCapture = <A, E>(
   options: Testing.Options,
   test: Effect.Effect<A, E, Layer.Success<ReturnType<typeof Testing.make>>>,
@@ -261,7 +253,6 @@ describe("save current tab", () => {
         const [alarm] = yield* retryAlarm;
         expect(alarm?.scheduledTime).toBe(60_000);
 
-        // Still offline: the link stays queued and the alarm is set again.
         yield* (yield* Testing.TestAlarms).fire(RetryQueue.alarmName);
         yield* Effect.gen(function* () {
           expect(api_.sent).toHaveLength(2);

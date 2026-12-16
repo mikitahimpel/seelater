@@ -8,9 +8,6 @@ import * as Redacted from "effect/Redacted";
 import * as TestClock from "effect/testing/TestClock";
 import * as GoogleClient from "../src/google/google-client.ts";
 
-// The cache of Google's signing keys: kept for `Cache-Control: max-age`, at most an hour, so a key
-// Google retired stops being trusted. Keys and tokens are made for the test.
-
 const generate = async () =>
   (await crypto.subtle.generateKey(
     {
@@ -53,7 +50,6 @@ const token = async (keys: CryptoKeyPair, kid: string) => {
 const signedOld = await token(oldKey, "old");
 const signedNew = await token(newKey, "new");
 
-/** A fake JWKS endpoint: what it publishes now, and how often it was asked. */
 const makeIdp = (cacheControl: string | undefined) => {
   const state = { keys: [jwks.old] as Array<unknown>, fetches: 0 };
   const layer = Layer.succeed(HttpClient.HttpClient)(
@@ -97,7 +93,6 @@ describe("Google's signing keys", () => {
       yield* verify(signedOld);
       expect(idp.state.fetches).toBe(1);
 
-      // Google rotated: the old key is gone from its JWKS.
       idp.state.keys = [jwks.new];
       yield* TestClock.adjust("30 seconds");
       const retired = yield* Effect.flip(verify(signedOld));

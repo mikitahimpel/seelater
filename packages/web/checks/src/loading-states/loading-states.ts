@@ -1,18 +1,3 @@
-// `pnpm --filter @stash/web check:loading` (after a build; CI job `layout-audit` runs it): the
-// loading states of the built app (docs/design.md, "Loading states"). It serves the build with
-// `vite preview`, answers the api from the layout fixtures after `apiDelay` ms, and opens the
-// Inbox, Open now, a link's page and the sections of Settings in headless Chromium, at desktop
-// and phone width, one page at a time.
-//
-// For each page it fails when
-// - the skeleton never shows (the api is slow enough that it must),
-// - a part of the skeleton doesn't have the box of the content that takes its place (± 1px): the
-//   first row and its preview, the page header and what stands between them,
-// - or the Cumulative Layout Shift from the first paint to the loaded page is over `maxCls`.
-// The pages with no data (first run) are held to the same shift limit.
-//
-// `--screenshots` also writes each page while loading and once loaded to `docs/screenshots/`
-// (`loading-<page>-<width>-skeleton.png` and `-loaded.png`).
 import * as Path from "node:path";
 import { type Browser, chromium, type Page } from "playwright";
 import * as CheckClock from "../fixtures/check-clock.ts";
@@ -25,11 +10,8 @@ const port = Number(process.env["STASH_AUDIT_PORT"] ?? 4179);
 const baseUrl = `http://localhost:${port}`;
 const shots = process.argv.includes("--screenshots");
 
-/** How long the api takes to answer, in ms: long enough for every skeleton to show. */
 const apiDelay = Number(process.env["STASH_LOADING_API_DELAY"] ?? (shots ? 2500 : 800));
-/** The most a page may shift between its first paint and its loaded state. */
 export const maxCls = 0.01;
-/** How far a skeleton's box may be from the box of what replaces it, in px. */
 export const maxOff = 1;
 
 const viewports = [
@@ -40,13 +22,7 @@ const viewports = [
 interface View {
   readonly name: string;
   readonly path: string;
-  /** Shows that the page has its data. */
   readonly loaded: string;
-  /**
-   * Pairs of selectors: a part of the skeleton, and what takes its place. `sides` names what is
-   * compared where the rest depends on the data (how wide a label is, how many lines a title
-   * has, what stands above); by default the whole box.
-   */
   readonly parts: Readonly<
     Record<string, readonly [skeleton: string, loaded: string, sides?: ReadonlyArray<Side>]>
   >;
@@ -56,7 +32,6 @@ const allSides = ["x", "y", "width", "height"] as const;
 type Side = (typeof allSides)[number];
 
 const header = "[data-slot=page-header]";
-/** The box without its top: what stands above it depends on the data. */
 const size = ["x", "width", "height"] as const;
 
 const views: ReadonlyArray<View> = [
@@ -88,7 +63,6 @@ const views: ReadonlyArray<View> = [
     loaded: "[data-section] [data-tab]",
     parts: {
       "page header": [header, header],
-      // On a phone the field takes what Select leaves it, and a label is as wide as its text.
       filter: [
         "[data-state=loading] [data-shape=chip]",
         "[data-slot=search-field]:not(header *)",
@@ -114,7 +88,6 @@ const views: ReadonlyArray<View> = [
         "[data-slot=link-kind]",
         ["x", "y", "height"],
       ],
-      // A title has one to three lines.
       title: ["[data-state=loading] [data-shape=title]", "[data-slot=link-details] h1", ["x", "y"]],
       open: ["[data-state=loading] [data-shape=control]", "[data-action=open]", size],
     },
@@ -171,7 +144,6 @@ const views: ReadonlyArray<View> = [
   },
 ];
 
-/** The pages of a new account: nothing to compare, the same limit on the shift. */
 const emptyViews = [
   { name: "inbox-empty", path: "/links", loaded: "[data-slot=start-saving]" },
   { name: "open-now-empty", path: "/open-now", loaded: "[data-slot=start-saving]" },
@@ -200,7 +172,6 @@ const answer = async (page: Page, data: "seeded" | "empty") => {
     const request = route.request();
     const url = new URL(request.url());
     const body = fixtures.answer(request.method(), url);
-    // Who is signed in answers at once: the app shows nothing before it knows.
     if (!url.pathname.endsWith("/auth/me")) await sleep(apiDelay);
     return body === undefined
       ? route.fulfill({ status: 404, json: { _tag: "NotFound" } })
@@ -208,14 +179,8 @@ const answer = async (page: Page, data: "seeded" | "empty") => {
   });
 };
 
-/**
- * The Inbox opens on Today with two rows or more, as its skeleton draws it. On the wall clock an
- * early-morning run opened on one row of Today, or on Yesterday (#188); on the checks' clock it
- * never does.
- */
 const todayFirst = async (page: Page): Promise<Array<string>> => {
   const day = page.locator("[data-slot=link-day]").first();
-  // Its first line, the day; the header also counts the day's links (and is set in capitals).
   const label = (await day.locator("[data-slot=group-header]").innerText()).trim().split("\n")[0];
   const rows = await day.locator("[data-slot=link-row]").count();
   return /^today$/i.test(label ?? "") && rows >= 2
@@ -265,7 +230,6 @@ const main = async (appDir: string) => {
         await page.locator(loaded).first().waitFor();
         await page.waitForLoadState("networkidle");
         await page.evaluate("document.fonts.ready");
-        // The skeleton's minimum time, and a frame for what comes after it.
         await sleep(500);
         return page.locator("body").evaluate(shifts);
       };
@@ -349,10 +313,6 @@ const main = async (appDir: string) => {
   }
 };
 
-/**
- * Runs the loading states check and sets the exit code on a problem. `appDir` is the web app's folder
- * (`apps/web`).
- */
 export const run = async (appDir: string): Promise<void> => {
   try {
     await main(appDir);

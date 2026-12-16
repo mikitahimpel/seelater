@@ -15,13 +15,11 @@ export class TokensGroup extends HttpApiGroup.make("tokens")
     HttpApiEndpoint.get("list", "/tokens", {
       success: Schema.Array(ApiToken.ApiTokenInfo),
     }),
-    // The only response that ever carries the plaintext token.
     HttpApiEndpoint.post("create", "/tokens", {
       payload: CreateToken,
       success: ApiToken.CreatedApiToken.pipe(HttpApiSchema.status(201)),
       error: ErrorStatuses.NotFound,
     }),
-    // Revokes the token. It stays listed with `revokedAt` set.
     HttpApiEndpoint.delete("revoke", "/tokens/:id", {
       params: { id: ApiToken.ApiTokenId },
       success: HttpApiSchema.NoContent,

@@ -4,7 +4,6 @@ import StashPlatform
 import Testing
 @testable import StashLinks
 
-/// Tuesday 2026-12-15, noon UTC; weeks start on Monday.
 let searchNow = Date(timeIntervalSince1970: 1_797_336_000)
 
 var searchCalendar: Calendar {
@@ -73,7 +72,6 @@ struct UnderstoodSearchTests {
         let found = try #require(understand(phrase, intent))
 
         #expect(found.filters.space == nil)
-        // "cooking" is the topic already, and "design" is not in the phrase.
         #expect(found.filters.tags.isEmpty)
         #expect(found.chips.map(\.title) == ["cooking", "iPhone"])
     }
@@ -141,7 +139,6 @@ struct SearchFiltersTests {
         let lastWeek = SearchPeriod.lastWeek.interval(now: searchNow, calendar: searchCalendar)
         let filters = SearchFilters(since: lastWeek.from, until: lastWeek.until)
 
-        // Monday 2026-12-14 noon is after last week; Sunday the 13th noon is inside it.
         #expect(!filters.accepts(link(daysAgo: 1, device: nil)))
         #expect(filters.accepts(link(daysAgo: 2, device: nil)))
         #expect(!filters.accepts(link(daysAgo: 9, device: nil)))

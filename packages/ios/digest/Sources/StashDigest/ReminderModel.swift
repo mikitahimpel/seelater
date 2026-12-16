@@ -2,13 +2,10 @@ import Foundation
 import Observation
 import StashPlatform
 
-/// The evening reminder's settings on the Account screen. Turning it on is the only moment the
-/// system asks for notification permission.
 @MainActor
 @Observable
 public final class ReminderModel {
     public private(set) var settings: ReminderSettings
-    /// Notifications are off for SeeLater in Settings: the toggle cannot help, Settings can.
     public private(set) var isBlocked = false
 
     @ObservationIgnored private let notifications: any LocalNotifying
@@ -16,8 +13,6 @@ public final class ReminderModel {
     @ObservationIgnored private let directory: URL?
     @ObservationIgnored private let latestToday: @MainActor () -> Today?
 
-    /// `directory` keeps the settings (`nil`: in memory only, for previews); `latestToday`
-    /// answers the last Today snapshot the reminder counts from.
     public init(
         notifications: any LocalNotifying,
         directory: URL?,
@@ -30,7 +25,6 @@ public final class ReminderModel {
         self.settings = directory.map(ReminderSettings.load(from:)) ?? ReminderSettings()
     }
 
-    /// The time as a date today, for a `DatePicker` of hour and minute.
     public var time: Date {
         let date = Calendar.current.date(
             bySettingHour: settings.hour,
@@ -41,7 +35,6 @@ public final class ReminderModel {
         return date ?? Date()
     }
 
-    /// Reads what Settings says now: the person may have turned notifications off there.
     public func checkPermission() async {
         let permission = await notifications.permission()
         isBlocked = settings.isOn && permission == .denied

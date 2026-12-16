@@ -144,7 +144,6 @@ describe("group", () => {
     const view = Fixtures.allTabs(
       Fixtures.viewOnly(Fixtures.deviceTabs("laptop", [Fixtures.tab("a")])),
       Fixtures.deviceTabs("desktop", [Fixtures.tab("b")]),
-      // A Mac agent's device left in control by migration 0029: it never polls commands.
       { ...mac, device: { ...mac.device, kind: "mac-agent" } },
     );
     const groups = OpenTabsView.group(decode(view), opts());
@@ -236,7 +235,6 @@ describe("group", () => {
     expect(urls([hide("laptop", "a", "2026-01-10T12:01:00.000Z")])).toEqual([
       "https://example.com/b",
     ]);
-    // Same instant as the snapshot: the snapshot can't know about the action yet.
     expect(urls([hide("laptop", "a", Fixtures.takenAt)])).toEqual(["https://example.com/b"]);
     expect(urls([hide("laptop", "a", "2026-01-10T11:00:00.000Z")])).toEqual([
       "https://example.com/a",
@@ -356,7 +354,6 @@ describe("spaces", () => {
       Fixtures.deviceTabs("laptop", [
         spaceTab("a", "1", { name: "Learning", color: "green" }),
         Fixtures.windowTab("b", { id: "1" }),
-        // Another window, the same space in another case: one part.
         spaceTab("c", "2", { name: "learning" }),
         spaceTab("d", "2", { name: "Work" }),
       ]),
@@ -376,9 +373,7 @@ describe("spaces", () => {
   });
 
   it("puts the windows first, names every space, and lists the tabs in the drawn order", () => {
-    // The first window keeps no label, so its rows sit where the skeleton's rows were.
     expect(sections[0]?.windows.map((part) => part.labeled)).toEqual([false, true, true]);
-    // What the arrow keys walk: part after part, not the browser's order a, b, c, d.
     expect(sections[0]?.tabs.map((tab) => tab.title)).toEqual([
       "Example b",
       "Example a",

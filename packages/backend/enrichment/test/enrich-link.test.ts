@@ -31,13 +31,11 @@ const videoId = Fixtures.videoId;
 const oembed = FetchYoutubeOembed.oembedUrl(`https://www.youtube.com/watch?v=${videoId}`);
 const watch = FetchYoutubeTranscript.watchUrl(videoId);
 
-/** YouTube as a Worker sees it: oEmbed answers, the watch page is a consent page. */
 const blockedYoutube = {
   [oembed]: { body: Fixtures.oembedVideo, contentType: "application/json" },
   [watch]: { body: Fixtures.consentPage },
 };
 
-/** What the model wrote before #147 when it was given nothing. */
 const junk: ClassifyLink.ClassificationOutput = {
   tags: ["unclassified", "missing title", "youtube", "unidentified topic"],
   summary:
@@ -48,7 +46,6 @@ const junk: ClassifyLink.ClassificationOutput = {
 
 const user = { kind: "user" } as const;
 
-/** Saves a link like `POST /links` and enriches every message the save enqueued. */
 const saveAndConsume = (input: {
   readonly url: string;
   readonly title?: string;
@@ -86,7 +83,6 @@ const keywordSearch = (q: string) =>
       WHERE links_fts MATCH ${q}`),
   ).pipe(Effect.map((rows) => rows.map((r) => r["id"])));
 
-// What enrichment published: the events after the save's own (the link as saved, not enriched).
 const published = Effect.flatMap(Testing.TestLinkEvents, (events) => events.published).pipe(
   Effect.map((events) =>
     events.filter((event) => event.type !== "link.updated" || event.link.enrichedAt !== null),
@@ -100,7 +96,6 @@ describe("enrichLink", () => {
       expect(outcome).toEqual({ _tag: "Enriched", source: "page" });
       expect(yield* row(id)).toMatchObject({ summary: classification.summary });
     }).pipe(
-      // The object behind the stream rejects every call.
       Effect.provide(
         LinkEvents.layer({
           idFromName: (name) => name,
@@ -120,7 +115,6 @@ describe("enrichLink", () => {
         const { id, outcome } = yield* saveAndConsume({ url: articleUrl, tags: ["reading"] });
         expect(outcome).toEqual({ _tag: "Enriched", source: "page" });
 
-        // D1: summary, type, language, enriched_at, the page title and the FTS excerpt.
         const stored = yield* row(id);
         expect(stored).toMatchObject({
           title: "Building a Tiny Parser & Why It Works",
@@ -131,27 +125,22 @@ describe("enrichLink", () => {
         });
         expect(stored["enrichedAt"]).toMatch(/^\d{4}-\d\d-\d\dT.*Z$/);
         expect(String(stored["text"])).toContain("parser");
-        // Tags from the classifier join the tags given on save.
         expect(yield* tagsOf(id)).toEqual(["html", "parsing", "reading", "typescript"]);
         expect(yield* keywordSearch("tiny")).toEqual([id]);
         expect(yield* keywordSearch("summary:walk")).toEqual([id]);
 
-        // R2: the full text.
         const text = yield* StoreText.readText(id);
         expect(Option.getOrThrow(text)).toContain("parser");
 
-        // Vectorize: one vector keyed by the link id, close to the link's content.
         const matches = yield* Vectors.Vectors.use((vectors) =>
           vectors.query(Testing.fakeEmbedding("tiny html parser"), { topK: 5 }),
         );
         expect(matches.map((match) => match.id)).toEqual([id]);
         expect(matches[0]!.score).toBeGreaterThan(0);
 
-        // The classifier saw the page text.
         const [prompt] = yield* FakeLanguageModel.FakeLanguageModel.use((fake) => fake.prompts);
         expect(FakeLanguageModel.promptText(prompt!)).toContain("Source: page");
 
-        // The live stream: exactly one event, the whole link as it is stored now.
         const events = yield* published;
         expect(events).toHaveLength(1);
         expect(events[0]).toMatchObject({
@@ -182,7 +171,6 @@ describe("enrichLink", () => {
       const before = yield* row(id);
       expect(yield* EnrichLink.enrichLink(id)).toEqual({ _tag: "Skipped" });
       expect(yield* row(id)).toEqual(before);
-      // The redelivery stored nothing, so it published nothing: still the one event.
       expect(yield* published).toHaveLength(1);
       const prompts = yield* FakeLanguageModel.FakeLanguageModel.use((fake) => fake.prompts);
       expect(prompts).toHaveLength(1);
@@ -197,7 +185,6 @@ describe("enrichLink", () => {
     Effect.gen(function* () {
       const { id, outcome } = yield* saveAndConsume({ url: "https://example.com/gone" });
       expect(outcome).toEqual({ _tag: "Enriched", source: "none" });
-      // Tags and type come from the URL. There is no text, so there is no summary.
       expect(yield* row(id)).toMatchObject({
         summary: null,
         type: "article",
@@ -224,9 +211,7 @@ describe("enrichLink", () => {
         enrichedAt: null,
         enrichmentError: "classify: ContentPolicyError",
       });
-      // Marked links are skipped from now on.
       expect(yield* EnrichLink.enrichLink(id)).toEqual({ _tag: "Skipped" });
-      // Nothing a client shows changed.
       expect(yield* published).toEqual([]);
       expect(yield* Vectors.Vectors.use((v) => v.query(Testing.fakeEmbedding("x")))).toEqual([]);
     }).pipe(
@@ -394,7 +379,6 @@ describe("enrichLink", () => {
 
   it.effect("repairs a link reset by the migration, and is idempotent after that", () =>
     Effect.gen(function* () {
-      // A link as it was stored before #147, then reset the way migration 0006 resets it.
       const { id } = yield* saveAndConsume({ url: `https://youtu.be/${videoId}` });
       yield* D1Database.Database.use((db) =>
         db.run(D1Database.sql`UPDATE links SET title = NULL, summary = NULL, image_url = NULL,

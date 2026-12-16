@@ -2,10 +2,6 @@ import * as Link from "@stash/contracts-domain/link";
 import * as Option from "effect/Option";
 import * as XPostUrl from "./x-post-url.ts";
 
-// The canonical URL is the dedupe key (`links.canonical_url` is unique). The link keeps the URL it
-// was saved with, so canonicalization may drop anything that does not change what the page is.
-
-/** Query parameters that only track where a click came from. Matched case-insensitively. */
 const trackingParams = new Set([
   "fbclid",
   "gclid",
@@ -41,7 +37,6 @@ const isTrackingParam = (name: string): boolean => {
 
 const youtubeHosts = new Set(["youtube.com", "m.youtube.com", "music.youtube.com"]);
 
-/** A YouTube video id from a short or alternative URL form, if this is one. */
 const youtubeVideoId = (url: URL): string | undefined => {
   if (url.hostname === "youtu.be") return url.pathname.split("/")[1] || undefined;
   if (!youtubeHosts.has(url.hostname)) return undefined;
@@ -52,23 +47,11 @@ const youtubeVideoId = (url: URL): string | undefined => {
     : undefined;
 };
 
-/** A post on X as `https://x.com/<handle>/status/<id>`, if this is a status URL (`XPostUrl`). */
 const xPostUrl = (url: URL): string | undefined =>
   Option.getOrUndefined(Option.map(XPostUrl.target(url.href), XPostUrl.canonicalUrl));
 
-/** Hash routes (`#/path`, `#!/path`) address a page in a single-page app. Other fragments don't. */
 const isRouteFragment = (hash: string): boolean => hash.startsWith("#/") || hash.startsWith("#!");
 
-/**
- * The canonical form of a URL:
- * - lowercase scheme and host, no `www.`, no default port;
- * - no tracking parameters (`utm_*`, `fbclid`, …), remaining parameters sorted by name;
- * - no trailing slash on a non-root path, no fragment unless it is a hash route;
- * - YouTube videos (`youtu.be/<id>`, `/shorts/<id>`, `/embed/<id>`, `m.youtube.com`) as
- *   `https://youtube.com/watch?v=<id>`;
- * - posts on X (`twitter.com`, `mobile.twitter.com`, `fxtwitter.com`, `vxtwitter.com`, any query,
- *   `/photo/1`) as `https://x.com/<handle>/status/<id>`, the handle in lowercase.
- */
 export const canonicalize = (input: Link.Url): Link.Url => {
   const url = new URL(input);
   url.hostname = url.hostname

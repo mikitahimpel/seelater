@@ -14,33 +14,11 @@ import * as EnrichPolicy from "./enrich-policy.ts";
 import * as EnrichmentRepo from "./enrichment-repo.ts";
 import * as FetchContent from "./fetch-content.ts";
 
-// The metadata backfill for one link (#155): a link enriched before enrichment knew about preview
-// images and authors gets them now, and nothing else about it changes.
-//
-// - Only metadata is fetched: one oEmbed request for a YouTube link (its thumbnail comes from the
-//   video id), the page for any other. No classifier call, no embedding, no text, so it does
-//   not count against the daily AI quota.
-// - Only missing fields are filled. A stored image or author stays, and the title, summary, type
-//   and tags are never touched.
-// - Once per metadata version: a finished backfill stamps `EnrichPolicy.metadataVersion` on the
-//   link, found or not, so the cron does not take it again (see `requeue-backfill.ts`) and a
-//   duplicate message is skipped.
-// - Transient failures (timeouts, 429, 5xx, D1 errors) fail, so the queue delivers the message
-//   again. That does not go on forever: on the cron's last requeue nothing is fetched, the link
-//   gets what its URL alone gives (a video's thumbnail) and is done.
-// - A site that answers for good with nothing useful (404, a PDF) finishes the backfill too.
-// - A backfill that filled a field is published to the live stream (`GET /events`), once. One
-//   that only stamped the version changed nothing a client shows, and sends nothing.
-
 export type Outcome =
-  /** Read and stamped. `filled` names the fields that were missing and are now set. */
   | { readonly _tag: "Backfilled"; readonly filled: ReadonlyArray<"imageUrl" | "author"> }
-  /** Not enriched yet (enrichment will read the metadata itself), complete, or read already. */
   | { readonly _tag: "Skipped" }
-  /** No such link: it was deleted after it was queued. */
   | { readonly _tag: "Missing" };
 
-/** A transient failure: the message should be delivered again. */
 export type BackfillError = ContentHttp.ContentFetchError | D1Database.DatabaseError;
 
 export type Requirements =
@@ -66,13 +44,11 @@ const fetchMetadata = (url: string) =>
     ),
   );
 
-/** Whether the cron should take the link for a backfill, and the consumer should run it. */
 export const isDue = (link: EnrichmentRepo.LinkToEnrich): boolean =>
   link.enrichedAt !== null &&
   (link.imageUrl === null || link.author === null) &&
   link.metadataVersion < EnrichPolicy.metadataVersion;
 
-/** Fills one link's missing image and author. Fails only with transient errors. */
 export const backfillMetadata = (
   id: Link.LinkId,
 ): Effect.Effect<Outcome, BackfillError, Requirements> =>
@@ -83,7 +59,6 @@ export const backfillMetadata = (
     const link = found.value;
     if (!isDue(link)) return { _tag: "Skipped" } as const;
 
-    // The cron's last requeue: stop fetching, so the link is done whatever its site answers.
     const policy = yield* EnrichPolicy.EnrichPolicy;
     const content =
       link.enrichmentAttempts >= policy.maxRequeues

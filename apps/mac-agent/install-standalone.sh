@@ -1,27 +1,4 @@
 #!/usr/bin/env bash
-# Installs mac-agent on a Mac without a checkout: the web app serves this script and the bundled
-# agent (`/downloads/install-mac-agent.sh`, `/downloads/stash-mac-agent.mjs`). The Connect page
-# prints the one command to run, with the address and a fresh device token filled in:
-#
-#   curl -fsSL https://<stash>/downloads/install-mac-agent.sh | STASH_URL=https://<stash> STASH_DEVICE_TOKEN=<token> bash
-#
-# Without STASH_DEVICE_TOKEN it asks for the token in the terminal, hidden (`read -rs`), so the
-# token stays out of the shell history:
-#
-#   curl -fsSL https://<stash>/downloads/install-mac-agent.sh | STASH_URL=https://<stash> bash
-#
-# It downloads the agent to ~/Library/Application Support/stash-mac-agent/, writes a launchd user
-# agent that runs it with Node at login, and starts it. The token goes into that plist, readable
-# only by you (mode 600). Stop and remove it with:
-#
-#   curl -fsSL https://<stash>/downloads/install-mac-agent.sh | bash -s -- --uninstall
-#
-#   --print      only print the plist (works on any OS, touches nothing)
-#   --uninstall  stop the agent and remove the plist and the agent (logs and state stay)
-#
-# Env: STASH_URL (the web app's address), STASH_DEVICE_TOKEN, and optionally NODE_BIN,
-# STASH_AGENT_HOME, STASH_AGENT_LOG_DIR, LAUNCH_AGENTS_DIR, STASH_TOKEN_TTY (where the prompt reads
-# the token from, /dev/tty by default: stdin is this script when piped from curl).
 set -euo pipefail
 
 LABEL="com.stash.mac-agent"
@@ -39,7 +16,6 @@ die() {
   exit 1
 }
 
-# Escapes a value for an XML text node.
 xml() {
   printf '%s' "$1" | sed -e 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'
 }
@@ -130,7 +106,6 @@ render >"$TARGET"
 chmod 600 "$TARGET"
 plutil -lint "$TARGET" >/dev/null || die "the rendered plist is invalid: $TARGET"
 
-# Reinstall: drop a loaded copy first, bootstrap fails if the label is already loaded.
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$TARGET"
 

@@ -47,7 +47,6 @@ const video: ClassifyLink.ClassifyInput = {
   }),
 };
 
-/** What the model wrote before #147 when it was given nothing. */
 const junkReply: ClassifyLink.ClassificationOutput = {
   tags: ["unclassified", "Missing Title", "youtube", "unknown topic"],
   summary:
@@ -72,7 +71,6 @@ describe("classifyLink", () => {
       expect(text).toContain("Russian content gets a Russian summary");
       expect(text).toContain("Title: Как работает инфляция");
       expect(text).toContain("Detected language: ru");
-      // The text is cut before it reaches the model.
       expect(text.length).toBeLessThan(ClassifyLink.maxPromptTextLength + 3_000);
     }).pipe(Effect.provide(FakeLanguageModel.layer(reply))),
   );
@@ -98,9 +96,7 @@ describe("classifyLink", () => {
       expect(text).toContain("Channel: Synthetic Channel");
       expect(text).toContain("Text: (none;");
       expect(text).not.toContain("Source:");
-      // The system prompt forbids writing about what is missing.
       expect(text).toContain("Never write about what is missing");
-      // The model's tags and type count. Its summary does not: there was nothing to summarize.
       expect(result).toEqual({
         tags: ["economics", "inflation", "central banks"],
         summary: Option.none(),
@@ -118,8 +114,6 @@ describe("classifyLink", () => {
     }).pipe(Effect.provide(FakeLanguageModel.layer(junkReply))),
   );
 
-  // Real summaries that read like statements about missing content. No wording check may drop
-  // them: with page text, the summary is the model's, unchanged (reviews of #150).
   it.effect.each([
     "The video explains why the root cause of the outage could not be determined.",
     "A postmortem page on an incident whose cause could not be identified.",

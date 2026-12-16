@@ -6,8 +6,6 @@ import { RouterView, useRoute } from "vue-router";
 import AppHeader from "./app-header.vue";
 
 const route = useRoute();
-
-// The login page brings its own full-screen layout, without the nav.
 </script>
 
 <template>

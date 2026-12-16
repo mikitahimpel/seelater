@@ -14,7 +14,6 @@ import Testing
         return context.makeImage()!
     }
 
-    /// A white 2:1 card with a dark block of "text" in the middle, as GitHub's og:image is.
     @Test func aCardOnWhiteHasAFlatWhiteEdge() {
         let card = picture(width: 600, height: 300) { context in
             context.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
@@ -27,7 +26,6 @@ import Testing
         #expect((edge?.components?.first ?? 0) > 0.95)
     }
 
-    /// Stripes reaching every side, as a photo's varied edge does.
     @Test func aPhotoHasNoFlatEdge() {
         let photo = picture(width: 400, height: 300) { context in
             for stripe in 0..<20 {
@@ -41,8 +39,6 @@ import Testing
 }
 
 @Suite struct LetterboxTests {
-    /// A 480×360 picture: black bars of 45 px above and below a grey 16:9 middle, as YouTube's
-    /// `hqdefault.jpg` is.
     private func letterboxed() -> CGImage {
         let width = 480
         let height = 360

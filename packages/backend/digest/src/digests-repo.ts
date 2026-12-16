@@ -8,18 +8,12 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-// The `digests` table. `content` holds the JSON of the whole contracts `Digest`; the period and
-// `generated_at` columns repeat its fields so digests can be found and ordered in SQL.
-
-/** The `digests` table: the current user's digests (`CurrentUser`). Each user has their own. */
 export class DigestsRepo extends Context.Service<
   DigestsRepo,
   {
-    /** Stores the digest. A digest of the same period is replaced. */
     readonly save: (
       digest: Digest.Digest,
     ) => Effect.Effect<void, D1Database.DatabaseError, Security.CurrentUser>;
-    /** The digest with the latest period end, if any was built. */
     readonly latest: Effect.Effect<
       Option.Option<Digest.Digest>,
       D1Database.DatabaseError,
@@ -60,6 +54,5 @@ export const make = Effect.gen(function* () {
   });
 });
 
-/** The repo over the D1 `Database`. */
 export const layer: Layer.Layer<DigestsRepo, never, D1Database.Database> =
   Layer.effect(DigestsRepo)(make);

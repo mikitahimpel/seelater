@@ -7,7 +7,6 @@ import { Effect, Schema } from "effect";
 import { Tool } from "effect/ai";
 import * as LinkText from "./link-text.ts";
 
-/** How many hits the tool returns when the model does not ask for a number. */
 export const defaultLimit = 10;
 
 export const tool = Tool.make("search_links", {

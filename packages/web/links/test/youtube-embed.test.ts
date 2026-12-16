@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as YoutubeEmbed from "../src/details/youtube-embed.ts";
 
-// Synthetic ids: eleven characters, like real ones.
 describe("YoutubeEmbed", () => {
   it.each([
     ["https://www.youtube.com/watch?v=synthetic01", "synthetic01"],

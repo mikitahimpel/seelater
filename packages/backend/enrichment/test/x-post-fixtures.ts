@@ -1,7 +1,3 @@
-// Synthetic answers of X's public endpoints, in the shape the real ones have (checked against
-// real public posts; nothing here is one). Handles, names, ids and texts are invented, and the
-// media URLs only look like X's.
-
 export const postId = "1700000000000000001";
 export const handle = "example_writer";
 
@@ -30,7 +26,6 @@ const base = {
   isStaleEdit: false,
 };
 
-/** Code-point indices of `part` in `text`, the way X counts them. */
 const indices = (text: string, part: string): [number, number] => {
   const start = Array.from(text.slice(0, text.indexOf(part))).length;
   return [start, start + Array.from(part).length];
@@ -39,7 +34,6 @@ const indices = (text: string, part: string): [number, number] => {
 const plainText =
   "An example post 🙂 about parsers &amp; tools, see https://t.co/synthetic1 by @example_reader #parsing $EXMPL";
 
-/** A text-only post with a link, a mention, a hashtag and a cashtag, after an emoji. */
 export const textPost = JSON.stringify({
   ...base,
   display_text_range: [0, Array.from(plainText).length],
@@ -80,7 +74,6 @@ const photo = (n: number) => ({
 
 const photosText = "Example photos, in a row https://t.co/syntheticm";
 
-/** A post with `count` photos. The link to them is outside the displayed text. */
 export const photoPost = (count: number) =>
   JSON.stringify({
     ...base,
@@ -97,7 +90,6 @@ export const photoPost = (count: number) =>
 
 const video = "https://video.twimg.com/ext_tw_video/1700000000000000002/pu/vid";
 
-/** A post with a video: an HLS playlist and four mp4s. */
 export const videoPost = JSON.stringify({
   ...base,
   display_text_range: [0, 16],
@@ -129,7 +121,6 @@ export const videoPost = JSON.stringify({
   ],
 });
 
-/** A reply that quotes another post: the handles it answers are outside the displayed text. */
 export const quotePost = JSON.stringify({
   ...base,
   display_text_range: [16, 42],
@@ -158,7 +149,6 @@ export const quotePost = JSON.stringify({
 
 const longText = `${"An example sentence about tiny parsers. ".repeat(7)}…`;
 
-/** A long post ("note"): syndication gives its beginning and marks it. */
 export const longPost = JSON.stringify({
   ...base,
   display_text_range: [0, Array.from(longText).length],
@@ -167,7 +157,6 @@ export const longPost = JSON.stringify({
   note_tweet: { id: "Tm90ZVR3ZWV0OjE3MDAwMDAwMDAwMDAwMDAwMDU=" },
 });
 
-/** What syndication answers for a deleted post. */
 export const tombstone = JSON.stringify({
   __typename: "TweetTombstone",
   tombstone: {
@@ -179,10 +168,8 @@ export const tombstone = JSON.stringify({
   },
 });
 
-/** What syndication answers with a 404: X's HTML error page. */
 export const notFoundPage = `<!DOCTYPE html><html lang="en"><head><title>X / ?</title></head><body></body></html>`;
 
-/** oEmbed for the same post: the author and a blockquote. */
 export const oembed = JSON.stringify({
   url: `https://x.com/${handle}/status/${postId}`,
   author_name: "Example Writer",

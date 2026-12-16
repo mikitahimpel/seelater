@@ -1,12 +1,3 @@
-// Opt-in smoke test: runs `classifyLink` against the real Anthropic API over synthetic inputs and
-// prints a Markdown table. It is not part of `test` and never runs in CI. Run it only through
-// Proton Pass, so the key never touches a file:
-//
-//   PROTON_PASS_AGENT_REASON="stash classifier smoke test" \
-//     pp run --env-file .env -- pnpm --filter @stash/backend-enrichment smoke:classify
-//
-// The key is read once into a `Redacted` and is never printed. Failures print only the error's
-// reason tag, never the request or the response.
 import * as AnthropicConfig from "@stash/backend-platform/anthropic-config";
 import * as HttpClientLive from "@stash/backend-platform/http-client";
 import type * as Link from "@stash/contracts-domain/link";
@@ -37,7 +28,6 @@ const content = (
     ...fields,
   });
 
-// Synthetic snippets written for this script: invented URLs, titles and text, no personal data.
 const cases: ReadonlyArray<Case> = [
   {
     name: "en-article",
@@ -168,7 +158,6 @@ const cases: ReadonlyArray<Case> = [
     input: {
       url: "https://example.com/ru/app/perevodchik-subtitrov",
       title: Option.some("Переводчик субтитров онлайн — бесплатный сервис"),
-      // Only a cookie banner came back, so the classifier has to go by the URL and the title.
       content: content({
         language: Option.some("ru"),
         text: "Мы используем файлы cookie. Продолжая пользоваться сайтом, вы соглашаетесь. Принять",
@@ -182,7 +171,6 @@ interface Usage {
   outputTokens: number;
 }
 
-/** Wraps the model so each `generateObject` call records its token usage into `usage`. */
 const recordUsage = (usage: Usage) =>
   Layer.effect(LanguageModel.LanguageModel)(
     Effect.gen(function* () {
@@ -263,7 +251,6 @@ Effect.runPromise(run).then(
     process.exitCode = failures === 0 ? 0 : 1;
   },
   (error: unknown) => {
-    // Only the error's tag: a config error never holds the key, but nothing else is trusted.
     const tag =
       typeof error === "object" && error !== null && "_tag" in error ? error._tag : "UnknownError";
     console.error(`smoke:classify failed: ${String(tag)}`);

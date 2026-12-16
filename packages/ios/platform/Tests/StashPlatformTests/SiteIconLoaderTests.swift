@@ -4,7 +4,6 @@ import ImageIO
 import Testing
 @testable import StashPlatform
 
-/// A 2×2 PNG, the smallest picture ImageIO reads.
 func tinyPNG() -> Data {
     let context = CGContext(
         data: nil, width: 2, height: 2, bitsPerComponent: 8, bytesPerRow: 0,
@@ -26,8 +25,6 @@ actor Asked {
 }
 
 struct SiteIconLoaderTests {
-    /// A loader whose network answers `answers[url]` with that status: 200 a picture, 201 a body
-    /// that is not a picture, anything else (or no entry) as given or 404.
     private func loader(
         asked: Asked,
         answers: [String: Int],

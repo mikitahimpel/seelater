@@ -23,7 +23,6 @@ afterEach(() => {
   registry = undefined;
 });
 
-/** A stub api that keeps devices and tokens in memory, plus a log of the calls. */
 const fakeApi = () => {
   const calls: Array<string> = [];
   const devices = [Fixtures.device("d1", "Work laptop")];
@@ -185,7 +184,6 @@ describe("SettingsAtoms.copyToken", () => {
       reg.set(SettingsAtoms.copyToken, Redacted.make(Fixtures.plaintext("t9")));
       yield* AtomRegistry.getResult(reg, SettingsAtoms.copyToken, { suspendOnWaiting: true });
 
-      // Same layer, same registry: the read sees the clipboard `copyToken` wrote to.
       const read = Atom.runtime((get) => get(SettingsAtoms.clipboard)).atom(
         Effect.gen(function* () {
           const clipboard = yield* Clipboard.Clipboard;

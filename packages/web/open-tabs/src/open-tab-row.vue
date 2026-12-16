@@ -17,24 +17,13 @@ import { computed, useTemplateRef } from "vue";
 import { RouterLink } from "vue-router";
 import type * as OpenTabsView from "./open-tabs-view.ts";
 
-// An open tab as a compact row: the site's icon, the title on one line (without the site's name),
-// then host · how long it has been open · when it was last active (when the device says). Open tabs are scanned, not read, so there is no cover
-// and no address line: the whole address is the title's tooltip and what Copy copies. A tab that
-// is already in Stash also shows its link's preview and a Saved mark, in the same height.
-//
-// A click on the row selects it (which shows its actions, as the pointer does); only the title
-// opens the tab. While tabs are being picked, the icon is a checkbox and a click picks the row.
 const props = defineProps<{
   tab: OpenTabsView.TabRow;
   selected: boolean;
-  /** Its actions are out after a swipe to the left. */
   revealed: boolean;
-  /** Tabs are being picked for a bulk action. */
   picking: boolean;
   picked: boolean;
-  /** Among the tabs of every device (the stale ones): the row names its device. */
   showDevice: boolean;
-  /** The tab closed on its device: the row fades out at its place. */
   leaving?: boolean;
 }>();
 const emit = defineEmits<{
@@ -49,7 +38,6 @@ const emit = defineEmits<{
 }>();
 
 const link = useTemplateRef<HTMLAnchorElement>("link");
-/** Puts the focus on the title link, so Enter opens the tab. */
 const focus = () => link.value?.focus();
 defineExpose({ focus });
 
@@ -58,7 +46,6 @@ const title = computed(() =>
 );
 
 const onRowClick = () => (props.picking ? emit("pick") : emit("select"));
-// While tabs are picked the title picks its row like the rest of it.
 const onTitleClick = (event: MouseEvent) => {
   if (props.picking) event.preventDefault();
 };
@@ -164,7 +151,6 @@ const onTitleClick = (event: MouseEvent) => {
           <ArrowUpRight aria-hidden="true" />
         </a>
       </Button>
-      <!-- The menu's row is the selected one: what the menu says and what a key does can't differ. -->
       <DropdownMenu @update:open="(open: boolean) => open && emit('select')">
         <DropdownMenuTrigger as-child>
           <Button as-child variant="ghost" size="icon-sm">
@@ -180,8 +166,6 @@ const onTitleClick = (event: MouseEvent) => {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <!-- A view-only device is never changed: Done only saves, and nothing closes there. A
-               silent device's tab may be gone there already: neither is offered (#224). -->
           <DropdownMenuItem data-action="done" :disabled="tab.silent" @select="emit('done')">
             <span class="flex-1">{{ tab.controlled ? "Done: save and close" : "Done: save" }}</span
             ><Kbd>E</Kbd>

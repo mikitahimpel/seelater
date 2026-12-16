@@ -8,29 +8,19 @@ import * as SecretHash from "../secret-hash.ts";
 import * as UsersRepo from "../users-repo.ts";
 import * as InvitesRepo from "./invites-repo.ts";
 
-/** The invite of a link's token, if it can still be accepted. */
 export const findOpenInvite = Effect.fn("findOpenInvite")(function* (token: Invite.InviteToken) {
   const invites = yield* InvitesRepo.InvitesRepo;
   return yield* invites.findOpen(yield* SecretHash.hash(token), yield* DateTime.now);
 });
 
-/** How a new member signs up: an account at a provider, or rows written with the user (a passkey). */
 export type SignUp =
   | UsersRepo.Identity
   | {
       readonly displayName: string;
-      /** The member's rows besides the user, given the new user's id (see `NewMember.also`). */
       readonly also: (id: User.UserId) => ReadonlyArray<D1Database.Statement>;
-      /** The id to create the user with, when the rows need it beforehand (a WebAuthn user id). */
       readonly id?: User.UserId;
     };
 
-/**
- * Signs a new person up with an invite: creates the member (named after their account, with the
- * default daily AI quota), binds the sign-in account (or writes the passkey) and uses the invite
- * up, in one transaction. `None`, with nothing created, when the invite cannot be accepted
- * (unknown, used, revoked, expired) or the account already has a user.
- */
 export const acceptInvite = Effect.fn("acceptInvite")(function* (
   token: Invite.InviteToken,
   signUp: SignUp,

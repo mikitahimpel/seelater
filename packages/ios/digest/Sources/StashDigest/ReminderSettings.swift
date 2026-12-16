@@ -1,7 +1,5 @@
 import Foundation
 
-/// The evening reminder: off until the person turns it on, at 19:00 unless they pick another
-/// time. Kept as one JSON file next to the Today snapshot.
 public struct ReminderSettings: Codable, Sendable, Hashable {
     public static let defaultHour = 19
     public static let defaultMinute = 0
@@ -21,13 +19,11 @@ public struct ReminderSettings: Codable, Sendable, Hashable {
         self.minute = minute
     }
 
-    /// The next time the reminder fires after `now`, today or tomorrow, in `calendar`'s zone.
     public func nextFire(after now: Date, calendar: Calendar = .current) -> Date? {
         let time = DateComponents(hour: hour, minute: minute)
         return calendar.nextDate(after: now, matching: time, matchingPolicy: .nextTime)
     }
 
-    /// The settings saved in `directory`, or the defaults.
     public static func load(from directory: URL) -> ReminderSettings {
         let file = directory.appending(path: fileName)
         guard let data = try? Data(contentsOf: file) else {

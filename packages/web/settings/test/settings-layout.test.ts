@@ -77,7 +77,6 @@ describe("Settings sections", () => {
     await vi.waitFor(() =>
       expect(wrapper.find("[data-test=display-name]").text()).toBe("Synthetic person"),
     );
-    // The list alone is the page on a phone: there is no way back from it.
     expect(wrapper.find("[data-action=back]").exists()).toBe(false);
   });
 
@@ -93,7 +92,6 @@ describe("Settings sections", () => {
     await vi.waitFor(() => expect(wrapper.find("[data-test=tokens]").exists()).toBe(true));
     expect(wrapper.find("[aria-current=page]").text()).toBe("Developer");
     expect(wrapper.find("[data-action=back]").attributes("href")).toBe("/settings");
-    // On a phone the section's name is the page's title; from `sm` up it stays Settings.
     expect(wrapper.find("[data-slot=page-header-phone-title]").text()).toBe("Developer");
     expect(wrapper.find("[data-slot=page-header-title]").text()).toBe("Settings");
   });
@@ -105,7 +103,6 @@ describe("Settings sections", () => {
   ])("leads %s to its section also from /settings itself", async (to, landed) => {
     const app = router();
     await app.push("/settings");
-    // The same route with another hash or query: no route is entered, the guard still runs.
     await app.push(to);
     expect(app.currentRoute.value.fullPath).toBe(landed);
   });

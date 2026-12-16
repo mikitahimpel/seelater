@@ -1,5 +1,5 @@
 # @stash/config-tsconfig
 
-Shared tsconfig bases: `base`, `workers`, `web`, `extension`, `node`.
-
-Consumers must install the type packages referenced by `compilerOptions.types` in the base they extend (e.g. `@cloudflare/workers-types` for `workers.json`, `@types/node` for `node.json`, `@types/firefox-webext-browser` for `extension.json`) — they are devDependencies here and are not installed for dependents.
+Bases: `base`, `workers`, `web`, `extension`, `node`. Consumers install the types their base lists
+in `compilerOptions.types` (`@cloudflare/workers-types`, `@types/node`,
+`@types/firefox-webext-browser`) as devDependencies.

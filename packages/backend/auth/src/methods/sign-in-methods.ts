@@ -6,10 +6,6 @@ import * as SignIn from "@stash/contracts-domain/sign-in";
 import * as Effect from "effect/Effect";
 import * as PasskeysRepo from "../passkeys/passkeys-repo.ts";
 
-// The ways a user signs in, for Settings → Security: their passkeys and linked accounts. Everyone,
-// the owner too, keeps at least one way: removing the last is `Conflict`.
-
-/** The account id of a linked account. */
 export const accountId = (provider: SignIn.AccountProvider, subject: string): SignIn.AccountId =>
   SignIn.AccountId.make(`${provider}:${subject}`);
 
@@ -22,13 +18,11 @@ const parseAccountId = (id: SignIn.AccountId) => {
     : undefined;
 };
 
-/** Which providers this deployment has. */
 export const providers = Effect.gen(function* () {
   const google = yield* GoogleConfig.GoogleConfig;
   return { google: google.configured } satisfies SignIn.SignInProviders;
 });
 
-/** The current user's ways to sign in. */
 export const list = Effect.gen(function* () {
   const current = yield* Security.CurrentUser;
   const users = yield* UsersRepo.UsersRepo;
@@ -50,7 +44,6 @@ export const list = Effect.gen(function* () {
 const lastMethod = () =>
   new Errors.Conflict({ message: "This is your last way to sign in. Add another one first." });
 
-/** Removes a passkey of the current user, unless it is their last way to sign in. */
 export const removePasskey = Effect.fn("removePasskey")(function* (id: SignIn.PasskeyId) {
   const methods = yield* list;
   if (!methods.passkeys.some((passkey) => passkey.id === id)) {
@@ -63,7 +56,6 @@ export const removePasskey = Effect.fn("removePasskey")(function* (id: SignIn.Pa
   }
 });
 
-/** Unlinks an account of the current user, unless it is their last way to sign in. */
 export const removeAccount = Effect.fn("removeAccount")(function* (id: SignIn.AccountId) {
   const current = yield* Security.CurrentUser;
   const methods = yield* list;

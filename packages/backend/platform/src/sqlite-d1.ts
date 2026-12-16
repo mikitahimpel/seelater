@@ -1,9 +1,6 @@
 import { DatabaseSync, type SQLInputValue, type StatementSync } from "node:sqlite";
 import type * as D1Database from "./d1-database.ts";
 
-// A D1 binding over an in-memory `node:sqlite` database, for tests. D1 is SQLite, so SQL, FTS5 and
-// constraint behavior match. Only the methods `D1Database.D1Binding` needs are implemented.
-
 const toSqlite = (value: unknown): SQLInputValue => {
   if (value === null || typeof value === "string" || typeof value === "number") return value;
   if (typeof value === "boolean") return value ? 1 : 0;
@@ -30,7 +27,6 @@ class SqliteStatement implements D1Database.D1BindingStatement {
     return new SqliteStatement(this.db, this.sql, values.map(toSqlite));
   }
 
-  /** Synchronous core, so `batch` can run every statement inside one transaction. */
   execute(): D1Database.D1BindingResult {
     const statement: StatementSync = this.db.prepare(this.sql);
     if (statement.columns().length === 0) {
@@ -62,7 +58,6 @@ export interface SqliteD1 extends D1Database.D1Binding {
   close(): void;
 }
 
-/** A fresh, empty in-memory database. */
 export const make = (): SqliteD1 => {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");

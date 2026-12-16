@@ -1,16 +1,7 @@
 <script setup lang="ts">
-// A panel that hangs under a field, as wide as the field: suggestions for what to type (recent
-// searches) or what to do with it (save a pasted link). The field goes in the default slot, the
-// rows (<FieldPopupItem>) in `panel`, and a problem to report in `alert`. The rows are the options
-// of a listbox with the id `id`: the field is its combobox (`role="combobox"`,
-// `aria-controls="<id>"`, `aria-activedescendant` on the active row). The panel never takes the
-// focus: a press on it leaves the field focused, so the field's own `focus` / `blur` can open and
-// close it.
 defineProps<{
   open: boolean;
-  /** The accessible name of the list in the panel. */
   label: string;
-  /** The id of the list, for the field's `aria-controls`. */
   id: string;
 }>();
 

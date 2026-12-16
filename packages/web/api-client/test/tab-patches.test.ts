@@ -98,7 +98,6 @@ describe("TabPatches.apply", () => {
       ...answer("2026-01-01T00:00:00.000Z"),
       at: DateTime.makeUnsafe("2026-01-01T00:05:00.000Z"),
     };
-    // device-c reported, then was deleted; the answer after that does not list it.
     const gone = event("device-c", "2026-01-01T00:01:00.000Z", ["https://example.com/c"]);
     expect(TabPatches.apply(all, patches(gone))).toBe(all);
   });
@@ -108,7 +107,6 @@ describe("TabPatches.apply", () => {
       ...answer("2026-01-01T00:00:00.000Z"),
       at: DateTime.makeUnsafe("2026-01-01T00:05:00.000Z"),
     };
-    // Taken before the answer, sent after it: a device connected while the answer was on its way.
     const connected = event(
       "device-c",
       "2026-01-01T00:04:00.000Z",

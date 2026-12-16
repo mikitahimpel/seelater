@@ -8,7 +8,6 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as SaveAllAndClose from "../src/save-all-and-close.ts";
 
-// Synthetic placeholders, not real values.
 const config = { apiBaseUrl: "https://api.example.com", deviceToken: "synthetic-token" };
 
 const link = (url: string) => ({
@@ -30,10 +29,6 @@ const link = (url: string) => ({
 
 type Body = { readonly links: ReadonlyArray<{ readonly url: string; readonly title?: string }> };
 
-/**
- * A fake API for `POST /links/batch`. `answer` gets the batch and its index; by default every
- * link is saved.
- */
 const api = (
   answer: (body: Body, index: number) => Response = (body) =>
     Response.json({ links: body.links.map((it) => link(it.url)) }, { status: 201 }),
@@ -89,7 +84,6 @@ describe("save all & close", () => {
             },
           },
         ]);
-        // The pinned and internal tabs stay, so no blank tab is needed.
         expect(yield* openIds).toEqual([1, 3, 5]);
       }).pipe(Effect.provide(Testing.make({ tabs, config, handler })));
     },
@@ -223,7 +217,6 @@ describe("save all & close", () => {
         skipped: 0,
         problem: null,
       });
-      // The workspace would be empty, so it gets a blank tab.
       expect(yield* openIds).toEqual([2, 3]);
     }).pipe(Effect.provide(Testing.make({ tabs, config, handler })));
   });
@@ -301,7 +294,6 @@ describe("save all & close: confirmation", () => {
     return Effect.gen(function* () {
       yield* SaveAllAndClose.dismiss;
       expect(yield* target).toEqual(Option.none());
-      // The popup is the current window (9); the other window keeps its tab.
       expect(yield* openIds).toEqual([1]);
     }).pipe(
       Effect.provide(

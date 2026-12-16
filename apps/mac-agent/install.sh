@@ -1,18 +1,4 @@
 #!/usr/bin/env bash
-# Installs mac-agent as a launchd user agent that starts at login.
-#
-# Renders launchd/com.stash.mac-agent.plist into ~/Library/LaunchAgents and bootstraps it into the
-# current GUI session. Run it again to reinstall after changing paths or the env file.
-#
-#   ./install.sh           render, install and start the agent
-#   ./install.sh --print   only print the rendered plist (works on any OS, touches nothing)
-#
-# Overrides (env):
-#   NODE_BIN              node binary (default: `command -v node`)
-#   PP_BIN                Proton Pass CLI (default: `command -v pp`)
-#   STASH_AGENT_ENV_FILE  env file with STASH_API_URL and STASH_DEVICE_TOKEN (default: ./.env)
-#   STASH_AGENT_LOG_DIR   log directory (default: ~/Library/Logs/stash-mac-agent)
-#   LAUNCH_AGENTS_DIR     where the plist goes (default: ~/Library/LaunchAgents)
 set -euo pipefail
 
 LABEL="com.stash.mac-agent"
@@ -30,7 +16,6 @@ die() {
   exit 1
 }
 
-# Escapes a value for an XML text node, then for the replacement side of a sed `s|||` command.
 escape() {
   printf '%s' "$1" | sed -e 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g' -e 's/[|&\\]/\\&/g'
 }
@@ -74,7 +59,6 @@ mkdir -p "$LAUNCH_AGENTS_DIR" "$LOG_DIR"
 render >"$TARGET"
 plutil -lint "$TARGET" >/dev/null || die "rendered plist is invalid: $TARGET"
 
-# Reinstall: drop a loaded copy first, bootstrap fails if the label is already loaded.
 launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
 launchctl bootstrap "$DOMAIN" "$TARGET"
 

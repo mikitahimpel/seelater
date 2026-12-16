@@ -12,13 +12,6 @@ import * as GetAccount from "./get-account.ts";
 import * as RemoveMember from "./remove-member.ts";
 import * as RequireOwner from "./require-owner.ts";
 
-// Database, Vectorize and R2 failures are defects here: the endpoints declare no error for them,
-// so they answer 500, and a removal that failed halfway is finished by asking again.
-
-/**
- * The `members` group of the `StashApi`. Needs `UsersRepo`, `AiQuota`, `Database`, `Vectors`,
- * `Blobs`, `LinkEvents` and the `Authorization` middleware.
- */
 export const layer = HttpApiBuilder.group(Api.StashApi, "members", (handlers) =>
   Effect.gen(function* () {
     const context = yield* ServiceContext.capture<

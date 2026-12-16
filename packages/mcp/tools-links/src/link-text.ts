@@ -1,8 +1,5 @@
 import type * as Link from "@stash/contracts-domain/link";
 
-// Concise text for the model. Tools return the full link as structured content, so the text keeps
-// only what the model needs to answer and to pass an id to the next tool call.
-
 type EncodedLink = typeof Link.Link.Encoded;
 
 const facts = (link: EncodedLink) =>
@@ -16,13 +13,11 @@ const facts = (link: EncodedLink) =>
     .filter((fact) => fact !== null)
     .join(", ");
 
-/** One list entry: `- Title — url (id …, status, type, #tags)`, then the summary if there is one. */
 export const line = (link: EncodedLink) => {
   const head = `- ${link.title === null ? link.url : `${link.title} — ${link.url}`} (${facts(link)})`;
   return link.summary === null ? head : `${head}\n  ${link.summary}`;
 };
 
-/** A list of links under `heading`, or `empty` when there are none. */
 export const list = (heading: string, links: ReadonlyArray<EncodedLink>, empty: string) =>
   links.length === 0 ? empty : [heading, ...links.map(line)].join("\n");
 
@@ -42,7 +37,6 @@ const mediaLine = (media: ReadonlyArray<{ readonly kind: string }>) => {
   return parts.length === 0 ? null : `Media: ${parts.join(", ")}`;
 };
 
-/** A post on X as the model reads it: who wrote it, when, the text, and the post it quotes. */
 const post = (value: EncodedPost): ReadonlyArray<string | null> => {
   if (value.state === "unavailable") {
     return ["Post on X: unavailable (deleted, protected, or X gave no answer)."];
@@ -60,7 +54,6 @@ const post = (value: EncodedPost): ReadonlyArray<string | null> => {
   ];
 };
 
-/** Every field of one link that tells the model something. */
 export const details = (link: EncodedLink) =>
   [
     link.title ?? link.url,
@@ -80,8 +73,7 @@ export const details = (link: EncodedLink) =>
     ...(link.post === undefined ? [] : post(link.post)),
     link.enrichedAt === null
       ? "Not enriched yet."
-      : // A short post is its own summary: the text is above.
-        link.summary === null ||
+      : link.summary === null ||
           (link.post?.state === "available" && link.summary === link.post.text)
         ? null
         : `Summary: ${link.summary}`,

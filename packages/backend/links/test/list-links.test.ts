@@ -14,7 +14,6 @@ import * as LinksTestLayer from "./links-test-layer.ts";
 const url = (value: string) => Link.Url.make(value);
 const tag = (value: string) => Tag.TagName.make(value);
 
-/** Saves `count` links one second apart: `https://example.com/0` is the oldest. */
 const seed = (count: number) =>
   Effect.forEach(
     Array.from({ length: count }, (_, i) => i),
@@ -29,7 +28,6 @@ const seed = (count: number) =>
 
 const urls = (page: LinksGroup.LinksPage) => page.items.map((link) => link.url);
 
-/** Every page, following `nextCursor`. */
 const allPages = (query: LinksGroup.ListLinksQuery) =>
   Effect.gen(function* () {
     const pages: Array<LinksGroup.LinksPage> = [];
@@ -141,7 +139,6 @@ describe("listLinks", () => {
       expect(yield* since("2026-01-02T03:04:06.000Z")).toEqual([c!.id, b!.id]);
       expect(yield* since("2026-01-02T03:04:07.501Z")).toEqual([]);
 
-      // A change now is after any moment in the past, and the filter pages like the others.
       yield* UpdateLink.updateLink(a!.id, { status: "seen" });
       expect(yield* since("2026-01-02T03:04:07.501Z")).toEqual([a!.id]);
       const pages = yield* allPages({

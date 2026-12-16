@@ -5,7 +5,6 @@ import * as Live from "@stash/ext-platform/live";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 import { createApp } from "vue";
 
-// The Stash this bundle was built for (`wxt.config.ts`), or `""` when the build had none.
 const builtInOrigin = BuildOrigin.normalize(import.meta.env.STASH_WEB_ORIGIN);
 
 createApp(OptionsPage, {

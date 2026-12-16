@@ -16,9 +16,6 @@ import * as BuildWeeklyDigest from "../src/build-weekly-digest.ts";
 import * as DigestHandlers from "../src/digest-handlers.ts";
 import * as DigestTestLayer from "./digest-test-layer.ts";
 
-// End to end through the contracts `StashApi`: the `digest` group on an in-memory D1.
-// `Authorization` is stubbed: the synthetic token is the user, and anything else is `Unauthorized`.
-
 const unauthorized = new Errors.Unauthorized({ message: "Invalid token" });
 
 const users: Record<string, Security.CurrentUser["Service"]> = {

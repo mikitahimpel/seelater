@@ -7,22 +7,16 @@ import StashLinks
 import StashOpenTabs
 import StashPlatform
 
-/// The screens' models of one signed-in account, and the live stream that keeps them current.
-/// A new sign-in gets a new session, so nothing of the previous account stays on screen.
 @MainActor
 final class SignedInSession {
     let tokenID: ApiTokenID?
     let today: TodayModel
     let links: LinksModel
     let openTabs: OpenTabsModel
-    /// Saves the links the "+" sheet and the copied-link banner hand over.
     let saver: any LinkSaving
     let copiedLink: CopiedLinkModel
-    /// Today's one-time card that leads to Account's "Use with Claude".
     let claudeOnboarding: ClaudeOnboarding
-    /// Who is signed in and on which devices, for Account.
     let accountProfile: AccountProfileModel
-    /// `nil` in the demo launch, which has no server to stream from.
     private let stream: LiveUpdates?
 
     private init(
@@ -47,8 +41,6 @@ final class SignedInSession {
         self.stream = stream
     }
 
-    /// The live session: every request reads the device token from the Keychain when it is sent.
-    /// A 401 on any screen asks `onUnauthorized` to check the token, which signs out if it is gone.
     static func live(
         tokenID: ApiTokenID,
         apiBaseURL: URL,
@@ -88,8 +80,6 @@ final class SignedInSession {
         )
     }
 
-    /// Today's demo picks come from the Inbox's sample links, so a pick opens the same link's
-    /// screen: the digest highlights the sourdough schedule and the garden cities.
     private static func demoDigest(links: [StashAPI.Link]) -> SampleDigestService {
         let highlighted = links.filter { ["link-4", "link-2"].contains($0.id.rawValue) }
             .sorted { $0.id.rawValue > $1.id.rawValue }
@@ -99,9 +89,6 @@ final class SignedInSession {
         )
     }
 
-    /// Invented links and tabs, no server: for simulator screenshots and UI tests. `linkCount`
-    /// fills the Inbox up to that many links, for scrolling a long list; 0 leaves it empty.
-    /// Today's snapshot still goes to the App Group, so the widget shows the samples.
     static func demo(
         todayWiring: TodayWiring,
         undoWindow: Duration = LinksModel.defaultUndoWindow,
@@ -125,7 +112,6 @@ final class SignedInSession {
             recentSearches: InMemoryRecentSearchesStore(SampleDemoLinks.recentSearches),
             searchParser: demoSearchParser
         )
-        // The live stream lays a saved link over the Inbox; the demo does it itself.
         let saver = SampleLinkSaver { url in
             await MainActor.run { linksModel.apply(SampleDemoLinks.saved(url: url)) }
         }
@@ -140,12 +126,10 @@ final class SignedInSession {
                 service: SampleOpenTabsService(),
                 grouping: tabGrouping,
                 undoWindow: undoWindow,
-                // Not the person's own choice: the demo always starts grouped by device.
                 defaults: UserDefaults(suiteName: "demo-\(UUID().uuidString)") ?? .standard
             ),
             saver: saver,
             copiedLink: CopiedLinkModel(
-                // The real clipboard when asked for (`simctl pbcopy` fills it); else none.
                 pasteboard: offersCopiedLink ? SystemPasteboard() : FakePasteboard(),
                 saver: saver,
                 defaults: UserDefaults(suiteName: "demo-copied-\(UUID().uuidString)") ?? .standard
@@ -156,7 +140,6 @@ final class SignedInSession {
         )
     }
 
-    /// Fresh each launch: the card shows only when the launch asks for it.
     private static func demoOnboarding(offered: Bool) -> ClaudeOnboarding {
         let defaults = UserDefaults(suiteName: "demo-claude-\(UUID().uuidString)") ?? .standard
         let onboarding = ClaudeOnboarding(defaults: defaults)
@@ -166,8 +149,6 @@ final class SignedInSession {
         return onboarding
     }
 
-    /// The demo's reading of a phrase in plain words: always the same, so a UI test does not
-    /// depend on a model, unless the launch asks for the real one.
     private static var demoSearchParser: any SearchIntentParsing {
         if ProcessInfo.processInfo.arguments.contains(AppServices.realSearchModelArgument) {
             return OnDeviceSearchIntentParser()
@@ -176,8 +157,6 @@ final class SignedInSession {
         return FakeSearchIntentParser(.success(reading))
     }
 
-    /// Holds the live stream open until the calling task is cancelled (the app leaves the
-    /// foreground), and lays every change over the screens.
     func runLiveUpdates() async {
         guard let stream else {
             return
@@ -191,10 +170,8 @@ final class SignedInSession {
         switch change {
         case .event(let event):
             links.apply(event)
-            // Today is a few picks, not a feed: the next load or pull to refresh brings changes.
             openTabs.apply(event)
         case .reconnected:
-            // Tabs have no catch-up by time: Open now asks for all of them again.
             Task { await openTabs.reload() }
         case .caughtUp(let changed):
             for link in changed {

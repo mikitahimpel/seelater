@@ -14,7 +14,6 @@ describe("Connect guide values", () => {
     const code = ConnectValues.bookmarklet(origin);
     expect(code.startsWith("javascript:")).toBe(true);
     const location = { href: "https://example.com/a?b=1&c=2" };
-    // Runs the bookmarklet's body against a fake page.
     new Function("location", "document", code.slice("javascript:".length))(location, {
       title: "A & B",
     });

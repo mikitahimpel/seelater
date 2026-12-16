@@ -5,13 +5,6 @@ import type * as OpenApi from "@stash/contracts-swift-gen/open-api";
 import { Console, Effect, FileSystem, Option, Path } from "effect";
 import { CliError, Command, Flag } from "effect/cli";
 
-/**
- * `generate [--out <dir>]`: writes the generated Swift and the conformance fixtures into the
- * Swift package (packages/ios/api by default). The generated folders are emptied first, so a type
- * that left the spec leaves the package too.
- */
-
-/** Where the Swift test reads the fixtures (see packages/ios/api/Tests/StashAPITests). */
 const fixturesPath = "Tests/StashAPITests/Generated/fixtures.json";
 
 const defaultOut = Effect.gen(function* () {

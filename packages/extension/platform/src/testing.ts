@@ -24,10 +24,6 @@ import { Workspaces, type Workspace } from "./browser-workspaces.ts";
 import * as Spaces from "./browser-spaces.ts";
 import type * as Live from "./live.ts";
 
-// In-memory layers for every service in `./live`. Each build starts from its own state, so a test
-// that provides a layer gets its own tabs, storage, alarms and so on.
-
-/** A synthetic tab: only `id` is required, everything else has a plain default. */
 export const tab = (fields: Partial<Tab> & { readonly id: number }): Tab => ({
   windowId: 1,
   url: `https://example.com/tabs/${fields.id}`,
@@ -43,17 +39,12 @@ export const tab = (fields: Partial<Tab> & { readonly id: number }): Tab => ({
   ...fields,
 });
 
-/** Test controls for the in-memory `Tabs` and `Windows`. */
 export class TestTabs extends Context.Service<
   TestTabs,
   {
-    /** Every open tab, in order. */
     readonly all: Effect.Effect<ReadonlyArray<Tab>>;
-    /** Replaces the open tabs, as if the user opened or closed some. Emits `Tabs.changed`. */
     readonly set: (tabs: ReadonlyArray<Tab>) => Effect.Effect<void>;
-    /** Focuses another window. */
     readonly focus: (windowId: number) => Effect.Effect<void>;
-    /** The paths opened with `Windows.openPopup`, in order. */
     readonly popups: Effect.Effect<ReadonlyArray<string>>;
   }
 >()("@stash/ext-platform/TestTabs") {}
@@ -66,14 +57,6 @@ const matches = (filter: TabsFilter, currentWindowId: number) => (tab: Tab) =>
   (filter.pinned === undefined || tab.pinned === filter.pinned) &&
   (filter.hidden === undefined || tab.hidden === filter.hidden);
 
-/**
- * `Tabs` and `Windows` over one list of tabs. The windows are the distinct `windowId`s of the
- * tabs plus the focused one. `currentWindowId` defaults to the first tab's window (or `1`), and
- * `Windows.current` is the focused window too. A blank tab gets the next free id and the URL
- * `about:newtab`, and `Tabs.open` appends a tab with its URL, active in the focused window (the
- * tab that was active there no longer is). `Tabs.focus` does the same for an open tab.
- * `Windows.openPopup` only records the path.
- */
 export const layerTabs = (
   options: { readonly tabs?: ReadonlyArray<Tab>; readonly currentWindowId?: number } = {},
 ): Layer.Layer<Tabs | Windows | TestTabs> =>
@@ -170,10 +153,6 @@ export const layerTabs = (
     }),
   );
 
-/**
- * A `Map` behind `Storage`, seeded with `initial`. Values are copied with `structuredClone` on
- * the way in and out, like the browser serializes them.
- */
 export const layerStorage = (
   options: { readonly initial?: Readonly<Record<string, unknown>> } = {},
 ): Layer.Layer<Storage> =>
@@ -200,19 +179,13 @@ export const layerStorage = (
     }),
   );
 
-/** Test controls for the in-memory `Alarms`. */
 export class TestAlarms extends Context.Service<
   TestAlarms,
   {
-    /**
-     * Fires the alarm now, if it exists. A one-shot alarm is removed, as in the browser.
-     * `false` if no alarm has that name.
-     */
     readonly fire: (name: string) => Effect.Effect<boolean>;
   }
 >()("@stash/ext-platform/TestAlarms") {}
 
-/** Alarms never fire by themselves. Fire them with `TestAlarms.fire`. */
 export const layerAlarms: Layer.Layer<Alarms | TestAlarms> = Layer.effectContext(
   Effect.gen(function* () {
     const alarms = yield* Ref.make<ReadonlyMap<string, Alarm>>(new Map());
@@ -253,13 +226,11 @@ export const layerAlarms: Layer.Layer<Alarms | TestAlarms> = Layer.effectContext
   }),
 );
 
-/** Test controls for the in-memory `Commands`. */
 export class TestCommands extends Context.Service<
   TestCommands,
   { readonly trigger: (name: string) => Effect.Effect<void> }
 >()("@stash/ext-platform/TestCommands") {}
 
-/** Lists `commands`. Trigger one with `TestCommands.trigger`. */
 export const layerCommands = (
   commands: ReadonlyArray<Command> = [],
 ): Layer.Layer<Commands | TestCommands> =>
@@ -277,11 +248,9 @@ export const layerCommands = (
     }),
   );
 
-/** Test controls for the in-memory `Workspaces`. */
 export class TestWorkspaces extends Context.Service<
   TestWorkspaces,
   {
-    /** Switches to `workspace` with its tabs, or to no workspace with `None`. */
     readonly switchTo: (
       workspace: Option.Option<Workspace>,
       tabIds?: ReadonlyArray<number>,
@@ -289,10 +258,6 @@ export class TestWorkspaces extends Context.Service<
   }
 >()("@stash/ext-platform/TestWorkspaces") {}
 
-/**
- * Starts without a workspace, like the live layer, unless `current` is given. `tabIds` are the
- * tabs in `current`.
- */
 export const layerWorkspaces = (
   options: { readonly current?: Workspace; readonly tabIds?: ReadonlyArray<number> } = {},
 ): Layer.Layer<Workspaces | TestWorkspaces> =>
@@ -316,27 +281,19 @@ export const layerWorkspaces = (
     }),
   );
 
-/** A tab `TabGroups.openIn` opened, and the group it went into. */
 export interface OpenedInGroup {
   readonly url: string;
   readonly groupId: number;
 }
 
-/** Test controls for the in-memory `TabGroups`. */
 export class TestTabGroups extends Context.Service<
   TestTabGroups,
   {
-    /** The groups that exist now, the ones `openIn` created last. */
     readonly groups: Effect.Effect<ReadonlyArray<Spaces.TabGroup>>;
-    /** Every tab opened into a group, in order. */
     readonly opened: Effect.Effect<ReadonlyArray<OpenedInGroup>>;
   }
 >()("@stash/ext-platform/TestTabGroups") {}
 
-/**
- * The in-memory `TabGroups`: these groups exist, any other id is gone. `openIn` records the tab
- * and adds a group for a new space. With `available: false` it is a browser without groups.
- */
 export const layerTabGroups = (
   initial: ReadonlyArray<Spaces.TabGroup> = [],
   available = true,
@@ -377,7 +334,6 @@ export const layerTabGroups = (
     }),
   );
 
-/** The in-memory `Containers`: these containers exist, any other id is gone. */
 export const layerContainers = (
   containers: ReadonlyArray<Spaces.Container> = [],
 ): Layer.Layer<Spaces.Containers> =>
@@ -385,20 +341,15 @@ export const layerContainers = (
     get: (ids) => Effect.succeed(containers.filter((container) => ids.includes(container.id))),
   });
 
-/** Test controls for the in-memory `ToolbarAction`. */
 export class TestToolbarAction extends Context.Service<
   TestToolbarAction,
   {
-    /** The badge shown now, `None` when there is none. */
     readonly badge: Effect.Effect<Option.Option<Badge>>;
-    /** Every badge set so far, in order, with `null` for each removal. */
     readonly history: Effect.Effect<ReadonlyArray<Badge | null>>;
-    /** Clicks the toolbar button. */
     readonly click: Effect.Effect<void>;
   }
 >()("@stash/ext-platform/TestToolbarAction") {}
 
-/** Starts without a badge. Click the button with `TestToolbarAction.click`. */
 export const layerToolbarAction: Layer.Layer<ToolbarAction | TestToolbarAction> =
   Layer.effectContext(
     Effect.gen(function* () {
@@ -417,20 +368,15 @@ export const layerToolbarAction: Layer.Layer<ToolbarAction | TestToolbarAction> 
     }),
   );
 
-/** Test controls for the in-memory `ExtensionPages`. */
 export class TestExtensionPages extends Context.Service<
   TestExtensionPages,
   {
-    /** How many times the options page was opened. */
     readonly optionsOpened: Effect.Effect<number>;
-    /** How many times the calling page closed itself. */
     readonly closed: Effect.Effect<number>;
-    /** Emits `ExtensionPages.installed`, as if the extension was just installed. */
     readonly install: Effect.Effect<void>;
   }
 >()("@stash/ext-platform/TestExtensionPages") {}
 
-/** Opens and closes nothing: it only counts the calls. Install with `TestExtensionPages.install`. */
 export const layerExtensionPages: Layer.Layer<ExtensionPages | TestExtensionPages> =
   Layer.effectContext(
     Effect.gen(function* () {
@@ -451,7 +397,6 @@ export const layerExtensionPages: Layer.Layer<ExtensionPages | TestExtensionPage
     }),
   );
 
-/** Answers every request with `handler`. By default every request gets a 404. */
 export const layerHttpClient = (
   handler: (request: HttpClientRequest.HttpClientRequest) => Effect.Effect<Response> = () =>
     Effect.succeed(new Response(null, { status: 404 })),
@@ -462,10 +407,6 @@ export const layerHttpClient = (
     ),
   );
 
-/**
- * A host app that answers every message with `answer(message)`, and the messages it got. Use
- * synthetic values only.
- */
 export class TestHostApp extends Context.Service<
   TestHostApp,
   { readonly messages: Effect.Effect<ReadonlyArray<unknown>> }
@@ -486,31 +427,24 @@ export const layerHostApp = (
     }),
   );
 
-/** The stored form of a config, to seed `layerStorage` or `make`. Use synthetic values only. */
 export interface StoredConfig {
   readonly apiBaseUrl: string;
   readonly deviceToken: string;
 }
 
-/** Options for `make`. Each one seeds the in-memory service it names. */
 export interface Options {
   readonly tabs?: ReadonlyArray<Tab>;
   readonly currentWindowId?: number;
-  /** Saved as if entered on the options page. Without it, `ExtensionConfig.get` fails. */
   readonly config?: StoredConfig;
   readonly storage?: Readonly<Record<string, unknown>>;
   readonly commands?: ReadonlyArray<Command>;
   readonly workspace?: Workspace;
   readonly workspaceTabIds?: ReadonlyArray<number>;
-  /** The tab groups that exist (`Tab.groupId` points at them). */
   readonly tabGroups?: ReadonlyArray<Spaces.TabGroup>;
-  /** The containers that exist (`Tab.containerId` points at them). */
   readonly containers?: ReadonlyArray<Spaces.Container>;
-  /** Answers the requests `StashApiClient` sends. */
   readonly handler?: (request: HttpClientRequest.HttpClientRequest) => Effect.Effect<Response>;
 }
 
-/** The test controls `make` provides next to the services. */
 export type Controls =
   | TestTabs
   | TestAlarms
@@ -520,7 +454,6 @@ export type Controls =
   | TestExtensionPages
   | TestTabGroups;
 
-/** Every service from `./live`, in memory, plus the test controls. */
 export const make = (options: Options = {}): Layer.Layer<Live.Services | Controls> => {
   const tabsOptions: { tabs?: ReadonlyArray<Tab>; currentWindowId?: number } = {};
   if (options.tabs !== undefined) tabsOptions.tabs = options.tabs;
@@ -554,5 +487,4 @@ export const make = (options: Options = {}): Layer.Layer<Live.Services | Control
   );
 };
 
-/** `make()`: no tabs, empty storage, no config, every request 404. */
 export const layer: Layer.Layer<Live.Services | Controls> = make();

@@ -7,7 +7,6 @@ import * as FakeHttp from "./fake-http.ts";
 
 const url = "https://example.com/page";
 
-/** Runs `effect` while the test clock jumps far enough ahead for every timeout and retry delay. */
 const withTime = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
   Effect.gen(function* () {
     const fiber = yield* Effect.forkChild(effect);

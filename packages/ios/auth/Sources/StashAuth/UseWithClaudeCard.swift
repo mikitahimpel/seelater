@@ -2,13 +2,8 @@ import StashPlatform
 import StashUI
 import SwiftUI
 
-/// Account's "Use with Claude" card: the connector's address to copy, the three steps that
-/// really work today (the connector is added in Claude on the web and then follows the account
-/// to the Claude app), a button to the right Claude page and what to ask afterwards.
 public struct UseWithClaudeCard: View {
-    /// Where Claude's connectors are managed. There is no deep link into the iPhone app.
     public static let claudeConnectorsURL = URL(string: "https://claude.ai/customize/connectors")!
-    /// How long the Copy button says "Copied".
     static let copiedFor: Duration = .seconds(2)
 
     static let steps = [
@@ -24,7 +19,6 @@ public struct UseWithClaudeCard: View {
     ]
 
     let connectorURL: URL
-    /// Inside a settings row: without its own header, padding and card.
     let isEmbedded: Bool
     let copy: @MainActor (URL) -> Void
 

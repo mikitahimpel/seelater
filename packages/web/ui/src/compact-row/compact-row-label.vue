@@ -2,9 +2,6 @@
 import type { HTMLAttributes } from "vue";
 import { cn } from "../cn";
 
-// A label between the rows of one list, for the parts of a group (the windows of a device): a
-// 28px muted line with a name and a count, on the content edge like the group's header. It is
-// not a heading of its own, so the group's `<GroupHeader>` stays the one that folds and sticks.
 const props = withDefaults(
   defineProps<{
     title: string;

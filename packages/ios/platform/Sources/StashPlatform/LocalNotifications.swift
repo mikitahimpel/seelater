@@ -1,14 +1,12 @@
 import Foundation
 import UserNotifications
 
-/// A local notification that fires once at the next `hour`:`minute`, today or tomorrow.
 public struct DailyNotification: Sendable, Equatable {
     public let id: String
     public let title: String
     public let body: String
     public let hour: Int
     public let minute: Int
-    /// Handed back when the person taps it (`NotificationTap.userInfo`).
     public let userInfo: [String: String]
 
     public init(
@@ -28,26 +26,19 @@ public struct DailyNotification: Sendable, Equatable {
     }
 }
 
-/// What the person said to notifications from this app.
 public enum NotificationPermission: Sendable, Equatable {
-    /// Never asked: asking shows the system prompt.
     case notAsked
     case allowed
-    /// Turned off in Settings, or declined at the prompt: only Settings can change it.
     case denied
 }
 
-/// Local notifications only: the app schedules them itself, no push server.
 public protocol LocalNotifying: Sendable {
     func permission() async -> NotificationPermission
-    /// Shows the system prompt the first time, and answers what the person chose.
     func requestPermission() async -> NotificationPermission
-    /// Replaces a pending notification with the same id.
     func schedule(_ notification: DailyNotification) async throws
     func cancel(id: String) async
 }
 
-/// `LocalNotifying` over `UNUserNotificationCenter`.
 public struct SystemNotifications: LocalNotifying {
     public init() {}
 
@@ -58,7 +49,6 @@ public struct SystemNotifications: LocalNotifying {
 
     public func requestPermission() async -> NotificationPermission {
         let center = UNUserNotificationCenter.current()
-        // A failed request leaves the status as it was, which the next line reads.
         _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge])
         return await permission()
     }
@@ -70,8 +60,6 @@ public struct SystemNotifications: LocalNotifying {
         content.sound = .default
         content.userInfo = notification.userInfo
         let time = DateComponents(hour: notification.hour, minute: notification.minute)
-        // Not repeating: each refresh writes the next one with the count of that day, so a
-        // reminder never repeats a stale count.
         let trigger = UNCalendarNotificationTrigger(dateMatching: time, repeats: false)
         let request = UNNotificationRequest(
             identifier: notification.id,
@@ -97,12 +85,10 @@ public struct SystemNotifications: LocalNotifying {
     }
 }
 
-/// `LocalNotifying` in memory, for tests, previews and a build without notifications.
 public actor RecordingNotifications: LocalNotifying {
     public private(set) var pending: [String: DailyNotification] = [:]
     public private(set) var timesAsked = 0
     private var current: NotificationPermission
-    /// What the prompt answers when asked.
     private let answer: NotificationPermission
 
     public init(

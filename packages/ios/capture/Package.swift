@@ -1,8 +1,6 @@
 // swift-tools-version: 6.2
 import PackageDescription
 
-// Saving a link from the share extension or the App Intent: a queue of request bodies in the App
-// Group, uploaded with a background URLSession so nothing is lost offline.
 let package = Package(
     name: "StashCapture",
     platforms: [.iOS(.v26), .macOS(.v26)],

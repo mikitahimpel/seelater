@@ -3,7 +3,6 @@ import StashAPI
 import Testing
 @testable import StashLinks
 
-/// Counts how often a model asked the app to sign out.
 @MainActor
 final class SignOutSpy {
     var calls = 0

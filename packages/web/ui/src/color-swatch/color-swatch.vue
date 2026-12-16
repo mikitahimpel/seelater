@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// A sample of one color token, for the `/_ui` gallery: a 24px square with its name.
 const props = defineProps<{ token: string }>();
 </script>
 

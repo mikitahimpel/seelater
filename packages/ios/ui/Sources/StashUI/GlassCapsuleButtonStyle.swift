@@ -1,10 +1,6 @@
 import SwiftUI
 
-/// A secondary button beside `.solid` in a floating bar: Liquid Glass in the same capsule and
-/// height, so the row reads as one set. `isOn` fills it with copper, for a state that is set
-/// (a link that is done).
 public struct GlassCapsuleButtonStyle: ButtonStyle {
-    /// Wide enough that an icon-only button is a capsule, not a circle squeezed by its label.
     private static let minWidth: CGFloat = 64
 
     let isOn: Bool
@@ -38,10 +34,7 @@ public extension ButtonStyle where Self == GlassCapsuleButtonStyle {
     }
 }
 
-/// The sizes the buttons of a floating action bar share.
 enum ActionBarMetrics {
-    /// The height of a large system button.
     static let height: CGFloat = 52
-    /// How far a button shrinks while pressed.
     static let pressedScale: CGFloat = 0.97
 }

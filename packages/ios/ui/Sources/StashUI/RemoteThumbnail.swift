@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// A picture from the web (a link's preview image) in a `CoverFrame` (`card` or `hero`), over the
-/// seed's `LinkCover` while it loads, when there is none, or when it fails. The caller sizes a
-/// card; a hero's height follows the picture.
 public struct RemotePicture: View {
     let url: URL?
     let seed: String
@@ -19,8 +16,6 @@ public struct RemotePicture: View {
     }
 }
 
-/// A `thumbnail` frame: a small square `LinkCover` for rows. `pageURL` lets a card-shaped
-/// picture give way to its site's icon.
 public struct RemoteThumbnail: View {
     let url: URL?
     let fallbackURL: URL?

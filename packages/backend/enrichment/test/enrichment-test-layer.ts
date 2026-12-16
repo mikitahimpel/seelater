@@ -11,12 +11,6 @@ import * as EnrichmentRepo from "../src/enrichment-repo.ts";
 import * as FakeHttp from "./fake-http.ts";
 import * as FakeLanguageModel from "./fake-language-model.ts";
 
-/**
- * The links feature (to save links), the enrichment repo, and fakes for everything external: D1,
- * the queue (with its consumer side), the live stream (with what was published), R2, Vectorize,
- * Workers AI, HTTP and the language model. The database has the testing users, and everything runs
- * as the owner (no AI quota) unless a test says otherwise (`Testing.as(Testing.member)`).
- */
 export const layer = (
   routes: Readonly<Record<string, FakeHttp.Route>>,
   ...replies: ReadonlyArray<FakeLanguageModel.Reply>
@@ -43,7 +37,6 @@ export const layer = (
     ),
   );
 
-/** Retries without delays, so tests of the retry paths run instantly. */
 export const noDelays = <A, E, R>(self: Effect.Effect<A, E, R>) =>
   self.pipe(
     Effect.provideService(EnrichPolicy.EnrichPolicy, {

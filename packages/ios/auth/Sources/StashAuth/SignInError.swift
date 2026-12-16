@@ -1,17 +1,12 @@
 import Foundation
 
-/// Why signing in did not finish, in words for the sign-in screen.
 public enum SignInError: Error, Equatable, Sendable {
     case cancelled
-    /// The passkey is not one of this Stash's, or its account cannot sign in.
     case notAllowed
-    /// The Google account has no user in this Stash, and it was not the owner's first sign-in.
     case googleNotAllowed
-    /// The sign-in took too long, or its one-time code was already used. Start again.
     case expired
     case rateLimited
     case offline
-    /// The device token could not be stored (the build lacks the Keychain group).
     case keychain
     case unexpected(String)
 

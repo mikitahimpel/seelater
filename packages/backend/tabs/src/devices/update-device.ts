@@ -9,10 +9,6 @@ import * as DeviceAccess from "../device-access.ts";
 import * as DevicesRepo from "./devices-repo.ts";
 import * as FindDevice from "./find-device.ts";
 
-/**
- * Sends `device.updated`, so Open now and Settings elsewhere show what the device allows now.
- * Never fails: a stream that misses it only shows the old mode until the next answer.
- */
 const publish = (device: Device.Device) =>
   Effect.gen(function* () {
     const user = yield* Security.CurrentUser;
@@ -24,10 +20,6 @@ const publish = (device: Device.Device) =>
     ),
   );
 
-/**
- * Sets the device's mode (#196): `view` or `control`. The signed-in user may change any of their
- * devices, a device token only its own.
- */
 export const updateDevice = Effect.fn("updateDevice")(function* (
   principal: Security.Principal,
   id: Device.DeviceId,
@@ -37,7 +29,6 @@ export const updateDevice = Effect.fn("updateDevice")(function* (
   yield* DeviceAccess.authorizeDeviceUpdate(principal, id);
   const repo = yield* DevicesRepo.DevicesRepo;
   const updated = yield* repo.setMode(id, input.mode);
-  // Deleted between the read and the write: the same answer as for a device that never was.
   const device = yield* Effect.fromOption(updated).pipe(
     Effect.mapError(() => new Errors.NotFound({ resource: "device", id })),
   );

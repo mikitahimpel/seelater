@@ -9,17 +9,11 @@ import * as Layer from "effect/Layer";
 import type * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-// The `passkeys` table. Listing, adding and removing are the current user's (`CurrentUser`).
-// `find` is what a sign-in reads with nothing but the credential id the authenticator answered
-// with, which is how the user gets known, so it takes no user.
-
-/** A passkey row. `publicKey` is the COSE key, base64url. */
 export const StoredPasskey = Schema.Struct({
   id: SignIn.PasskeyId,
   userId: User.UserId,
   publicKey: Schema.String,
   counter: Schema.Int,
-  /** JSON array of transports, or `null`. */
   transports: Schema.NullOr(Schema.String),
   synced: Schema.Boolean,
   name: SignIn.PasskeyName,
@@ -28,16 +22,13 @@ export const StoredPasskey = Schema.Struct({
 });
 export type StoredPasskey = typeof StoredPasskey.Type;
 
-/** A passkey to insert. */
 export type NewPasskey = Omit<StoredPasskey, "lastUsedAt">;
 
-// SQLite stores `synced` as 0 or 1.
 const Row = Schema.Struct({ ...StoredPasskey.fields, synced: Schema.BooleanFromBit });
 
 const columns = `id, user_id AS userId, public_key AS publicKey, counter, transports, synced, name,
   created_at AS createdAt, last_used_at AS lastUsedAt`;
 
-/** A row as its user sees it. */
 export const toPasskey = (row: StoredPasskey): SignIn.Passkey => ({
   id: row.id,
   name: row.name,
@@ -46,10 +37,6 @@ export const toPasskey = (row: StoredPasskey): SignIn.Passkey => ({
   synced: row.synced,
 });
 
-/**
- * The statement that inserts `passkey`, only while its user exists: a sign-up writes it in the
- * same transaction as the new member (`AcceptInvite.SignUp`), and a lost race writes nothing.
- */
 export const insertStatement = (passkey: NewPasskey): D1Database.Statement =>
   D1Database.sql`INSERT INTO passkeys
       (id, user_id, public_key, counter, transports, synced, name, created_at)
@@ -62,25 +49,20 @@ export const insertStatement = (passkey: NewPasskey): D1Database.Statement =>
 export class PasskeysRepo extends Context.Service<
   PasskeysRepo,
   {
-    /** The passkey of a credential id, whoever's it is. */
     readonly find: (
       id: string,
     ) => Effect.Effect<Option.Option<StoredPasskey>, D1Database.DatabaseError>;
-    /** The current user's passkeys, oldest first. */
     readonly list: Effect.Effect<
       ReadonlyArray<StoredPasskey>,
       D1Database.DatabaseError,
       Security.CurrentUser
     >;
-    /** Adds a passkey of the current user. `false` if the credential id is taken. */
     readonly insert: (
       passkey: Omit<NewPasskey, "userId">,
     ) => Effect.Effect<boolean, D1Database.DatabaseError, Security.CurrentUser>;
-    /** Removes a passkey of the current user. `false` if they have no such passkey. */
     readonly remove: (
       id: SignIn.PasskeyId,
     ) => Effect.Effect<boolean, D1Database.DatabaseError, Security.CurrentUser>;
-    /** Records a sign-in: the authenticator's new counter and the time. */
     readonly touch: (
       passkey: Pick<StoredPasskey, "id" | "userId">,
       counter: number,
@@ -131,6 +113,5 @@ export const make = Effect.gen(function* () {
   });
 });
 
-/** The repo over the D1 `Database`. */
 export const layer: Layer.Layer<PasskeysRepo, never, D1Database.Database> =
   Layer.effect(PasskeysRepo)(make);

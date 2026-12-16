@@ -3,7 +3,6 @@ import Observation
 import StashUI
 import SwiftUI
 
-/// Whether Today still offers the one-time "Ask Claude about your links" card.
 @MainActor
 @Observable
 public final class ClaudeOnboarding {
@@ -17,14 +16,12 @@ public final class ClaudeOnboarding {
         self.isOffered = !defaults.bool(forKey: Self.seenKey)
     }
 
-    /// Dismissed, or followed to the card: either way it does not come back.
     public func finish() {
         defaults.set(true, forKey: Self.seenKey)
         isOffered = false
     }
 }
 
-/// The calm card on Today after the first sign-in. Its button leads to Account's card.
 public struct ClaudeOnboardingCard: View {
     let show: () -> Void
     let dismiss: () -> Void

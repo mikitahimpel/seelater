@@ -1,14 +1,5 @@
 import { Data, Effect } from "effect";
 
-/**
- * Firefox's `mozlz4` container (`recovery.jsonlz4`, `*.baklz4`): the magic `mozLz40\0`, the
- * decompressed size as a little-endian uint32, then one raw LZ4 block.
- *
- * The LZ4 block format is small and fully specified, so it is decoded here instead of pulling in an
- * lz4 package: the npm options are native addons, frame-format only, or unmaintained, and none is
- * needed for a one-off import that only ever reads.
- */
-
 export class MozLz4Error extends Data.TaggedError("MozLz4Error")<{
   readonly message: string;
 }> {}
@@ -17,14 +8,12 @@ export const magic: Uint8Array = new TextEncoder().encode("mozLz40\0");
 
 const headerLength = magic.length + 4;
 
-// One LZ4 input byte expands to at most 255 output bytes.
 const maxRatio = 255;
 
 const fail = (message: string): never => {
   throw new MozLz4Error({ message });
 };
 
-/** Decodes one raw LZ4 block into exactly `size` bytes. */
 export const decodeBlock = (src: Uint8Array, size: number): Uint8Array => {
   const out = new Uint8Array(size);
   let ip = 0;
@@ -57,14 +46,12 @@ export const decodeBlock = (src: Uint8Array, size: number): Uint8Array => {
     ip += literals;
     op += literals;
 
-    // The last sequence carries literals only.
     if (ip === src.length) break;
 
     const offset = readByte() | (readByte() << 8);
     if (offset === 0 || offset > op) fail("LZ4 match offset is out of range");
     const matchLength = readLength(token & 0x0f) + 4;
     if (op + matchLength > size) fail("LZ4 output exceeds the declared size");
-    // Byte by byte: a match may overlap the bytes it is producing.
     for (let i = 0; i < matchLength; i++) {
       out[op] = out[op - offset]!;
       op++;
@@ -75,7 +62,6 @@ export const decodeBlock = (src: Uint8Array, size: number): Uint8Array => {
   return out;
 };
 
-/** Decodes a whole `mozlz4` file into its raw bytes. */
 export const decode = (bytes: Uint8Array): Effect.Effect<Uint8Array, MozLz4Error> =>
   Effect.try({
     try: () => {

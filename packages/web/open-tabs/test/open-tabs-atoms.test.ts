@@ -19,7 +19,6 @@ import type * as OpenTabsView from "../src/open-tabs-view.ts";
 import * as Fixtures from "./fixtures.ts";
 
 let registry: AtomRegistry.AtomRegistry | undefined;
-// Close on device sends at once here; the tests of its Undo set a delay of their own.
 const use = (routes: ApiTesting.Routes) => {
   registry = ApiTesting.makeRegistry(routes);
   registry.set(OpenTabsAtoms.closeDelay, Duration.zero);
@@ -38,7 +37,6 @@ const body = (request: HttpClientRequest.HttpClientRequest): unknown =>
 const laptop = () =>
   Fixtures.allTabs(Fixtures.deviceTabs("laptop", [Fixtures.tab("a"), Fixtures.tab("b")]));
 
-/** The urls the view shows per device, or `undefined` while it isn't loaded. */
 const shown = (reg: AtomRegistry.AtomRegistry) => {
   const view = reg.get(OpenTabsAtoms.view);
   return AsyncResult.isSuccess(view)
@@ -58,7 +56,6 @@ const rowOf = (reg: AtomRegistry.AtomRegistry, path: string): OpenTabsView.TabRo
   return row;
 };
 
-/** A response the test releases by hand, to look at the optimistic state in between. */
 const gate = () => {
   let open: () => void = () => {};
   const opened = new Promise<void>((resolve) => (open = resolve));
@@ -118,7 +115,6 @@ describe("markDone", () => {
       expect(posted).toEqual([
         { deviceId: "laptop", url: "https://example.com/a", title: "Example a" },
       ]);
-      // The refreshed snapshot predates the Done, so the tab stays hidden.
       yield* loaded(reg);
       expect(lists).toBe(2);
       expect(shown(reg)).toEqual([["https://example.com/b"]]);
@@ -336,7 +332,6 @@ describe("closeOnDevice", () => {
       expect(sent).toBe(0);
       expect(shown(reg)).toEqual([["https://example.com/a", "https://example.com/b"]]);
       expect(reg.get(OpenTabsAtoms.toasts)).toEqual([]);
-      // Nothing waits any more: a second Undo is a no-op.
       OpenTabsAtoms.undoClose(reg, toast?.id ?? "");
       unmount();
     }),
@@ -560,7 +555,6 @@ describe("save", () => {
         { url: "https://example.com/a", title: "Example a", deviceId: "laptop" },
       ]);
       expect(savedIds(reg)).toEqual(["link-a", null]);
-      // The tab stays open: saving is not Done.
       expect(shown(reg)).toEqual([["https://example.com/a", "https://example.com/b"]]);
       unmount();
     }),

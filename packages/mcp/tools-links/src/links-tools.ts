@@ -8,7 +8,6 @@ import * as SaveLinkTool from "./save-link-tool.ts";
 import * as SearchLinksTool from "./search-links-tool.ts";
 import * as SetLinkStatusTool from "./set-link-status-tool.ts";
 
-/** Every link tool, by name. */
 export const toolkit = Toolkit.make(
   SaveLinkTool.tool,
   SearchLinksTool.tool,
@@ -32,8 +31,6 @@ const handlers = toolkit.toLayer(
   }),
 );
 
-// The text the model reads for a successful call. Each one gets the encoded success value, which
-// is also the call's `structuredContent`.
 const texts: Record<string, (structured: any) => string> = {
   [SaveLinkTool.tool.name]: SaveLinkTool.text,
   [SearchLinksTool.tool.name]: SearchLinksTool.text,
@@ -43,8 +40,6 @@ const texts: Record<string, (structured: any) => string> = {
   [SetLinkStatusTool.tool.name]: SetLinkStatusTool.text,
 };
 
-// `McpServer` sends the result serialized as JSON for text content. Replace it with concise text
-// and keep the JSON as `structuredContent`. Errors keep the server's message.
 const withText = (
   name: string,
   result: McpSchema.CallToolResult | McpSchema.InputRequired,
@@ -61,7 +56,6 @@ const withText = (
     : result;
 };
 
-/** Registers the link tools with the `McpServer`. Their handlers call the api only. */
 export const layer: Layer.Layer<never, never, ApiClient.StashApiClient> = Layer.effectDiscard(
   Effect.gen(function* () {
     const server = yield* McpServer.McpServer;

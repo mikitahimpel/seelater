@@ -3,25 +3,15 @@ import StashPlatform
 import StashUI
 import SwiftUI
 
-/// A link's screen, laid out to be read: its cover as a card under the bar (`CoverHeader`), the site,
-/// the title, one line of where and when it was saved, the AI summary, the tags and More like
-/// this. The title moves into the bar as it scrolls away. Open, Done and Share float at the
-/// bottom; Done's fill is the link's status. Everything else is in the "…" menu.
 struct LinkDetailView: View {
-    /// The page's one left edge: the text and More like this share it.
     private static var textMargin: CGFloat { 24 }
-    /// Points of scroll over which the title fades into the bar once the big one is gone.
     private static var titleHandoff: CGFloat { 36 }
     private static var faviconSide: CGFloat { 18 }
-    /// Room for the floating Open bar under a notice: a large button and its padding.
     private static var actionBarHeight: CGFloat { 64 }
-    /// Space between the end of the page and the bar, once scrolled to the bottom.
     private static var barSpacing: CGFloat { 24 }
 
     let id: LinkID
     let model: LinksModel
-    /// What to show while the model has not got the link yet, for a screen opened from outside
-    /// the Inbox (Today).
     var fallback: StashAPI.Link?
 
     @Environment(\.openLink) private var openLink
@@ -29,8 +19,6 @@ struct LinkDetailView: View {
     @State private var isEditing = false
     @State private var confirmsDelete = false
     @State private var scroll: CGFloat = 0
-    /// Set once when the page first appears, for the light tap of opening a link from anywhere
-    /// (a row, a Today pick, a More like this card).
     @State private var hasOpened = false
     @State private var openTaps = 0
     @State private var shareTaps = 0
@@ -70,7 +58,6 @@ struct LinkDetailView: View {
                 MoreLikeThis(link: link, model: model, margin: Self.textMargin)
                     .padding(.top, 36)
             }
-            // The bar's height comes from `safeAreaInset`; this keeps the last line clear of it.
             .padding(.bottom, Self.barSpacing)
         }
         .onScrollGeometryChange(for: CGFloat.self) { geometry in
@@ -78,9 +65,7 @@ struct LinkDetailView: View {
         } action: { _, offset in
             scroll = offset
         }
-        // On the page only: set on the whole screen, it would replace the bar buttons' own.
         .accessibilityIdentifier("link-detail")
-        // The cover starts below the bar now, so whatever scrolls under it gets the soft edge.
         .coverUnderBar(showsTopEdge: true)
         .safeAreaBar(edge: .bottom, spacing: 0) {
             actionBar(link)
@@ -118,7 +103,6 @@ struct LinkDetailView: View {
 
     // MARK: The page
 
-    /// 0 while the big title is on screen, 1 once it has scrolled under the bar.
     private var barTitleOpacity: Double {
         let gone = CoverHeader.height + 40
         return min(max((scroll - gone) / Self.titleHandoff, 0), 1)
@@ -158,7 +142,6 @@ struct LinkDetailView: View {
         }
     }
 
-    /// The space, then when and from where: one quiet line, two when the text is large.
     private func savedLine(_ link: StashAPI.Link) -> some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 0) {
@@ -172,7 +155,6 @@ struct LinkDetailView: View {
     }
 
     @ViewBuilder private func savedLineParts(_ link: StashAPI.Link, separated: Bool) -> some View {
-        // On one line each part keeps its width; stacked, they wrap within the page.
         if let space = link.space {
             SpaceLabel(name: space.name, color: space.color)
                 .fixedSize(horizontal: separated, vertical: false)
@@ -198,11 +180,8 @@ struct LinkDetailView: View {
 
     // MARK: Actions
 
-    /// Open first and widest: it is why the person came. Done and Share beside it.
     private func actionBar(_ link: StashAPI.Link) -> some View {
         floatingButtons(link)
-            // The bar keeps its three buttons on one row: past this size the page grows, the
-            // bar's labels do not (as the system's own bars do).
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
@@ -289,8 +268,6 @@ struct LinkDetailView: View {
     }
 }
 
-/// Done, as a glass capsule that fills with copper while the link is done: the button is the
-/// status. Tapping a done link's button brings it back to the Inbox.
 private struct DetailDoneButton: View {
     let link: StashAPI.Link
     let model: LinksModel
@@ -306,13 +283,11 @@ private struct DetailDoneButton: View {
         }
         .buttonStyle(.glassCapsule(isOn: isDone))
         .accessibilityValue(isDone ? "Done" : "In Inbox")
-        // Interactive glass reads as selected to VoiceOver; only a done link is.
         .accessibilityRemoveTraits(isDone ? [] : .isSelected)
         .accessibilityIdentifier("detail-done")
     }
 }
 
-/// A link's tags as quiet capsules that wrap like words.
 private struct TagCapsules: View {
     let tags: [TagName]
 
@@ -331,7 +306,6 @@ private struct TagCapsules: View {
     }
 }
 
-/// Lays its views out in rows, starting a new row when the next one would not fit.
 private struct WrappingStack: Layout {
     let spacing: CGFloat
 
@@ -388,15 +362,9 @@ private struct WrappingStack: Layout {
 }
 
 extension View {
-    /// The cover runs under the navigation bar with only the system's soft scroll edge blur
-    /// over it: a picture stays visible there, never washed with the page colour.
-    ///
-    /// `showsTopEdge` is false while the cover rests under the bar: the top edge effect would
-    /// blur the picture there, so it is off until the page's text has scrolled up under the bar.
     @ViewBuilder func coverUnderBar(showsTopEdge: Bool) -> some View {
         #if os(iOS)
         toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-            // Soft at the bottom too: the automatic style draws a hard line over the Open bar.
             .scrollEdgeEffectStyle(.soft, for: [.top, .bottom])
             .scrollEdgeEffectHidden(!showsTopEdge, for: .top)
         #else
@@ -404,7 +372,6 @@ extension View {
         #endif
     }
 
-    /// An inline title on iPhone; macOS, where `swift test` builds, has no such mode.
     @ViewBuilder func navigationBarTitleDisplayModeInline() -> some View {
         #if os(iOS)
         navigationBarTitleDisplayMode(.inline)

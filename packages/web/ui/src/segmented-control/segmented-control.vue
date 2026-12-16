@@ -11,9 +11,7 @@ import {
 const props = withDefaults(
   defineProps<{
     options: ReadonlyArray<SegmentedControlOption<T>>;
-    /** Names the group for screen readers. */
     label: string;
-    /** `sm` (32) in filter bars and rows, `md` (36) next to fields and buttons. */
     size?: "sm" | "md";
     class?: HTMLAttributes["class"];
   }>(),
@@ -21,7 +19,6 @@ const props = withDefaults(
 );
 const model = defineModel<T>({ required: true });
 
-// The segment Tab lands on: the selected one, or the first when none is.
 const tabStop = computed(() =>
   Math.max(
     0,
@@ -34,8 +31,6 @@ const setSegment = (index: number) => (el: Element | ComponentPublicInstance | n
   if (el instanceof HTMLButtonElement) segments.value[index] = el;
 };
 
-// A radio group: Tab enters on the selected segment, arrow keys (and Home / End) move the
-// selection, wrapping around at the ends.
 const select = (index: number) => {
   const count = props.options.length;
   const option = props.options[((index % count) + count) % count];

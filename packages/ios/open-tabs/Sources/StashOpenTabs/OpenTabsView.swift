@@ -2,15 +2,10 @@ import StashAPI
 import StashUI
 import SwiftUI
 
-/// Open now: the tabs open on every device, one section per device (the default), or per topic
-/// (the on-device model) or, without it, per site. The tabs are rows under the group's heading; a long group
-/// shows its first few and opens in place. The heading's menu has Close all and Save all, with
-/// Undo. Tap a tab to open it here; swipe it for Done or Save.
 public struct OpenTabsView: View {
     let model: OpenTabsModel
 
     @State private var expanded: Set<String> = []
-    /// Counts pull-to-refresh starts, for their haptic.
     @State private var refreshes = 0
 
     public init(model: OpenTabsModel) {
@@ -49,7 +44,6 @@ public struct OpenTabsView: View {
             .listSectionSpacing(10)
             #endif
             .safeAreaInset(edge: .top, spacing: 0) {
-                // Outside the list, so the chips slide to the screen's edges.
                 if !model.board.sections.isEmpty {
                     TabFilterChips(model: model)
                 }
@@ -88,9 +82,7 @@ public struct OpenTabsView: View {
         }
     }
 
-    /// A long group shows this many tabs until "Show more".
     private static let collapsedRowCount = 3
-    /// A group with fewer tabs than this hidden is shown whole: "Show 1 more" is not worth a row.
     private static let minimumHiddenToCollapse = 2
 
     private func section(_ group: TabGroup) -> some View {
@@ -135,7 +127,6 @@ public struct OpenTabsView: View {
         model.board.sections.first { $0.device.id == row.deviceID }?.device.name
     }
 
-    /// How many tabs are open, on how many devices, in how many groups, once the board has loaded.
     private var subtitle: String? {
         let sections = model.board.sections
         guard !sections.isEmpty else {

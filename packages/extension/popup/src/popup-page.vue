@@ -5,13 +5,6 @@ import { computed, nextTick, onMounted, reactive, ref } from "vue";
 import markUrl from "./stash-mark-sm.svg";
 import type * as PopupActions from "./popup-actions.ts";
 
-// The toolbar popup: this page with Save (or Saved and Undo), a search field and Open Stash, the
-// latest saved links and the connection. It only shows state and calls `actions`; the logic is in
-// the modules beside it. The rows follow the media rows of the web app: a thumb, a title and one
-// muted line. A post on X is the same row in a post's order: the author's line first (picture,
-// name, verified mark, @handle, age), then the post's words on two lines. The popup is at most
-// 600px tall (Firefox's limit), and the recent list scrolls inside it. Remote pictures load
-// lazily and send no referrer.
 const props = defineProps<{ actions: PopupActions.Actions }>();
 
 const page = ref<PopupView.Page | null>(null);
@@ -20,7 +13,6 @@ const saved = ref<PopupLink.PopupLink | null>(null);
 const recent = ref<ReadonlyArray<PopupLink.PopupLink>>([]);
 const busy = ref(false);
 const error = ref<string | null>(null);
-// True while the popup polls a saved link for its tags.
 const tagging = ref(false);
 const query = ref("");
 const now = Date.now();
@@ -48,25 +40,19 @@ const status = computed(() => {
   }
 });
 
-// Images that failed to load fall back to the tile with an initial.
 const broken = reactive(new Set<string>());
 const usable = (url: string | null | undefined) =>
   url !== null && url !== undefined && !broken.has(url) ? url : null;
 const initial = (host: string) => host.slice(0, 1);
 
-// Save, or Connect: the buttons that may hold the focus, so Enter saves (or connects).
 const primary = ref<HTMLButtonElement | null>(null);
 const field = ref<HTMLInputElement | null>(null);
 const keep = ref<HTMLButtonElement | null>(null);
-// Removing is a hard delete, so the focus never lands on it: once the page is in Stash the focus
-// goes to the search field, and Undo or Remove takes a click or a Tab.
 const focusNext = async () => {
   await nextTick();
   (saved.value === null ? primary.value : field.value)?.focus();
 };
 
-// The link this popup created with its own Save. Only that one has a one-click Undo; a link that
-// was in Stash before has tags and history, so Remove asks first.
 const createdHere = ref<PopupLink.PopupLink["id"] | null>(null);
 const confirming = ref(false);
 
@@ -94,8 +80,6 @@ onMounted(async () => {
   recent.value = loaded.recent;
   void focusNext();
   if (loaded.saved !== null) void follow(loaded.saved);
-  // The recent links that are still being enriched get their tags and preview while the popup
-  // is open. The page's own link is followed above.
   void props.actions.catchUp(
     loaded.recent.filter((link) => link.id !== loaded.saved?.id),
     replace,
@@ -134,7 +118,6 @@ const keepIt = () => {
   void focusNext();
 };
 
-/** Deletes the page's link. The template reaches it from Undo, or from the confirmed Remove. */
 const remove = async () => {
   const link = saved.value;
   if (link === null) return;
@@ -156,7 +139,6 @@ const remove = async () => {
   }
 };
 
-// A held Enter repeats: after it saved, it must not go on to submit the search.
 const ignoreRepeat = (event: KeyboardEvent) => {
   if (event.repeat) event.preventDefault();
 };
@@ -217,8 +199,6 @@ const openStash = () => {
         <button class="button tactile-primary wide" type="button" disabled>Save</button>
       </template>
       <template v-else-if="!paired">
-        <!-- A rejected token: Stash revoked it or removed the device (#224). Its tabs stop
-             reaching Stash, so the popup says so plainly. -->
         <p v-if="rejected" class="meta">
           Stash no longer accepts this browser. Reconnect to keep saving pages and sending its tabs.
         </p>
@@ -409,11 +389,9 @@ const openStash = () => {
   </main>
 </template>
 
-<!-- The shared tokens and tactile classes, for the whole page. -->
 <style src="./tokens.css"></style>
 
 <style scoped>
-/* Firefox gives a popup at most 600px of height; past that, the recent list scrolls inside. */
 .popup {
   box-sizing: border-box;
   display: flex;
@@ -432,7 +410,6 @@ const openStash = () => {
   min-height: 24px;
   padding-inline: 4px;
 }
-/* The logo: the small Well mark and the wordmark (Geist 600, -0.05em). */
 .brand {
   display: flex;
   align-items: center;
@@ -482,7 +459,6 @@ const openStash = () => {
   background: var(--surface);
 }
 
-/* A media row: thumb, then a title over one muted line. */
 .row {
   display: flex;
   min-width: 0;
@@ -568,7 +544,6 @@ const openStash = () => {
   height: 20px;
 }
 
-/* A video's poster carries a small play mark. */
 .play {
   position: absolute;
   width: 18px;
@@ -585,7 +560,6 @@ const openStash = () => {
   content: "";
 }
 
-/* A post's row: the author's line, then the words on two lines. */
 .link.post {
   align-items: flex-start;
 }
@@ -616,7 +590,6 @@ const openStash = () => {
   flex-shrink: 0;
   color: var(--foreground);
 }
-/* The handle gives way first on a narrow row. */
 .handle {
   min-width: 0;
   overflow: hidden;
@@ -744,7 +717,6 @@ const openStash = () => {
   min-height: 0;
   flex-direction: column;
 }
-/* Only up and down: a scrollbar narrows the rows, it never scrolls them sideways. */
 .recent {
   display: flex;
   min-height: 0;

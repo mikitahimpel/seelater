@@ -31,21 +31,10 @@ import * as LinkBack from "./link-back.ts";
 import LinkDetailsActions from "./link-details-actions.vue";
 import * as YoutubeEmbed from "./youtube-embed.ts";
 
-// One link on its own page: the preview (a YouTube link plays in place), the title, one meta line
-// with the primary Open, the summary as reading text, the tags, Done, and the rest
-// (dates, language, URLs) folded away under Details. Delete stands apart at the end.
-//
-// A link to a post on X shows the post itself in the preview's place (#170), as X shows it: the
-// author, the words with their links, the photos (a press opens them large) or the video (it
-// plays in place), the quoted post inside, and the counts on a quiet line. Its primary action is
-// "Open on X", with "Copy text" beside it. The link's title repeats the post, so it is there for
-// screen readers only, and the summary shows only when it is not the post's own words (a long
-// post). A post that could not be read says so, and keeps its URL and every action.
 const registry = AtomVue.injectRegistry();
 const route = useRoute();
 const router = useRouter();
 
-// `/links/:id` only matches a non-empty id.
 const details = () => LinksAtoms.details(String(route.params.id) as Link.LinkId);
 const result = AtomVue.useAtomValue(details);
 
@@ -62,13 +51,9 @@ const view = computed(() =>
   }),
 );
 
-// The skeleton only shows on a first load that takes a while (the link stays cached), and then
-// for long enough not to flash. It has the article's own blocks: the preview, the kind, the title,
-// the meta line with Open, and the summary.
 const loading = useDelayedLoading(() => view.value.state === "loading");
 const retry = () => registry.refresh(details());
 
-// Where the page was opened from, read once: going back there keeps its filters and scroll.
 const back = LinkBack.from(router);
 
 const devices = AtomVue.useAtomValue(() => LinksAtoms.devices);
@@ -82,7 +67,6 @@ const saved = (link: Link.Link, now: DateTime.Utc) => {
   return age === "now" ? "saved just now" : `saved ${age} ago`;
 };
 
-/** Type and status as one quiet label: `Video · New`. A link to X is a `Post`. */
 const kind = (link: Link.Link) =>
   [
     link.post !== undefined
@@ -100,7 +84,6 @@ const statusLabels: Readonly<Record<Link.LinkStatus, string>> = {
   done: "Done",
 };
 
-/** The summary, unless it only repeats the post shown above it. */
 const summary = (link: Link.Link) =>
   link.summary !== null && link.summary.trim() === PostDisplay.available(link)?.text.trim()
     ? null
@@ -113,11 +96,7 @@ const formatDate = (date: DateTime.Utc) =>
     locale: "en",
   });
 
-// Opening the page is opening the link: a new link becomes seen by itself, with no button for it
-// (#193). Open counts too.
 const markOpened = AtomVue.useAtomSet(() => LinksAtoms.markOpened);
-// Once per link while the page is open: a refresh that still says `new` (the request is on its
-// way, or failed) must not send it again and again.
 const markedOpened = new Set<Link.LinkId>();
 const open = (link: Link.Link) => {
   if (markedOpened.has(link.id)) return;
@@ -141,8 +120,6 @@ const undo = (toastId: string) => {
 };
 
 const deleteFailed = ref(false);
-// After a delete the page has nothing to show: back to the Inbox it was opened from, with its
-// filters or search, else to the Inbox.
 const leave = () => (back.history ? router.back() : void router.replace({ name: "links" }));
 </script>
 
@@ -256,7 +233,6 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
         />
       </template>
 
-      <!-- A post's lines and actions end where its card does. -->
       <header :class="['flex flex-col gap-3', view.link.post !== undefined && 'max-w-xl']">
         <Badge variant="outline" data-slot="link-kind">{{ kind(view.link) }}</Badge>
         <h1

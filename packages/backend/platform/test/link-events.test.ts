@@ -16,7 +16,6 @@ const deleted: LinkEvents.Published = {
   id: Schema.decodeSync(Link.LinkId)("link-1"),
 };
 
-/** A namespace whose one object answers `fetch` with `answer`, and what it was asked. */
 const fakeNamespace = (answer: () => Promise<{ status: number }>) => {
   const calls: Array<{ name: string; url: string; method: string; body: string }> = [];
   const namespace: LinkEvents.Namespace = {
@@ -60,7 +59,6 @@ describe("LinkEvents", () => {
         "link-1",
         "link-2",
       ]);
-      // The object sends each line as its own message.
       const sent: Array<string> = [];
       LinkEventsObject.broadcastAll(
         [{ send: (text) => void sent.push(String(text)) }],
@@ -161,7 +159,6 @@ describe("LinkEventsObject", () => {
   });
 
   it("refuses a stream past the cap, and tells a plain request to upgrade", async () => {
-    // The object registers its keep-alive when it is made; Node has no such class.
     vi.stubGlobal("WebSocketRequestResponsePair", class {});
     try {
       const sockets = Array.from({ length: LinkEventsObject.maxStreams }, () => socket());
@@ -175,7 +172,6 @@ describe("LinkEventsObject", () => {
       expect((await object.fetch(upgrade)).status).toBe(503);
       expect(accepted).toBe(0);
       expect((await object.fetch(new Request("https://link-events/"))).status).toBe(426);
-      // Publishing still reaches the streams that are open.
       const published = await object.fetch(
         new Request(`https://link-events${LinkEvents.publishPath}`, {
           method: "POST",

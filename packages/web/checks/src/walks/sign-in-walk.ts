@@ -1,17 +1,3 @@
-// `pnpm --filter @stash/web walk:sign-in`: walks the sign-in of #178 in headless Chromium against
-// the real api under `alchemy dev` (no credentials, its own stage and ports) and the Vite dev
-// server, and exits 1 on the first step that fails:
-//
-// 1. Passkeys, with a CDP virtual authenticator (internal, resident keys, user verification): an
-//    invite link signs a new member up with a passkey; signed out, the same passkey signs them in
-//    from the login page with one button and no user name; Settings → Security lists it and won't
-//    remove the only way in.
-// 2. Google, against a fake OpenID provider this script serves (`GOOGLE_FAKE_IDP`): the
-//    authorization code flow with PKCE, state and nonce, an RS256 ID token from a key made for the
-//    run. An invite link signs a new Google account up; signed out, the same `sub` signs in from
-//    the login page with no invite; an account without an invite is refused with a message.
-//
-// Every account, key and address is synthetic, and every server stops at the end.
 import { type ChildProcess, spawn } from "node:child_process";
 import * as Crypto from "node:crypto";
 import * as Http from "node:http";
@@ -22,13 +8,10 @@ const apiPort = Number(process.env["STASH_WALK_API_PORT"] ?? 8807);
 const webPort = Number(process.env["STASH_WALK_WEB_PORT"] ?? 5189);
 const idpPort = Number(process.env["STASH_WALK_IDP_PORT"] ?? 8817);
 const apiUrl = `http://localhost:${apiPort}`;
-// `localhost`, not 127.0.0.1: the passkeys' RP id is the web origin's host.
 const webUrl = `http://localhost:${webPort}`;
 const idpUrl = `http://localhost:${idpPort}`;
 const clientId = "synthetic-walk-client-id";
 const clientSecret = "synthetic-walk-client-secret";
-
-// --- The fake OpenID provider -------------------------------------------------------------------
 
 const keys = Crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
 const jwk = {
@@ -37,7 +20,6 @@ const jwk = {
   alg: "RS256",
   use: "sig",
 };
-/** The Google account the next sign-in picks. */
 let nextAccount = { sub: "walk-google-sub", email: "walker@example.com" };
 const codes = new Map<string, { nonce: string; challenge: string; sub: string; email: string }>();
 
@@ -50,7 +32,6 @@ const idToken = (claims: Record<string, unknown>) => {
 const idp = Http.createServer((req, res) => {
   const url = new URL(req.url ?? "/", idpUrl);
   if (req.method === "GET" && url.pathname === "/authorize") {
-    // Google would show its account picker here; the fake picks `nextAccount` at once.
     const q = url.searchParams;
     const ok =
       q.get("client_id") === clientId &&
@@ -119,8 +100,6 @@ const idp = Http.createServer((req, res) => {
   res.writeHead(404).end();
 });
 
-// --- Servers ------------------------------------------------------------------------------------
-
 // node:http keeps the script off the `fetch` global, which oxlint reserves for platform packages.
 const call = (method: string, url: string, body?: unknown): Promise<number> =>
   new Promise((resolve, reject) => {
@@ -149,7 +128,6 @@ const start = (name: string, command: string, args: Array<string>, cwd: string, 
   return { output: () => `${name}:\n${output}` };
 };
 
-// SIGINT lets alchemy stop workerd and its sidecar; the process group goes down with it.
 const stopAll = () =>
   Promise.all(
     children.map(async (child) => {
@@ -171,7 +149,6 @@ const waitFor = async (what: string, url: string, logs: () => string, timeoutMs 
   throw new Error(`timed out waiting for ${what}\n${logs()}`);
 };
 
-/** An open invite in the local database, by its token's hash; returns the token. */
 const newInvite = async () => {
   const token = Crypto.randomBytes(32).toString("base64url");
   const hash = Crypto.createHash("sha256").update(token).digest("hex");
@@ -181,11 +158,8 @@ const newInvite = async () => {
   return token;
 };
 
-// --- The walk -----------------------------------------------------------------------------------
-
 const step = (name: string) => console.log(`· ${name}`);
 
-/** Signed in once the app leaves the login or invite page for the Inbox. */
 const signedIn = (page: Page) =>
   page.waitForURL((url) => url.pathname.startsWith("/links"), { timeout: 15_000 });
 
@@ -276,7 +250,6 @@ const main = async (appDir: string) => {
     GOOGLE_CLIENT_SECRET: clientSecret,
     GOOGLE_FAKE_IDP: idpUrl,
   };
-  // Never deploy anything: the stack runs locally without Cloudflare credentials.
   for (const key of Object.keys(process.env)) {
     if (key.startsWith("CLOUDFLARE_")) alchemyEnv[key] = undefined;
   }
@@ -299,7 +272,6 @@ const main = async (appDir: string) => {
 
   const browser = await chromium.launch();
   try {
-    // One context each: a browser of its own, with its own cookies.
     for (const walk of [walkPasskeys, walkGoogle]) {
       const context = await browser.newContext();
       try {
@@ -314,10 +286,6 @@ const main = async (appDir: string) => {
   }
 };
 
-/**
- * Walks the sign-in and sets the exit code on the first failing step. `appDir` is the web app's
- * folder (`apps/web`). Every server stops at the end.
- */
 export const run = async (appDir: string): Promise<void> => {
   try {
     await main(appDir);

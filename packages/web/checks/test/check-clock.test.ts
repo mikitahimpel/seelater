@@ -1,5 +1,3 @@
-// The browser checks run on their own clock, not the wall clock (#188): see
-// `src/fixtures/check-clock.ts`.
 import * as Fs from "node:fs";
 import * as Path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -7,7 +5,6 @@ import * as CheckClock from "../src/fixtures/check-clock.ts";
 import * as Fixtures from "../src/fixtures/layout-fixtures.ts";
 
 const src = Path.resolve(import.meta.dirname, "../src");
-/** Every module of the checks by its file name, in whichever scenario folder it sits. */
 const modules = new Map(
   Fs.readdirSync(src, { recursive: true, encoding: "utf8" })
     .filter((path) => path.endsWith(".ts"))
@@ -15,7 +12,6 @@ const modules = new Map(
 );
 const read = (name: string) => Fs.readFileSync(modules.get(name) ?? name, "utf8");
 
-/** Against a real api only, whose own clock dates the data. */
 const onTheWallClock = ["sign-in-walk.ts", "live-session-check.ts"];
 
 const browserScripts = [...modules.keys()].filter((name) =>
@@ -29,7 +25,6 @@ describe("the browser checks' clock", () => {
     );
   });
 
-  /** The only reads of the wall clock a check may make: timing and deadlines, never data. */
   const timing = [
     "const started = Date.now()",
     "Date.now() - started",
@@ -41,12 +36,10 @@ describe("the browser checks' clock", () => {
     it(`${name} runs its synthetic pages and fixtures on the checks' clock`, () => {
       const source = read(name);
       expect(source).toContain("CheckClock.newContext(browser");
-      // Whatever dates its data, it is not the wall clock: `Date.now()` is for timing only.
       let rest = source;
       for (const use of timing) rest = rest.replaceAll(use, "");
       expect(rest).not.toContain("Date.now()");
       expect(rest).not.toMatch(/new Date\(\)/);
-      // Only the screenshots open a context on the wall clock too, for the real api's pages.
       if (name !== "screenshots.ts") {
         expect(source).not.toMatch(/browser\.newContext\(|browser\.newPage\(/);
       }
@@ -60,10 +53,7 @@ describe("the browser checks' clock", () => {
     );
     expect(source).toContain("const context = onChecksClock ? synthetic : seeded;");
     expect(source).toContain("const synthetic = await CheckClock.newContext(browser, options);");
-    // The fixtures are answered on the checks' context only.
     expect(source).toContain("if (view.fixtures) await answerFixtures(page, view.tabs);");
-    // Every view of the Inbox (it groups links by day) is on the fixtures, but the search
-    // results, which are not grouped.
     const inboxViews = [
       ...source.matchAll(/name: "(inbox[\w-]*)",\n\s+path: "\/links",\n([^}]*)/g),
     ];
@@ -87,10 +77,6 @@ describe("the browser checks' clock", () => {
   });
 });
 
-/**
- * The Inbox's day groups for the seeded links at `now`, in the browser's zone (UTC): each day's
- * `YYYY-MM-DD` with how many links it holds, newest first, as `@stash/web-links` groups them.
- */
 const dayGroups = (now: number) => {
   const page = Fixtures.seeded(now).answer("GET", new URL("http://localhost/api/links")) as {
     readonly items: ReadonlyArray<{ readonly createdAt: string }>;
@@ -112,7 +98,6 @@ describe("the Inbox's day groups on the checks' clock", () => {
     vi.useRealTimers();
   });
 
-  /** The day groups a check sees when it starts with the machine's clock at `wallClock`. */
   const withWallClockAt = (wallClock: string) => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(wallClock));
@@ -120,15 +105,11 @@ describe("the Inbox's day groups on the checks' clock", () => {
     return { today: today(now), groups: dayGroups(now) };
   };
 
-  // `now()` counts on the monotonic clock: setting `Date` to 03:30 doesn't move it, so a check
-  // started in the early morning sees the day groups of midday. (A `now()` on `Date.now()` again
-  // would fail here.)
   it("come from CheckClock.now(), which a Date set to 03:30 doesn't move", () => {
     const midday = withWallClockAt("2026-11-20T12:00:00Z");
     vi.useRealTimers();
     const early = withWallClockAt("2026-11-20T03:30:00Z");
     expect(early).toEqual(midday);
-    // As the loading states' skeleton draws it: Today first, with two rows or more.
     expect(early.groups[0]?.[0]).toBe(early.today);
     expect(early.groups[0]?.[1]).toBeGreaterThanOrEqual(2);
   });
@@ -137,7 +118,6 @@ describe("the Inbox's day groups on the checks' clock", () => {
     const at0330 = Date.UTC(2026, 5, 17, 3, 30);
     const groups = dayGroups(at0330);
     expect(groups).not.toEqual(dayGroups(CheckClock.start));
-    // One row of Today, then Yesterday: the second row moved down by a group header.
     expect(groups[0]).toEqual([today(at0330), 1]);
   });
 });

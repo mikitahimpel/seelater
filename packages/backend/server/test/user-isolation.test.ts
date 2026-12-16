@@ -1,17 +1,3 @@
-// No endpoint lets one user read or change another user's data (#177).
-//
-// The list of endpoints is not written here: it is read from the contracts `StashApi`, so an
-// endpoint added later is in this test the day it is added, and the test fails until it says how
-// that endpoint could reach another user (`cases`). Each endpoint is then called on the composed
-// API (the same layer the Worker serves) by an attacker, with the victim's ids wherever the
-// endpoint takes one, with each credential the attacker has (a web session, a device token), and:
-//
-// - an endpoint that names a resource answers exactly what it answers for an id that does not
-//   exist (404), or 403 where the caller may never use it at all;
-// - no answer contains anything of the victim;
-// - nothing of the victim changed, in D1, in the vector index, in R2 or on their live stream.
-//
-// Victims are another member and the owner. Synthetic data only.
 import * as ApiTokenSecret from "@stash/backend-auth/api-token-secret";
 import * as SessionToken from "@stash/backend-auth/session-token";
 import * as Blobs from "@stash/backend-platform/blobs";
@@ -33,7 +19,6 @@ import * as ApiLayer from "../src/api-layer.ts";
 
 type User = Security.CurrentUser["Service"];
 
-/** What is seeded for a user. Every id and every text of theirs carries their `mark`. */
 const world = (user: User) => {
   const mark = `zq${user.id.replaceAll("-", "")}`;
   return {
@@ -50,7 +35,6 @@ const world = (user: User) => {
     session: `${mark}-synthetic-session`,
     passkey: `${mark}Passkey0000`,
     googleAccount: `google:${mark}-google`,
-    /** One page both users saved: the same URL is a separate link for each. */
     sharedUrl: "https://example.com/shared-page",
   };
 };
@@ -91,7 +75,6 @@ const seed = (w: World) =>
             periodStart: "2026-01-05T00:00:00.000Z",
             periodEnd: "2026-01-12T00:00:00.000Z",
             generatedAt: "2026-01-12T06:00:00.000Z",
-            // Stored before #193, so it still counts `archived`.
             totals: { saved: 1, seen: 0, done: 0, archived: 0 },
             topTags: [{ name: `${w.mark}-tag`, count: 1 }],
             topTypes: [{ type: "article", count: 1 }],
@@ -99,12 +82,10 @@ const seed = (w: World) =>
               { linkId: w.link, url: w.sharedUrl, title: `Economics ${w.mark}`, summary: null },
             ],
           })})`,
-      // A pairing they approved and their extension has not claimed yet.
       D1Database.sql`INSERT INTO device_pairings (code_hash, user_id, device_id, expires_at)
         VALUES (${yield* SecretHash.hash(w.pairingCode)}, ${u}, ${w.device},
           '2999-01-01T00:00:00.000Z')`,
       D1Database.sql`INSERT INTO ai_usage (user_id, day, links) VALUES (${u}, '2026-01-01', 7)`,
-      // A passkey and a linked Google account: their ways to sign in.
       D1Database.sql`INSERT INTO passkeys (id, user_id, public_key, name)
         VALUES (${w.passkey}, ${u}, ${`${w.mark}PublicKey`}, ${`${w.mark} passkey`})`,
       D1Database.sql`INSERT INTO user_identities (provider, subject, user_id, label)
@@ -129,7 +110,6 @@ const seed = (w: World) =>
     yield* Blobs.Blobs.use((blobs) => blobs.put(Blobs.linkTextKey(w.link), `text ${w.mark}`));
   });
 
-/** Everything stored for a user, to compare before and after a call. */
 const snapshot = (w: World) =>
   Effect.gen(function* () {
     const db = yield* D1Database.Database;
@@ -149,7 +129,6 @@ const snapshot = (w: World) =>
     ];
     const rows: Record<string, unknown> = {};
     for (const table of tables) {
-      // `last_used_at` is the one column a user's own later request changes; nobody else's does.
       rows[table] = yield* db.all(
         D1Database.statement(`SELECT * FROM ${table} WHERE user_id = ? ORDER BY 1, 2`, w.user.id),
       );
@@ -170,7 +149,6 @@ const snapshot = (w: World) =>
     return rows;
   });
 
-/** No provider is ever reached: anything sent out gets a 404. */
 const layerNoProvider = Layer.succeed(HttpClient.HttpClient)(
   HttpClient.make((request) =>
     Effect.succeed(HttpClientResponse.fromWeb(request, new Response("", { status: 404 }))),
@@ -193,7 +171,6 @@ const layerPlatform = Layer.mergeAll(
   Testing.layerLinkEvents,
 );
 
-/** A fresh composed API over fresh stores with the attacker's and the victim's data. */
 const makeApp = async (attacker: World, victim: World) => {
   const platform = ManagedRuntime.make(layerPlatform);
   const context = await platform.context();
@@ -213,57 +190,38 @@ const makeApp = async (attacker: World, victim: World) => {
 };
 
 interface Input {
-  /** Path parameters, by name. */
   readonly params?: Record<string, string>;
   readonly query?: Record<string, string>;
   readonly body?: unknown;
 }
 
 type Case =
-  /**
-   * The endpoint names a resource. Called with the victim's id it must answer `status`: 404, as
-   * for an id that does not exist, or 403 where the attacker may never call it (`also`, for a
-   * credential that is refused before the resource is looked at).
-   */
   | {
       readonly kind: "resource";
       readonly input: (victim: World, attacker: World) => Input;
       readonly status: 404 | 403;
       readonly also?: ReadonlyArray<number>;
     }
-  /**
-   * The endpoint takes no id of anyone: it works on the caller's own data. It is called (with
-   * input that would match the victim's data if the scoping were missing) and must succeed
-   * (`status`) without a trace of the victim.
-   */
   | {
       readonly kind: "own";
       readonly input?: (victim: World, attacker: World) => Input;
       readonly status: ReadonlyArray<number>;
     }
-  /**
-   * The endpoint has no user at all (no `Authorization`): it is called without a credential,
-   * with the victim's secret where it takes one.
-   */
   | {
       readonly kind: "open";
       readonly input: (victim: World, attacker: World) => Input;
       readonly status: ReadonlyArray<number>;
-      /** What the open call may change of the victim: only what the secret it was given is for. */
       readonly changes?: ReadonlyArray<string>;
     };
 
 const tabs = { takenAt: "2026-02-01T00:00:00.000Z", tabs: [] };
 
-// One entry per endpoint of `StashApi`. The test below fails for an endpoint without one.
 const cases: Record<string, Case> = {
-  // links: the victim's link id, and the URL both saved.
   "links.save": {
     kind: "own",
     input: (victim) => ({
       body: { url: victim.sharedUrl, tags: [`${victim.mark}-tag`], space: { name: "Elsewhere" } },
     }),
-    // The attacker has that URL already: their own link is answered, never the victim's.
     status: [200, 201],
   },
   "links.saveBatch": {
@@ -286,7 +244,6 @@ const cases: Record<string, Case> = {
     input: (v) => ({ params: { id: v.link }, body: { status: "done", tags: ["taken"] } }),
     status: 404,
   },
-  // The answer lists only the caller's spaces, never the victim's marked one.
   "links.spaces": { kind: "own", status: [200] },
   "links.remove": { kind: "resource", input: (v) => ({ params: { id: v.link } }), status: 404 },
   "search.search": {
@@ -295,7 +252,6 @@ const cases: Record<string, Case> = {
     status: [200],
   },
 
-  // tabs and devices: the victim's device and command.
   "tabs.report": {
     kind: "resource",
     input: (v) => ({ params: { id: v.device }, body: tabs }),
@@ -316,18 +272,15 @@ const cases: Record<string, Case> = {
     input: () => ({ body: { name: "Attacker phone", kind: "ios" } }),
     status: [201],
   },
-  // Only the device's own user changes its mode: the victim's device stays as it was.
   "devices.update": {
     kind: "resource",
     input: (v) => ({ params: { id: v.device }, body: { mode: "view" } }),
     status: 404,
   },
-  // Only the device's own user removes it: the victim's device, tokens and tabs stay.
   "devices.remove": {
     kind: "resource",
     input: (v) => ({ params: { id: v.device } }),
     status: 404,
-    // A device token never removes a device, whoever the device belongs to.
     also: [403],
   },
   "devices.sendCommand": {
@@ -337,7 +290,6 @@ const cases: Record<string, Case> = {
       body: { kind: "close-tab", url: `https://example.com/${v.mark}-tab` },
     }),
     status: 404,
-    // A device token never sends commands, whoever the device belongs to.
     also: [403],
   },
   "devices.listCommands": {
@@ -351,7 +303,6 @@ const cases: Record<string, Case> = {
     status: 404,
   },
 
-  // tokens: a token for the victim's device, and the victim's token.
   "tokens.list": { kind: "own", status: [200] },
   "tokens.create": {
     kind: "resource",
@@ -366,14 +317,11 @@ const cases: Record<string, Case> = {
     also: [403],
   },
 
-  // auth: who the caller is, and signing out.
   "auth.me": { kind: "own", status: [200] },
   "auth.logout": { kind: "own", status: [204] },
 
   "digest.latest": { kind: "own", status: [200] },
 
-  // pairings: approving registers a device of the caller; claiming takes a code, and a code is a
-  // secret only the extension that made it knows.
   "pairings.approve": {
     kind: "own",
     input: (_, attacker) => ({
@@ -383,16 +331,13 @@ const cases: Record<string, Case> = {
   },
   "pairings.claim": {
     kind: "open",
-    // A code nobody approved. (The victim's own code would be the victim's extension claiming.)
     input: (_, attacker) => ({ body: { code: `${attacker.mark}Unknown`.padEnd(43, "y") } }),
     status: [404],
   },
 
   "connect.info": { kind: "own", status: [200] },
-  // A plain request is told to upgrade; `api-layer.test.ts` checks whose object an upgrade reaches.
   "events.stream": { kind: "own", status: [426] },
 
-  // members and invites: only the owner manages them.
   "members.me": { kind: "own", status: [200] },
   "members.list": { kind: "resource", input: () => ({}), status: 403 },
   "members.remove": {
@@ -409,18 +354,14 @@ const cases: Record<string, Case> = {
   },
   "invites.check": {
     kind: "open",
-    // A token that is not an invite. Knowing a real one is being invited.
     input: (_, attacker) => ({ body: { token: `${attacker.mark}NotAnInvite`.padEnd(43, "y") } }),
     status: [404],
   },
 
-  // signIn: the open ceremonies know no user until a credential names one; the methods are the
-  // caller's own, and only from a web session (403 for a device token).
   "signIn.providers": { kind: "open", input: () => ({}), status: [200] },
   "signIn.passkeyOptions": { kind: "open", input: () => ({}), status: [200] },
   "signIn.passkeySignIn": {
     kind: "open",
-    // The victim's credential id with a challenge nobody issued: no session for anyone.
     input: (v) => ({
       body: {
         challengeId: "AAAAAAAAAAAAAAAAAAAAAAAA",
@@ -465,8 +406,6 @@ const cases: Record<string, Case> = {
   },
   "signIn.googleExchange": {
     kind: "open",
-    // A handoff code nobody minted: the code is the credential, and only Google's callback for
-    // the code's own user makes one.
     input: (_, attacker) => ({
       body: {
         code: `${attacker.mark}Unknown`.padEnd(43, "y"),
@@ -509,7 +448,6 @@ const cases: Record<string, Case> = {
   },
 };
 
-// The endpoints, read from the definition.
 interface EndpointShape {
   readonly method: string;
   readonly path: string;
@@ -549,11 +487,9 @@ const build = (endpoint: (typeof endpoints)[number], input: Input, headers: Head
   });
 };
 
-/** What may never appear in an answer to someone else: the victim's mark, on every id and text. */
 const traces = (victim: World) =>
   victim.user.role === "owner" ? [victim.mark] : [victim.mark, victim.user.id];
 
-/** Every string the caller sent, longest first. */
 const sent = (input: Input): ReadonlyArray<string> => {
   const found: Array<string> = [];
   const walk = (value: unknown): void => {
@@ -579,8 +515,6 @@ describe("isolation between users, for every endpoint of StashApi", () => {
     }
   });
 
-  // Requires a path parameter to be the victim's wherever there is one: an endpoint with `:id`
-  // cannot be declared "own".
   it("calls every endpoint that takes an id with the victim's id", () => {
     for (const endpoint of endpoints) {
       const found = cases[endpoint.key];
@@ -616,7 +550,6 @@ describe("isolation between users, for every endpoint of StashApi", () => {
             found.kind === "open" ? { "no credential": {} } : (credentials as Record<string, {}>);
 
           for (const [credential, headers] of Object.entries(tries)) {
-            // Fresh stores for every call: no call depends on what another one did.
             const app = await makeApp(attacker, victim);
             try {
               const before = await app.snapshot(victim);
@@ -628,11 +561,8 @@ describe("isolation between users, for every endpoint of StashApi", () => {
                 found.kind === "resource" ? [found.status, ...(found.also ?? [])] : found.status;
               expect(allowed, label).toContain(response.status);
               if (found.kind === "resource" && credential === "session") {
-                // The web session is the credential that may do everything a user can: for it
-                // the answer is the one for a thing that does not exist, never a softer refusal.
                 expect(response.status, label).toBe(found.status);
               }
-              // An error may repeat the id it was asked for. Anything else of the victim is a leak.
               const answered = sent(input).reduce(
                 (rest, value) => rest.replaceAll(value, ""),
                 text,
@@ -647,7 +577,6 @@ describe("isolation between users, for every endpoint of StashApi", () => {
       );
 
       it("answers a missing id exactly as it answers the victim's", async () => {
-        // 404 must not tell "exists, but is not yours" from "does not exist".
         for (const endpoint of endpoints) {
           const found = cases[endpoint.key];
           if (found?.kind !== "resource" || found.status !== 404) continue;

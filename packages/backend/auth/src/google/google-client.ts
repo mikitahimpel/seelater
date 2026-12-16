@@ -13,24 +13,10 @@ import * as Redacted from "effect/Redacted";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 
-// Google's side of Sign in with Google: an OpenID Connect authorization code flow with PKCE
-// (https://developers.google.com/identity/openid-connect/openid-connect). The code is exchanged
-// with the client secret, and the ID token that comes back is verified before anything trusts it:
-// its RS256 signature against Google's published keys, the issuer, the audience (this client), the
-// expiry and the nonce of this sign-in. Only `sub` identifies the account; the e-mail is a label.
-// Nothing Google returns is stored but those two, and no token is logged.
-
-/** How long one call to Google may take. */
 export const requestTimeout = Duration.seconds(10);
 
-/** The longest Google's keys are trusted without fetching them again, whatever its cache says. */
 export const maxKeysAgeMillis = 60 * 60 * 1000;
 
-/**
- * How long the keys of a JWKS answer may be kept: its `Cache-Control: max-age`, at most
- * `maxKeysAgeMillis` (also when the header is missing). `no-store` / `no-cache` keep them for this
- * one verification only.
- */
 export const keysAgeMillis = (cacheControl: string | undefined): number => {
   const header = (cacheControl ?? "").toLowerCase();
   if (/\bno-(store|cache)\b/.test(header)) return 0;
@@ -39,18 +25,13 @@ export const keysAgeMillis = (cacheControl: string | undefined): number => {
   return Math.min(Number(maxAge[1]) * 1000, maxKeysAgeMillis);
 };
 
-/** Seconds of clock difference tolerated on `exp` and `iat`. */
 export const clockSkewSeconds = 60;
 
-/** The account an ID token names. */
 export interface GoogleAccount {
-  /** Google's stable id of the account. */
   readonly sub: string;
-  /** Shown as the account's label only. */
   readonly email: string | null;
 }
 
-/** Google refused, or answered something that does not verify. Never carries a token. */
 export class GoogleError extends Data.TaggedError("GoogleError")<{
   readonly reason: string;
 }> {}
@@ -58,13 +39,11 @@ export class GoogleError extends Data.TaggedError("GoogleError")<{
 export class GoogleClient extends Context.Service<
   GoogleClient,
   {
-    /** The ID token for an authorization code. */
     readonly exchangeCode: (options: {
       readonly code: string;
       readonly verifier: Redacted.Redacted<string>;
       readonly redirectUri: string;
     }) => Effect.Effect<Redacted.Redacted<string>, GoogleError>;
-    /** The account of a verified ID token issued for this client and this sign-in's nonce. */
     readonly verifyIdToken: (
       idToken: Redacted.Redacted<string>,
       nonce: string,
@@ -113,7 +92,6 @@ const decodeJsonPart = <A>(schema: Schema.Codec<A, unknown>, part: string) => {
   );
 };
 
-/** Whether two strings are equal, in time that does not depend on where they differ. */
 const constantTimeEqual = (a: string, b: string) => {
   if (a.length !== b.length) return false;
   let diff = 0;
@@ -130,9 +108,6 @@ export const make = Effect.gen(function* () {
       Effect.mapError(() => fail("Google could not be reached")),
     );
 
-  // The signing keys, by `kid`, for this isolate, until `expiresAt` (Google's `max-age`, at most
-  // an hour): a key Google retired stops being trusted. A token signed with an unknown key fetches
-  // them again (Google rotates them), at most once a minute.
   let keys = new Map<string, CryptoKey>();
   let fetchedAt = Number.NEGATIVE_INFINITY;
   let expiresAt = Number.NEGATIVE_INFINITY;
@@ -171,7 +146,6 @@ export const make = Effect.gen(function* () {
     Effect.gen(function* () {
       const now = yield* Clock.currentTimeMillis;
       if (now >= expiresAt && keys.size > 0) {
-        // Expired: never trusted again without asking Google.
         keys = new Map();
         yield* fetchKeys(jwksUri);
       }
@@ -258,7 +232,6 @@ export const make = Effect.gen(function* () {
   });
 });
 
-/** The client over the platform `HttpClient`. */
 export const layer: Layer.Layer<
   GoogleClient,
   never,

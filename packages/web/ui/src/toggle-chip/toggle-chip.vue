@@ -8,12 +8,10 @@ import {
   controlSurfaces,
 } from "../control/control-variants";
 
-// A toggle filter in the control language: sunken while off, raised (a key that is up) while on.
 const props = withDefaults(
   defineProps<{ size?: ControlSize; class?: HTMLAttributes["class"]; disabled?: boolean }>(),
   { size: "sm" },
 );
-/** On or off. Clicking flips it; screen readers hear it through `aria-pressed`. */
 const pressed = defineModel<boolean>("pressed", { default: false });
 </script>
 

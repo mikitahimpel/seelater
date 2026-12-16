@@ -42,26 +42,18 @@ const listen = AtomVue.useAtomSet(() => OpenTabsKeys.listen);
 const retry = () => registry.refresh(OpenTabsAtoms.tabs);
 
 const dismiss = (id: string) => OpenTabsAtoms.dismissToast(registry, id);
-// The one toast with an action is Close on device's, and the action is Undo.
 const undo = (id: string) => OpenTabsAtoms.undoClose(registry, id);
 
 const success = <A>(result: AsyncResult.AsyncResult<A, unknown>): A | undefined =>
   AsyncResult.isSuccess(result) ? result.value : undefined;
 
 const all = computed(() => success(view.value));
-// The skeleton only shows on a first load that takes a while (the tabs stay cached between
-// visits), and then for long enough not to flash. It is the page's own frame: the filter, a
-// group's header and its rows.
 const skeleton = useDelayedLoading(
   () => all.value === undefined && !AsyncResult.isFailure(view.value),
 );
-/** How many rows the skeleton has: about a screen of them. */
 const skeletonRows = 10;
 const sections = computed(() => success(shown.value) ?? []);
 
-// Live changes (#182). A row that left the data (its tab closed on the device) fades out at its place for `leaveMillis`, then the rows under it slide up; a new
-// row makes room the same way. A change of the filter is not a change of the tabs: rows just
-// show or hide. `drawn` is what the template draws; everything else works on `sections`.
 const leaving = ref<ReadonlyArray<LiveRows.Leaving>>([]);
 const leavingKeys = computed(() => new Set(leaving.value.map((row) => row.tab.key)));
 const drawn = computed(() => LiveRows.withLeaving(sections.value, leaving.value));
@@ -74,7 +66,6 @@ watch(sections, (now, before) => {
     filtering = false;
     return;
   }
-  // A tab this page marked done or closed goes at once: the user saw why.
   const mine = (tab: OpenTabsView.TabRow) =>
     hiddenTabs.value.some((entry) => entry.deviceId === tab.deviceId && entry.url === tab.url);
   const gone = LiveRows.left(before, now).filter(
@@ -90,7 +81,6 @@ watch(sections, (now, before) => {
   timers.add(timer);
 });
 onBeforeUnmount(() => timers.forEach(clearTimeout));
-// Before the rows change on screen, where everything stands; after, the slide from there.
 watch(
   drawn,
   () => {
@@ -109,7 +99,6 @@ const setOpen = (id: string, open: boolean) => {
   else next.add(id);
   setFolded(next);
 };
-/** The rows on screen, part after part as drawn: what the arrow keys walk. None when folded. */
 const rows = computed(() =>
   sections.value.flatMap((section) =>
     isOpen(section.id) ? section.windows.flatMap((part) => part.tabs) : [],
@@ -120,14 +109,11 @@ const stale = computed(
 );
 const staleUnsaved = computed(() => stale.value.filter((tab) => tab.saved === null));
 
-// The line under the title, once the tabs have loaded. It keeps its place until then.
 const subtitle = computed(() => (all.value === undefined ? "" : OpenTabsView.summary(all.value)));
 
-// The selected row: its `key`, so it stays put while other rows come and go.
 const selected = ref<string | null>(null);
 const selectedIndex = computed(() => rows.value.findIndex((tab) => tab.key === selected.value));
 const selectedTab = computed(() => rows.value[selectedIndex.value]);
-/** The row whose actions a swipe brought out. One at a time. */
 const revealed = ref<string | null>(null);
 
 const rowRefs = new Map<string, InstanceType<typeof OpenTabRow>>();
@@ -136,7 +122,6 @@ const setRowRef = (key: string, row: unknown) => {
   else rowRefs.set(key, row as InstanceType<typeof OpenTabRow>);
 };
 
-/** Selects the tab and puts the focus on its link, so Enter opens it. */
 const select = (key: string | undefined) => {
   if (key === undefined) return;
   selected.value = key;
@@ -154,7 +139,6 @@ const move = (delta: 1 | -1) => {
   select(rows.value[next]?.key);
 };
 
-/** Runs `action` on the tab and moves the selection to the row that takes its place. */
 const act = (tab: OpenTabsView.TabRow, action: (tab: OpenTabsView.TabRow) => void) => {
   if (tab.key === selected.value) {
     const index = selectedIndex.value;
@@ -166,8 +150,6 @@ const act = (tab: OpenTabsView.TabRow, action: (tab: OpenTabsView.TabRow) => voi
   action(tab);
 };
 
-// Picking tabs for a bulk action: the keys of the picked rows. `picking` is the mode; it starts
-// from the Select button, a held finger or X, and ends with Done or once the picked are saved.
 const picking = ref(false);
 const picked = ref<ReadonlySet<string>>(new Set());
 const pickedTabs = computed(() => rows.value.filter((tab) => picked.value.has(tab.key)));
@@ -189,7 +171,6 @@ const stopPicking = () => {
   picking.value = false;
   picked.value = new Set();
 };
-/** Starts picking with the row a finger was held on. */
 const hold = (key: string) => {
   if (picking.value) return;
   picking.value = true;
@@ -200,7 +181,6 @@ const savePicked = () => {
   save(pickedTabs.value);
   stopPicking();
 };
-// A picked tab that is gone (marked done on another page, filtered out) is no longer picked.
 watch(rows, (now) => {
   if (picked.value.size === 0) return;
   const keys = new Set(now.map((tab) => tab.key));
@@ -224,22 +204,17 @@ const run = (command: OpenTabsKeys.Command) => {
   if (command === "pick") return pick(tab.key);
   if (command === "save") return save([tab]);
   if (command === "copy") return copy(tab.url);
-  // A silent device's tabs may be closed there already (#224): E and W do nothing on them.
   if (tab.silent) return;
   if (command === "done") return act(tab, markDone);
-  // A view-only device offers no Close on device, so W does nothing there either.
   if (tab.controlled) act(tab, closeOnDevice);
 };
 
-// Runs until the page unmounts, which disposes the atom and stops listening.
 onMounted(() => listen({ enabled: () => !confirming.value, run }));
 </script>
 
 <template>
   <section class="flex flex-col gap-6">
     <PageHeader title="Open now" :subtitle="subtitle">
-      <!-- In every state of the page, so the header never changes (on phones the button has a
-           line of its own). The onboarding card offers the same action per kind of device. -->
       <template #actions>
         <Button as-child variant="primary" class="max-sm:w-full">
           <RouterLink :to="{ name: 'settings-devices' }">Add device</RouterLink>
@@ -267,8 +242,6 @@ onMounted(() => listen({ enabled: () => !confirming.value, run }));
     <div v-else-if="all === undefined" aria-busy="true" />
     <StartSavingCard v-else-if="all.length === 0" scenario="tabs" data-state="empty" />
     <template v-else>
-      <!-- One line: the filter, and at its end Select or, while tabs are picked, what to do with
-           them (a bar at the bottom of the screen on phones). -->
       <div class="flex items-center gap-2" data-slot="open-tabs-toolbar">
         <SearchField
           size="sm"
@@ -318,7 +291,6 @@ onMounted(() => listen({ enabled: () => !confirming.value, run }));
           </Button>
         </template>
       </EmptyState>
-      <!-- Groups of rows sit 32px apart, wider than the page's 24px rhythm. -->
       <div v-else ref="list" class="flex flex-col gap-8">
         <section
           v-for="section in drawn"
@@ -349,7 +321,6 @@ onMounted(() => listen({ enabled: () => !confirming.value, run }));
               </Button>
             </template>
           </GroupHeader>
-          <!-- A device that stopped reporting (#224): its tabs stay, under a quiet banner. -->
           <Notice v-if="section.banner !== null && isOpen(section.id)" data-slot="silent-device">
             <template #icon><CloudOff /></template>
             {{ section.banner }}
@@ -365,7 +336,6 @@ onMounted(() => listen({ enabled: () => !confirming.value, run }));
           </Notice>
           <ul v-if="isOpen(section.id)" class="flex flex-col">
             <template v-for="part in section.windows" :key="part.id">
-              <!-- Which parts are named: see `WindowPart.labeled`. -->
               <CompactRowLabel
                 v-if="part.labeled"
                 as="li"

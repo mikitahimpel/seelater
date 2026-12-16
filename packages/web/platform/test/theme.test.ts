@@ -8,7 +8,6 @@ import * as Stream from "effect/Stream";
 import * as Testing from "../src/testing.ts";
 import * as Theme from "../src/theme.ts";
 
-// Lets the forked streams subscribe before the test changes state.
 const settle = Effect.repeat(Effect.yieldNow, { times: 10 });
 
 afterEach(() => {
@@ -65,7 +64,6 @@ describe("Theme (in memory)", () => {
       expect(yield* first.test.isDark).toBe(true);
       expect(yield* store.get(Theme.storageKey)).toBe("dark");
 
-      // The OS scheme no longer matters once the preference is explicit.
       yield* first.test.setSystemScheme("dark");
       yield* first.theme.setPreference("light");
       expect(yield* first.test.isDark).toBe(false);

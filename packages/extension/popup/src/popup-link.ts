@@ -2,43 +2,30 @@ import type * as Link from "@stash/contracts-domain/link";
 import type * as Space from "@stash/contracts-domain/space";
 import * as DateTime from "effect/DateTime";
 
-/** A saved link as the popup shows it: plain values, ready for a template. */
 export interface PopupLink {
   readonly id: Link.LinkId;
   readonly url: string;
-  /** The link's title, or its host when it has none yet. */
   readonly title: string;
   readonly host: string;
-  /** The preview image from enrichment (`og:image`, a video thumbnail), if any. */
   readonly imageUrl: string | null;
   readonly tags: ReadonlyArray<string>;
-  /** When it was saved, in epoch milliseconds. */
   readonly savedAt: number;
-  /** Whether enrichment has run: until then `tags` and `imageUrl` may still arrive. */
   readonly enriched: boolean;
-  /** The post on X the link points to, when it is one (`Link.post`); `null` for any other link. */
   readonly post: PopupPost | null;
-  /** The browser space the link was saved from, where Open puts it back; `null` for none. */
   readonly space: Space.Space | null;
 }
 
-/** A post on X as its row shows it: the author's line, then the post's words. */
 export interface PostShown {
   readonly state: "available";
   readonly name: string;
   readonly handle: string;
-  /** The author's picture, if any. */
   readonly avatarUrl: string | null;
   readonly verified: boolean;
-  /** The post's words on one run, or what its media are when it has no words. */
   readonly text: string;
-  /** The row's preview: the first photo, or the first video's poster. */
   readonly previewUrl: string | null;
-  /** Whether the preview is a video's (or GIF's) poster. */
   readonly video: boolean;
 }
 
-/** A post that could not be read: deleted, protected, or X gave no answer. */
 export interface PostUnavailable {
   readonly state: "unavailable";
 }
@@ -70,7 +57,6 @@ export const fromPost = (post: Link.LinkPost): PopupPost => {
   };
 };
 
-/** The host of a URL without `www.`, or the URL itself when it does not parse. */
 export const host = (url: string): string => {
   try {
     return new URL(url).hostname.replace(/^www\./, "");
@@ -96,7 +82,6 @@ const minute = 60_000;
 const hour = 60 * minute;
 const day = 24 * hour;
 
-/** How long ago `savedAt` was, in one short unit: `now`, `5m`, `3h`, `2d`, `6w`, `2y`. */
 export const age = (savedAt: number, now: number): string => {
   const elapsed = Math.max(0, now - savedAt);
   if (elapsed < minute) return "now";

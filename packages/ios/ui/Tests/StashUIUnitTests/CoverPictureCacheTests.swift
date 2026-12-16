@@ -4,7 +4,6 @@ import Testing
 
 @testable import StashUI
 
-/// Counts downloads, answering from a script by url.
 private actor Downloads {
     private(set) var urls: [URL] = []
     private let answers: [URL: CoverPicture.Fetched]
@@ -81,7 +80,6 @@ private actor Downloads {
         }
     }
 
-    /// Offline is not an answer: the next appearance asks again.
     @Test func anUnreachablePictureIsAskedForAgain() async {
         let (cache, downloads) = cache([:])
         #expect(await cache.picture(for: [first]) == nil)

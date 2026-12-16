@@ -1,20 +1,14 @@
-/** A clickable part of a text: `text.slice(start, end)` opens `url`. */
 export interface TextEntity {
   readonly start: number;
   readonly end: number;
   readonly url: string;
 }
 
-/** A run of a text: plain, or a link. */
 export interface TextPart {
   readonly text: string;
   readonly url?: string;
 }
 
-/**
- * The text cut into plain runs and links. An entity that overlaps an earlier one, or reaches
- * outside the text, stays plain text: nothing is shown twice and nothing is lost.
- */
 export const parts = (
   text: string,
   entities: ReadonlyArray<TextEntity>,

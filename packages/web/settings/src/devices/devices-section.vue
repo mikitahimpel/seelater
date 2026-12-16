@@ -23,19 +23,12 @@ import NewTokenDialog from "../new-token-dialog.vue";
 import * as SettingsAtoms from "../settings-atoms.ts";
 import * as SettingsRows from "../settings-rows.ts";
 
-// Settings → Devices & connections: the sources with their guides (from `@stash/web-connect`),
-// then the devices they registered, each with its mode (View only or Control browser, #196) and
-// New token. A device that stopped reporting (#224) says since when, with Reconnect (the
-// extension's guide) and Remove instead.
 defineProps<{
-  /** The guide open in place (`/settings/devices?guide=iphone`), if any. */
   guide?: ConnectStatus.Source | undefined;
 }>();
 
 const registry = injectRegistry();
 const rows = useAtomValue(() => SettingsAtoms.rows);
-// The skeleton only shows on a first load that takes a while (the rows stay cached between
-// visits), and then for long enough not to flash. Its rows are the list's own rows.
 const loading = useDelayedLoading(() => AsyncResult.isInitial(rows.value));
 const retry = () => SettingsAtoms.refresh(registry);
 const now = DateTime.nowUnsafe();
@@ -51,7 +44,6 @@ const deviceNames = computed(
     ),
 );
 
-// Issuing: the plaintext lives only in the `issueToken` result, which is reset on dismiss.
 const [issued, issue] = useAtom(() => SettingsAtoms.issueToken);
 const issuing = computed(() => issued.value.waiting);
 const issueError = computed(() =>
@@ -62,8 +54,6 @@ const created = computed(() =>
 );
 const newToken = (deviceId: Device.DeviceId) => issue({ _tag: "ExistingDevice", deviceId });
 
-// The mode a device is being switched to shows at once; the api's answer then confirms it (the
-// list is asked again), or the old mode comes back with a line that says it failed.
 const changeMode = useAtomSet(() => SettingsAtoms.setMode, { mode: "promiseExit" });
 const switching = ref<ReadonlyMap<Device.DeviceId, Device.DeviceMode>>(new Map());
 const modeError = ref<Device.DeviceId | undefined>(undefined);
@@ -80,7 +70,6 @@ const setMode = async (device: Device.Device, mode: Device.DeviceMode) => {
   if (Exit.isFailure(exit)) modeError.value = device.id;
 };
 
-// Removing a device asks first: its tokens and open tabs go with it.
 const remove = useAtomSet(() => SettingsAtoms.removeDevice, { mode: "promiseExit" });
 const removing = ref<Device.Device | undefined>(undefined);
 const removePending = ref(false);
@@ -125,8 +114,6 @@ const dismissCreated = () => {
       {{ issueError }}
     </p>
 
-    <!-- Before the skeleton shows (a fast load never shows it) the rows already hold their
-         place. -->
     <ul
       v-if="loading || AsyncResult.isInitial(rows)"
       aria-busy="true"
@@ -134,7 +121,6 @@ const dismissCreated = () => {
       :class="loading ? undefined : 'invisible'"
     >
       <ListRowSkeleton v-for="n in 2" :key="n" as="li" trailing>
-        <!-- The mode's control and its hint, which wraps to two lines on a phone. -->
         <div class="flex flex-col items-start gap-2">
           <Skeleton shape="chip" class="w-56" />
           <div>

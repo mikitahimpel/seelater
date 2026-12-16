@@ -15,12 +15,6 @@ import * as RegisterDevice from "./devices/register-device.ts";
 import * as RemoveDevice from "./devices/remove-device.ts";
 import * as UpdateDevice from "./devices/update-device.ts";
 
-// Database failures are defects here: the endpoints declare no error for them, so they answer 500.
-
-/**
- * The `devices` group of the `StashApi`. Needs `DevicesRepo`, `CommandsRepo`, `LinkEvents` and
- * `Authorization`.
- */
 export const layer = HttpApiBuilder.group(Api.StashApi, "devices", (handlers) =>
   Effect.gen(function* () {
     const context = yield* ServiceContext.capture<

@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as BuildOrigin from "../src/build-origin.ts";
 
-// Every address here is invented.
-
 describe("build-time origin", () => {
   it.each([
     ["https://stash.example.com", "https://stash.example.com"],
@@ -21,7 +19,6 @@ describe("build-time origin", () => {
     expect(BuildOrigin.define({ STASH_WEB_ORIGIN: "https://stash.example.com/" })).toEqual({
       "import.meta.env.STASH_WEB_ORIGIN": '"https://stash.example.com"',
     });
-    // A build without the variable has no built-in origin.
     expect(BuildOrigin.define({})).toEqual({ "import.meta.env.STASH_WEB_ORIGIN": '""' });
   });
 });

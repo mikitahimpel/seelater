@@ -7,10 +7,6 @@ import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import * as ApiTokensRepo from "../api-tokens/api-tokens-repo.ts";
 import * as CreateMcpToken from "./create-mcp-token.ts";
 
-/**
- * The `internal` group of the `InternalApi`. Needs `ApiTokensRepo` and `SessionVerifier`. Serve
- * it only where a Service Binding is the sole caller: it has no auth middleware.
- */
 export const layer = HttpApiBuilder.group(InternalApi.InternalApi, "internal", (handlers) =>
   Effect.gen(function* () {
     const context = yield* ServiceContext.capture<

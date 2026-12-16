@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// A symbol, a short title and a line of detail: what happened, or what to do.
 public struct StatusMessage: View {
     let systemImage: String
     let title: String

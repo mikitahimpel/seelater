@@ -8,8 +8,6 @@ const manifest = JSON.parse(Fs.readFileSync(Path.join(appDir, "package.json"), "
   dependencies: Record<string, string>;
 };
 
-// Tailwind generates only the classes it finds in its sources. A feature package missing from
-// `@source` renders with its own classes silently dropped (no gaps, no colors).
 const hasTemplates = (dir: string): boolean =>
   Fs.readdirSync(dir, { withFileTypes: true }).some((entry) =>
     entry.isDirectory() ? hasTemplates(Path.join(dir, entry.name)) : entry.name.endsWith(".vue"),

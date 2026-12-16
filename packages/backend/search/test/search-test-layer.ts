@@ -16,20 +16,12 @@ export interface Fixture {
   readonly type?: "article" | "video" | "tool" | "repo" | "other";
   readonly status?: "new" | "seen" | "done";
   readonly tags?: ReadonlyArray<string>;
-  /** The device the link was saved from. */
   readonly deviceId?: string;
-  /** The space the link was saved from. */
   readonly space?: string;
-  /**
-   * What the link's vector embeds (with `fakeEmbedding`). Defaults to title, summary and text. Set
-   * it to model content that only Vectorize knows, such as a transcript kept in R2.
-   */
   readonly embedded?: string;
-  /** `false` leaves the link without a vector, as before enrichment. */
   readonly vector?: boolean;
 }
 
-/** Synthetic links. Every test database starts with them. */
 export const fixtures: ReadonlyArray<Fixture> = [
   {
     id: "link-econ-article",
@@ -72,10 +64,6 @@ export const fixtures: ReadonlyArray<Fixture> = [
   },
 ];
 
-/**
- * A second user's links (`Testing.member`). They match the same queries as the owner's, in the
- * keyword index and in the vector index, so a search that leaks across users finds them.
- */
 export const memberFixtures: ReadonlyArray<Fixture> = [
   {
     id: "member-econ",
@@ -117,8 +105,6 @@ const insert = (userId: string, all: ReadonlyArray<Fixture>) =>
         ),
       ),
     ]);
-    // Stands in for the enrichment embedder (out of scope here): one vector per link, keyed by
-    // id, with its user as metadata.
     const vectors = yield* Vectors.Vectors;
     yield* vectors.upsert(
       all
@@ -143,11 +129,6 @@ const seed = Effect.gen(function* () {
   yield* insert(Testing.member.id, memberFixtures);
 }).pipe(Effect.orDie);
 
-/**
- * Fresh D1 and Vectorize fakes with the owner's `fixtures` and the member's `memberFixtures`, plus
- * fake Workers AI. Everything runs as the owner unless a test says otherwise
- * (`Testing.as(Testing.member)`).
- */
 export const layerPlatform: Layer.Layer<
   D1Database.Database | Vectors.Vectors | Ai.Ai | Security.CurrentUser
 > = Layer.effectDiscard(seed).pipe(
@@ -157,13 +138,10 @@ export const layerPlatform: Layer.Layer<
   Layer.provideMerge(Testing.layerAi()),
 );
 
-/** `SearchRepo` and the platform fakes. */
 export const layerRepo = SearchRepo.layer.pipe(Layer.provideMerge(layerPlatform));
 
-/** `SearchService` over `layerRepo`. */
 export const layer = SearchService.layer.pipe(Layer.provideMerge(layerRepo));
 
-/** Workers AI that always fails, as when the binding is missing or the model errors. */
 export const layerAiDown: Layer.Layer<Ai.Ai> = Layer.succeed(Ai.Ai)({
   embed: () => Effect.fail(new Ai.AiError({ model: Ai.embeddingModel, cause: "unavailable" })),
 });

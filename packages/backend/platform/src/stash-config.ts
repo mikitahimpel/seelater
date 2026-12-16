@@ -4,20 +4,12 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 
-/** Personal and tunable values. They come from Worker vars, never from source. */
 export class StashConfig extends Context.Service<
   StashConfig,
   {
-    /**
-     * The owner's e-mail address. A new deploy's owner has no way to sign in yet, so their first
-     * Google sign-in with this verified address becomes the owner's (`undefined`: none does).
-     */
     readonly ownerEmail?: string;
-    /** The web app's origin, for CORS and OAuth redirects, e.g. `https://stash.example.com`. */
     readonly webOrigin: string;
-    /** The MCP Worker's origin, for the Connect page's Claude guide. `undefined` if unset. */
     readonly mcpOrigin?: string;
-    /** Open Zen tabs older than this are archived (and closed) by the cron. */
     readonly archiveAfterDays: number;
   }
 >()("@stash/backend-platform/StashConfig") {}
@@ -42,7 +34,6 @@ const PositiveIntFromString = Schema.NumberFromString.pipe(
   Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(1)),
 );
 
-/** The Worker vars this config reads. */
 export const Env = Schema.Struct({
   OWNER_EMAIL: Schema.optional(Schema.String),
   WEB_ORIGIN: Origin,
@@ -51,7 +42,6 @@ export const Env = Schema.Struct({
 });
 export type Env = typeof Env.Encoded;
 
-/** Reads and validates the config from the Worker `env`. */
 export const fromEnv = (env: unknown): Effect.Effect<StashConfig["Service"], StashConfigError> =>
   Schema.decodeUnknownEffect(Env)(env).pipe(
     Effect.map((vars) => ({

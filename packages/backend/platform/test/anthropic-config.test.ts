@@ -3,7 +3,6 @@ import * as Effect from "effect/Effect";
 import * as Redacted from "effect/Redacted";
 import * as AnthropicConfig from "../src/anthropic-config.ts";
 
-/** A synthetic placeholder, not a real key. */
 const env = { ANTHROPIC_API_KEY: "synthetic-anthropic-key" };
 
 describe("AnthropicConfig", () => {

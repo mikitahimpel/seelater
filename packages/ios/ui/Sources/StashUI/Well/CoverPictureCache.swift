@@ -1,27 +1,18 @@
 import CoreGraphics
 import Foundation
 
-/// Cover pictures kept in memory once downloaded, decoded and classified, so a cover that comes
-/// back on screen (a tab switch, a screen popped, a list scrolled back) draws its picture in its
-/// first frame instead of showing the well and fading the picture in again.
 final class CoverPictureCache: @unchecked Sendable {
     static let shared = CoverPictureCache()
 
-    /// What the cache knows about the pictures a cover asked for.
     enum Resolution {
-        /// The first of the cover's urls that has a usable picture.
         case picture(CoverPicture)
-        /// Every url was tried and none has a usable picture: the well is final.
         case none
-        /// Some url was never tried (or could not be reached): it has to be loaded.
         case unknown
     }
 
-    /// More than a few screens of covers, few enough to stay small: decoded pictures are large.
     private static let defaultCountLimit = 150
 
     private final class Entry {
-        /// `nil` when the server has no usable picture there.
         let picture: CoverPicture?
 
         init(picture: CoverPicture?) {
@@ -42,7 +33,6 @@ final class CoverPictureCache: @unchecked Sendable {
         entries.countLimit = countLimit
     }
 
-    /// What is known without loading anything: safe to read while a view is being made.
     func resolution(for urls: [URL]) -> Resolution {
         for url in urls {
             guard let entry = entries.object(forKey: url as NSURL) else {
@@ -55,7 +45,6 @@ final class CoverPictureCache: @unchecked Sendable {
         return .none
     }
 
-    /// The first usable picture of `urls`, from memory or the network.
     func picture(for urls: [URL]) async -> CoverPicture? {
         for url in urls {
             if let known = entries.object(forKey: url as NSURL) {
@@ -78,8 +67,6 @@ final class CoverPictureCache: @unchecked Sendable {
     }
 }
 
-/// Site icons kept in memory by page, for the same reason as the pictures: the thumbnail of a
-/// card shows its icon in its first frame when it comes back.
 final class SiteIconCache: @unchecked Sendable {
     static let shared = SiteIconCache()
 

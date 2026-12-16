@@ -19,7 +19,6 @@ export class BlobsError extends Data.TaggedError("BlobsError")<{
   readonly cause: unknown;
 }> {}
 
-/** The part of the R2 binding this package uses. `R2Bucket` satisfies it. */
 export interface R2Binding {
   put(
     key: string,
@@ -33,13 +32,10 @@ export interface R2Binding {
   delete(key: string | Array<string>): Promise<void>;
 }
 
-/** The most keys one `deleteMany` call takes (R2's limit). */
 export const maxDeleteKeys = 1000;
 
-/** The key of a link's page text or transcript. Enrichment writes it; removing a member deletes it. */
 export const linkTextKey = (linkId: string): string => `links/${linkId}.txt`;
 
-/** The R2 bucket for page text and transcripts. */
 export class Blobs extends Context.Service<
   Blobs,
   {
@@ -49,15 +45,12 @@ export class Blobs extends Context.Service<
       options?: PutOptions,
     ) => Effect.Effect<void, BlobsError>;
     readonly get: (key: string) => Effect.Effect<Option.Option<Blob>, BlobsError>;
-    /** The blob decoded as UTF-8 text. */
     readonly getText: (key: string) => Effect.Effect<Option.Option<string>, BlobsError>;
     readonly delete: (key: string) => Effect.Effect<void, BlobsError>;
-    /** Deletes up to `maxDeleteKeys` blobs in one call. Missing keys are ignored. */
     readonly deleteMany: (keys: ReadonlyArray<string>) => Effect.Effect<void, BlobsError>;
   }
 >()("@stash/backend-platform/Blobs") {}
 
-/** Derives `getText` from `get`, so every implementation decodes text the same way. */
 export const withText = (blobs: Omit<Blobs["Service"], "getText">): Blobs["Service"] => {
   const decoder = new TextDecoder();
   return {
@@ -70,7 +63,6 @@ export const withText = (blobs: Omit<Blobs["Service"], "getText">): Blobs["Servi
   };
 };
 
-/** Wraps an R2 binding. */
 export const make = (bucket: R2Binding): Blobs["Service"] => {
   const call = <A>(operation: BlobsError["operation"], key: string, f: () => Promise<A>) =>
     Effect.tryPromise({ try: f, catch: (cause) => new BlobsError({ operation, key, cause }) });

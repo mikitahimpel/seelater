@@ -2,11 +2,6 @@ import * as Security from "@stash/contracts-api/security";
 import * as Effect from "effect/Effect";
 import * as UsersRepo from "./users-repo.ts";
 
-/**
- * Runs `job` once for every user, as that user (`CurrentUser`), one after another: how a cron
- * does per-user work, since every query needs a user. A user whose run fails is logged by id and
- * does not stop the others. Returns the results of the runs that succeeded.
- */
 export const forEachUser = <A, E, R>(
   name: string,
   job: Effect.Effect<A, E, R>,

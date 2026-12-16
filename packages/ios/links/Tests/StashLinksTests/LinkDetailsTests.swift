@@ -3,7 +3,6 @@ import StashAPI
 import Testing
 @testable import StashLinks
 
-/// A link in `space`, saved from `device`.
 private func link(
     _ number: Int,
     _ status: LinkStatus = .new,
@@ -27,8 +26,6 @@ struct LinkDetailsTests {
         link(3, minutesAgo: 3, space: "work"),
         link(4, minutesAgo: 4, space: nil),
     ]
-
-    // MARK: Spaces
 
     @Test func aSpaceKeepsTheFeedToItsLinksIgnoringCase() async {
         let model = LinksModel(service: SampleLinksService(links: links))
@@ -58,8 +55,6 @@ struct LinkDetailsTests {
 
         #expect(model.feed.links.isEmpty)
     }
-
-    // MARK: Delete and Undo
 
     @Test func undoBringsTheLinkBackAndNothingIsDeleted() async {
         let service = SampleLinksService(links: links)
@@ -138,8 +133,6 @@ struct LinkDetailsTests {
         #expect(model.feed.link(second.id) != nil)
     }
 
-    // MARK: A link's screen
-
     @Test func openingALinksScreenLoadsTheStoredLinkAndTheDevices() async {
         let service = SampleLinksService(links: links)
         let model = LinksModel(service: service, devices: SampleDevicesService())
@@ -189,8 +182,6 @@ struct LinkDetailsTests {
         #expect(saved)
         #expect(await service.edits.isEmpty)
     }
-
-    // MARK: Open on another device
 
     @Test func onlyABrowserInControlModeIsOffered() async {
         let model = LinksModel(

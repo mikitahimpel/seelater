@@ -1,10 +1,7 @@
 import StashUI
 import SwiftUI
 
-/// The end of the day's list: StashUI's `RingRipple`, a big well to play with (tap for a
-/// ripple, drag to turn it like a dial), over what the day came to.
 struct TodayCaughtUp: View {
-    /// The well's side, in points: big enough to hold with a thumb.
     private static var wellSide: CGFloat { 200 }
 
     let finished: Int

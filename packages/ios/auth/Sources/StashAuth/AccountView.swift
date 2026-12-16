@@ -3,21 +3,15 @@ import StashPlatform
 import StashUI
 import SwiftUI
 
-/// Account of a signed-in iPhone, as a settings screen: the person, Use with Claude, the devices,
-/// the app's own settings (`settings`: sections for the evening reminder and where links open),
-/// how sharing and the Safari extension work, About, and Sign out at the end. The app shows it in
-/// a sheet, so this package needs to know none of the settings.
 public struct AccountView<Settings: View>: View {
     let account: AccountModel
     let profile: AccountProfileModel
     let waitingUploads: Int
     let webURL: URL
     let connectorURL: URL?
-    /// The section to bring into view when Account opens (from Today's Claude card).
     let focus: AccountSection?
     let settings: Settings
 
-    /// Lets the sheet finish opening before it scrolls.
     private static var scrollDelay: Duration { .milliseconds(450) }
     private static var avatarSide: CGFloat { 72 }
 
@@ -91,8 +85,6 @@ public struct AccountView<Settings: View>: View {
         }
     }
 
-    // MARK: The person
-
     private var person: some View {
         Section {
             VStack(spacing: 12) {
@@ -130,8 +122,6 @@ public struct AccountView<Settings: View>: View {
         .accessibilityHidden(true)
     }
 
-    // MARK: Use with Claude
-
     private func claude(_ connectorURL: URL) -> some View {
         Section {
             DisclosureGroup(isExpanded: $showsClaudeSteps) {
@@ -152,8 +142,6 @@ public struct AccountView<Settings: View>: View {
             .id(AccountSection.claude)
         }
     }
-
-    // MARK: Devices
 
     @ViewBuilder private var devices: some View {
         if let list = profile.profile?.devices, !list.isEmpty {
@@ -180,8 +168,6 @@ public struct AccountView<Settings: View>: View {
                 .frame(width: 28)
         }
     }
-
-    // MARK: Sharing and Safari
 
     private var sharing: some View {
         Section("Share and Safari") {
@@ -233,8 +219,6 @@ public struct AccountView<Settings: View>: View {
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: About and Sign out
-
     private var about: some View {
         Section("About") {
             LabeledContent("Version", value: Self.info("CFBundleShortVersionString"))
@@ -262,7 +246,6 @@ public struct AccountView<Settings: View>: View {
     }
 }
 
-/// A part of Account another screen can lead to.
 public enum AccountSection: Hashable, Sendable {
     case claude
 }

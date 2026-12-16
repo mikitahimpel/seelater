@@ -7,29 +7,18 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 
-// A fixed-window counter per user in KV: one key per user and window, which expires
-// after the window. KV is eventually consistent and has no atomic increment, so concurrent saves
-// from several locations may each pass near the limit. That is enough to stop a runaway client.
-
 export interface Options {
-  /** Saves allowed per window. A batch counts as one save. */
   readonly limit: number;
   readonly windowSeconds: number;
 }
 
 export const defaultOptions: Options = { limit: 120, windowSeconds: 60 };
 
-/** KV rejects an `expirationTtl` below 60 seconds. */
 const minimumTtlSeconds = 60;
 
-/**
- * Limits how often one user may save, whichever of their devices or tokens does it: one user's
- * runaway client never uses up another user's window.
- */
 export class SaveRateLimiter extends Context.Service<
   SaveRateLimiter,
   {
-    /** Counts one save, or fails with `RateLimited` if the current user's window is used up. */
     readonly consume: Effect.Effect<void, Errors.RateLimited | Kv.KvError, Security.CurrentUser>;
   }
 >()("@stash/backend-links/SaveRateLimiter") {}
@@ -60,7 +49,6 @@ export const make = (options: Options) =>
     });
   });
 
-/** The limiter over the KV namespace. */
 export const layer = (
   options: Options = defaultOptions,
 ): Layer.Layer<SaveRateLimiter, never, Kv.Kv> => Layer.effect(SaveRateLimiter)(make(options));

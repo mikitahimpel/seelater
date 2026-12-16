@@ -10,12 +10,10 @@ import * as CommandsRepo from "../src/commands/commands-repo.ts";
 import * as DevicesRepo from "../src/devices/devices-repo.ts";
 import * as OpenTabsRepo from "../src/snapshots/open-tabs-repo.ts";
 
-/** Synthetic devices that exist in every test database, oldest first. */
 export const zenA = Device.DeviceId.make("device-zen-a");
 export const zenB = Device.DeviceId.make("device-zen-b");
 export const macAgent = Device.DeviceId.make("device-mac-agent");
 export const iphone = Device.DeviceId.make("device-iphone");
-/** A Zen of the second user (`Testing.member`): no owner's request may see or change it. */
 export const memberZen = Device.DeviceId.make("device-member-zen");
 
 export const asDevice = (deviceId: Device.DeviceId): Security.Principal => ({
@@ -24,11 +22,6 @@ export const asDevice = (deviceId: Device.DeviceId): Security.Principal => ({
 });
 export const user: Security.Principal = { kind: "user" };
 
-/**
- * A fresh in-memory D1 with the schema, the testing users, the owner's synthetic devices and one
- * device of the member. They all let Stash control their browser, as the devices from before #196
- * do; a test of a view-only device switches one with `DevicesRepo.setMode`.
- */
 export const layerDatabase: Layer.Layer<D1Database.Database> = Layer.effectDiscard(
   Effect.gen(function* () {
     const db = yield* D1Database.Database;
@@ -48,10 +41,6 @@ export const layerDatabase: Layer.Layer<D1Database.Database> = Layer.effectDisca
   }).pipe(Effect.orDie),
 ).pipe(Layer.provideMerge(Testing.layerDatabase));
 
-/**
- * The repos of this package and of links, over in-memory platform services. Everything runs as the
- * owner unless a test says otherwise (`Testing.as(Testing.member)`).
- */
 export const layer = Layer.mergeAll(
   DevicesRepo.layer,
   OpenTabsRepo.layer,

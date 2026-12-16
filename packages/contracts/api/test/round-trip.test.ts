@@ -13,14 +13,11 @@ import { HttpApiBuilder, HttpApiMiddleware, HttpApiTest } from "effect/http-api"
 import * as Api from "../src/stash-api.ts";
 import * as Security from "../src/security.ts";
 
-// Synthetic placeholder, not a real token.
 const deviceToken = "synthetic-test-token";
 const deviceId = Device.DeviceId.make("device-1");
 const userId = User.UserId.make("owner");
 const economics = Tag.TagName.make("economics");
 const now = DateTime.makeUnsafe("2026-01-02T03:04:05.000Z");
-
-// --- Stub server: in-memory handlers that only prove the wire format. ---
 
 const AuthorizationStub = Layer.succeed(
   Security.Authorization,
@@ -171,8 +168,6 @@ const ServerStub = Layer.mergeAll(LinksStub, TabsStub, AuthStub).pipe(
   Layer.merge(HttpServer.layerServices),
 );
 
-// --- Client side: what a token client (extension, mac-agent, Shortcut) provides. ---
-
 const withToken = (token: string) =>
   HttpApiMiddleware.layerClient(Security.Authorization, ({ next, request }) =>
     next(HttpClientRequest.bearerToken(request, token)),
@@ -214,7 +209,6 @@ layer(ServerStub)("HttpApiClient round-trip", (it) => {
         assert.isTrue(seen.items.some((link) => link.id === saved.id));
         assert.isNull(seen.nextCursor);
 
-        // A done link leaves the Inbox (`done: false`).
         const done = yield* client.links.update({
           params: { id: saved.id },
           payload: { status: "done" },
@@ -225,7 +219,6 @@ layer(ServerStub)("HttpApiClient round-trip", (it) => {
 
         yield* client.links.remove({ params: { id: saved.id } });
 
-        // A space travels on the save, back on the link, and filters the list.
         const learning = yield* client.links.save({
           payload: {
             url: url("https://example.com/problems/two-sum"),

@@ -1,9 +1,3 @@
-// Synthetic data for the web screenshots (`pnpm --filter @stash/web screenshots`), seeded through
-// the api's dev-only `POST /_smoke/seed`: devices, a month of links with tags and statuses, and
-// open tabs of every age. Every id starts with `seed-`, and a new seed first removes the rows of
-// the previous one, so seeding twice gives the same picture.
-// Ages are relative to the request, so the charts always cover the last 30 days.
-
 const day = 24 * 60 * 60 * 1000;
 
 const devices = [
@@ -22,9 +16,6 @@ type SeedLink = readonly [
   device: number,
 ];
 
-// The top of the list is mixed on purpose (#161): a video with a summary and more tags than fit, an
-// article with a title too long for its line, a link with no image, a video with no summary, and
-// a title that ends with the site's own name. Every row is still one height.
 const links: ReadonlyArray<SeedLink> = [
   [
     "How interest rates move housing prices",
@@ -154,8 +145,6 @@ const links: ReadonlyArray<SeedLink> = [
   ["Shipping a monorepo with turbo", "tools/turbo", "tool", ["tooling"], "seen", 28.9, 0],
 ];
 
-// A tab is `[title, host and path, age in days]`. The hosts differ, as real tabs do, so Open now
-// shows more than one favicon.
 type SeedTab = readonly [title: string, page: string, ageDays: number];
 
 const tabs: Readonly<Record<(typeof devices)[number]["id"], ReadonlyArray<SeedTab>>> = {
@@ -185,16 +174,11 @@ const tabs: Readonly<Record<(typeof devices)[number]["id"], ReadonlyArray<SeedTa
 };
 
 const channels = ["Plain Economics", "Interface Club", "Synthetic Channel"] as const;
-/** The space of every third link (a Zen workspace or tab group), as stored: name, key, color. */
 const spaceColumns = (index: number): [string | null, string | null, string | null] =>
   index % 3 === 2 ? ["Learning", "learning", "green"] : [null, null, null];
 
 const authors = ["Mara Lindqvist", "Jonas Reiter"] as const;
 
-// Videos have a thumbnail and a channel, two of three other links an og:image, and some an
-// author. The image URLs are made up: the screenshot script answers them in the browser
-// (`packages/web/checks/src/fixtures/preview-images.ts`), and nothing is ever fetched from
-// example.com.
 const previewOf = (type: string, path: string, index: number): string | null =>
   type === "video" || index % 3 !== 2 ? `https://example.com/previews/${path}.svg` : null;
 const authorOf = (type: string, index: number): string | null =>
@@ -206,15 +190,11 @@ const authorOf = (type: string, index: number): string | null =>
 
 const iso = (now: number, ageDays: number) => new Date(now - ageDays * day).toISOString();
 
-/** Replaces the seeded rows with a fresh set, dated relative to now. */
 export const seed = async (db: D1Database): Promise<{ links: number; tabs: number }> => {
   const now = Date.now();
   const statements: Array<D1PreparedStatement> = [
     db.prepare("DELETE FROM links WHERE id LIKE 'seed-%'"),
-    // Cascades to open_tabs, commands and api_tokens.
     db.prepare("DELETE FROM devices WHERE id LIKE 'seed-%'"),
-    // A second person and an invite nobody has used, for Settings → Members. Removing the
-    // member takes their rows along.
     db.prepare("DELETE FROM users WHERE id = 'seed-member'"),
     db.prepare("DELETE FROM invites WHERE id = 'seed-invite'"),
     db
@@ -264,7 +244,6 @@ export const seed = async (db: D1Database): Promise<{ links: number; tabs: numbe
           title,
           status,
           type,
-          // Every fourth link has no summary: a page that gave enrichment no text.
           index % 4 === 3
             ? null
             : `A synthetic ${type} about ${linkTags.join(" and ")}, seeded for screenshots.`,

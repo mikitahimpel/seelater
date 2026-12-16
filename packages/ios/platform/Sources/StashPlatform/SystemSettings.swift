@@ -3,7 +3,6 @@ import Foundation
 import UIKit
 #endif
 
-/// The app's own page in the Settings app, where the person turns notifications back on.
 public enum SystemSettings {
     public static var appURL: URL? {
         #if os(iOS)

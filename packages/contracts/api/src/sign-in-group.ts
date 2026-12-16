@@ -7,9 +7,6 @@ import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api";
 import * as ErrorStatuses from "./error-statuses.ts";
 import * as Security from "./security.ts";
 
-// Passkeys and Sign in with Google (#178), and the linked ways to sign in of a user.
-
-/** Signed in. The response also sets the session cookie. */
 export const SignedIn = Schema.Struct({ me: Security.UserPrincipal }).annotate({
   identifier: "SignedIn",
 });
@@ -30,7 +27,6 @@ export const PasskeySignUp = Schema.Struct({
   challengeId: SignIn.ChallengeId,
   invite: Invite.InviteToken,
   credential: SignIn.PasskeyCredential,
-  /** What the new member is called. Defaults to "Member". */
   displayName: Schema.optionalKey(Schema.String.pipe(Schema.check(Schema.isMaxLength(100)))),
 }).annotate({ identifier: "PasskeySignUp" });
 export type PasskeySignUp = typeof PasskeySignUp.Type;
@@ -38,49 +34,35 @@ export type PasskeySignUp = typeof PasskeySignUp.Type;
 export const AddPasskey = Schema.Struct({
   challengeId: SignIn.ChallengeId,
   credential: SignIn.PasskeyCredential,
-  /** Defaults to a name from the authenticator, such as "iCloud Keychain", or "Passkey". */
   name: Schema.optionalKey(SignIn.PasskeyName),
 }).annotate({ identifier: "AddPasskey" });
 export type AddPasskey = typeof AddPasskey.Type;
 
-/**
- * Where to go once signed in: a path on the web origin (`/settings`, or the MCP sign-in's
- * `/authorize/session?state=…`). Anything else (another host, `//host`) opens the start page.
- */
 export const ReturnPath = Schema.String.pipe(Schema.check(Schema.isMaxLength(2048))).annotate({
   identifier: "ReturnPath",
 });
 
-/** A native app that signs in with Google in its own web sheet instead of a browser tab. */
 export const GoogleApp = Schema.Literals(["ios"]).annotate({ identifier: "GoogleApp" });
 export type GoogleApp = typeof GoogleApp.Type;
 
-/** PKCE (RFC 7636): 43 to 128 characters of the unreserved set. */
 const pkceString = Schema.String.pipe(Schema.check(Schema.isPattern(/^[A-Za-z0-9._~-]{43,128}$/)));
 
-/** The S256 challenge of the app's verifier: base64url of its SHA-256, without padding. */
 export const AppCodeChallenge = pkceString.annotate({ identifier: "AppCodeChallenge" });
 
-/** The secret the app keeps in memory while Google runs, and then sends to `googleExchange`. */
 export const AppCodeVerifier = pkceString.annotate({ identifier: "AppCodeVerifier" });
 
-/** The one-time code that `appCallbackUrl` carries back to the app. */
 export const AppHandoffCode = Schema.String.pipe(
   Schema.check(Schema.isPattern(/^[A-Za-z0-9_-]{20,100}$/)),
 ).annotate({ identifier: "AppHandoffCode" });
 
 export const GoogleStart = Schema.Struct({
-  /** An invite link's token: a Google account without a user signs up with it. */
   invite: Schema.optionalKey(Invite.InviteToken),
   redirect: Schema.optionalKey(ReturnPath),
-  /** Set by the iPhone app: the flow ends at `appCallbackUrl` instead of in a web session. */
   app: Schema.optionalKey(GoogleApp),
-  /** With `app`: the S256 challenge of the verifier the app will send to `googleExchange`. */
   codeChallenge: Schema.optionalKey(AppCodeChallenge),
 }).annotate({ identifier: "GoogleStart" });
 export type GoogleStart = typeof GoogleStart.Type;
 
-/** What Google sends back to the redirect URI. Other parameters are ignored. */
 export const GoogleCallback = Schema.Struct({
   code: Schema.optionalKey(Schema.String),
   state: Schema.optionalKey(Schema.String),
@@ -93,74 +75,35 @@ export const GoogleLink = Schema.Struct({ redirect: Schema.optionalKey(ReturnPat
 });
 export type GoogleLink = typeof GoogleLink.Type;
 
-/** The Google page to open (a full navigation) to link the account. */
 export const GoogleLinkStarted = Schema.Struct({ url: Schema.String }).annotate({
   identifier: "GoogleLinkStarted",
 });
 export type GoogleLinkStarted = typeof GoogleLinkStarted.Type;
 
-/** The error codes `googleCallback` puts on the page it returns to (`?signin=<code>`). */
 export const GoogleCallbackError = Schema.Literals([
-  /** Google said no, or the user cancelled. */
   "google_denied",
-  /** The sign-in took too long, or ran in another browser. Start again. */
   "google_expired",
-  /** The Google account has no user, and no invite came with it. */
   "google_not_allowed",
-  /** The Google account already signs another user in. */
   "google_taken",
-  /** Google answered something unexpected. */
   "google_failed",
 ]).annotate({ identifier: "GoogleCallbackError" });
 export type GoogleCallbackError = typeof GoogleCallbackError.Type;
 
-/** The query parameter that carries a `GoogleCallbackError`. */
 export const callbackErrorParam = "signin";
 
-/**
- * Where an app's flow ends: `seelater://auth/google?code=<AppHandoffCode>`, or
- * `?signin=<GoogleCallbackError>`. The app's web authentication session catches this URL itself.
- */
 export const appCallbackUrl = "seelater://auth/google";
 
-/** The query parameter of `appCallbackUrl` that carries the handoff code. */
 export const appCodeParam = "code";
 
-/** How long a handoff code works: the app exchanges it the moment it arrives. */
 export const appHandoffTtlSeconds = 120;
 
 export const GoogleExchange = Schema.Struct({
   code: AppHandoffCode,
   codeVerifier: AppCodeVerifier,
-  /** The name of the `ios` device the exchange registers. */
   deviceName: Device.DeviceName,
 }).annotate({ identifier: "GoogleExchange" });
 export type GoogleExchange = typeof GoogleExchange.Type;
 
-/**
- * Passkeys and Google:
- *
- * - **Open** (before a session exists, rate limited per client IP): `providers` (which buttons to
- *   show); signing in with a passkey (`passkeyOptions`, then `passkeySignIn` with the browser's
- *   answer; discoverable credentials, so no user name); signing up from an invite with a new
- *   passkey (`passkeySignUpOptions`, `passkeySignUp`; `NotFound` for an invite that cannot be
- *   accepted); and Google's authorization code flow with PKCE (`googleStart` redirects to Google,
- *   which returns to `googleCallback`, which sets the session cookie and redirects to the page the
- *   user wanted, or back to the login page with `?signin=<GoogleCallbackError>`). A Google
- *   account signs up only with an invite, except the first owner's (`OWNER_EMAIL`). The iPhone app
- *   starts the same flow with `app=ios` and a PKCE `codeChallenge`: its callback starts no
- *   session but redirects to `appCallbackUrl` with a handoff code that works once, for
- *   `appHandoffTtlSeconds`, and `googleExchange` trades the code and its verifier for a new `ios`
- *   device and the device's API token (`NotFound` for a code that is unknown, used, expired or
- *   has another verifier, without saying which).
- * - **Guarded**, and only for a web session (`Forbidden` for an API token): Settings → Security.
- *   `methods` lists them; passkeys are added (`passkeyAddOptions`, `passkeyAdd`) and removed;
- *   Google is linked (`googleLink`, then the same callback) and unlinked (`accountRemove`). The
- *   last way to sign in is never removed (`Conflict`), and an account that signs another user in
- *   is not linked (`Conflict`).
- *
- * Without `GOOGLE_CLIENT_ID` the Google routes answer 503 and `providers.google` is `false`.
- */
 export class SignInGroup extends HttpApiGroup.make("signIn")
   .add(
     HttpApiEndpoint.get("providers", "/auth/providers", {

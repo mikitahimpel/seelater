@@ -4,16 +4,6 @@ import * as Schema from "effect/Schema";
 import * as HtmlText from "./html-text.ts";
 import * as XPostUrl from "@stash/backend-links/x-post-url";
 
-// Pure readers of the two public sources of a post on X:
-//
-// - The syndication endpoint (`cdn.syndication.twimg.com/tweet-result`), the JSON behind embedded
-//   posts: author, text with entities, media, the quoted post, counts.
-// - oEmbed (`publish.twitter.com/oembed`), the fallback: the author and the text as a
-//   `<blockquote>`, and nothing else.
-//
-// Both become the contract's `Link.Post`. The raw shapes are decoded loosely: a field X drops or
-// adds must not lose the post.
-
 const opt = <S extends Schema.Constraint>(schema: S) => Schema.optionalKey(Schema.NullOr(schema));
 
 const Indices = Schema.Array(Schema.Number);
@@ -97,11 +87,8 @@ type EncodedQuoted = typeof Link.QuotedPost.Encoded;
 type EncodedEntity = typeof Link.PostEntity.Encoded;
 type EncodedMedia = typeof Link.PostMedia.Encoded;
 
-/** What a source said about a post. */
 export type Parsed =
-  /** The post, and the language X detected (an ISO 639-1 code), when it did. */
   | { readonly _tag: "Post"; readonly post: Link.Post; readonly language: Option.Option<string> }
-  /** X says the post is gone: deleted, or its account is suspended or protected. */
   | { readonly _tag: "Gone" };
 
 const parseJson = (body: string): unknown => {
@@ -120,7 +107,6 @@ const size = (value: number | null | undefined): number | null => {
   return pixels === null || pixels === 0 ? null : pixels;
 };
 
-/** An mp4 a browser plays without a wait: the best one under about 2.5 Mbit/s, else the smallest. */
 export const maxVideoBitrate = 2_500_000;
 
 type RawVariants = NonNullable<NonNullable<(typeof RawMedia.Type)["video_info"]>["variants"]>;
@@ -159,7 +145,6 @@ const media = (raw: RawQuoted): Array<EncodedMedia> => {
 interface Span {
   readonly start: number;
   readonly end: number;
-  /** What the span shows. `""` drops it from the text. */
   readonly show: (written: string) => string;
   readonly kind?: EncodedEntity["kind"];
   readonly url?: string;
@@ -206,16 +191,10 @@ const spans = (raw: RawQuoted): ReadonlyArray<Span> => {
         url: `https://x.com/search?q=${encodeURIComponent(`$${symbol.text}`)}`,
       }),
     ),
-    // The link to the post's own media: the media are shown, not linked.
     ...(entities.media ?? []).flatMap((item) => span(item.indices, { show: () => "" })),
   ].sort((a, b) => a.start - b.start);
 };
 
-/**
- * The post's text as displayed, with its entities. X's indices count code points and its text is
- * HTML-escaped; the result is plain text with UTF-16 offsets. Outside `display_text_range` are the
- * handles a reply starts with and the link to the post's media.
- */
 const textAndEntities = (
   raw: RawQuoted,
 ): { readonly text: string; readonly entities: Array<EncodedEntity> } => {
@@ -273,7 +252,6 @@ const fields = (raw: RawQuoted): EncodedQuoted => {
   };
 };
 
-/** Codes X uses for "no language": undetermined, no text, only links, hashtags or mentions. */
 const noLanguage: ReadonlySet<string> = new Set(["und", "zxx", "qme", "qht", "qst", "qam", "qct"]);
 
 const language = (lang: string | null | undefined): Option.Option<string> =>
@@ -282,10 +260,6 @@ const language = (lang: string | null | undefined): Option.Option<string> =>
     Option.filter((code) => /^[a-z]{2}$/.test(code) && !noLanguage.has(code)),
   );
 
-/**
- * Reads a syndication response. `None` when the body is not a post the reader understands (an
- * error page, an empty object, a new shape), so the caller asks oEmbed.
- */
 export const parseSyndication = (body: string): Option.Option<Parsed> => {
   const json = parseJson(body);
   if (typeof json !== "object" || json === null) return Option.none();
@@ -309,10 +283,8 @@ export const parseSyndication = (body: string): Option.Option<Parsed> => {
   );
 };
 
-/** The first day ids were snowflakes; older ids hold no time. */
 const snowflakeEpoch = 1_288_834_974_657n;
 
-/** When a post was made, from its id: a snowflake id starts with its millisecond. */
 export const createdAtFromId = (id: string): string | null => {
   if (!/^\d{15,25}$/.test(id)) return null;
   const millis = Number((BigInt(id) >> 22n) + snowflakeEpoch);
@@ -323,7 +295,6 @@ const anchor = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
 const plain = (html: string): string =>
   HtmlText.decodeEntities(html.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, ""));
 
-/** The `<p>` of an oEmbed blockquote as text with entities. */
 const blockquoteText = (
   html: string,
 ): { readonly text: string; readonly entities: Array<EncodedEntity> } => {
@@ -335,7 +306,6 @@ const blockquoteText = (
     text += plain(paragraph.slice(at, match.index));
     at = match.index + match[0].length;
     const shown = plain(match[2] ?? "");
-    // The link to the post's media, which oEmbed does not describe.
     if (/^pic\.(twitter|x)\.com\//.test(shown)) continue;
     const href = HtmlText.parseAttributes(`<a ${match[1] ?? ""}>`)["href"] ?? "";
     const name = shown.slice(1);
@@ -355,10 +325,6 @@ const blockquoteText = (
   return { text: text.trimEnd(), entities };
 };
 
-/**
- * Reads an oEmbed response for the post `target`: the author and the text, with no avatar, media,
- * quote or counts. `None` when the body is not oEmbed JSON with a handle.
- */
 export const parseOembed = (body: string, target: XPostUrl.Target): Option.Option<Link.Post> =>
   decodeRawOembed(parseJson(body)).pipe(
     Option.flatMap((raw) => {

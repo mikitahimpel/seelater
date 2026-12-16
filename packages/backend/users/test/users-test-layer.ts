@@ -7,11 +7,6 @@ import * as AiQuota from "../src/ai-quota.ts";
 import * as InvitesRepo from "../src/invites/invites-repo.ts";
 import * as UsersRepo from "../src/users-repo.ts";
 
-/**
- * The repos and the quota on a fresh in-memory D1 with the testing users, plus in-memory
- * Vectorize, R2 and link events. Everything runs as the owner unless a test says otherwise
- * (`Testing.as(Testing.member)`).
- */
 export const layer = Layer.mergeAll(UsersRepo.layer, InvitesRepo.layer, AiQuota.layer).pipe(
   Layer.provideMerge(
     Layer.mergeAll(
@@ -24,7 +19,6 @@ export const layer = Layer.mergeAll(UsersRepo.layer, InvitesRepo.layer, AiQuota.
   ),
 );
 
-/** Inserts a synthetic link of `user`, enriched or still pending. */
 export const insertLink = (
   user: Security.CurrentUser["Service"],
   id: string,
@@ -47,7 +41,6 @@ export const insertLink = (
     }
   });
 
-/** How many rows of `table` belong to `user`. */
 export const count = (table: string, user: Security.CurrentUser["Service"]) =>
   Effect.gen(function* () {
     const db = yield* D1Database.Database;

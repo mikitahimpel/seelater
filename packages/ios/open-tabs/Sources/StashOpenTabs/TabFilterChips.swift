@@ -2,12 +2,8 @@ import StashAPI
 import StashUI
 import SwiftUI
 
-/// Over the list: the Group by menu (Device or Topic) and the filter for tabs untouched for two
-/// weeks, as glass chips. The row spans the whole screen and the chips rest on the content margin, so they slide to the screen's edges, never clipped.
 struct TabFilterChips: View {
-    /// Where the first chip rests and the last one stops, as the list's own text does.
     private static var contentMargin: CGFloat { 20 }
-    /// The chosen chip's fill: the text colour, faint, so it reads as pressed in, not loud.
     private static var selectedFill: Double { 0.16 }
 
     let model: OpenTabsModel
@@ -27,7 +23,6 @@ struct TabFilterChips: View {
         .accessibilityIdentifier("tab-filters")
     }
 
-    /// A chip that opens a menu of the two groupings, saying which one is on.
     private var groupByMenu: some View {
         @Bindable var model = model
         return Menu {
@@ -74,7 +69,6 @@ struct TabFilterChips: View {
     }
 }
 
-/// Closes every tab the "Older than 2 weeks" filter shows.
 struct CloseOldButton: View {
     let model: OpenTabsModel
 

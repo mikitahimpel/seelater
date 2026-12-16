@@ -6,10 +6,6 @@ import SwiftUI
 import UIKit
 import WidgetKit
 
-/// The "Next to read" widget: the top of Today on the Home Screen (small and medium) and the Lock
-/// Screen (rectangular and inline). It draws only from the snapshot and the pictures the app
-/// writes to the App Group, so it needs no network and no token; the app asks WidgetKit to
-/// redraw it after each write.
 public struct NextToReadWidget: Widget {
     public static let kind = "next-to-read"
 
@@ -29,10 +25,7 @@ public struct NextToReadWidget: Widget {
 
 public struct NextToReadEntry: TimelineEntry, Sendable {
     public let date: Date
-    /// `nil` when the app has written nothing yet, or signed out.
     public let today: Today?
-    /// The saved pictures; `nil` in the gallery's samples and in previews, which draw the
-    /// abstract covers.
     public let covers: TodayCovers?
 
     public init(date: Date, today: Today?, covers: TodayCovers? = nil) {
@@ -48,7 +41,6 @@ struct NextToReadProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (NextToReadEntry) -> Void) {
-        // The widget gallery shows the samples until the app has written a snapshot.
         let entry = load()
         if context.isPreview && entry.today == nil {
             completion(NextToReadEntry(date: Date(), today: SampleDigestService.today))
@@ -61,12 +53,9 @@ struct NextToReadProvider: TimelineProvider {
         in context: Context,
         completion: @escaping (Timeline<NextToReadEntry>) -> Void
     ) {
-        // One entry, kept until the app writes a new snapshot and reloads the timeline.
         completion(Timeline(entries: [load()], policy: .never))
     }
 
-    /// The snapshot in the App Group folder of the widget's Info.plist; nothing without one (an
-    /// unsigned build), and the widget shows nothing waiting.
     private func load() -> NextToReadEntry {
         guard let configuration = try? AppConfiguration.fromMainBundle() else {
             return NextToReadEntry(date: Date(), today: nil)
@@ -86,13 +75,9 @@ struct NextToReadProvider: TimelineProvider {
     }
 }
 
-/// What the widget draws in each family: covers first, as in Today.
 public struct NextToReadView: View {
-    /// The most rows a medium widget fits without crowding.
     private static var mediumRows: Int { 3 }
-    /// A small widget's cover, in points: a wide band over the title.
     private static var smallCoverHeight: CGFloat { 48 }
-    /// A medium row's cover, in points: three of them fill the widget's height.
     private static var rowCoverSide: CGFloat { 38 }
 
     let entry: NextToReadEntry
@@ -105,7 +90,6 @@ public struct NextToReadView: View {
 
     public var body: some View {
         content
-            // A widget draws once: its covers keep still.
             .coverMotion(.still)
             .containerBackground(.background, for: .widget)
             .widgetURL(widgetURL)
@@ -128,7 +112,6 @@ public struct NextToReadView: View {
         }
     }
 
-    /// A tap anywhere opens the first pick; a medium widget's rows each open their own.
     private var widgetURL: URL {
         guard let first = picks.first, let url = URL(string: first.url) else {
             return TodayLink.today.url
@@ -136,7 +119,6 @@ public struct NextToReadView: View {
         return TodayLink.open(id: first.id, url: url).url
     }
 
-    /// The pick's saved picture, or its abstract cover.
     @ViewBuilder private func cover(_ pick: TodayPick) -> some View {
         let file = entry.covers?.file(for: pick.id)
         if let file, let image = UIImage(contentsOfFile: file.path()),
@@ -145,7 +127,6 @@ public struct NextToReadView: View {
                 pixelHeight: Int(image.size.height * image.scale)
             )
         {
-            // Aspect-fill in a clear frame that clips, so the picture never sizes its cover.
             Color.clear
                 .overlay {
                     Image(uiImage: image)
@@ -169,7 +150,6 @@ public struct NextToReadView: View {
                 Text(pick.title)
                     .textStyle(.compactTitle)
                     .lineLimit(3)
-                    // The title takes its lines before the gap above the site gives way.
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 if let today = entry.today, today.finished > 0 {
@@ -218,7 +198,6 @@ public struct NextToReadView: View {
                     }
                     mediumRow(pick)
                 }
-                // A read pick leaves its row; the line at the bottom shows how far the day is.
                 if let today = entry.today, today.finished > 0 {
                     Spacer(minLength: 6)
                     WidgetProgress(today: today)
@@ -272,7 +251,6 @@ public struct NextToReadView: View {
         return Text(MetaLine.text(["\(today.picks.count) to read", "\(today.minutes) min"]))
     }
 
-    /// The well at the end of the day: the mark's steps around a lit core.
     private var well: some View {
         LinkCover(seed: "all-caught-up")
             .coverShape(14)
@@ -299,7 +277,6 @@ public struct NextToReadView: View {
     }
 }
 
-/// "1 of 3 read" over a thin copper line: the day's links filling the well.
 private struct WidgetProgress: View {
     let today: Today
 
@@ -325,8 +302,6 @@ private struct WidgetProgress: View {
 }
 
 extension View {
-    /// A cover's rounded corners, with a hairline edge so a dark cover keeps its shape on the
-    /// widget's dark background.
     fileprivate func coverShape(_ radius: CGFloat) -> some View {
         clipShape(.rect(cornerRadius: radius, style: .continuous))
             .overlay {

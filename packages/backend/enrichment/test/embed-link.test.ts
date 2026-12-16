@@ -38,7 +38,6 @@ describe("embedLink", () => {
       expect(matches).toEqual([
         { id, score: expect.closeTo(1, 6), metadata: { userId: Testing.owner.id } },
       ]);
-      // Written again as another user's (it never is: a link has one user), the metadata follows.
       yield* EmbedLink.embedLink(id, input).pipe(Testing.as(Testing.member));
       const forMember = yield* Vectors.Vectors.use((vectors) =>
         vectors.query(Testing.fakeEmbedding(EmbedLink.embeddingText(input)), {

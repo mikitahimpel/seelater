@@ -6,7 +6,6 @@ import * as ExtensionConfig from "../src/extension-config.ts";
 import * as StashApiClient from "../src/stash-api-client.ts";
 import * as Testing from "../src/testing.ts";
 
-// Synthetic placeholders, not real tokens.
 const config = { apiBaseUrl: "https://api.example.com", deviceToken: "synthetic-token-1" };
 
 const recording = () => {

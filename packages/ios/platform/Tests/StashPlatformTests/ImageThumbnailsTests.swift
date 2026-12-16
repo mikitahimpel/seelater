@@ -7,7 +7,6 @@ import UniformTypeIdentifiers
 @testable import StashPlatform
 
 struct ImageThumbnailsTests {
-    /// A plain PNG of `width` × `height` pixels.
     static func png(width: Int, height: Int) throws -> Data {
         let context = try #require(
             CGContext(

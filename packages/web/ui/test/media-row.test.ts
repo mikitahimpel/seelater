@@ -32,7 +32,6 @@ describe("MediaRow lines", () => {
     });
     expect(bare.find("[data-slot=media-row-summary]").exists()).toBe(true);
     expect(bare.find("[data-slot=media-row-summary]").text()).toBe("");
-    // A list without tags (open tabs) has no tags line: its three lines are centred instead.
     expect(bare.find("[data-slot=media-row-tags]").exists()).toBe(false);
     expect(bare.classes()).toContain("sm:grid-rows-[33px_20px_20px_11px]");
 
@@ -232,7 +231,6 @@ describe("MediaHero", () => {
     await other.trigger("click");
     expect(other.find("iframe").exists()).toBe(true);
 
-    // Another link's player doesn't start by itself.
     await other.setProps({ embed: "https://player.example.com/embed/2" });
     expect(other.find("iframe").exists()).toBe(false);
   });

@@ -181,7 +181,6 @@ describe("feed", () => {
 describe("markOpened", () => {
   const decode = Schema.decodeUnknownSync(Link.Link);
 
-  /** A feed whose GET /links calls are counted, and PATCH bodies recorded. */
   const counting = () => {
     const calls = { lists: 0, patches: [] as Array<unknown> };
     const reg = use({

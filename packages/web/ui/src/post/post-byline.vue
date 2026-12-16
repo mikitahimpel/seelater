@@ -2,19 +2,9 @@
 import { BadgeCheck } from "@lucide/vue";
 import Avatar from "../avatar/avatar.vue";
 
-// Who wrote a post: picture, name, a mark for a verified account, and the @handle.
-//
-// - `row`: one muted line for a `<MediaRow>`'s meta line, with a 16px picture. On a narrow row the
-//   handle gives way first, down to nothing, and only then the name.
-// - `card`: the header of a `<PostCard>`: a 40px picture, the name over the handle, and whatever
-//   the `meta` slot adds after the handle (a date).
-// - `quote`: one line with a 24px picture, for a quoted post.
-//
-// With `href` the name and the handle open the author's profile.
 const props = withDefaults(
   defineProps<{
     name: string;
-    /** Without the `@`. */
     handle: string;
     avatar?: string | null | undefined;
     verified?: boolean;
@@ -25,7 +15,6 @@ const props = withDefaults(
 );
 
 defineSlots<{
-  /** After the handle, set off by a middle dot: a date. Not in a `row`. */
   meta?: () => unknown;
 }>();
 </script>

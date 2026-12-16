@@ -7,16 +7,11 @@ import StashUI
 import SwiftUI
 
 extension EnvironmentValues {
-    /// Where site icons come from: the sites themselves, cached. Tests and previews replace it.
     @Entry var siteIcons: SiteIconLoader = .shared
 }
 
-/// A site's own icon, aspect-fit on a small rounded tile. The well (`LinkCover`) shows until the
-/// icon arrives and stays when the site has none.
 struct SiteIconTile: View {
-    /// The corner radius as a share of the side, close to an app icon's.
     private static var cornerShare: CGFloat { 0.22 }
-    /// The space around the icon inside its tile, as a share of the side.
     private static var insetShare: CGFloat { 0.12 }
 
     let pageURL: String

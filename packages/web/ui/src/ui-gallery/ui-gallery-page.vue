@@ -73,16 +73,9 @@ import Toaster from "../toast/toaster.vue";
 import ToggleChip from "../toggle-chip/toggle-chip.vue";
 import { ref } from "vue";
 
-// Dev-only: every primitive of @stash/web-ui in every size and state, with a theme switch. Mounted at /_ui
-// in dev only (`devRoutes` in @stash/web-shell/app-router, which passes the theme in). All data
-// here is made up.
-
-/** The theme preference, as `@stash/web-platform/theme` names it. */
 type Preference = "system" | "light" | "dark";
 
-/** The color scheme in use, shown in the subtitle. */
 defineProps<{ readonly scheme: string }>();
-/** The theme the switch shows and sets. */
 const preference = defineModel<Preference>("preference", { required: true });
 
 const kinds = [
@@ -147,7 +140,6 @@ const rows = [
 ] as const;
 const selected = ref(1);
 
-// A drawn preview, so the gallery loads nothing from the network.
 const preview = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#12324a"/><polyline points="28,120 108,112 188,84 292,28" fill="none" stroke="#ffb347" stroke-width="6"/></svg>',
 )}`;
@@ -193,10 +185,8 @@ const mediaRows = [
     tags: [],
   },
 ] as const;
-/** The page a row stands for: the cover of a row without an image comes from it. */
 const siteUrl = (host: string) => `https://${host}/`;
 
-// A synthetic post: its words with a link and a hashtag, and three "photos" (the drawn preview).
 const postWords = "An example post about tiny parsers,\nsee example.com/parsers #parsing";
 const postEntities = [
   { start: 40, end: 59, url: "https://example.com/parsers" },
@@ -226,7 +216,6 @@ const dismiss = (id: string) => {
   toasts.value = toasts.value.filter((t) => t.id !== id);
 };
 
-// Every control in every size, side by side: rows are primitives, columns are sm 32 · md 36 · lg 44.
 const sizes: ReadonlyArray<ControlSize> = ["sm", "md", "lg"];
 const variants = ["raised", "primary", "ghost", "secondary", "destructive"] as const;
 const iconSize = { sm: "icon-sm", md: "icon", lg: "icon-lg" } as const;

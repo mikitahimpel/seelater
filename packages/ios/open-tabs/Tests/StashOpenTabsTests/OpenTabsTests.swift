@@ -92,7 +92,6 @@ struct OpenTabsBoardTests {
         board.hide(row, since: start.addingTimeInterval(10))
         #expect(board.sections[0].rows.isEmpty)
 
-        // A report taken before Done still lists the tab: it stays hidden.
         board.apply(TabsUpdated(
             at: start,
             device: laptop,
@@ -102,7 +101,6 @@ struct OpenTabsBoardTests {
         ))
         #expect(board.sections[0].rows.isEmpty)
 
-        // A report taken after Done decides: the tab is still open there, so it shows again.
         board.apply(TabsUpdated(
             at: start,
             device: laptop,

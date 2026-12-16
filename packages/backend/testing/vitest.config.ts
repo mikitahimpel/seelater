@@ -7,7 +7,6 @@ export default mergeConfig(
     test: {
       name: "backend-testing",
       include: ["test/**/*.test.ts"],
-      // The seed is test data with no tests of its own: the screenshot run exercises it.
       passWithNoTests: true,
     },
   }),

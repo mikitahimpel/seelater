@@ -12,25 +12,20 @@ import * as KeywordSearch from "./keyword-search.ts";
 import * as SearchRepo from "./search-repo.ts";
 import * as SemanticSearch from "./semantic-search.ts";
 
-/** How many hits a search returns unless the request says otherwise. */
 export const defaultLimit = 20;
 
 export interface SearchRequest {
   readonly q: string;
-  /** Defaults to `hybrid`. */
   readonly mode?: SearchGroup.SearchMode;
   readonly filters?: SearchRepo.SearchFilters;
-  /** Defaults to `defaultLimit`. */
   readonly limit?: number;
 }
 
 export type SearchError = D1Database.DatabaseError | Ai.AiError | Vectors.VectorsError;
 
-/** Keyword (FTS5), semantic (Vectorize) and hybrid search over the current user's links. */
 export class SearchService extends Context.Service<
   SearchService,
   {
-    /** Hits best first. Scores compare only within one result. */
     readonly search: (
       request: SearchRequest,
     ) => Effect.Effect<SearchGroup.SearchResults, SearchError, Security.CurrentUser>;
@@ -76,7 +71,6 @@ export const make = Effect.gen(function* () {
   });
 });
 
-/** The service over `SearchRepo`, Workers AI and Vectorize. */
 export const layer: Layer.Layer<
   SearchService,
   never,

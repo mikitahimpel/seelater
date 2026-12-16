@@ -15,7 +15,6 @@ describe("ApiTokenSecret", () => {
 
   it.effect("hashes with SHA-256 as lowercase hex", () =>
     Effect.gen(function* () {
-      // The well-known SHA-256 of "abc".
       expect(yield* ApiTokenSecret.hash(Redacted.make("abc"))).toBe(
         "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
       );

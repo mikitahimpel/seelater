@@ -1,14 +1,10 @@
 import Foundation
 import StashAPI
 
-/// What can go wrong when Open now asks the api, reduced to what the screen does about it.
 public enum OpenTabsFailure: Error, Sendable, Equatable {
-    /// The token no longer works: the app signs out.
     case unauthorized
-    /// The device or the tab is gone already: the row leaves.
     case notFound
     case rateLimited
-    /// No answer: offline, timed out.
     case unreachable
     case unexpected(String)
 
@@ -37,19 +33,12 @@ public enum OpenTabsFailure: Error, Sendable, Equatable {
     }
 }
 
-/// What Open now asks of the api. `StashOpenTabsService` is the live one; tests, previews and the
-/// app's demo launch use `SampleOpenTabsService`.
 public protocol OpenTabsService: Sendable {
-    /// Every device with its latest tabs and which of them are saved (`GET /tabs`).
     func all() async throws(OpenTabsFailure) -> AllTabs
-    /// Saves the tab as a done link and, when its device lets Stash control its browser, closes
-    /// it there (`POST /tabs/archive`).
     func markDone(_ tab: ArchiveTab) async throws(OpenTabsFailure) -> Link
-    /// Saves the tab and leaves it open (`POST /links`).
     func save(_ tab: SaveLinkInput) async throws(OpenTabsFailure) -> LinkID
 }
 
-/// `OpenTabsService` over the generated client.
 public struct StashOpenTabsService: OpenTabsService {
     let client: StashClient
 

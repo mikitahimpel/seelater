@@ -16,24 +16,12 @@ import { HttpRouter, HttpServer } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import * as ApiClient from "./api-client.ts";
 
-// A fake `apps/api`: the real `StashApi` served by in-memory handlers, reached through a fake
-// Service Binding. Requests take the same path as in production (HttpApiClient → binding `fetch`
-// → HTTP router), so tools are tested against the real wire format. All data is synthetic.
-
-/**
- * Synthetic api token, not a real one. The fake api accepts it from the start, and `layer` sends it
- * when a request provides no `GrantApiToken`. Tokens minted through
- * `/internal/mcp-tokens/session` are accepted too, until revoked.
- */
 export const apiToken = "synthetic-mcp-token";
 
-/** The user every token of the fake api acts for. */
 export const userId = User.UserId.make("owner");
 
-/** The clock of the fake api: every link and command it creates has this timestamp. */
 export const now = DateTime.makeUnsafe("2026-01-02T03:04:05.000Z");
 
-/** What the fake api starts with. Everything is empty by default. */
 export interface Seed {
   readonly links?: ReadonlyArray<Link.Link>;
   readonly devices?: ReadonlyArray<Device.Device>;
@@ -41,17 +29,13 @@ export interface Seed {
   readonly digest?: Digest.Digest;
 }
 
-/** Test controls: read what tools changed in the fake api. */
 export class TestApi extends Context.Service<
   TestApi,
   {
     readonly links: Effect.Effect<ReadonlyArray<Link.Link>>;
     readonly commands: Effect.Effect<ReadonlyArray<Command.Command>>;
-    /** Every token minted through `/internal/mcp-tokens/session`, in order. */
     readonly mintedTokens: Effect.Effect<ReadonlyArray<{ readonly token: string }>>;
-    /** The tokens the fake api accepts now. */
     readonly activeTokens: Effect.Effect<ReadonlyArray<string>>;
-    /** Revokes a token, as Settings does: the fake api then answers it with 401. */
     readonly revokeToken: (token: string) => Effect.Effect<void>;
   }
 >()("@stash/mcp-platform/TestApi") {}
@@ -62,7 +46,6 @@ interface State {
   readonly snapshots: Map<Device.DeviceId, Tab.TabsSnapshot>;
   readonly commands: Map<Command.CommandId, Command.Command>;
   digest: Digest.Digest | undefined;
-  /** Tokens the fake api accepts. */
   readonly activeTokens: Set<string>;
   readonly minted: Array<{ readonly token: string }>;
 }
@@ -77,7 +60,6 @@ const makeState = (seed: Seed): State => ({
   minted: [],
 });
 
-/** A synthetic link with every optional field empty. Override fields as needed. */
 export const makeLink = (
   fields: Pick<Link.Link, "id" | "url"> & Partial<Link.Link>,
 ): Link.Link => ({
@@ -104,7 +86,6 @@ const findIn = <K extends string, V>(map: Map<K, V>, resource: string, id: K) =>
     Effect.mapError(() => notFound(resource, id)),
   );
 
-/** The MCP server acts as the signed-in user, so the fake api maps its tokens to a user. */
 const authorizationStub = (state: State) =>
   Layer.succeed(
     Security.Authorization,
@@ -120,7 +101,6 @@ const authorizationStub = (state: State) =>
     }),
   );
 
-/** `POST /internal/mcp-tokens/session`, served on the same fake binding as the `StashApi`. */
 const internalGroup = (state: State) =>
   HttpApiBuilder.group(InternalApi.InternalApi, "internal", (handlers) =>
     handlers.handle("createMcpTokenForSession", ({ payload }) => {
@@ -144,10 +124,8 @@ const internalGroup = (state: State) =>
     }),
   );
 
-/** The `stash_session` cookie of the fake api's one web session (the owner's). */
 export const webSession = "synthetic-web-session";
 
-// Endpoints the MCP server has no use for. Calling one is a bug in the test or the tool.
 const unsupported = (endpoint: string) =>
   Effect.die(new Error(`The fake api does not implement ${endpoint}`));
 
@@ -190,7 +168,6 @@ const groups = (state: State) => {
     (query.tag === undefined || link.tags.includes(query.tag)) &&
     (query.space === undefined || link.space?.name.toLowerCase() === query.space.toLowerCase());
 
-  /** The spaces of the links, most links first, as `GET /spaces` answers. */
   const spaces = () => {
     const byKey = new Map<string, { space: Space.Space; linkCount: number }>();
     for (const link of state.links.values()) {
@@ -238,7 +215,6 @@ const groups = (state: State) => {
       ),
   );
 
-  // Keyword match on title, URL and summary. Earlier links rank higher.
   const search = HttpApiBuilder.group(Api.StashApi, "search", (handlers) =>
     handlers.handle("search", ({ query }) =>
       Effect.sync(() => {
@@ -270,8 +246,6 @@ const groups = (state: State) => {
           })),
         })),
       )
-      // Like the api: the tab's link is done (a stored one keeps `seen`), and the tab closes when
-      // its device lets Stash control its browser.
       .handle("archive", ({ payload }) =>
         Effect.map(findIn(state.devices, "device", payload.deviceId), (device) => {
           const saved = save(
@@ -297,7 +271,6 @@ const groups = (state: State) => {
       .handle("register", () => unsupported("devices.register"))
       .handle("update", () => unsupported("devices.update"))
       .handle("remove", () => unsupported("devices.remove"))
-      // Like the api: a view-only device takes no command.
       .handle("sendCommand", ({ params, payload }) =>
         Effect.flatMap(findIn(state.devices, "device", params.id), (device) =>
           device.mode === "control"
@@ -364,7 +337,6 @@ const groups = (state: State) => {
     handlers.handle("stream", () => unsupported("events.stream")),
   );
 
-  // The MCP tools manage neither members nor invites.
   const members = HttpApiBuilder.group(Api.StashApi, "members", (handlers) =>
     handlers
       .handle("me", () => unsupported("members.me"))
@@ -380,7 +352,6 @@ const groups = (state: State) => {
       .handle("check", () => unsupported("invites.check")),
   );
 
-  // Signing in happens in the web app; the MCP server only reads the session it leaves.
   const signIn = HttpApiBuilder.group(Api.StashApi, "signIn", (handlers) =>
     handlers
       .handle("providers", () => unsupported("signIn.providers"))
@@ -416,7 +387,6 @@ const groups = (state: State) => {
   );
 };
 
-/** A Service Binding whose `fetch` is answered by `handler` in-process. */
 const makeFetcher = (handler: (request: Request) => Promise<Response>): Fetcher => ({
   fetch: (input, init) => handler(new Request(input, init)),
   connect: () => {
@@ -424,7 +394,6 @@ const makeFetcher = (handler: (request: Request) => Promise<Response>): Fetcher 
   },
 });
 
-/** The fake api as a Service Binding. Pair it with `ApiClient.layer` to test custom wiring. */
 export const layerFetcher = (seed: Seed = {}): Layer.Layer<FetcherService | TestApi> =>
   Layer.effectContext(
     Effect.gen(function* () {
@@ -455,15 +424,10 @@ export const layerFetcher = (seed: Seed = {}): Layer.Layer<FetcherService | Test
     }),
   );
 
-/** The fake api binding provided by `layerFetcher`. */
 export class FetcherService extends Context.Service<FetcherService, Fetcher>()(
   "@stash/mcp-platform/testing/Fetcher",
 ) {}
 
-/**
- * `StashApiClient` backed by the fake api, plus `TestApi` controls. Each build starts from `seed`,
- * so every test that provides the layer gets its own data.
- */
 export const layer = (seed: Seed = {}): Layer.Layer<ApiClient.StashApiClient | TestApi> =>
   Layer.unwrap(
     Effect.gen(function* () {

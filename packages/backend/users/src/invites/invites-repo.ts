@@ -8,11 +8,6 @@ import * as Layer from "effect/Layer";
 import type * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-// The `invites` table. Listing, creating and revoking are the current user's own invites
-// (`CurrentUser`, the owner: the callers check the role). `findOpen` is what a sign-up reads with
-// nothing but the link's token, so it takes no user.
-
-/** An invite to insert. Only the hash of its token, never the token. */
 export interface NewInvite {
   readonly id: Invite.InviteId;
   readonly tokenHash: string;
@@ -20,7 +15,6 @@ export interface NewInvite {
   readonly expiresAt: DateTime.Utc;
 }
 
-/** What `revoke` found. */
 export type Revoked = "revoked" | "accepted" | "missing";
 
 export class InvitesRepo extends Context.Service<
@@ -29,18 +23,15 @@ export class InvitesRepo extends Context.Service<
     readonly insert: (
       invite: NewInvite,
     ) => Effect.Effect<Invite.Invite, D1Database.DatabaseError, Security.CurrentUser>;
-    /** The current user's invites, newest first. */
     readonly list: Effect.Effect<
       ReadonlyArray<Invite.Invite>,
       D1Database.DatabaseError,
       Security.CurrentUser
     >;
-    /** Sets `revokedAt` on an invite nobody accepted. Revoking again keeps the first time. */
     readonly revoke: (
       id: Invite.InviteId,
       at: DateTime.Utc,
     ) => Effect.Effect<Revoked, D1Database.DatabaseError, Security.CurrentUser>;
-    /** The invite with this token hash, if it can still be accepted at `now`. */
     readonly findOpen: (
       tokenHash: string,
       now: DateTime.Utc,
@@ -108,6 +99,5 @@ export const make = Effect.gen(function* () {
   });
 });
 
-/** The repo over the D1 `Database`. */
 export const layer: Layer.Layer<InvitesRepo, never, D1Database.Database> =
   Layer.effect(InvitesRepo)(make);

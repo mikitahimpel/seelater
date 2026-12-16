@@ -8,23 +8,18 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as PopupLink from "./popup-link.ts";
 
-/** How often the popup asks whether a saved link was enriched yet. */
 export const watchInterval = Duration.seconds(2);
 
-/** How many times it asks before it gives up: enrichment usually takes a few seconds. */
 export const watchAttempts = 20;
 
-/** What became of the popup's Save. */
 export type SaveResult =
   | {
       readonly _tag: "Saved";
       readonly link: PopupLink.PopupLink;
-      /** `false` when the page was in Stash already. */
       readonly created: boolean;
     }
   | { readonly _tag: "Failed"; readonly message: string };
 
-/** What became of Undo. */
 export type UndoResult =
   | { readonly _tag: "Removed" }
   | { readonly _tag: "Failed"; readonly message: string };
@@ -32,10 +27,6 @@ export type UndoResult =
 const unreachable = "Could not reach Stash. Try again.";
 const notConnected = "This browser is not connected to Stash.";
 
-/**
- * Saves the active tab with `POST /links`. Never fails: every error becomes a message for the
- * popup. Unlike the hotkey, a failed save is not queued, since the popup says so at once.
- */
 export const save: Effect.Effect<
   SaveResult,
   never,
@@ -62,7 +53,6 @@ export const save: Effect.Effect<
   ),
 );
 
-/** Takes a link out of Stash again (`DELETE /links/:id`). A link that is gone counts as removed. */
 export const undo = (
   id: Link.LinkId,
 ): Effect.Effect<UndoResult, never, StashApiClient.StashApiClient> =>
@@ -85,10 +75,6 @@ export const undo = (
     ),
   );
 
-/**
- * Follows a saved link while enrichment runs: asks for it every `watchInterval` and hands each
- * answer to `onUpdate`, until it is enriched, `watchAttempts` have passed or the api fails.
- */
 export const watch = (
   id: Link.LinkId,
   onUpdate: (link: PopupLink.PopupLink) => void,

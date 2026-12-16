@@ -1,15 +1,3 @@
-// A remote Alchemy state store in a D1 database of the deploy's own Cloudflare account, reached
-// through the Cloudflare REST API with the deploy's credentials. It keeps the same rows as
-// `State.localState()` (one JSON document per resource, plus the stack output), so a deployed
-// stage's state no longer depends on the checkout that deployed it. See docs/deploy.md#state.
-//
-// Why not `Cloudflare.state()`: it keeps its token and encryption key in the account's Secrets
-// Store, which the deploy token cannot access. The account's shared `alchemy-state-store` also
-// runs a newer store version than the pinned Alchemy, and with `--yes` Alchemy would rewrite it.
-//
-// The database is created on first use and is not part of the stack, so `alchemy destroy` keeps it.
-// Like the local store, rows hold Worker secrets in plaintext: anyone with the deploy token can
-// read them, which the token's Workers access already allows.
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
@@ -27,7 +15,6 @@ import {
 } from "alchemy/State";
 
 interface D1StateOptions {
-  /** Name of the D1 database that holds the state, created when missing. */
   readonly databaseName: string;
 }
 
@@ -36,7 +23,6 @@ export const d1State = (options: D1StateOptions) =>
     State,
     Effect.gen(function* () {
       const context = yield* Effect.context<HttpClient.HttpClient>();
-      // Like `Cloudflare.state()`, a store that cannot start fails the run.
       return yield* Effect.cached(
         makeD1State(options).pipe(Effect.provideContext(context), Effect.orDie),
       );
@@ -57,7 +43,6 @@ const makeD1State = ({ databaseName }: D1StateOptions) =>
     const client = yield* HttpClient.HttpClient;
     const base = `https://api.cloudflare.com/client/v4/accounts/${accountId}/d1/database`;
 
-    // Error messages never carry the account id, the token or a response body.
     const fail = (message: string, cause?: unknown) =>
       new StateStoreError({
         message: `D1 state store '${databaseName}': ${message}`,

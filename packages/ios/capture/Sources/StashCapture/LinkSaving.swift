@@ -1,15 +1,11 @@
 import Foundation
 
-/// Saves a link: the app's "+" sheet, the copied-link banner and the share sheet go through this.
-/// `CaptureService` is the live one; tests and the demo launch use `SampleLinkSaver`.
 public protocol LinkSaving: Sendable {
     func save(url: URL, title: String?) async throws(CaptureError) -> CaptureReceipt
 }
 
 extension CaptureService: LinkSaving {}
 
-/// A saver that keeps what it was given, for tests, previews and the demo launch. `onSave`
-/// lets the demo lay the new link over the Inbox, as the live stream does for a real one.
 public actor SampleLinkSaver: LinkSaving {
     public private(set) var saved: [URL] = []
     private let onSave: @Sendable (URL) async -> Void

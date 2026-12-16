@@ -7,15 +7,12 @@ const props = withDefaults(
   defineProps<{
     title: string;
     description?: string;
-    /** The label of the retry button. */
     retryLabel?: string;
     class?: HTMLAttributes["class"];
   }>(),
   { description: "Check the connection and try again.", retryLabel: "Retry" },
 );
 
-// The one error state of the app: an empty state that says what failed, with a raised Retry key.
-// Pages show it when a load fails and nothing is cached.
 const emit = defineEmits<{ retry: [] }>();
 </script>
 

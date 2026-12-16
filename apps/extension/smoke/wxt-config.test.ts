@@ -1,9 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import config from "../wxt.config.ts";
 
-// The build entry bakes the Stash address in from `STASH_WEB_ORIGIN`, which the web app's deploy
-// sets (`alchemy.run.ts`). Every address here is invented.
-
 const wxtEnv = {
   mode: "production",
   command: "build",

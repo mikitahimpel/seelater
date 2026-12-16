@@ -45,18 +45,11 @@ const filters = computed(() => LinksAtoms.fromQuery(route.query));
 const setFilters = (next: LinksAtoms.Filters) =>
   router.replace({ query: LinksAtoms.toQuery(next) });
 
-// A query typed in the header's field arrives in the URL (`?q=…`), and the list becomes its
-// results: the same rows, ranked instead of grouped by day, under a line that says how many match
-// and holds the search's menus. Clearing the field brings the feed back.
 const search = computed(() => SearchRoute.fromQuery(route.query));
 const searching = computed(() => SearchRoute.searching(search.value));
 
-// One URL alone is a link to look up (the field looks it up too, with the same request). A saved
-// one is all the list shows, under the date it was saved; one not saved is searched for as text,
-// while the field offers to save it.
 const linkUrl = computed(() => LinkQuery.url(search.value.q));
 const lookup = AtomVue.useAtomValue(() => SearchAtoms.lookup(linkUrl.value));
-/** The link the URL names: `"waiting"` until the api answers, `null` when it isn't one. */
 const namedLink = computed((): Link.Link | "waiting" | null => {
   const answer = lookup.value;
   if (answer === null || AsyncResult.isFailure(answer)) return null;
@@ -71,7 +64,6 @@ const savedLine = computed(() => {
 
 const form = computed<SearchRequest.Form>(() => ({
   ...search.value,
-  // Nothing to search for while the link is looked up, or once it is found.
   q: namedLink.value === null ? search.value.q : "",
   type: filters.value.type ?? "",
   tag: filters.value.tag ?? "",
@@ -84,25 +76,21 @@ const setSearch = (next: SearchRequest.Form) =>
       LinksAtoms.toQuery({
         ...filters.value,
         type: next.type === "" ? undefined : next.type,
-        // The line can only clear the tag and the space.
         tag: next.tag === "" ? undefined : filters.value.tag,
         space: next.space === "" ? undefined : filters.value.space,
       }),
       next,
     ),
   });
-/** The list narrowed to `tag`, whether it shows a feed or a search. */
 const tagTo = (tag: Tag.TagName) => ({
   name: "links",
   query: SearchRoute.withState(LinksAtoms.toQuery({ ...filters.value, tag }), search.value),
 });
-/** The list narrowed to `space`, as `tagTo`. */
 const spaceTo = (space: Space.SpaceName) => ({
   name: "links",
   query: SearchRoute.withState(LinksAtoms.toQuery({ ...filters.value, space }), search.value),
 });
 const remember = AtomVue.useAtomSet(() => SearchAtoms.remember);
-/** Opening a result is acting on the search: it goes to the recent searches. */
 const opened = () => {
   if (searching.value) remember(search.value.q);
 };
@@ -117,7 +105,6 @@ const feedView = computed(() =>
   AsyncResult.match(result.value, {
     onInitial: () => ({ state: "loading" as const }),
     onFailure: (failure) =>
-      // An empty feed fails with NoSuchElementError.
       failure.cause.reasons.some(
         (reason) => reason._tag === "Fail" && reason.error._tag === "NoSuchElementError",
       )
@@ -158,10 +145,7 @@ const view = computed(() => {
   };
 });
 
-// Skeletons only on a first load that takes a while (the feed stays cached between visits), and
-// then for long enough not to flash. They are the list's own rows, so nothing moves when it loads.
 const loading = useDelayedLoading(() => view.value.state === "loading");
-/** How many rows the skeleton has: about a screen of them. */
 const skeletonRows = 6;
 const retry = () =>
   searching.value ? found.retry() : registry.refresh(LinksAtoms.feed(filters.value));
@@ -171,8 +155,6 @@ const groups = computed(() =>
   view.value.state === "links" ? LinkDays.groupByDay(view.value.links, view.value.now, zone) : [],
 );
 
-// A link that arrives live (saved on another device) takes its place without a jump: the rows
-// under it slide down from where they were.
 const page = useTemplateRef<HTMLElement>("page");
 watch(
   () => links.value.map((link) => link.id as string),
@@ -182,7 +164,6 @@ watch(
     const tops = KeepPlace.measure(root);
     void nextTick(() => KeepPlace.slide(root, tops));
   },
-  // Before the list is drawn again, to see where its rows stand now.
   { flush: "pre" },
 );
 
@@ -193,8 +174,6 @@ const history = computed(() =>
     : undefined,
 );
 
-// The counts of the last 30 days, once there is something to count. The line keeps its place
-// until then, so the header never changes height.
 const subtitle = computed(() =>
   history.value === undefined || history.value.saved === 0 ? "" : SavedRead.headline(history.value),
 );
@@ -206,9 +185,7 @@ const filtered = computed(
     filters.value.space !== undefined,
 );
 
-// A new link has no type or tags yet, so a filtered feed won't show it.
 const allPending = AtomVue.useAtomValue(() => LinksAtoms.pending);
-// A link the live stream already brought into the list has its real row: no placeholder beside it.
 const pending = computed(() =>
   filtered.value || searching.value
     ? []
@@ -218,8 +195,6 @@ watch([result, allPending], ([now]) => {
   if (!now.waiting && !AsyncResult.isInitial(now)) LinksAtoms.settlePending(registry);
 });
 
-// Nothing saved, ever: the page shows how to start instead of an empty list and its filters. An
-// empty feed alone doesn't say that, since the links may be done or old.
 const anySaved = AtomVue.useAtomValue(() => LinksAtoms.anySaved);
 const firstRun = computed(
   () =>
@@ -243,7 +218,6 @@ const deviceNames = computed(
 const deviceName = (link: Link.Link) =>
   link.sourceDeviceId === null ? undefined : deviceNames.value.get(link.sourceDeviceId);
 
-/** The site of a link that is still being saved, for its placeholder preview. */
 const host = (url: string) => {
   try {
     return new URL(url).hostname.replace(/^www\./, "");
@@ -276,11 +250,9 @@ const empty = computed(() =>
       : emptyFeeds[filters.value.feed],
 );
 
-// The row the keyboard is on, by id, so it stays put while the feed reloads around it.
 const selectedId = ref<Link.LinkId | undefined>(undefined);
 watch(filters, () => (selectedId.value = undefined));
 const selectedIndex = computed(() => links.value.findIndex((link) => link.id === selectedId.value));
-// A row that left the feed (marked done in the Inbox) passes the selection to the next one.
 let lastIndex = -1;
 watch(links, (now) => {
   if (selectedId.value === undefined || selectedIndex.value !== -1) return;
@@ -295,15 +267,12 @@ const select = (index: number) => {
   const link = links.value[index];
   if (link === undefined) return;
   selectedId.value = link.id;
-  // The last row loads the next page, as scrolling to it would.
   if (index === links.value.length - 1 && view.value.state === "links" && !view.value.done) pull();
   void nextTick(() =>
     list.value?.querySelector("[data-state=selected]")?.scrollIntoView?.({ block: "nearest" }),
   );
 };
 
-// A link just saved from the header's field is selected once its row is in the list. `post`, so
-// it comes after the watch above: the save clears the field, and with it the route's query.
 const toSelect = AtomVue.useAtomValue(() => LinksAtoms.toSelect);
 watch(
   [links, toSelect],
@@ -319,14 +288,12 @@ watch(
 
 const toggleDone = AtomVue.useAtomSet(() => LinksAtoms.toggleDone, { mode: "promiseExit" });
 const failed = ref(false);
-/** Done on the selected row, as its action bar's button. */
 const done = async (link: Link.Link) => {
   failed.value = Exit.isFailure(await toggleDone(link));
 };
 
 const toasts = AtomVue.useAtomValue(() => LinksAtoms.toasts);
 const dismiss = (id: string) => LinksAtoms.dismissToast(registry, id);
-// The one toast with an action is Done's, and the action is Undo.
 const undoDone = AtomVue.useAtomSet(() => LinksAtoms.undoDone);
 const undo = (toastId: string) => {
   const id = LinksAtoms.undoTarget(toastId);
@@ -350,7 +317,6 @@ const run = (command: InboxShortcuts.Command) => {
 };
 
 const listen = AtomVue.useAtomSet(() => InboxShortcuts.listen);
-// Runs until the page unmounts, which disposes the atom and stops listening.
 onMounted(() => listen({ run }));
 </script>
 
@@ -374,7 +340,6 @@ onMounted(() => listen({ run }));
       :devices="deviceOptions"
       @change="setSearch"
     />
-    <!-- Also over the first-run card: the line is there while the page loads, and stays. -->
     <LinksFilters v-else :filters="filters" @change="setFilters" />
 
     <ul v-if="pending.length > 0" class="flex flex-col">

@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { Primitive, type PrimitiveProps } from "reka-ui";
 
-// A tag on a row: a subtle 24px chip, 13px muted. `as-child` puts it on a link;
-// it sits above the row's own target.
 const props = withDefaults(defineProps<PrimitiveProps>(), { as: "span" });
 </script>
 

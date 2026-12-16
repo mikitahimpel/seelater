@@ -12,44 +12,24 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as SpaceColumns from "@stash/backend-links/space-columns";
 
-// The `open_tabs` table and `devices.tabs_taken_at`. The tabs of a snapshot travel as one JSON
-// parameter read with `json_each`, so a snapshot of any size is a fixed number of statements.
-
-/** A device with its snapshot, before the saved tabs are looked up. */
 export interface DeviceSnapshot {
   readonly device: Device.Device;
   readonly snapshot: Tab.TabsSnapshot | null;
 }
 
-/**
- * The `open_tabs` rows of each of the current user's devices (`CurrentUser`), with the time of
- * its snapshot. A device of another user is never read or written.
- */
 export class OpenTabsRepo extends Context.Service<
   OpenTabsRepo,
   {
-    /**
-     * Replaces the device's tabs in one transaction. A URL that was already open keeps its
-     * earliest `opened_at`. A new one takes the reported `openedAt`, or `takenAt` if there is none.
-     * Every tab's `last_seen_at` becomes `takenAt`. Answers the snapshot as it is stored now
-     * (as `listAll` reads it), from the written rows, with no read of its own.
-     */
     readonly replace: (
       deviceId: Device.DeviceId,
       takenAt: DateTime.Utc,
       tabs: ReadonlyArray<Tab.OpenTab>,
     ) => Effect.Effect<Tab.TabsSnapshot, D1Database.DatabaseError, Security.CurrentUser>;
-    /** Every device, oldest first, with its snapshot (`null` if it never reported one). */
     readonly listAll: Effect.Effect<
       ReadonlyArray<DeviceSnapshot>,
       D1Database.DatabaseError,
       Security.CurrentUser
     >;
-    /**
-     * Counts one report of the device in a fixed window of `windowMillis` that starts at the
-     * first report after the previous window ended, and answers how many reports the window
-     * has now and when it ends (epoch ms).
-     */
     readonly countReport: (
       deviceId: Device.DeviceId,
       nowMillis: number,
@@ -81,7 +61,6 @@ const TabRow = Schema.Struct({
   spaceColor: Schema.NullOr(Schema.String),
 });
 
-// The optional keys stay away when the device did not report them, as in the contract.
 const toOpenTab = (row: typeof TabRow.Type): Tab.OpenTab => ({
   url: row.url,
   title: row.title,
@@ -102,7 +81,6 @@ const toOpenTab = (row: typeof TabRow.Type): Tab.OpenTab => ({
 
 const spaceField = (space: Space.Space | null) => (space === null ? {} : { space });
 
-// RETURNING gives the rows in no set order, so they carry their id to be put in tab-strip order.
 const InsertedTabRow = Schema.Struct({ ...TabRow.fields, id: Schema.Number });
 
 const CountRow = Schema.Struct({ count: Schema.Number, start: Schema.Number });
@@ -156,10 +134,6 @@ export const make = Effect.gen(function* () {
           spaceColor: tab.space?.color ?? null,
         })),
       );
-      // The new rows are inserted before the old ones are deleted, so `opened_at` can be read
-      // from the old rows. An `INTEGER PRIMARY KEY` gets max(id) + 1, so inside the transaction
-      // the device's newest `tabs.length` rows are exactly the new ones.
-      // Every statement names the user, and the insert writes nothing unless the device is theirs.
       const insert = D1Database.statement(
         `INSERT INTO open_tabs (device_id, user_id, url, title, opened_at, last_seen_at,
               last_active_at, window_id, window_name, favicon_url, space_name, space_color)
@@ -257,6 +231,5 @@ export const make = Effect.gen(function* () {
   });
 });
 
-/** The repo over the D1 `Database`. */
 export const layer: Layer.Layer<OpenTabsRepo, never, D1Database.Database> =
   Layer.effect(OpenTabsRepo)(make);

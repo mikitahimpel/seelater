@@ -1,7 +1,3 @@
-// Boots the root `alchemy.run.ts` under `alchemy dev` (no Cloudflare credentials) and drives the
-// real Worker in workerd over HTTP: health, the HttpApi behind `Authorization` (401 without a
-// credential, a bearer token seeded by its hash), CORS, D1 and its migrations, and one queue
-// message through the consumer, and the live stream of link changes over its Durable Object.
 import { type ChildProcess, spawn } from "node:child_process";
 import * as Crypto from "node:crypto";
 import * as Http from "node:http";
@@ -11,7 +7,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const repoRoot = Path.resolve(import.meta.dirname, "../../..");
 const port = Number(process.env["STASH_SMOKE_PORT"] ?? 8788);
 const baseUrl = `http://localhost:${port}`;
-// Synthetic, passed to the Worker as its WEB_ORIGIN.
 const webOrigin = "https://web.example.com";
 
 interface SmokeResponse {
@@ -25,7 +20,6 @@ interface CallOptions {
   readonly body?: unknown;
 }
 
-// node:http keeps the test off the `fetch` global, which oxlint reserves for platform packages.
 const call = (method: string, path: string, options: CallOptions = {}): Promise<SmokeResponse> =>
   new Promise((resolve, reject) => {
     const body = options.body === undefined ? undefined : JSON.stringify(options.body);
@@ -45,10 +39,6 @@ const call = (method: string, path: string, options: CallOptions = {}): Promise<
     req.end(body);
   });
 
-/**
- * Opens `path` as a WebSocket with `headers` (the global `WebSocket` takes none) and collects the
- * text messages the server sends. Server frames are not masked, and these are all short text.
- */
 const openStream = (
   path: string,
   headers: Record<string, string>,
@@ -119,7 +109,6 @@ const stopDev = async (): Promise<void> => {
   const child = dev;
   if (child?.pid === undefined || child.exitCode !== null) return;
   const exited = new Promise((resolve) => child.once("exit", resolve));
-  // SIGINT lets alchemy stop workerd and its sidecar. Fall back to killing the process group.
   process.kill(-child.pid, "SIGINT");
   const timer = setTimeout(() => process.kill(-child.pid!, "SIGKILL"), 10_000);
   await exited;
@@ -130,11 +119,9 @@ beforeAll(async () => {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     STASH_API_PORT: String(port),
-    // The stack also starts the `Mcp` Worker. Keep it off the default dev port.
     STASH_MCP_PORT: String(port + 1),
     STASH_WEB_ORIGIN: webOrigin,
   };
-  // Prove that no Cloudflare credentials are needed.
   for (const key of Object.keys(env)) if (key.startsWith("CLOUDFLARE_")) delete env[key];
 
   dev = spawn("node_modules/.bin/alchemy", ["dev", "--stage", "smoke"], {
@@ -169,7 +156,6 @@ describe("alchemy dev (local, no credentials)", () => {
   });
 
   it("authenticates a bearer token seeded by its hash", async () => {
-    // Synthetic token, generated per run. Only its hash goes to D1.
     const token = `stash_smoke-${Crypto.randomBytes(32).toString("base64url")}`;
     const hash = Crypto.createHash("sha256").update(token).digest("hex");
     const seeded = await call("POST", "/_smoke/api-token", { body: { hash } });
@@ -183,7 +169,6 @@ describe("alchemy dev (local, no credentials)", () => {
       expect.arrayContaining([expect.objectContaining({ id: tokenId, revokedAt: null })]),
     );
 
-    // Past the middleware, the links group saves into D1 (deduping) and lists.
     const body = { url: `https://example.com/smoke/${tokenId}` };
     const saved = await call("POST", "/links", { headers: { authorization }, body });
     expect(saved.status).toBe(201);
@@ -196,14 +181,10 @@ describe("alchemy dev (local, no credentials)", () => {
       items: expect.arrayContaining([expect.objectContaining({ id: link.id })]),
     });
 
-    // The digest group is served. Local D1 state persists across runs, so a digest a cron built in
-    // an earlier session may exist; otherwise it answers 404 until the first one is built.
     const digest = await call("GET", "/digest/latest", { headers: { authorization } });
     expect([200, 404]).toContain(digest.status);
     if (digest.status === 404) expect(JSON.parse(digest.body)).toMatchObject({ _tag: "NotFound" });
 
-    // `alchemy dev` has no Vectorize or Workers AI: hybrid search answers from FTS5 alone, and
-    // semantic search fails.
     const hybrid = await call("GET", "/search?q=smoke", { headers: { authorization } });
     expect(hybrid.status).toBe(200);
     expect(JSON.parse(hybrid.body)).toEqual({ hits: [] });
@@ -222,7 +203,6 @@ describe("alchemy dev (local, no credentials)", () => {
     expect((await call("POST", "/_smoke/api-token", { body: { hash } })).status).toBe(201);
     const authorization = `Bearer ${token}`;
 
-    // Guarded like every endpoint, and a plain request is told to upgrade.
     await expect(openStream("/events", {})).rejects.toThrow("no upgrade: 401");
     expect((await call("GET", "/events", { headers: { authorization } })).status).toBe(426);
 
@@ -250,8 +230,6 @@ describe("alchemy dev (local, no credentials)", () => {
       });
       expect(patched.status).toBe(200);
 
-      // Every open stream of the user gets the whole link: once for the save (so it appears in
-      // an Inbox open on another device), once for the change.
       for (const open of [stream, second]) {
         const mine = () =>
           events(open).filter(
@@ -265,7 +243,6 @@ describe("alchemy dev (local, no credentials)", () => {
         expect(mine().map((event) => event.link.status)).toEqual(["new", "seen"]);
       }
 
-      // The catch-up call a client makes after a gap finds the same change.
       const { updatedAt } = JSON.parse(patched.body) as { updatedAt: string };
       const since = await call("GET", `/links?updatedSince=${encodeURIComponent(updatedAt)}`, {
         headers: { authorization },

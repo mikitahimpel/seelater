@@ -1,9 +1,7 @@
 import Foundation
 import StashAPI
 
-/// Turns a shared link into the body of `POST /links`.
 enum CaptureLink {
-    /// `LinkTitle` in the contracts allows at most 1000 characters.
     static let maxTitleLength = 1000
 
     static func input(url: URL, title: String?, deviceID: DeviceID?) throws(CaptureError)

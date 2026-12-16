@@ -1,6 +1,3 @@
-// Wiring tests for the enrichment consumer: the live `QueueHandler.layer` builds over the enrichment
-// feature and in-memory platform layers, acks what it handled and retries transient failures. The
-// pipeline itself is tested in `@stash/backend-enrichment`.
 import * as ClassifyLink from "@stash/backend-enrichment/classify-link";
 import * as EnrichmentRepo from "@stash/backend-enrichment/enrichment-repo";
 import * as LinksRepo from "@stash/backend-links/links-repo";
@@ -26,14 +23,12 @@ const layerDatabase = Layer.effectDiscard(
   }).pipe(Effect.orDie),
 ).pipe(Layer.provideMerge(Testing.layerDatabase));
 
-/** Pages are never fetched for real: every request fails with a 404. */
 const layerNotFound = Layer.succeed(HttpClient.HttpClient)(
   HttpClient.make((request) =>
     Effect.succeed(HttpClientResponse.fromWeb(request, new Response("", { status: 404 }))),
   ),
 );
 
-// Without an Anthropic key, as under `alchemy dev`.
 const layer = QueueHandler.layer.pipe(
   Layer.provide(Layer.mergeAll(EnrichmentRepo.layer, LinksRepo.layer, AiQuota.layer)),
   Layer.provideMerge(
@@ -73,7 +68,6 @@ describe("QueueHandler.layer", () => {
       expect(missingKey.settled).toEqual(["retry"]);
       expect(malformed.settled).toEqual(["retry"]);
 
-      // A missing key is not the link's fault: it stays unmarked for the next delivery.
       const row = yield* D1Database.Database.use((db) =>
         db.first(D1Database.sql`SELECT enriched_at AS enrichedAt,
           enrichment_error AS enrichmentError FROM links WHERE id = 'link-1'`),
@@ -89,7 +83,6 @@ describe("QueueHandler.layer", () => {
           VALUES ('link-video', ${Testing.member.id}, 'https://youtu.be/aaaaaaaaaaa', 'A synthetic video',
             '2026-03-10T00:01:00.000Z')`),
       );
-      // The classifier has no key here, so a full enrichment would fail and be retried.
       const backfill = message("m1", { linkId: "link-video", task: "metadata" });
       yield* QueueHandler.handleBatch([backfill.message]);
       expect(backfill.settled).toEqual(["ack"]);
@@ -104,8 +97,6 @@ describe("QueueHandler.layer", () => {
           metadataVersion: 1,
         },
       });
-      // The filled thumbnail reaches the live stream of the link's user, as one `link.updated`,
-      // and nobody else's: the consumer found the user from the link.
       const stream = yield* Testing.TestLinkEvents;
       expect(yield* stream.publishedTo(Testing.owner.id)).toEqual([]);
       const events = yield* stream.publishedTo(Testing.member.id);
@@ -123,7 +114,6 @@ describe("QueueHandler.layer", () => {
         db.run(D1Database.sql`UPDATE users SET daily_ai_quota = 0 WHERE id = ${Testing.member.id}`),
       );
       const deferred = message("m1", { linkId: "link-member" });
-      // The owner's link is not held back by the member's quota: it gets as far as the missing key.
       const owners = message("m2", { linkId: "link-1" });
       yield* QueueHandler.handleBatch([deferred.message, owners.message]);
       expect(deferred.settled).toEqual(["ack"]);

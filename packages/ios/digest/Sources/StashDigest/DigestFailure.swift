@@ -1,15 +1,9 @@
 import StashAPI
 
-/// What can go wrong when Today asks the api, reduced to what the screen does about it: sign
-/// out, drop the link, or say that SeeLater can't be reached.
 public enum DigestFailure: Error, Sendable, Equatable {
-    /// The token no longer works (revoked, device removed): the app signs out.
     case unauthorized
-    /// The link is gone, deleted elsewhere.
     case notFound
-    /// No answer: offline, timed out.
     case unreachable
-    /// Anything else, with a description for the log.
     case unexpected(String)
 
     public var message: String {

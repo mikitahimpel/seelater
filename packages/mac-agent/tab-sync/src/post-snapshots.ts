@@ -1,15 +1,3 @@
-/**
- * Sends iCloud tab snapshots to the Stash API.
- *
- * Every iCloud device (each iPhone or iPad signed in to the same Apple account) becomes a Stash
- * device of its own. The first time a device shows up it is registered with `POST /devices`, and
- * the returned id is kept in the {@link DeviceMap.DeviceMap} so later runs report to the same device.
- * Snapshots go to `PUT /devices/:id/tabs`.
- *
- * A snapshot whose tabs (URLs and titles) equal the last one posted for that device is skipped, so
- * an idle iPhone costs no writes. That memory lives in the poster, so the first run after a restart
- * posts every device once.
- */
 import * as Api from "@stash/contracts-api/api";
 import * as Security from "@stash/contracts-api/security";
 import * as Device from "@stash/contracts-domain/device";
@@ -39,19 +27,16 @@ const makeClient = (config: ApiConfig) =>
     );
   });
 
-/** The typed Stash API client, authenticated with the device token. */
 export class StashClient extends Context.Service<
   StashClient,
   Effect.Success<ReturnType<typeof makeClient>>
 >()("@stash/mac-agent/StashClient") {}
 
-/** Needs an `HttpClient`: Node's in `main.ts`, a stub server in tests. */
 export const clientLayer = (
   config: ApiConfig,
 ): Layer.Layer<StashClient, never, HttpClient.HttpClient> =>
   Layer.effect(StashClient, makeClient(config));
 
-/** What one {@link SnapshotPoster} run did, by iCloud device id. */
 export interface PostResult {
   readonly registered: ReadonlyArray<string>;
   readonly posted: ReadonlyArray<string>;
@@ -60,13 +45,11 @@ export interface PostResult {
 
 const fallbackName = (cloudDeviceId: string) => `iCloud device ${cloudDeviceId.slice(0, 8)}`;
 
-/** A valid `DeviceName`: trimmed, non-empty, at most 100 characters. */
 export const deviceName = (device: CloudTabsReader.CloudDevice): string => {
   const name = (device.name ?? "").trim().slice(0, 100).trim();
   return name === "" ? fallbackName(device.snapshot.deviceId) : name;
 };
 
-/** The part of a snapshot that counts as a change: URLs and titles, in order. */
 export const fingerprint = (snapshot: Tab.TabsSnapshot): string =>
   JSON.stringify(snapshot.tabs.map((tab) => [tab.url, tab.title]));
 
@@ -110,7 +93,6 @@ const make = Effect.gen(function* () {
         return { cloudId, registered, outcome: "skipped" as const };
       }
       yield* report(id, device.snapshot).pipe(
-        // The Stash device was deleted: forget it so the next run registers a new one.
         Effect.tapError((error) =>
           error._tag === "NotFound" ? devices.remove(cloudId) : Effect.void,
         ),

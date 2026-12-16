@@ -1,7 +1,6 @@
 import Foundation
 import StashAPI
 
-/// What Open now's sections are: one per device, or one per topic (or site).
 public enum TabGroupBy: String, Sendable, CaseIterable, Identifiable {
     case device
     case topic
@@ -16,16 +15,13 @@ public enum TabGroupBy: String, Sendable, CaseIterable, Identifiable {
     }
 }
 
-/// Which tabs Open now shows.
 public struct TabFilter: Sendable, Equatable {
-    /// Only tabs not looked at for two weeks.
     public var olderThanTwoWeeks: Bool
 
     public init(olderThanTwoWeeks: Bool = false) {
         self.olderThanTwoWeeks = olderThanTwoWeeks
     }
 
-    /// A tab untouched for this long is "old".
     static let staleAfter: TimeInterval = 14 * 86_400
 
     public var isActive: Bool {
@@ -36,8 +32,6 @@ public struct TabFilter: Sendable, Equatable {
         return !olderThanTwoWeeks || Self.isOld(row.tab, now: now)
     }
 
-    /// A tab is old when it was last active, or else opened, more than two weeks ago. A tab with
-    /// neither date is not called old: its last report is only when the device last synced.
     static func isOld(_ tab: OpenTab, now: Date) -> Bool {
         guard let touched = TabGroups.lastTouched(tab) else {
             return false
@@ -46,17 +40,13 @@ public struct TabFilter: Sendable, Equatable {
     }
 }
 
-/// Builds the sections of Open now.
 enum TabGroups {
     static let otherName = "Other"
 
-    /// When a tab was last active, else opened; `nil` when it says neither.
     static func lastTouched(_ tab: OpenTab) -> Date? {
         tab.lastActiveAt ?? tab.openedAt
     }
 
-    /// One group per device that has tabs, in the board's order, each tab list newest first. A
-    /// tab with no date goes after the dated ones.
     static func byDevice(sections: [TabSection], rows: [TabRow]) -> [TabGroup] {
         let rowsByDevice = Dictionary(grouping: rows, by: \.deviceID)
         return sections.compactMap { section in
@@ -80,8 +70,6 @@ enum TabGroups {
         return dated + undated
     }
 
-    /// Rows the model named go under their topic; the rest are grouped by site. Biggest first,
-    /// "Other" last.
     static func make(rows: [TabRow], topicNames: [String: String]) -> [TabGroup] {
         var named: [String: [TabRow]] = [:]
         var display: [String: String] = [:]
@@ -115,7 +103,6 @@ enum TabGroups {
         return place(topics, and: bySite)
     }
 
-    /// Topics, then sites, then one "Other" that holds the topics' and the sites' leftovers.
     private static func place(_ topics: [TabGroup], and sites: [TabGroup]) -> [TabGroup] {
         let leftovers = (topics + sites).filter(\.isOther)
         let rest = (topics + sites).filter { !$0.isOther }

@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as AppTests from "../src/app-tests.ts";
 
-// A synthetic `apps/` tree: every file is `[app/path, source]`, and the app's other files exist
-// only by name.
-
 const otherFiles = ["web/public/favicon.svg", "web/public", "api/migrations", "api/src"];
 
 const repoOf = (files: ReadonlyArray<readonly [string, string]>): AppTests.Repo => {

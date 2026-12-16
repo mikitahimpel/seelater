@@ -5,7 +5,6 @@ import { defineProject, mergeConfig } from "vitest/config";
 export default mergeConfig(
   VitestBase.base,
   defineProject({
-    // For `test/options-page.test.ts`, which mounts the options page.
     plugins: [vue()],
     test: {
       name: "ext-options",

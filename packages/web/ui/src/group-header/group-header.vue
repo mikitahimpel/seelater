@@ -3,21 +3,11 @@ import { ChevronRight } from "@lucide/vue";
 import type { HTMLAttributes } from "vue";
 import { cn } from "../cn";
 
-// The header of a group of rows (a day in the Inbox, a device on Open now): 13/600 uppercase with
-// a muted count and a hairline rule to the content edge (or to its `actions`, `ghost` `sm` buttons
-// that end on the edge). It sits between the page title and the row titles: stronger than a row,
-// quieter than the page.
-//
-// `collapsible` makes the title a 32px button with a chevron that folds the group
-// (`v-model:open`); the header is then 32px tall whether it has actions or not. `sticky` keeps it
-// under the app header while its group scrolls by.
 const props = withDefaults(
   defineProps<{
     title?: string;
     count?: number | string;
-    /** A muted remark after the count, in sentence case: `synced just now`. */
     meta?: string;
-    /** A group that is still loading: a bar where the title goes, on the same line box. */
     placeholder?: boolean;
     collapsible?: boolean;
     sticky?: boolean;
@@ -26,7 +16,6 @@ const props = withDefaults(
   }>(),
   { as: "h2", title: "", meta: "", placeholder: false, collapsible: false, sticky: false },
 );
-/** Whether a `collapsible` group shows its rows. */
 const open = defineModel<boolean>("open", { default: true });
 
 defineSlots<{ actions?: () => unknown }>();
@@ -45,8 +34,6 @@ defineSlots<{ actions?: () => unknown }>();
       )
     "
   >
-    <!-- The title and its rule stay on one line (a long title is cut). On phones the actions have
-         a line of their own under it. -->
     <div
       :class="['flex min-w-0 flex-1 items-center gap-x-3', $slots.actions && 'max-sm:basis-full']"
     >
@@ -54,7 +41,6 @@ defineSlots<{ actions?: () => unknown }>();
         :is="as"
         :class="[
           'flex min-w-0 shrink gap-2 text-meta font-semibold tracking-[0.06em] text-foreground uppercase',
-          // The toggle is a 32px box: the count and the remark sit on its centre line.
           collapsible ? 'items-center' : 'items-baseline',
         ]"
       >

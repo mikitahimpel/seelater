@@ -1,11 +1,6 @@
 import * as OAuthHandler from "./oauth-handler.ts";
 import * as OAuthProvider from "./oauth-provider.ts";
 
-// Signing in from Claude goes through the web app's own sign-in, whose session cookie only an
-// origin that is also `WEB_ORIGIN` sees (a custom domain). On any other origin (the old
-// `workers.dev` address of a moved server, a stage without a domain, local dev) the sign-in pages
-// answer 503 and say where signing in works, if anywhere. The OAuth metadata, registration and
-// token endpoints keep working, and so do grants made before.
 export const handleLoginNotConfigured = (
   request: Request,
   env: { readonly MCP_ORIGIN: string; readonly WEB_ORIGIN?: string | undefined },

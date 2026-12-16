@@ -1,22 +1,6 @@
 import * as Path from "node:path";
 import * as AppEntries from "./app-entries.ts";
 
-// `apps/` holds entry points and `packages/` the code, so an app keeps only checks of the whole
-// app. What counts, file by file (docs/architecture.md, "Tests in apps"):
-//
-// - A test lives in `apps/<app>/smoke/` or `apps/<app>/e2e/`, and the app's Vitest config
-//   includes nothing else.
-// - From the app's own code, a file in those folders imports only the app's entries
-//   (`app-entries.ts`). Type-only imports load nothing and are free.
-// - A smoke test runs the app in the test process: it imports an entry, or checks the app's own
-//   files (migrations, icons, the manifest) by naming them.
-// - An end-to-end test starts the app, or its installer, as its own process
-//   (`node:child_process` or Playwright).
-// - Swift: the only tests are UI tests in `apps/<app>/e2e/`. Each test case launches the built
-//   app with `XCUIApplication`, and none imports the app's code with `@testable import`. Unit
-//   tests go in `packages/ios/<package>/Tests`.
-
-/** A file under `apps/<app>/`, with `path` relative to the app. */
 export interface AppFile {
   readonly app: string;
   readonly path: string;
@@ -25,7 +9,6 @@ export interface AppFile {
 
 export interface Repo {
   readonly files: ReadonlyArray<AppFile>;
-  /** Whether `path` (relative to the app) is a file or folder of `app`. */
   readonly exists: (app: string, path: string) => boolean;
 }
 
@@ -44,7 +27,6 @@ const codeFile = /\.[cm]?[jt]sx?$/;
 const vitestConfig = /^vitest\.config\.[cm]?[jt]s$/;
 const swiftFile = /\.swift$/;
 
-/** Modules an end-to-end test starts the app with. */
 const processStarters: ReadonlySet<string> = new Set([
   "node:child_process",
   "child_process",
@@ -53,7 +35,6 @@ const processStarters: ReadonlySet<string> = new Set([
   "@playwright/test",
 ]);
 
-/** Folders whose files are not the app's own when a smoke test names them. */
 const notAppFiles: ReadonlySet<string> = new Set(["node_modules", smokeFolder, e2eFolder]);
 
 const repoPath = (file: AppFile): string => `apps/${file.app}/${file.path}`;
@@ -72,7 +53,6 @@ interface Import {
   readonly typeOnly: boolean;
 }
 
-// `import … from "x"`, `export … from "x"`, `import "x"`, over several lines too.
 const staticImport = /^\s*(?:import|export)\s+(type\s+)?(?:[^'";]*?\s+from\s+)?["']([^"']+)["']/gm;
 const dynamicImport = /\bimport\(\s*["']([^"']+)["']\s*\)/g;
 const stringLiteral = /(["'])((?:(?!\1)[^\\\n])+)\1/g;
@@ -89,14 +69,12 @@ const importsOf = (source: string): ReadonlyArray<Import> => {
   return [...statics, ...dynamics];
 };
 
-/** `relative` from `file`'s folder, relative to the app; `undefined` when it leaves the app. */
 const resolveInApp = (file: AppFile, relative: string): string | undefined => {
   const resolved = Path.posix.normalize(Path.posix.join(Path.posix.dirname(file.path), relative));
   const leavesApp = resolved === ".." || resolved.startsWith("../");
   return leavesApp ? undefined : resolved;
 };
 
-/** The app files `file` imports for their code, relative to the app. */
 const appImports = (file: AppFile): ReadonlyArray<string> =>
   importsOf(file.source)
     .filter((entry) => !entry.typeOnly && entry.specifier.startsWith("."))
@@ -111,7 +89,6 @@ const importsEntry = (file: AppFile): boolean =>
 const startsProcess = (file: AppFile): boolean =>
   importsOf(file.source).some((entry) => processStarters.has(entry.specifier));
 
-/** Whether a string in `file` names a file or folder of the app, from the file or the app root. */
 const namesAppFile = (file: AppFile, repo: Repo): boolean =>
   [...file.source.matchAll(stringLiteral)].some((match) => {
     const value = match[2] ?? "";
@@ -232,12 +209,10 @@ const checkFile = (file: AppFile, repo: Repo): ReadonlyArray<Violation> => {
   return [...checkImports(file), ...checkReach(file, repo)];
 };
 
-/** Every way the tests in `repo` break the rule, by file. */
 export const check = (repo: Repo): ReadonlyArray<Violation> =>
   repo.files
     .flatMap((file) => checkFile(file, repo))
     .toSorted((a, b) => a.file.localeCompare(b.file));
 
-/** Whether `path` (relative to the app) is a file `check` reads. */
 export const isChecked = (path: string): boolean =>
   swiftFile.test(path) || codeFile.test(path) || vitestConfig.test(path);

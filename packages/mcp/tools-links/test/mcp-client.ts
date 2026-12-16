@@ -5,9 +5,6 @@ import { McpProtocol, McpServer } from "effect/ai";
 import { HttpRouter } from "effect/http";
 import * as LinksTools from "../src/links-tools.ts";
 
-// An MCP client for tests: JSON-RPC over Streamable HTTP against an in-process MCP server with the
-// link tools registered and the fake api from `@stash/mcp-platform/testing` behind them.
-
 const protocolVersion = "2026-07-28";
 
 export interface CallToolResult {
@@ -46,7 +43,6 @@ const server = (api: ApiClient.StashApiClient["Service"]) =>
     Layer.orDie,
   );
 
-/** The MCP client plus the fake api's `TestApi` controls, both built from `seed`. */
 export const layer = (seed: Testing.Seed = {}): Layer.Layer<McpClient | Testing.TestApi> =>
   Layer.effectContext(
     Effect.gen(function* () {

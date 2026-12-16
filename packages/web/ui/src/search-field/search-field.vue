@@ -6,12 +6,10 @@ import { type ControlSize, controlSizes } from "../control/control-variants";
 import { fieldInput, fieldWrapper } from "../control/field-classes";
 import Kbd from "../kbd/kbd.vue";
 
-// Attributes (placeholder, aria-label, name, autofocus, …) go to the input, not the wrapper.
 defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(
   defineProps<{
-    /** A shortcut shown as a keycap at the end, for example `⌘K` or `/`. */
     shortcut?: string;
     size?: ControlSize;
     class?: HTMLAttributes["class"];

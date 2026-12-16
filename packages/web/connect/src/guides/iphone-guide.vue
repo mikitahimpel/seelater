@@ -19,9 +19,6 @@ import CopyValue from "./copy-value.vue";
 import GuideWait from "./guide-wait.vue";
 import SetUpStep from "./set-up-step.vue";
 
-// iPhone / iPad: the Stash app comes first (it signs in with a passkey by itself, so it needs no
-// setup here). The fallback is a two-action Shortcut in the Share sheet that opens `/save` in
-// Safari. Advanced: a Shortcut that posts with a token, and a bookmarklet for any browser.
 const origin = PageOrigin.pageOrigin();
 const shortcutLabel =
   "The Shortcut: Receive URLs from Share Sheet, then Open URLs with the address below and the Shortcut Input";

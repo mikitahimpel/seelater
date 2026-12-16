@@ -16,20 +16,12 @@ import * as Stream from "effect/Stream";
 import * as SaveCurrentTab from "./save-current-tab.ts";
 import * as SaveLink from "./save-link.ts";
 
-/** The keyboard command in the manifest (`commands`) that asks to save all tabs and close them. */
 export const commandName = "save-all-and-close";
 
-/** The `browser.storage.local` key that hands the target from the command to the popup. */
 export const targetStorageKey = "stash/capture/save-all-and-close";
 
-/** The size of the confirmation popup window. */
 export const popupSize = { width: 400, height: 320 } as const;
 
-/**
- * Which tabs to save: the visible tabs of a window or, when the browser can tell, the tabs of the
- * Zen workspace shown in it. Zen hides the tabs of the other workspaces, so the visible tabs of a
- * window are the current workspace even without a workspace API.
- */
 export const Target = Schema.Struct({
   windowId: Schema.Int,
   workspace: Schema.optionalKey(Schema.Struct({ id: Schema.String, name: Schema.String })),
@@ -38,39 +30,26 @@ export type Target = typeof Target.Type;
 
 const decodeTarget = Schema.decodeUnknownOption(Target);
 
-/** A tab to save and close, with what to save for it. */
 export interface Entry {
   readonly tab: Tabs.Tab;
   readonly input: Link.SaveLinkInput;
 }
 
-/** What "Save all & close" would do with the tabs of a target. */
 export interface Plan {
   readonly target: Target;
   readonly entries: ReadonlyArray<Entry>;
-  /** Pinned tabs and pages that are not http(s): never sent, left open. */
   readonly skipped: ReadonlyArray<Tabs.Tab>;
 }
 
-/**
- * Why some tabs stayed open:
- * - `RateLimited` / `Offline` / `NeedsSetup` / `Rejected`: a batch was not saved (see
- *   `SaveLink.Result`). Nothing is queued: the tabs stay open, so asking again retries them.
- * - `CloseFailed`: the links are saved, but the browser did not close the tabs.
- */
 export type Problem = "RateLimited" | "Offline" | "NeedsSetup" | "Rejected" | "CloseFailed";
 
 export interface Outcome {
-  /** Tabs saved and closed. */
   readonly closed: number;
-  /** Tabs to save that stay open because their link was not confirmed saved. */
   readonly kept: number;
-  /** Pinned and non-http(s) tabs, left open. */
   readonly skipped: number;
   readonly problem: Problem | null;
 }
 
-/** The tabs of `target`, split into the ones to save and the ones to skip. */
 export const plan = (
   target: Target,
 ): Effect.Effect<Plan, BrowserError, Tabs.Tabs | Workspaces.Workspaces | Spaces.SpaceOf> =>
@@ -97,7 +76,6 @@ export const plan = (
     return { target, entries, skipped };
   });
 
-/** One input per URL, the first tab's title wins, in batches the API accepts. */
 const batches = (
   entries: ReadonlyArray<Entry>,
 ): ReadonlyArray<ReadonlyArray<Link.SaveLinkInput>> => {
@@ -110,12 +88,6 @@ const batches = (
   return result;
 };
 
-/**
- * Saves the links of `plan` with `POST /links/batch`, then closes only the tabs whose URL came
- * back saved. A failed batch leaves its tabs open, and the batches after a failure that won't
- * pass now (rate limited, offline, needs setup) are not sent. If nothing of the target would be
- * left, a blank tab is opened first, so the window or workspace stays.
- */
 export const run = (
   plan: Plan,
 ): Effect.Effect<Outcome, never, Tabs.Tabs | StashApiClient.StashApiClient> =>
@@ -146,7 +118,6 @@ export const run = (
     const confirmed = plan.entries.filter((entry) => saved.has(entry.input.url));
     const closed = yield* Effect.gen(function* () {
       if (confirmed.length === 0) return 0;
-      // Tabs the user closed in the meantime would make `remove` fail.
       const open = new Set(
         (yield* tabs.query({ windowId: plan.target.windowId })).map((t) => t.id),
       );
@@ -173,7 +144,6 @@ const storedTarget = Effect.flatMap(Storage.Storage, (storage) =>
   Effect.map(storage.get(targetStorageKey), Option.flatMap(decodeTarget)),
 );
 
-/** For the popup: the plan for the target the command stored, `None` when there is none. */
 export const pending: Effect.Effect<
   Option.Option<Plan>,
   BrowserError,
@@ -185,10 +155,6 @@ export const pending: Effect.Effect<
   }),
 );
 
-/**
- * For the popup, once the user confirms: plans the stored target again (tabs may have changed
- * since the popup opened), runs it and forgets the target. `None` when there is no target.
- */
 export const confirm: Effect.Effect<
   Option.Option<Outcome>,
   BrowserError,
@@ -204,7 +170,6 @@ export const confirm: Effect.Effect<
   return Option.some(yield* run(current.value));
 });
 
-/** For the popup: forgets the target and closes the popup window. */
 export const dismiss: Effect.Effect<void, BrowserError, Storage.Storage | Windows.Windows> =
   Effect.gen(function* () {
     yield* (yield* Storage.Storage).remove(targetStorageKey);
@@ -213,11 +178,6 @@ export const dismiss: Effect.Effect<void, BrowserError, Storage.Storage | Window
     if (Option.isSome(popup)) yield* windows.remove(popup.value.id);
   });
 
-/**
- * The background side: the `save-all-and-close` command stores the target (the last focused
- * window and its workspace) and opens `confirmPage`, an extension page that asks before anything
- * is saved or closed, in a popup window.
- */
 export const layer = (options: {
   readonly confirmPage: string;
 }): Layer.Layer<
@@ -244,7 +204,6 @@ export const layer = (options: {
         yield* windows.openPopup(options.confirmPage, popupSize);
       }).pipe(Effect.ignore({ log: "Warn" }));
 
-      // Started at once, so the listener is in place before the page's first `await`.
       yield* Effect.forkScoped(
         Stream.runForEach(
           Stream.filter(commands.triggered, (name) => name === commandName),

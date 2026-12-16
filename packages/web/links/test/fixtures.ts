@@ -3,7 +3,6 @@ import * as Effect from "effect/Effect";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as UrlParams from "effect/http/UrlParams";
 
-// Synthetic links in their wire (JSON) form.
 export const link = (id: string, overrides: Record<string, unknown> = {}) => ({
   id,
   url: `https://www.example.com/articles/${id}`,
@@ -27,7 +26,6 @@ export const page = (
   nextCursor: string | null = null,
 ) => ApiTesting.json({ items: links, nextCursor });
 
-/** The query string of a request, as a plain record. */
 export const query = (request: HttpClientRequest.HttpClientRequest): Record<string, string> =>
   Object.fromEntries(
     Object.entries(UrlParams.toRecord(request.urlParams)).map(([key, value]) => [
@@ -36,7 +34,6 @@ export const query = (request: HttpClientRequest.HttpClientRequest): Record<stri
     ]),
   );
 
-/** The JSON body of a request. */
 export const body = (request: HttpClientRequest.HttpClientRequest): Effect.Effect<unknown> =>
   Effect.sync(() =>
     request.body._tag === "Uint8Array"
@@ -44,7 +41,6 @@ export const body = (request: HttpClientRequest.HttpClientRequest): Effect.Effec
       : undefined,
   );
 
-/** A synthetic post on X in its wire form: invented people, `example` words, drawn images. */
 export const quotedPost = (overrides: Record<string, unknown> = {}) => ({
   id: "1700000000000000001",
   url: "https://x.com/example_writer/status/1700000000000000001",
@@ -91,7 +87,6 @@ export const video = {
   durationMs: 42_000,
 };
 
-/** A link to that post, as enrichment stores it: named after it, with its words as the summary. */
 export const postLink = (
   id: string,
   postOverrides: Record<string, unknown> = {},

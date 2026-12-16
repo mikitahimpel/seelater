@@ -3,11 +3,6 @@ import Skeleton from "../skeleton/skeleton.vue";
 import StatusDot from "../status-dot/status-dot.vue";
 import ListRow from "./list-row.vue";
 
-// A list row that is still loading: the real `<ListRow>` with placeholder blocks in its slots, so
-// it has the row's exact box (a 36px title line; on phones the meta goes under it) and nothing
-// moves when the rows arrive. `leading` and `trailing` as the list's rows have them: a status dot
-// before the title, one `sm` button at the end. The default slot holds placeholders for what a
-// list's rows show under their title line.
 withDefaults(defineProps<{ as?: string; leading?: boolean; trailing?: boolean }>(), {
   as: "div",
   leading: false,

@@ -2,8 +2,6 @@ import StashPlatform
 import StashUI
 import SwiftUI
 
-/// A calm line at the top of Today and the Inbox: "Save the link you copied", with the system's
-/// Paste button, which hands over the clipboard without an alert, and a way to dismiss it.
 public struct CopiedLinkBanner: View {
     let model: CopiedLinkModel
 
@@ -66,7 +64,6 @@ public struct CopiedLinkBanner: View {
     }
 }
 
-/// A tick for each way the banner ends.
 private struct BannerHaptics: ViewModifier {
     let outcome: CopiedLinkModel.Outcome?
 

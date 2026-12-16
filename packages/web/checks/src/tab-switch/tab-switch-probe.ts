@@ -1,19 +1,8 @@
-// Runs inside the page (Playwright serialises each function), so nothing here uses anything from
-// outside its own body. It times a switch between pages from the click to the first frame that
-// shows what the switch is waiting for, and notes every skeleton and blank page area on the way.
-// It reaches the document through the element it is given.
-
-/** What one switch looked like. Times are ms after the click. */
 export interface Switch {
-  /** The first frame with the page title of the tab (its layout), or `null` before it. */
   readonly layout: number | null;
-  /** The first frame with the tab's rows (its data), or `null` before it. */
   readonly painted: number | null;
-  /** Skeletons were on screen at some point after the click. */
   readonly skeleton: boolean;
-  /** The page area had no content in some frame after the click. */
   readonly blank: boolean;
-  /** How far the page was scrolled in the frame that painted. */
   readonly scrollY: number;
 }
 
@@ -27,10 +16,6 @@ interface Watch {
   stop: () => void;
 }
 
-/**
- * Starts to watch for the tab: an `h1` that says `title`, and the rows that match `rows`. The next
- * click is the start of the switch. Skeletons and blank frames are recorded until `read`.
- */
 export const arm = (
   body: HTMLElement,
   { title, rows }: { readonly title: string; readonly rows: string },
@@ -50,7 +35,6 @@ export const arm = (
       doc.removeEventListener("click", onClick, true);
     },
   };
-  // The frame that holds the element, then a task after it: the frame is on screen by then.
   const afterPaint = (done: (millis: number) => void) =>
     view.requestAnimationFrame(() => {
       const channel = new MessageChannel();
@@ -79,11 +63,9 @@ export const arm = (
     }
   };
   const observer = new MutationObserver(look);
-  // `timeStamp` is when the browser got the click, before any handler ran.
   const onClick = (event: Event) => {
     if (watch.click !== undefined) return;
     watch.click = event.timeStamp;
-    // The router may render in this very task: look once it is over.
     view.queueMicrotask(look);
   };
   observer.observe(body, { childList: true, subtree: true, attributes: true });
@@ -91,7 +73,6 @@ export const arm = (
   view.__tabSwitch = watch;
 };
 
-/** The switch so far. */
 export const read = (body: HTMLElement): Switch => {
   const view = body.ownerDocument.defaultView! as unknown as Window & { __tabSwitch?: Watch };
   const watch = view.__tabSwitch!;

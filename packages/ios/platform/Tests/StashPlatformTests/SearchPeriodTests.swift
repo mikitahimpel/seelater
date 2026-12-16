@@ -2,7 +2,6 @@ import Foundation
 import Testing
 @testable import StashPlatform
 
-/// A Gregorian calendar in UTC whose week starts on Monday.
 private var calendar: Calendar {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = TimeZone(identifier: "UTC")!
@@ -10,7 +9,6 @@ private var calendar: Calendar {
     return calendar
 }
 
-/// Tuesday 2026-12-15, noon UTC.
 private let now = Date(timeIntervalSince1970: 1_797_336_000)
 
 private func days(_ period: SearchPeriod) -> (from: String, until: String) {

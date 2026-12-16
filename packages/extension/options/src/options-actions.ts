@@ -11,47 +11,32 @@ import * as OptionsView from "./options-view.ts";
 import * as PairExtension from "./pair-extension.ts";
 import * as SaveConfig from "./save-config.ts";
 
-/** What became of "Sync tabs now". */
 export type SyncResult =
   | { readonly _tag: "Synced" }
   | { readonly _tag: "Failed"; readonly message: string };
 
-/** What became of a change of this browser's mode. */
 export type ModeResult =
   | { readonly _tag: "Set"; readonly mode: Device.DeviceMode }
   | { readonly _tag: "Failed"; readonly message: string };
 
-/** What the options page can ask for. */
 export interface Actions {
-  /** The connection and what this browser did last. */
   readonly load: () => Promise<OptionsView.View>;
-  /**
-   * Pairs with the Stash at `webOrigin` (see `pair-extension.ts`). Resolves when the owner
-   * approved, or with the reason it failed. Aborting `signal` stops the wait and rejects.
-   */
   readonly connect: (
     webOrigin: string,
     onCheck: (check: string) => void,
     signal: AbortSignal,
   ) => Promise<PairExtension.Result>;
-  /** Saves an API URL and device token entered by hand. */
   readonly saveToken: (input: SaveConfig.Input) => Promise<SaveConfig.Result>;
-  /** Switches to a Stash tab when one is open, and opens one otherwise. */
   readonly openStash: (webOrigin: string) => Promise<void>;
-  /** Sets what Stash may do in this browser: view only, or control it (#196). */
   readonly setMode: (mode: Device.DeviceMode) => Promise<ModeResult>;
-  /** Sends the open tabs now, also when nothing changed. */
   readonly syncTabs: () => Promise<SyncResult>;
-  /** Forgets the device token. The device stays listed in Stash until it is removed there. */
   readonly disconnect: () => Promise<void>;
-  /** Whether the popup's Connect just opened this page: then pairing starts by itself. */
   readonly takeConnectRequest: () => Promise<boolean>;
 }
 
 const isAt = (origin: string) => (tab: Tabs.Tab) =>
   tab.url !== null && (tab.url === origin || tab.url.startsWith(`${origin}/`));
 
-/** Unlike the popup's, this one leaves its own page open. */
 export const openStash = (webOrigin: string) =>
   Effect.gen(function* () {
     const tabs = yield* Tabs.Tabs;
@@ -85,10 +70,6 @@ export const disconnect = Effect.flatMap(
   (config) => config.clear,
 ).pipe(Effect.ignore({ log: "Warn" }));
 
-/**
- * The options page's actions on `runtime`: the live platform in the page, in-memory layers in
- * tests. `builtInOrigin` is the Stash this build belongs to (`@stash/ext-build/build-origin`).
- */
 export const make = (
   runtime: ManagedRuntime.ManagedRuntime<Live.Services, never>,
   builtInOrigin: string,

@@ -1,17 +1,8 @@
 import SwiftUI
 
-/// Done and archive: the view shrinks and twists down into the well one step at a time, each
-/// step 7° more, with a light tick per step; at the bottom a core flashes once with a soft
-/// success. Setting `isPresented` back to true plays it in reverse, for Undo.
-///
-/// The view stays in the hierarchy; remove it from your data in `onSunk`, when it is out of
-/// sight. With Reduce Motion it fades instead.
 struct WellSink: ViewModifier {
-    /// How many steps down the well a sinking view takes.
     static let steps = 4
-    /// The time each step takes: four steps and the flash stay near 400 ms.
     private static let stepTime: Duration = .milliseconds(75)
-    /// What each step keeps of the view's size.
     private static let stepScale = 0.78
 
     let isPresented: Bool
@@ -37,8 +28,6 @@ struct WellSink: ViewModifier {
             }
             .sensoryFeedback(.success, trigger: finished)
             .onAppear {
-                // A view that arrives already sunk (a row coming back with Undo) waits at the
-                // bottom, to rise when `isPresented` turns true.
                 if !isPresented {
                     depth = Self.steps
                 }
@@ -52,7 +41,6 @@ struct WellSink: ViewModifier {
         if reduceMotion {
             return depth == 0 ? 1 : 0
         }
-        // Readable for the first steps, then gone into the dark.
         return max(0, 1 - Double(depth) / Double(Self.steps)) * (depth == Self.steps ? 0 : 1)
     }
 
@@ -122,7 +110,6 @@ struct WellSink: ViewModifier {
     }
 }
 
-/// The light at the bottom of the well that a sinking view leaves behind for a moment.
 private struct SinkCore: View {
     let brightness: Double
 
@@ -144,9 +131,6 @@ private struct SinkCore: View {
     }
 }
 
-/// The same motion as a transition, for a view that is inserted and removed (a card in a
-/// stack): it leaves down the well and comes back up out of it. Without per-step haptics; use
-/// `.sinkIntoWell(isPresented:onSunk:)` for a view that stays while it sinks.
 public struct WellSinkTransition: Transition {
     public init() {}
 
@@ -160,13 +144,10 @@ public struct WellSinkTransition: Transition {
 }
 
 public extension Transition where Self == WellSinkTransition {
-    /// Into the well and back out of it.
     static var sinkIntoWell: WellSinkTransition { WellSinkTransition() }
 }
 
 public extension View {
-    /// Sinks this view into the well when `isPresented` turns false and calls `onSunk` once it
-    /// is out of sight; brings it back up when `isPresented` turns true again.
     func sinkIntoWell(isPresented: Bool, onSunk: @escaping () -> Void = {}) -> some View {
         modifier(WellSink(isPresented: isPresented, onSunk: onSunk))
     }

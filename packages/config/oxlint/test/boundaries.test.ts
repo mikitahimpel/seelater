@@ -25,8 +25,6 @@ afterEach(() => {
   for (const root of fixtures.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
-// Writes a synthetic monorepo into a temp dir whose root config extends the shared one,
-// then runs oxlint there exactly like `pnpm lint` does in the real repo.
 const lint = (files: Record<string, string>): LintResult => {
   const root = mkdtempSync(join(tmpdir(), "stash-oxlint-"));
   fixtures.push(root);

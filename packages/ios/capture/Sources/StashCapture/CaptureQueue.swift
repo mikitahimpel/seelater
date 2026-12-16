@@ -1,15 +1,12 @@
 import Foundation
 import StashAPI
 
-/// A link waiting to upload: one file in the queue folder, which is the request body itself.
 public struct CaptureItem: Identifiable, Sendable, Equatable {
     public let id: UUID
     public let file: URL
     public let queuedAt: Date
 }
 
-/// The links waiting to upload, one JSON file each in a folder of the App Group, so the app and
-/// its extensions share them without locking: every writer creates its own file.
 public struct CaptureQueue: Sendable {
     static let fileExtension = "json"
 
@@ -24,7 +21,6 @@ public struct CaptureQueue: Sendable {
         let file = fileURL(for: id)
         do {
             let body = try StashJSON.makeEncoder().encode(input)
-            // Readable after the first unlock, so a background upload works on a locked phone.
             let options: Data.WritingOptions = [
                 .atomic,
                 .completeFileProtectionUntilFirstUserAuthentication,
@@ -36,7 +32,6 @@ public struct CaptureQueue: Sendable {
         return CaptureItem(id: id, file: file, queuedAt: Date())
     }
 
-    /// The waiting links, oldest first.
     public func pending() -> [CaptureItem] {
         let keys: [URLResourceKey] = [.creationDateKey]
         let files = (try? FileManager.default.contentsOfDirectory(

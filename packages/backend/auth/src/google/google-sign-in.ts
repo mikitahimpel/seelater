@@ -19,37 +19,21 @@ import * as GoogleClient from "./google-client.ts";
 import * as GoogleFlowsStore from "./google-flows-store.ts";
 import * as Pkce from "./pkce.ts";
 
-// Sign in with Google on the web origin: `start` sends the browser to Google with a fresh state,
-// PKCE challenge and nonce, and binds the flow to that browser with a cookie; Google sends it
-// back to `callback`, which checks the state and the cookie, exchanges the code, verifies the ID
-// token, and then signs the account's user in (or links the account, when a signed-in user asked
-// for that). A Google account without a user signs up only with an invite, except the owner's on
-// a new deploy (`claimOwner`). Every outcome is a redirect: to the page the user wanted, or back
-// with `?signin=<GoogleCallbackError>`. A flow the iPhone app started (in its own web sheet, with
-// its PKCE challenge) starts no session: it ends at the app's callback URL with a one-time
-// handoff code (`app-exchange.ts`), or with the same error codes.
-
-/** The cookie that binds a started flow to its browser. */
 export const bindingCookieName = "stash_google";
 
-/** The redirect URI registered at Google: the api's callback, on the web origin under `/api`. */
 export const redirectUri = (webOrigin: string) => `${webOrigin}/api/auth/google/callback`;
 
-/** Enough to know the account and show its address. */
 export const scope = "openid email";
 
 const random = Pkce.randomSecret;
 
-/** What a started flow is for. */
 export interface StartOptions {
   readonly redirect?: string | undefined;
   readonly invite?: Invite.InviteToken | undefined;
   readonly linkUserId?: User.UserId | undefined;
-  /** The iPhone app's S256 challenge: the flow ends in a handoff code for the app. */
   readonly appChallenge?: string | undefined;
 }
 
-/** Starts a flow: the Google URL to open, and the binding cookie's value to set. */
 export const start = Effect.fn("googleStart")(function* (options: StartOptions) {
   const config = yield* GoogleConfig.GoogleConfig;
   const stash = yield* StashConfig.StashConfig;
@@ -86,13 +70,11 @@ export const start = Effect.fn("googleStart")(function* (options: StartOptions) 
   return { location: url.toString(), binding: Redacted.make(binding) };
 });
 
-/** Where a callback sends the browser, and the session it starts, if it signed someone in. */
 export interface Outcome {
   readonly location: string;
   readonly session?: Effect.Success<ReturnType<typeof StartSession.startSession>>;
 }
 
-/** `SignInGroup.appCallbackUrl` with one query parameter: the app's end of every app flow. */
 export const appLocation = (name: string, value: string) =>
   `${SignInGroup.appCallbackUrl}?${new URLSearchParams({ [name]: value })}`;
 
@@ -101,10 +83,6 @@ const withError = (page: string, code: SignInGroup.GoogleCallbackError) =>
     ? appLocation(SignInGroup.callbackErrorParam, code)
     : ReturnPath.withParam(page, SignInGroup.callbackErrorParam, code);
 
-/**
- * The page a failed flow returns to: the app for the app's flow, Settings for a link, the invite
- * or login page otherwise.
- */
 const pageFor = (flow: GoogleFlowsStore.StoredGoogleFlow | undefined) => {
   if (flow?.appChallenge !== undefined) return SignInGroup.appCallbackUrl;
   if (flow?.linkUserId !== undefined) return "/settings";
@@ -115,14 +93,9 @@ const pageFor = (flow: GoogleFlowsStore.StoredGoogleFlow | undefined) => {
   return "/login";
 };
 
-/** Whether a verified address is `OWNER_EMAIL`. Addresses are compared without case. */
 const isOwnerEmail = (email: string | null, ownerEmail: string | undefined) =>
   email !== null && ownerEmail !== undefined && email.toLowerCase() === ownerEmail.toLowerCase();
 
-/**
- * Makes the account the owner's, if its verified address is `OWNER_EMAIL` and the owner has no
- * way to sign in yet. A new deploy gets its owner this way; after that the address grants nothing.
- */
 const claimOwner = (account: GoogleClient.GoogleAccount) =>
   Effect.gen(function* () {
     const stash = yield* StashConfig.StashConfig;
@@ -138,10 +111,6 @@ const claimOwner = (account: GoogleClient.GoogleAccount) =>
     return claimed;
   });
 
-/**
- * The user a verified Google account signs in as, if any: the user it is linked to, the owner on
- * a new deploy (`claimOwner`), or a new member when `invite` can be accepted.
- */
 const resolveUser = (account: GoogleClient.GoogleAccount, invite: Invite.InviteToken | undefined) =>
   Effect.gen(function* () {
     const users = yield* UsersRepo.UsersRepo;
@@ -165,10 +134,6 @@ const resolveUser = (account: GoogleClient.GoogleAccount, invite: Invite.InviteT
     return Option.map(created, (user) => ({ id: user.id, role: user.role }));
   });
 
-/**
- * Mints the one-time code the app trades for its device token. The app's flow leaves no web
- * session behind: the code is the only thing that reaches the app.
- */
 const handOffToApp = (userId: User.UserId, codeChallenge: string) =>
   Effect.gen(function* () {
     const handoffs = yield* AppHandoffsStore.AppHandoffsStore;
@@ -177,7 +142,6 @@ const handOffToApp = (userId: User.UserId, codeChallenge: string) =>
     return code;
   });
 
-/** Finishes a flow. Never fails: every outcome is a redirect. */
 export const callback = Effect.fn("googleCallback")(function* (
   query: SignInGroup.GoogleCallback,
   binding: string | undefined,
@@ -193,7 +157,6 @@ export const callback = Effect.fn("googleCallback")(function* (
   const failed = (code: SignInGroup.GoogleCallbackError): Outcome => ({
     location: withError(pageFor(flow), code),
   });
-  // Started in another browser (or the cookie is gone): never sign this one in with it.
   if (binding === undefined || (yield* SecretHash.hash(binding)) !== flow.bindingHash) {
     return failed("google_expired");
   }

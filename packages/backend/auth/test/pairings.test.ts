@@ -17,7 +17,6 @@ const TestLayer = Layer.mergeAll(ApiTokensRepo.layer, PairingsRepo.layer).pipe(
   Layer.provideMerge(AuthTestLayer.layerDatabase),
 );
 
-// Synthetic codes, as an extension would make them.
 const code = Pairing.PairingCode.make("synthetic-pairing-code-0000000000000000000");
 const otherCode = Pairing.PairingCode.make("synthetic-pairing-code-1111111111111111111");
 
@@ -67,14 +66,11 @@ describe("extension pairing", () => {
       const again = yield* ApprovePairing.approvePairing(code, "Synthetic Zen").pipe(Effect.flip);
       expect(again._tag).toBe("Conflict");
       expect(yield* countDevices).toBe(before);
-      // Another code still works.
       yield* ApprovePairing.approvePairing(otherCode, "Synthetic Zen 2");
       expect(yield* countDevices).toBe(before + 1);
     }).pipe(Effect.provide(TestLayer)),
   );
 
-  // An old `/connect/extension?code=…` tab reopened after pairing: Approve must not register a
-  // second Zen device that nothing will ever claim.
   it.effect("rejects approving a code again after it was claimed", () =>
     Effect.gen(function* () {
       yield* ApprovePairing.approvePairing(code, "Synthetic Zen");
@@ -84,7 +80,6 @@ describe("extension pairing", () => {
       const again = yield* ApprovePairing.approvePairing(code, "Synthetic Zen").pipe(Effect.flip);
       expect(again._tag).toBe("Conflict");
       expect(yield* countDevices).toBe(before);
-      // Still claimed once only.
       expect(yield* ClaimPairing.claimPairing(code).pipe(Effect.flip)).toEqual(notFound);
     }).pipe(Effect.provide(TestLayer)),
   );
@@ -93,7 +88,6 @@ describe("extension pairing", () => {
     Effect.gen(function* () {
       yield* ApprovePairing.approvePairing(code, "Synthetic Zen");
       yield* TestClock.adjust(`${Pairing.pairingTtlMinutes + 1} minutes`);
-      // A claim attempt runs the cleanup, which must keep the lapsed row.
       expect(yield* ClaimPairing.claimPairing(code).pipe(Effect.flip)).toEqual(notFound);
       const before = yield* countDevices;
       const again = yield* ApprovePairing.approvePairing(code, "Synthetic Zen").pipe(Effect.flip);

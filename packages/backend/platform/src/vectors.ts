@@ -14,15 +14,12 @@ export interface Vector {
 
 export interface Match {
   readonly id: string;
-  /** Cosine similarity: higher is closer. */
   readonly score: number;
   readonly metadata: Metadata;
 }
 
 export interface QueryOptions {
-  /** How many matches to return. Defaults to 10. */
   readonly topK?: number;
-  /** Only vectors whose metadata equals every listed field. */
   readonly filter?: Metadata;
 }
 
@@ -31,7 +28,6 @@ export class VectorsError extends Data.TaggedError("VectorsError")<{
   readonly cause: unknown;
 }> {}
 
-/** The part of the Vectorize binding this package uses. `Vectorize` satisfies it. */
 export interface VectorizeBinding {
   upsert(
     vectors: Array<{ id: string; values: Array<number>; metadata?: Record<string, MetadataValue> }>,
@@ -48,20 +44,12 @@ export interface VectorizeBinding {
   deleteByIds(ids: Array<string>): Promise<unknown>;
 }
 
-/**
- * The metadata key that says whose link a vector is. The index has a metadata index on it (the
- * `VectorsUserIndex` resource in `alchemy.run.ts`), which Vectorize needs to filter on a key, and
- * which must exist before a vector is written for the vector to be found by it.
- */
 export const userIdKey = "userId";
 
-/** The most ids one `getByIds` call takes. */
 export const maxGetIds = 20;
 
-/** The most ids one `deleteByIds` call takes here. */
 export const maxDeleteIds = 100;
 
-/** The Vectorize index of link embeddings, keyed by link id. */
 export class Vectors extends Context.Service<
   Vectors,
   {
@@ -70,7 +58,6 @@ export class Vectors extends Context.Service<
       vector: ReadonlyArray<number>,
       options?: QueryOptions,
     ) => Effect.Effect<ReadonlyArray<Match>, VectorsError>;
-    /** The stored vectors with these ids (at most `maxGetIds`). Unknown ids are left out. */
     readonly getByIds: (
       ids: ReadonlyArray<string>,
     ) => Effect.Effect<ReadonlyArray<Vector>, VectorsError>;
@@ -86,7 +73,6 @@ const toMetadata = (raw: Record<string, unknown> | undefined): Metadata =>
     [key: string]: MetadataValue;
   };
 
-/** Wraps a Vectorize binding. */
 export const make = (index: VectorizeBinding): Vectors["Service"] => {
   const call = <A>(operation: VectorsError["operation"], f: () => Promise<A>) =>
     Effect.tryPromise({ try: f, catch: (cause) => new VectorsError({ operation, cause }) });

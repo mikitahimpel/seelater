@@ -2,18 +2,9 @@ import StashAPI
 import StashUI
 import SwiftUI
 
-/// The Inbox: the links that are not done, newest first, with the New and Done feeds, one space
-/// and where links open one menu away. Pull to refresh winds the well; the next page loads as
-/// the last row comes on screen. A row zooms open into the link's screen.
-///
-/// Search is the glass field under the title. Focused with nothing typed it brings in the place
-/// to start from (`SearchHome`); once something is typed its results replace the list, and
-/// Cancel brings the Inbox back.
 public struct InboxView: View {
-    /// How long typing must pause before a search runs: fewer requests, no flicker.
     private static let typingPause: Duration = .milliseconds(300)
 
-    /// What the Inbox shows under its header.
     private enum Mode {
         case inbox
         case searchHome
@@ -89,7 +80,6 @@ public struct InboxView: View {
         .linkBrowser()
     }
 
-    /// Runs `term` as if it was typed: from a recent search or a tag.
     private func search(_ term: String) {
         chipTaps += 1
         model.query = term
@@ -119,8 +109,6 @@ public struct InboxView: View {
         .wellRefresh { await model.reload() }
     }
 
-    /// What the header says under the title: the space and how many links are loaded ("24+" while
-    /// more pages wait), or nothing before the first page.
     private var subtitle: String? {
         guard model.feed.isLoaded else {
             return model.feed.space
@@ -133,8 +121,6 @@ public struct InboxView: View {
         return "\(space) · \(links)"
     }
 
-    /// Where the next page comes in: a spinner that asks for it when it comes on screen, or
-    /// Try again after that failed.
     @ViewBuilder private var nextPageRow: some View {
         if model.loadMoreFailed {
             Button("Try again") {
@@ -150,8 +136,6 @@ public struct InboxView: View {
         }
     }
 
-    /// The feed, the space and where links open. The button fills in while a space is chosen,
-    /// so a filtered Inbox never passes for the whole one.
     private var feedMenu: some View {
         Menu {
             Picker("Show", selection: feedSelection) {
@@ -261,9 +245,7 @@ public struct InboxView: View {
     }
 }
 
-/// An empty feed: a well to play with while there is nothing to read, then what to do next.
 struct EmptyWell: View {
-    /// The well's side: large enough to turn with a thumb.
     private static let side: CGFloat = 168
 
     let title: String
@@ -289,7 +271,6 @@ struct EmptyWell: View {
     }
 }
 
-/// One quiet line over a list that still shows what it had: the last request failed.
 struct FailureLine: View {
     let failure: LinksFailure
 

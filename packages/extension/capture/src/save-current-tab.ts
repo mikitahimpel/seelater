@@ -19,16 +19,11 @@ import * as CaptureBadge from "./capture-badge.ts";
 import * as RetryQueue from "./retry-queue.ts";
 import * as SaveLink from "./save-link.ts";
 
-/** The keyboard command in the manifest (`commands`) that saves the current tab. */
 export const commandName = "save-current-tab";
 
 const decodeUrl = Schema.decodeUnknownOption(Link.Url);
 const decodeTitle = Schema.decodeUnknownOption(Link.LinkTitle);
 
-/**
- * What to save for `tab`: its http(s) URL and, when it has them, its title and the space it is
- * in (a Zen workspace, a tab group).
- */
 export const toInput = (
   tab: Tabs.Tab,
   space: Option.Option<Space.Space> = Option.none(),
@@ -42,7 +37,6 @@ export const toInput = (
     ...Option.match(space, { onNone: () => ({}), onSome: (it) => ({ space: it }) }),
   }));
 
-/** What to save for the active tab of the current window, with its space. */
 export const currentInput: Effect.Effect<
   Option.Option<Link.SaveLinkInput>,
   BrowserError,
@@ -54,10 +48,6 @@ export const currentInput: Effect.Effect<
   return toInput(current.value, space);
 });
 
-/**
- * Saves the active tab of the current window with `POST /links`. When the API can't take it now
- * (offline, rate limited, no working token yet), the link goes to the retry queue.
- */
 export const saveCurrentTab = (
   queue: RetryQueue.RetryQueue,
 ): Effect.Effect<
@@ -90,13 +80,6 @@ export const saveCurrentTab = (
     ),
   );
 
-/**
- * The capture feature for the background page: the `save-current-tab` command saves the current
- * tab and shows the result as a badge. So does a click on the toolbar button, in a build where the
- * button has no popup (with the popup, the browser sends no click, and the popup saves itself). Queued links are sent when
- * the retry alarm fires, when the page starts, after a successful save and when the config
- * changes on the options page.
- */
 export const layer: Layer.Layer<
   never,
   never,
@@ -117,7 +100,6 @@ export const layer: Layer.Layer<
     const storage = yield* Storage.Storage;
 
     const flush = queue.flush.pipe(Effect.ignore({ log: "Warn" }));
-    // Saves run one after another, in the order asked for.
     const lock = yield* Semaphore.make(1);
     const save = lock.withPermit(
       Effect.gen(function* () {
@@ -128,9 +110,6 @@ export const layer: Layer.Layer<
       }),
     );
 
-    // Each source in its own fiber, started at once: the listeners are in place before the layer
-    // is built, so the browser sees them before the page's first `await`. (`Stream.merge` would
-    // subscribe later, in forked fibers, and miss an event that arrives first.)
     const listen = <A, R>(events: Stream.Stream<A>, run: Effect.Effect<void, never, R>) =>
       Effect.forkScoped(
         Stream.runForEach(events, () => run),
@@ -149,7 +128,6 @@ export const layer: Layer.Layer<
       Stream.filter(storage.changes, (change) => change.key === ExtensionConfig.storageKey),
       flush,
     );
-    // Links queued before the page (re)started.
     yield* Effect.forkScoped(flush, { startImmediately: true });
   }),
 );

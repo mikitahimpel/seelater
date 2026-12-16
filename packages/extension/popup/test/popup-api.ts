@@ -1,16 +1,11 @@
 import * as Effect from "effect/Effect";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";
 
-// A synthetic Stash api for the popup tests: a few links in memory behind the routes the popup
-// calls. Every value is invented.
-
-/** Synthetic placeholders, not real values. */
 export const config = {
   apiBaseUrl: "https://stash.example.com/api",
   deviceToken: "synthetic-token",
 };
 
-/** A link as the api sends it. */
 export interface StoredLink {
   readonly id: string;
   readonly url: string;
@@ -44,15 +39,12 @@ export interface Sent {
 export const make = (
   options: {
     readonly links?: ReadonlyArray<StoredLink>;
-    /** Answers every request with this status instead. */
     readonly status?: number;
-    /** `GET /auth/me`. */
     readonly principal?: unknown;
   } = {},
 ) => {
   const links = [...(options.links ?? [])];
   const sent: Array<Sent> = [];
-  /** Runs before each `GET /links/:id` and `GET /links?ids=`, to let enrichment "happen" between polls. */
   let beforeGet: (link: StoredLink) => StoredLink = (it) => it;
   const json = (body: unknown, status = 200) => Response.json(body, { status });
   const handler = (request: HttpClientRequest.HttpClientRequest) =>

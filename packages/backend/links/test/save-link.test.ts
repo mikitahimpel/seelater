@@ -58,7 +58,6 @@ describe("saveLink", () => {
         url: url("https://example.com/live"),
         title: "Saved on the phone",
       });
-      // The whole link, so an Inbox open on another device can show it at once.
       expect(yield* published).toEqual([{ type: "link.updated", at: yield* DateTime.now, link }]);
       const again = yield* SaveLink.saveLink(LinksTestLayer.user, {
         url: url("https://www.example.com/live/"),
@@ -76,7 +75,6 @@ describe("saveLink", () => {
       expect(saved.created).toBe(true);
       expect(yield* drain).toEqual([{ linkId: saved.id }]);
     }).pipe(
-      // The object behind the stream rejects every call, as when it is overloaded or gone.
       Effect.provide(
         LinkEvents.layer({
           idFromName: (name) => name,
@@ -99,7 +97,6 @@ describe("saveLink", () => {
         title: "Another title",
       });
       expect(first.created).toBe(true);
-      // Created by the first save, not this one: a client must not offer Undo for it.
       expect(again).toEqual({ ...first, created: false });
       expect(yield* drain).toEqual([]);
 
@@ -124,7 +121,6 @@ describe("saveLink", () => {
       });
       expect(unknown.sourceDeviceId).toBeNull();
 
-      // A device token wins over a named device.
       const other = yield* SaveLink.saveLink(LinksTestLayer.device, {
         url: url("https://example.com/from-zen"),
         deviceId: Device.DeviceId.make("device-missing"),
@@ -207,7 +203,6 @@ describe("saveLinksBatch", () => {
       expect(saved[2]).toMatchObject({ title: "B", tags: ["one", "two"] });
 
       expect(yield* drain).toEqual([{ linkId: saved[0]?.id }, { linkId: saved[2]?.id }]);
-      // The links this batch created, each once, in order (after the first save's own event).
       expect((yield* published).slice(1)).toEqual([
         { type: "link.updated", at: yield* DateTime.now, link: saved[0] },
         { type: "link.updated", at: yield* DateTime.now, link: saved[2] },

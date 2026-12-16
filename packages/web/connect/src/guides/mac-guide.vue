@@ -11,8 +11,6 @@ import CopyValue from "./copy-value.vue";
 import GuideWait from "./guide-wait.vue";
 import SetUpStep from "./set-up-step.vue";
 
-// Mac: the agent that reads the iPhone's Safari tabs from iCloud and reports them as "Open now".
-// One command installs it with this Mac's token.
 const origin = PageOrigin.pageOrigin();
 const device = ref<Device.Device>();
 const token = ref<string>();

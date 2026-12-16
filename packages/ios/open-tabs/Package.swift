@@ -1,8 +1,6 @@
 // swift-tools-version: 6.2
 import PackageDescription
 
-// Open now on iPhone: the tabs every device reports, kept current by the live stream's
-// `tabs.updated` and `device.updated`, with Done and Save on each tab.
 let package = Package(
     name: "StashOpenTabs",
     platforms: [.iOS(.v26), .macOS(.v26)],

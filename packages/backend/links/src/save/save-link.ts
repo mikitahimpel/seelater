@@ -4,11 +4,6 @@ import * as Effect from "effect/Effect";
 import * as SaveLinksBatch from "./save-links-batch.ts";
 import * as SaveRateLimiter from "./save-rate-limiter.ts";
 
-/**
- * Saves one link and answers right away: enrichment runs later from the queue. Saving a URL whose
- * canonical form is already stored returns the existing link with `created: false` and enqueues
- * nothing.
- */
 export const saveLink = Effect.fn("saveLink")(function* (
   principal: Security.Principal,
   input: Link.SaveLinkInput,

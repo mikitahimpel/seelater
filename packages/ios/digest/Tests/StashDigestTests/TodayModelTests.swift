@@ -7,7 +7,6 @@ import Testing
 @MainActor
 @Suite("TodayModel")
 struct TodayModelTests {
-    /// Collects every Today the model passes on.
     @MainActor
     final class Updates {
         var all: [Today] = []

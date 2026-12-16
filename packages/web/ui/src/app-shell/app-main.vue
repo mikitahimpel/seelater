@@ -1,8 +1,4 @@
-<script setup lang="ts">
-// The page area: 960px wide, centred, 16px side padding on phones and 24px from `sm` up. On phones
-// the bottom padding clears the nav bar fixed at the bottom of the screen, and the `<ActionBar>`
-// above it on a page that has one.
-</script>
+<script setup lang="ts"></script>
 
 <template>
   <main

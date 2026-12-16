@@ -12,7 +12,6 @@ import { mountAt, settle } from "./mount-page.ts";
 
 enableAutoUnmount(afterEach);
 
-// Dialogs teleport to <body>, outside the wrapper.
 const body = (wrapper: VueWrapper) => new DOMWrapper(wrapper.element.ownerDocument.body);
 
 const devices = [
@@ -25,10 +24,6 @@ const devices = [
   },
 ];
 
-/**
- * A stub `GET /links` that records each feed query and answers with `pages[cursor ?? "first"]`.
- * The subtitle's requests (with `limit`) get the first page too, but aren't recorded.
- */
 const listing = (pages: Record<string, ReturnType<typeof Fixtures.page>>) => {
   const queries: Array<Record<string, string>> = [];
   const routes: ApiTesting.Routes = {
@@ -103,7 +98,6 @@ describe("inbox page", () => {
         .findAll(":scope > *")
         .map((item) => item.text()),
     ).toEqual(["example.com", "Synthetic Channel", expect.stringMatching(/^\d+(mo|y)$/), "Laptop"]);
-    // At most three tags, then how many more.
     expect(video!.findAll("[data-filter=tag]").map((tag) => tag.text())).toEqual([
       "#one",
       "#two",
@@ -111,7 +105,6 @@ describe("inbox page", () => {
     ]);
     expect(video!.find("[data-slot=more-tags]").text()).toBe("+2");
 
-    // No image: the generated cover, with the site's favicon and host. Seen: no dot. No summary, no author: no line for them.
     expect(plain!.find("[data-slot=media-thumb]").attributes("data-empty")).toBe("");
     expect(plain!.find("[data-slot=media-cover-icon]").attributes("src")).toBe(
       "https://www.example.com/favicon.ico",
@@ -121,7 +114,6 @@ describe("inbox page", () => {
     expect(plain!.find("[data-slot=link-author]").exists()).toBe(false);
     expect(plain!.find("[data-slot=link-summary]").exists()).toBe(false);
 
-    // A preview that fails to load gives way to the cover, and a failed favicon to the initial.
     await image.trigger("error");
     expect(video!.find("[data-slot=media-thumb]").attributes("data-cover")).toBe("");
     await video!.find("[data-slot=media-cover-icon]").trigger("error");
@@ -145,10 +137,8 @@ describe("inbox page", () => {
 
     const title = row.find("[data-slot=media-row-title]");
     expect(title.text()).toBe("owner/repo: a tiny queue");
-    // The whole title, as stored, is a hover away.
     expect(title.attributes("title")).toBe("Example - owner/repo: a tiny queue · Example");
     expect(row.find("[data-slot=link-summary]").text()).toBe("Synthetic Channel");
-    // No tags: the line is there, empty, so the row is as tall as the others.
     expect(row.find("[data-slot=tag-line]").exists()).toBe(true);
     expect(row.find("[data-slot=tag-chip]").exists()).toBe(false);
   });
@@ -172,7 +162,6 @@ describe("inbox page", () => {
     const { wrapper } = await mountAt("/links", api.routes);
     const [text, photos, video] = wrapper.findAll("[data-slot=link-row]");
 
-    // The author leads, on the row's first line: picture, name, verified mark, @handle, then the age.
     expect(text!.attributes("data-meta-first")).toBe("");
     const meta = text!.find("[data-slot=media-row-meta]");
     expect(meta.findAll(":scope > *").map((item) => item.text())).toEqual([
@@ -184,7 +173,6 @@ describe("inbox page", () => {
     expect(picture.attributes("referrerpolicy")).toBe("no-referrer");
     expect(picture.attributes("loading")).toBe("lazy");
     expect(meta.find("[data-slot=post-verified]").exists()).toBe(true);
-    // The post's own words are the row's target, on two lines; there is no summary line.
     const words = text!.find("[data-slot=media-row-title]");
     expect(words.text()).toBe(
       "An example post about tiny parsers, see example.com/parsers by @example_reader #parsing",
@@ -193,13 +181,11 @@ describe("inbox page", () => {
     expect(words.attributes("href")).toBe("/links/p");
     expect(text!.find("[data-slot=media-row-summary]").exists()).toBe(false);
     expect(text!.find("[data-slot=tag-line]").exists()).toBe(true);
-    // No media: the author's picture, large, on the generated cover.
     expect(text!.find("[data-slot=media-thumb]").attributes("data-cover")).toBe("");
     expect(text!.find("[data-slot=media-cover-avatar] img").attributes("src")).toContain(
       "synthetic_200x200.jpg",
     );
 
-    // Media: the first photo or the video's poster is the preview, a video with its mark.
     expect(
       photos!.find("[data-slot=media-thumb] [data-slot=media-fit-image]").attributes("src"),
     ).toBe("https://pbs.twimg.com/media/Synthetic1.jpg?name=small");
@@ -225,7 +211,6 @@ describe("inbox page", () => {
     const { wrapper } = await mountAt("/links", api.routes);
     const [portrait, wide] = wrapper.findAll("[data-slot=link-row]");
 
-    // Known before the poster loads: letterboxed over its blurred copy, not cropped to a chest.
     const fit = portrait!.find("[data-slot=media-fit]");
     expect(fit.attributes("data-fit")).toBe("contain");
     expect(fit.find("[data-slot=media-fit-backdrop]").attributes("src")).toBe(tall.posterUrl);
@@ -264,7 +249,6 @@ describe("inbox page", () => {
 
     expect(wrapper.find("[data-slot=link-row]").text()).toContain("summarizing…");
     expect(wrapper.find("[data-slot=link-row]").text()).not.toContain("A summary of article a.");
-    // Phones have no summary line: the meta line says it there.
     const meta = wrapper.find("[data-slot=media-row-meta] [data-slot=link-summarizing-meta]");
     expect(meta.text()).toBe("summarizing…");
     expect(meta.classes()).toContain("sm:hidden");
@@ -325,15 +309,12 @@ describe("inbox page", () => {
       "iPhone",
       "Claude",
     ]);
-    // Each way to start has one action.
     expect(rows.map((row) => row.findAll("a").length)).toEqual([1, 1, 1]);
     expect(rows[0]?.find("a").attributes("href")).toBe("/settings/devices?guide=extension");
     expect(rows[1]?.find("a").attributes("href")).toBe("/settings/devices?guide=iphone");
     expect(rows[2]?.find("a").attributes("href")).toBe("/settings/devices?guide=claude");
 
     expect(wrapper.find("svg[role=img]").exists()).toBe(false);
-    // The frame of the page is the one it had while loading: the filters stay, and the counts'
-    // line keeps its place, empty.
     expect(wrapper.find("[role=radiogroup]").exists()).toBe(true);
     expect(wrapper.find("[data-slot=page-header-subtitle]").text()).toBe("");
     expect(wrapper.find("[data-slot=empty-state]").exists()).toBe(false);
@@ -341,7 +322,6 @@ describe("inbox page", () => {
 
   it("doesn't take a returning user for a new one when a feed is empty", async () => {
     const old = Fixtures.link("a", { createdAt: "2026-01-01T00:00:00.000Z", status: "seen" });
-    // Nothing is new, and nothing is from the last 30 days.
     const routes: ApiTesting.Routes = {
       "GET /devices": () => ApiTesting.json(devices),
       "GET /links": (request) =>
@@ -355,13 +335,11 @@ describe("inbox page", () => {
 
     expect(wrapper.find("[data-slot=start-saving]").exists()).toBe(false);
     expect(wrapper.find("[data-slot=empty-state]").text()).toContain("All caught up");
-    // The feed switch stays, so there is a way back.
     expect(wrapper.findAll("[role=radio]")).toHaveLength(4);
   });
 
   it("doesn't take everything done for a first run", async () => {
     const done = Fixtures.link("a", { createdAt: "2026-01-01T00:00:00.000Z", status: "done" });
-    // The Inbox (`done=false`) is empty, but a link is saved.
     const routes: ApiTesting.Routes = {
       "GET /devices": () => ApiTesting.json(devices),
       "GET /links": (request) =>
@@ -493,7 +471,6 @@ describe("inbox page", () => {
     expect(router.currentRoute.value.query).toEqual({ space: "Work" });
     expect(api.queries.at(-1)).toEqual({ sort: "recent", done: "false", space: "Work" });
 
-    // A space clicked on a row narrows the list to it, in the case the menu has it.
     await router.replace("/links");
     await settle();
     await wrapper.find("[data-filter=space]").trigger("click");
@@ -540,7 +517,6 @@ describe("inbox page", () => {
     expect(titles(wrapper)).toEqual(["Example article a", "Example article b"]);
     expect(api.queries.at(-1)).toEqual({ sort: "recent", done: "false", cursor: "page-2" });
 
-    // The last page had no cursor: one more pull ends the feed without a request.
     await wrapper.find("[data-action=load-more]").trigger("click");
     await settle();
     expect(wrapper.find("[data-action=load-more]").exists()).toBe(false);
@@ -558,10 +534,6 @@ describe("inbox page", () => {
 });
 
 describe("the header's field, with a link in it", () => {
-  /**
-   * The feed answers with what the api has, and `POST /links` adds to it. `GET /links?url=` looks
-   * a link up among them, answering once `lookedUp` lets it (at once by default).
-   */
   const saving = (
     options: {
       readonly respond?: Effect.Effect<void>;
@@ -605,7 +577,6 @@ describe("the header's field, with a link in it", () => {
     return { posts, lookups, searches, routes };
   };
 
-  /** A latch for a stub: `wait` answers once `open` is called. */
   const latch = () => {
     let open: () => void = () => {};
     const opened = new Promise<void>((resolve) => (open = resolve));
@@ -614,7 +585,6 @@ describe("the header's field, with a link in it", () => {
 
   const field = (wrapper: VueWrapper) =>
     wrapper.find<HTMLInputElement>("[data-slot=search-box] input");
-  /** Types `text` and waits for the pause that sends it to the URL, and the lookup to answer. */
   const type = async (wrapper: VueWrapper, text: string) => {
     await field(wrapper).trigger("focus");
     await field(wrapper).setValue(text);
@@ -680,7 +650,6 @@ describe("the header's field, with a link in it", () => {
     const api = saving({ lookedUp: lookup.wait });
     const { wrapper } = await mountAt("/links", api.routes, { field: true });
 
-    // ↵ at once: the URL goes out without waiting for the pause, and the lookup is still running.
     await field(wrapper).setValue("https://example.com/new");
     await enter(wrapper);
     await enter(wrapper);
@@ -951,7 +920,6 @@ describe("inbox page, live", () => {
     expect(wrapper.find("[data-slot=link-summarizing]").exists()).toBe(true);
     expect(wrapper.find("[data-slot=group-header-count]").text()).toContain("3");
 
-    // Enrichment finishes, then the link is deleted elsewhere: the same row, then none.
     LinkPatches.record(
       registry,
       event("link.updated", {
@@ -977,7 +945,6 @@ describe("inbox page, live", () => {
     LinkPatches.record(registry, event("link.updated", { link: fromPhone }));
     await settle();
     expect(titles(wrapper)).toEqual(["Example article a"]);
-    // Enrichment tags it: now it belongs here.
     LinkPatches.record(
       registry,
       event("link.updated", {

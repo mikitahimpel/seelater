@@ -13,11 +13,6 @@ const developerPage = () => import("./developer/developer-section.vue");
 const isSource = (value: unknown): value is ConnectStatus.Source =>
   typeof value === "string" && (ConnectStatus.sources as ReadonlyArray<string>).includes(value);
 
-/**
- * Where an address of the one-page Settings leads now: a guide (`/settings?guide=mac`) or the
- * `#connections` anchor to Devices & connections, `#security` and the Google link's
- * `?signin=` answer to Account. `undefined` keeps `/settings` itself.
- */
 export const legacyTarget = (
   to: Pick<RouteLocationNormalized, "query" | "hash">,
 ): RouteLocationRaw | undefined => {
@@ -31,11 +26,6 @@ export const legacyTarget = (
   return undefined;
 };
 
-/**
- * Settings, one address per section (`settings-sections.ts`). `/settings` is the list of
- * sections on a phone and the first section beside it from `sm` up. On Devices & connections,
- * `?guide=iphone|extension|mac|claude` opens that guide in place (`/connect?guide=…` leads there).
- */
 export const routes: ReadonlyArray<RouteRecordRaw> = [
   {
     path: "/settings",
@@ -71,17 +61,10 @@ export const routes: ReadonlyArray<RouteRecordRaw> = [
   },
 ];
 
-/**
- * Leads the old addresses to their section on every navigation to `/settings`, also one that
- * changes only the query or the hash there (which a route's own `beforeEnter` never sees). A
- * `redirect` on the record can't do it: it would leave `/settings` itself too, the list on a
- * phone. `apps/web` installs it with the routes.
- */
 export const installRedirects = (router: Router): void => {
   router.beforeEach((to) => (to.name === "settings" ? (legacyTarget(to) ?? true) : true));
 };
 
-/** Loads the layout and the sections' code ahead of the first visit. */
 export const preload = (): void => {
   void layout();
   void accountPage();
@@ -90,7 +73,6 @@ export const preload = (): void => {
   void developerPage();
 };
 
-/** Loads the code and first data of Settings, for when the pointer is on its menu item. */
 export const prefetch = (registry: AtomRegistry.AtomRegistry): void => {
   preload();
   void import("./settings-prefetch.ts").then((module) => module.run(registry));

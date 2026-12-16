@@ -23,7 +23,6 @@ afterEach(() => {
 
 const page = { render: () => null };
 
-// The field on the app's routes: the Inbox, which shows the results, and one other page.
 const mountBox = async (path: string, searched: ReadonlyArray<string> = []) => {
   const context = Layer.build(PlatformTesting.layerRecentSearches).pipe(
     Effect.scoped,
@@ -54,7 +53,6 @@ const mountBox = async (path: string, searched: ReadonlyArray<string> = []) => {
   const url = () => router.currentRoute.value.fullPath;
   const remembered = () => Effect.runSync(recent.list).map((entry) => entry.query);
   const suggestions = () => wrapper.findAll("[data-recent]").map((item) => item.text());
-  /** Types `text` and waits for the pause that sends it. */
   const type = async (text: string) => {
     await input.setValue(text);
     await vi.advanceTimersByTimeAsync(SearchAtoms.debounceMillis);

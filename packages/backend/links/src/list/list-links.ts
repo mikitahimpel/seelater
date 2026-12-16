@@ -8,15 +8,12 @@ import * as Schema from "effect/Schema";
 import * as LinksRepo from "../links-repo.ts";
 import * as CanonicalizeUrl from "../save/canonicalize-url.ts";
 
-/** Page size when the query sets no `limit`. */
 export const defaultPageSize = 50;
 
-/** The `cursor` is not one this API handed out. */
 export class InvalidCursor extends Data.TaggedError("InvalidCursor")<{
   readonly cursor: string;
 }> {}
 
-// A cursor is the position of the last link of a page: `[createdAt, seq]` as base64url JSON.
 const CursorJson = Schema.fromJsonString(Schema.Tuple([Schema.String, Schema.Int]));
 
 export const encodeCursor = (position: LinksRepo.ListPosition): string =>
@@ -34,12 +31,10 @@ export const decodeCursor = (
       );
 };
 
-/** One page of links, newest first, matching every filter in the query. */
 export const listLinks = Effect.fn("listLinks")(function* (query: LinksGroup.ListLinksQuery) {
   const repo = yield* LinksRepo.LinksRepo;
   const limit = query.limit ?? defaultPageSize;
   const after = query.cursor === undefined ? undefined : yield* decodeCursor(query.cursor);
-  // One extra row tells whether there is a next page.
   const rows = yield* repo.list({
     ...(query.status === undefined ? {} : { status: query.status }),
     ...(query.type === undefined ? {} : { type: query.type }),
@@ -47,7 +42,6 @@ export const listLinks = Effect.fn("listLinks")(function* (query: LinksGroup.Lis
     ...(query.space === undefined ? {} : { space: query.space }),
     ...(query.seen === undefined ? {} : { seen: query.seen }),
     ...(query.done === undefined ? {} : { done: query.done }),
-    // The same key a save dedupes on, so a lookup finds what a save of this URL would answer.
     ...(query.url === undefined ? {} : { canonicalUrl: CanonicalizeUrl.canonicalize(query.url) }),
     ...(query.updatedSince === undefined
       ? {}

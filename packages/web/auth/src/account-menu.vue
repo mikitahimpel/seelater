@@ -15,9 +15,7 @@ import * as AuthAtoms from "./auth-atoms.ts";
 import * as Routes from "./routes.ts";
 
 const props = defineProps<{
-  /** Something in the menu that needs a look, such as `offline`: a dot on the button, and its name. */
   alert?: string | undefined;
-  /** Who is signed in (their name), a quiet line at the top of the menu once it is known. */
   heading?: string | undefined;
 }>();
 defineSlots<{ default?: () => unknown }>();
@@ -25,7 +23,6 @@ defineSlots<{ default?: () => unknown }>();
 const router = useRouter();
 
 const me = useAtomValue(() => AuthAtoms.me);
-// The avatar: the first letter of the name, or an icon until it is known.
 const initial = computed(() => {
   if (!AsyncResult.isSuccess(me.value) || me.value.value.kind !== "user") return undefined;
   return props.heading?.charAt(0).toUpperCase() || undefined;
@@ -36,7 +33,6 @@ const name = computed(() => (props.alert ? `Account (${props.alert})` : "Account
 const logout = useAtomSet(() => AuthAtoms.logout, { mode: "promiseExit" });
 const pending = ref(false);
 
-// The login page follows whatever the api answers: on `Unauthorized` the session was already gone.
 const signOut = async () => {
   pending.value = true;
   try {
@@ -46,9 +42,6 @@ const signOut = async () => {
     pending.value = false;
   }
 };
-
-// The one control at the end of the app header: who is signed in on top, then the default slot
-// (what else belongs in the menu), and Sign out last.
 </script>
 
 <template>

@@ -3,15 +3,12 @@ import StashAPI
 import Testing
 @testable import StashLinks
 
-/// A link with `tags`.
 private func tagged(_ number: Int, _ tags: [String], title: String? = nil) -> Link {
     var made = link(number, minutesAgo: number, title: title)
     made.tags = tags
     return made
 }
 
-/// What the motion on the lists needs from the model: links for More like this, the row Undo
-/// brings back, and the demo's arrivals on refresh.
 @MainActor
 struct WellMotionTests {
     @Test func moreLikeThisFindsLinksSharingATagButNotTheLinkItself() async {
@@ -26,7 +23,6 @@ struct WellMotionTests {
         let related = await model.related(to: links[0])
 
         #expect(related.map(\.id.rawValue) == ["link-2", "link-3"])
-        // Their screens open from the carousel, so the model knows them.
         #expect(model.link(LinkID("link-2")) != nil)
     }
 

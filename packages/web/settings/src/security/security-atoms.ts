@@ -9,25 +9,16 @@ import type * as Layer from "effect/Layer";
 import * as Atom from "effect/reactivity/Atom";
 import * as Reactivity from "effect/reactivity/Reactivity";
 
-// Settings → Security (#178): the signed-in user's ways to sign in. Passkeys are added on this
-// device and removed; Google accounts are linked and unlinked. The last way in is
-// never removed (the api answers `Conflict`, and the buttons say so before).
-
-/** Passkeys, linked accounts, and which providers this deployment has. */
 export const methods = ApiAtoms.query(["signIn"], (client) => client.signIn.methods());
 
-/** How many ways to sign in the user has. */
 export const count = SignIn.count;
 
-/** The authenticator to add passkeys with. Tests replace it per registry (`initialValues`). */
 export const passkeys: Atom.Writable<Layer.Layer<Passkeys.Passkeys>> = Atom.make(
   WebPlatform.layerPasskeys,
 ).pipe(Atom.keepAlive);
 
-/** How adding a passkey ended. */
 export type AddOutcome = "added" | "cancelled" | "exists" | "unsupported" | "failed";
 
-/** Makes a passkey on this device (Face ID, Touch ID, a security key) for the signed-in user. */
 export const addPasskey = StashApiClient.runtime.fn<void>()((_, get) =>
   Effect.gen(function* () {
     const client = yield* StashApiClient;
@@ -65,7 +56,6 @@ export const removeAccount = ApiAtoms.mutation(["signIn"], (client, id: SignIn.A
   client.signIn.accountRemove({ params: { id } }),
 );
 
-/** Leaves for Google's page to link the account; it comes back to Settings. */
 export const linkGoogle = ApiAtoms.mutation([], (client) =>
   client.signIn
     .googleLink({ payload: { redirect: "/settings/account" } })

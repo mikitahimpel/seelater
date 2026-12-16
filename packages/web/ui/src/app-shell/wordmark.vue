@@ -6,10 +6,6 @@ const props = withDefaults(defineProps<PrimitiveProps & { size?: "md" | "xl" }>(
   as: "span",
   size: "md",
 });
-
-// The logo: the Well mark and `stash` in Geist 600, tracking -0.05em. `md` is the app bar (28px
-// mark, 21px word), `xl` the login screen (44px mark, 38px word). `as-child` puts it on a
-// RouterLink, which then gets the mark and the word as its children.
 </script>
 
 <template>

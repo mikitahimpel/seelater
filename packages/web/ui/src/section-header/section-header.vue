@@ -5,9 +5,7 @@ import { cn } from "../cn";
 const props = withDefaults(
   defineProps<{
     title: string;
-    /** Shown muted after the title, for example the number of rows below. */
     count?: number | string;
-    /** The heading element. Sections are labelled, not shouted, so every level looks the same. */
     as?: "h1" | "h2" | "h3" | "h4";
     class?: HTMLAttributes["class"];
   }>(),

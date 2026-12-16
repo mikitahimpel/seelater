@@ -17,7 +17,6 @@ const zen: Device.Device = {
   createdAt: Testing.now,
 };
 
-/** A Zen whose user keeps Stash out of its browser. */
 const viewZen: Device.Device = {
   id: Device.DeviceId.make("device-view-zen"),
   name: "Synthetic view Zen",
@@ -49,7 +48,6 @@ const seed: Testing.Seed = {
 const layer = (seed: Testing.Seed = {}) =>
   TabsToolkit.layer.pipe(Layer.provideMerge(Testing.layer(seed)));
 
-/** Calls a tool the way the MCP server does: encoded params in, final result out. */
 const call = <Name extends keyof typeof TabsToolkit.toolkit.tools>(
   name: Name,
   params: Tool.ParametersEncoded<(typeof TabsToolkit.toolkit.tools)[Name]>,

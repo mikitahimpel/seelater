@@ -4,12 +4,7 @@ import { ChevronRight } from "@lucide/vue";
 withDefaults(
   defineProps<{
     href: string;
-    /** The section that is open: marked from `sm` up (a phone shows the list or the section). */
     active?: boolean;
-    /**
-     * Holds the item's place, unseen and out of reach, while it isn't known yet whether it
-     * belongs (an owner-only section before the role has loaded): the items under it stay put.
-     */
     placeholder?: boolean;
   }>(),
   { active: false, placeholder: false },
@@ -18,10 +13,6 @@ withDefaults(
 const emit = defineEmits<{ click: [event: MouseEvent] }>();
 
 defineSlots<{ default?: () => unknown }>();
-
-// One `<a>`, which takes a RouterLink's `href` and `navigate` (`custom`). On a phone, like a
-// ListRow, its box reaches 12px past the content edges, so its text starts on them, with a
-// divider between rows; from `sm` up the column's items sit inside it, the open one on a surface.
 </script>
 
 <template>

@@ -4,14 +4,8 @@ import type { HTMLAttributes } from "vue";
 import { cn } from "../cn";
 
 interface Props extends PrimitiveProps {
-  /** The row the keyboard is on. It lifts out of the list and shows its `actions`. */
   selected?: boolean;
-  /** Its `actions` are out: a finger swiped the row to the left (`v-model:revealed`). */
   revealed?: boolean;
-  /**
-   * The row is going away by itself (a tab closed on its device): it fades out in its place and
-   * takes no input. The list removes it once `leaveMillis` have passed.
-   */
   leaving?: boolean;
   class?: HTMLAttributes["class"];
 }
@@ -24,39 +18,17 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits<{
-  /** A swipe to the left (`true`) or back to the right (`false`), by a finger or a pen. */
   "update:revealed": [revealed: boolean];
-  /** A finger held on the row for half a second: the page's cue to start selecting rows. */
   hold: [];
 }>();
 
 defineSlots<{
-  /** A 20px mark before the text: a `<SiteIcon>`, or a `<CheckToggle>` while rows are picked. */
   leading?: () => unknown;
-  /** The title, a `<CompactRowTitle>`. */
   title?: () => unknown;
-  /** One muted line under the title; its items are separated by a middle dot. */
   meta?: () => unknown;
-  /** At the end of the row, always there: a `<CompactRowThumb>`, a `<Badge>`. */
   trailing?: () => unknown;
-  /**
-   * The row's actions, `ghost` `sm` buttons at its end. They show under the pointer, with the
-   * keyboard's focus, while the row is `selected` and, on a touch screen, after a swipe to the left.
-   */
   actions?: () => unknown;
 }>();
-
-// A dense row for a list that is scanned, not read (open tabs, #181): 48px at every width, a 20px
-// mark, the title on one line and one muted line under it. Every row of a list is this height,
-// whatever it holds; a row with more to show (a saved tab's preview) puts it in `trailing`, inside
-// the same height. Nothing in it wraps or grows.
-//
-// The actions take their place at the end of the row when they show, and the text gives way to
-// them (it is cut shorter), so the row never changes height and nothing below it moves. On a
-// phone they take the place of `trailing`.
-//
-// As with a `<MediaRow>`, from `sm` up the row's box sits exactly on the content edges and its
-// content is inset by 12px; on phones the content uses the full width.
 
 const swipeDistance = 40;
 const holdMillis = 500;
@@ -64,7 +36,6 @@ const slop = 10;
 
 let start: { readonly x: number; readonly y: number } | undefined;
 let timer: ReturnType<typeof setTimeout> | undefined;
-// The click that ends a hold or a swipe is not a click on the row.
 let swallow = false;
 
 const stop = () => {
@@ -107,12 +78,10 @@ const onClickCapture = (event: MouseEvent) => {
   event.stopPropagation();
 };
 
-// A held finger also opens the browser's own menu for a link; the hold is taken here instead.
 const onContextMenu = (event: MouseEvent) => {
   if (swallow) event.preventDefault();
 };
 
-// As an object: `<Primitive>` declares no events of its own.
 const listeners = {
   onPointerdown: onPointerDown,
   onPointermove: onPointerMove,
@@ -178,8 +147,6 @@ const metaLine =
       :class="
         cn(
           'shrink-0 items-center gap-1',
-          // Out under the pointer, with keyboard focus inside the row, and while a menu opened
-          // from the row is open (the pointer has left the row for the menu by then).
           selected || revealed
             ? 'flex'
             : [

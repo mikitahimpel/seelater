@@ -10,7 +10,6 @@ const info = {
   revokedAt: null,
 };
 
-// Synthetic placeholder, not a real token.
 const plaintext = "synthetic-test-token";
 
 describe("ApiTokenInfo", () => {

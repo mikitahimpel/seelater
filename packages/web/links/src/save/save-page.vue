@@ -16,10 +16,6 @@ import * as LinkDisplay from "../link-display.ts";
 import * as LinksAtoms from "../links-atoms.ts";
 import * as SaveRequest from "./save-request.ts";
 
-// `/save?…&url=<url>`: saves the link once, as soon as the page opens (signed in: the auth guard
-// sends a signed-out visitor to the login page and back here), and says how it went: the saved
-// link as the media row it is in the Inbox, with Back and Undo under it.
-
 const route = useRoute();
 const router = useRouter();
 const save = AtomVue.useAtomSet(() => LinksAtoms.saveRequested, { mode: "promiseExit" });
@@ -31,7 +27,6 @@ type View =
       readonly title: string;
       readonly host: string;
       readonly link: Link.Link;
-      /** Saved by this request, not before: only then can Undo delete it. */
       readonly fresh: boolean;
     }
   | { readonly state: "undone"; readonly host: string }
@@ -61,7 +56,6 @@ onMounted(async () => {
         title: exit.value.title ?? request.title ?? host(request.url),
         host: host(exit.value.url),
         link: exit.value,
-        // The api says whether this save stored the link. A repeat save answers the stored one.
         fresh: exit.value.created,
       }
     : {
@@ -72,7 +66,6 @@ onMounted(async () => {
       };
 });
 
-// Any page can send the owner here, so the saved link's host shows and Undo deletes it in one tap.
 const remove = AtomVue.useAtomSet(() => LinksAtoms.remove, { mode: "promiseExit" });
 const undoing = ref(false);
 const undoError = ref<string>();
@@ -87,8 +80,6 @@ const undo = async () => {
   else undoError.value = "Couldn't remove the link. Try again.";
 };
 
-// Opened by a Shortcut or bookmarklet, the page may have no history of its own. vue-router keeps
-// the previous entry of this tab in its history state.
 const back = () =>
   router.options.history.state["back"] == null ? router.push({ name: "links" }) : router.back();
 </script>

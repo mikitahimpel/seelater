@@ -2,12 +2,6 @@ import * as Fs from "node:fs";
 import * as Path from "node:path";
 import { describe, expect, it } from "vitest";
 
-// Feature code doesn't style controls or rows (packages/web/CLAUDE.md, "Rules"): heights,
-// padding, margins, radii, borders, backgrounds, shadows, fonts and text sizes come from
-// `@stash/web-ui`, so every page shows the same controls. Feature templates keep layout only:
-// flex, grid, gap (on the spacing scale), widths, overflow, truncation, visibility at a breakpoint,
-// and the kit's text roles and colors (`text-meta`, `text-muted-foreground`, …).
-
 const appDir = Path.resolve(import.meta.dirname, "..");
 const manifest = JSON.parse(Fs.readFileSync(Path.join(appDir, "package.json"), "utf8")) as {
   dependencies: Record<string, string>;
@@ -19,15 +13,12 @@ const vueFiles = (dir: string): Array<string> =>
     return entry.isDirectory() ? vueFiles(path) : entry.name.endsWith(".vue") ? [path] : [];
   });
 
-// The templates this app bundles: every `@stash/web-*` dependency (the shell and the features).
-// The kit styles its own primitives, but its gallery page is held to the rules of a page.
 const features = Object.keys(manifest.dependencies)
   .filter((name) => name.startsWith("@stash/web-") && name !== "@stash/web-ui")
   .map((name) => Path.join(appDir, "node_modules", name, "src"));
 const gallery = Path.join(appDir, "node_modules/@stash/web-ui/src/ui-gallery");
 const roots = [...features, gallery];
 
-/** The spacing scale (docs/design.md): 4 · 8 · 12 · 16 · 24 · 32 · 48 px. */
 const scale = new Set(["0", "1", "2", "3", "4", "6", "8", "12"]);
 
 const banned: ReadonlyArray<readonly [RegExp, string]> = [
@@ -43,9 +34,7 @@ const banned: ReadonlyArray<readonly [RegExp, string]> = [
   [/^(?:bg-|shadow|ring|outline|tactile-|underline|link-underline|decoration-)/, "surface"],
 ];
 
-/** Why a class is not for feature code, or undefined when it is layout only. */
 const violation = (token: string): string | undefined => {
-  // The utility after its variants (`sm:`, `max-sm:`, `hover:`, `[&_svg]:` …), without `!` or `-`.
   const utility = token
     .split(/:(?![^[]*\])/)
     .at(-1)!
@@ -61,7 +50,6 @@ const literals = (source: string): Array<string> =>
     (match) => match[1] ?? match[2] ?? match[3] ?? "",
   );
 
-/** Every class a file sets: static `class`, string literals in `:class`, and script strings. */
 const classesOf = (source: string): Array<string> => {
   const template = source.slice(source.indexOf("<template>"));
   const script = source.slice(0, source.indexOf("<template>"));

@@ -25,7 +25,6 @@ import Testing
         }
     }
 
-    /// A white card with a coloured strip along its bottom: the strip must not tint the edge.
     @Test func aStripAlongTheBottomDoesNotTintTheEdgeColour() {
         let card = picture(width: 600, height: 300) { context in
             context.setFillColor(CGColor(red: 0.9, green: 0.4, blue: 0.1, alpha: 1))

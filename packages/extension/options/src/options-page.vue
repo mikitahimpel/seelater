@@ -6,21 +6,14 @@ import markUrl from "@stash/ext-popup/stash-mark.svg";
 import type * as OptionsActions from "./options-actions.ts";
 import type * as OptionsView from "./options-view.ts";
 
-// The options page: one card that connects this browser to Stash and then shows the connection.
-// The normal path has nothing to type: the build knows its Stash
-// (`@stash/ext-build/build-origin`), so there is one button. Another address, and a device token
-// entered by hand, sit behind "Use a different Stash". The page only shows state and calls
-// `actions`.
 const props = defineProps<{ actions: OptionsActions.Actions }>();
 
 const view = ref<OptionsView.View | null>(null);
 const now = ref(Date.now());
 
-/** While the page waits for the approval. `check` is the code the Stash tab shows too. */
 const pairing = ref<{ check: string | null; cancel: () => void } | null>(null);
 const error = ref<string | null>(null);
 
-// "Use a different Stash": another address, and under it a token by hand.
 const other = ref(false);
 const address = ref("");
 const addressField = ref<HTMLInputElement | null>(null);
@@ -36,9 +29,7 @@ const confirming = ref(false);
 const keep = ref<HTMLButtonElement | null>(null);
 
 const webOrigin = computed(() => view.value?.webOrigin ?? "");
-/** `stash.example.com` of `https://stash.example.com`. */
 const host = computed(() => webOrigin.value.replace(/^https?:\/\//, ""));
-// A build without a built-in Stash has to ask for the address.
 const needsAddress = computed(() => view.value?._tag === "NotPaired" && webOrigin.value === "");
 const showOther = computed(() => pairing.value === null && (other.value || needsAddress.value));
 
@@ -47,8 +38,6 @@ const reload = async () => {
   now.value = Date.now();
 };
 
-// The popup's Connect (or Reconnect) opened this page: pairing starts at once, so it is one click
-// there. Only a page that knows its Stash and has no working token pairs by itself.
 onMounted(async () => {
   const asked = await props.actions.takeConnectRequest();
   await reload();
@@ -78,7 +67,6 @@ const connect = async (origin: string) => {
       await reload();
     }
   } catch {
-    // Cancelled: back to where the page was.
   } finally {
     pairing.value = null;
   }
@@ -146,9 +134,6 @@ const ago = (at: number) => {
 };
 const tabCount = (count: number) => (count === 1 ? "1 tab" : `${count} tabs`);
 
-// What Stash may do in this browser (#196). The segment the user picked shows at once and the
-// control is off until the api answers, so two changes never race; then the api's answer shows,
-// or a failed change brings the old one back with the reason.
 const modes: ReadonlyArray<{ readonly value: Device.DeviceMode; readonly label: string }> = [
   { value: "view", label: "View only" },
   { value: "control", label: "Control browser" },
@@ -169,7 +154,6 @@ const setMode = async (mode: Device.DeviceMode) => {
   view.value = { ...shown, mode };
   try {
     const result = await props.actions.setMode(mode);
-    // The page may have reloaded meanwhile: the answer goes on what it shows now.
     const current = view.value;
     if (current?._tag !== "Paired") return;
     if (result._tag === "Failed") {
@@ -182,7 +166,6 @@ const setMode = async (mode: Device.DeviceMode) => {
     modeBusy.value = false;
   }
 };
-// A radio group: arrow keys move the choice, wrapping around, as in the web app's control.
 const onModeKey = async (event: KeyboardEvent, index: number) => {
   const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
   if (step === undefined) return;
@@ -483,7 +466,6 @@ const onModeKey = async (event: KeyboardEvent, index: number) => {
   </main>
 </template>
 
-<!-- The shared tokens and tactile classes, for the whole page. -->
 <style src="@stash/ext-popup/tokens.css"></style>
 
 <style scoped>
@@ -497,7 +479,6 @@ const onModeKey = async (event: KeyboardEvent, index: number) => {
   padding: 72px 16px 48px;
 }
 
-/* The logo: the Well mark and the wordmark (Geist 600, -0.05em). */
 .brand {
   display: flex;
   align-items: center;
@@ -566,7 +547,6 @@ p {
   background: var(--signal);
 }
 
-/* Label on the left, value on the right, a hairline between the rows. */
 .facts {
   display: flex;
   flex-direction: column;
@@ -607,7 +587,6 @@ dd > .clip {
   white-space: nowrap;
 }
 
-/* The mode's control is wider than a value: on a narrow page it goes under its label. */
 .fact.mode {
   flex-wrap: wrap;
   row-gap: 8px;
@@ -636,7 +615,6 @@ dd > .clip {
 .segment:hover {
   color: var(--foreground);
 }
-/* A change is on its way to Stash: the control waits for the answer. */
 .segment[aria-disabled="true"] {
   cursor: progress;
 }
@@ -772,7 +750,6 @@ dd > .clip {
   background: var(--hairline-row);
 }
 
-/* A quiet text button, underlined like the links of the web app. */
 .link {
   align-self: flex-start;
   padding: 0;

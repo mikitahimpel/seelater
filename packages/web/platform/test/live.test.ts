@@ -10,7 +10,6 @@ import * as Network from "../src/network.ts";
 import * as Theme from "../src/theme.ts";
 import * as Visibility from "../src/visibility.ts";
 
-// Synthetic stand-ins for the browser globals the live layers read.
 const storage = (): Storage => {
   const values = new Map<string, string>();
   return {

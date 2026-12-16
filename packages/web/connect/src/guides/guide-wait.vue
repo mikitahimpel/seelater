@@ -7,13 +7,9 @@ import { computed, onBeforeUnmount, watch } from "vue";
 import * as ConnectAtoms from "../connect-atoms.ts";
 import * as ConnectStatus from "../connect-status.ts";
 
-// The last line of a guide: polls the api until what the guide set up gets in touch, then says
-// what arrived.
 const props = defineProps<{
   awaited: ConnectStatus.Awaited;
-  /** While waiting: `Waiting for your first save…`. */
   waiting: string;
-  /** For a contact without a link: `the Mac agent checked in`. */
   contact?: string;
 }>();
 

@@ -9,7 +9,6 @@ import DialogTitle from "@stash/web-ui/dialog-title";
 import Input from "@stash/web-ui/input";
 
 defineProps<{
-  /** The invite link to send, while the dialog is open. */
   link: string | undefined;
   copy: "idle" | "copied" | "failed";
 }>();

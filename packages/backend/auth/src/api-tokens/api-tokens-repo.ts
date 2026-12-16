@@ -10,7 +10,6 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-/** A token row: what is listed, plus the hash and the user the token acts for. */
 export const StoredApiToken = Schema.Struct({
   ...ApiToken.ApiTokenInfo.fields,
   userId: User.UserId,
@@ -19,7 +18,6 @@ export const StoredApiToken = Schema.Struct({
 });
 export type StoredApiToken = typeof StoredApiToken.Type;
 
-/** A token to insert. Only its hash, never the plaintext. */
 export interface NewApiToken {
   readonly id: ApiToken.ApiTokenId;
   readonly deviceId: Device.DeviceId;
@@ -27,7 +25,6 @@ export interface NewApiToken {
   readonly createdAt: DateTime.Utc;
 }
 
-/** A user token to insert: no device, and a name for Settings. */
 export interface NewUserApiToken {
   readonly id: ApiToken.ApiTokenId;
   readonly name: string;
@@ -35,14 +32,9 @@ export interface NewUserApiToken {
   readonly createdAt: DateTime.Utc;
 }
 
-/**
- * The `api_tokens` table. Everything is the current user's (`CurrentUser`) except `findByHash`
- * and `touch`: those authenticate a request, which is how the current user gets known.
- */
 export class ApiTokensRepo extends Context.Service<
   ApiTokensRepo,
   {
-    /** Whether the current user has this device. */
     readonly deviceExists: (
       deviceId: Device.DeviceId,
     ) => Effect.Effect<boolean, D1Database.DatabaseError, Security.CurrentUser>;
@@ -52,7 +44,6 @@ export class ApiTokensRepo extends Context.Service<
     readonly insertUser: (
       token: NewUserApiToken,
     ) => Effect.Effect<ApiToken.ApiTokenInfo, D1Database.DatabaseError, Security.CurrentUser>;
-    /** Every token of the current user, revoked ones included, oldest first. */
     readonly list: Effect.Effect<
       ReadonlyArray<ApiToken.ApiTokenInfo>,
       D1Database.DatabaseError,
@@ -61,18 +52,10 @@ export class ApiTokensRepo extends Context.Service<
     readonly findByHash: (
       hash: string,
     ) => Effect.Effect<Option.Option<StoredApiToken>, D1Database.DatabaseError>;
-    /**
-     * Records that the token authenticated a request at `at`, unless it already did within the
-     * last minute (one write per token per minute at most).
-     */
     readonly touch: (
       id: ApiToken.ApiTokenId,
       at: DateTime.Utc,
     ) => Effect.Effect<void, D1Database.DatabaseError>;
-    /**
-     * Sets `revokedAt` unless the token is already revoked. `None` if the current user has no
-     * such token.
-     */
     readonly revoke: (
       id: ApiToken.ApiTokenId,
       at: DateTime.Utc,
@@ -177,6 +160,5 @@ export const make = Effect.gen(function* () {
   });
 });
 
-/** The repo over the D1 `Database`. */
 export const layer: Layer.Layer<ApiTokensRepo, never, D1Database.Database> =
   Layer.effect(ApiTokensRepo)(make);

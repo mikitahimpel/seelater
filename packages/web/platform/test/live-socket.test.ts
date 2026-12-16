@@ -5,10 +5,8 @@ import * as Stream from "effect/Stream";
 import * as LiveSocket from "../src/live-socket.ts";
 import * as Testing from "../src/testing.ts";
 
-// Lets the forked stream connect before the test drives the server's side.
 const settle = Effect.repeat(Effect.yieldNow, { times: 10 });
 
-/** A stand-in for the browser's `WebSocket`: the test plays the server. */
 class FakeSocket extends EventTarget {
   static readonly OPEN = 1;
   static sockets: Array<FakeSocket> = [];
@@ -111,7 +109,6 @@ describe("LiveSocket (live)", () => {
     }).pipe(Effect.provide(LiveSocket.layer)),
   );
 
-  // Real timers: the keep-alive runs on the browser's, not on the Effect clock.
   it.live("pings an open connection, hides the pongs, and gives up on a silent server", () => {
     const keepAlive = { ping: "ping", pong: "pong", everyMillis: 40, timeoutMillis: 25 };
     const wait = (millis: number) =>
@@ -127,7 +124,6 @@ describe("LiveSocket (live)", () => {
       const socket = FakeSocket.sockets[0]!;
       socket.accept();
 
-      // An answered ping keeps the connection.
       yield* Effect.promise(() => vi.waitFor(() => expect(socket.sent).toEqual(["ping"])));
       socket.message("pong");
       socket.message("event");
@@ -135,7 +131,6 @@ describe("LiveSocket (live)", () => {
       expect(seen).toEqual(["event"]);
       expect(socket.closed).toBe(false);
 
-      // The next one gets no answer.
       expect(yield* Fiber.join(fiber)).toEqual(
         new LiveSocket.LiveSocketError({ reason: "silent" }),
       );

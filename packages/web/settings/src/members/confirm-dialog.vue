@@ -8,12 +8,10 @@ import DialogFooter from "@stash/web-ui/dialog-footer";
 import DialogHeader from "@stash/web-ui/dialog-header";
 import DialogTitle from "@stash/web-ui/dialog-title";
 
-// Asks before something that can't be undone: removing a member, revoking an invite.
 defineProps<{
   open: boolean;
   title: string;
   description: string;
-  /** The destructive button, and what it says while the request runs. */
   action: string;
   pendingAction: string;
   pending: boolean;

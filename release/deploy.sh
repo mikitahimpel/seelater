@@ -1,7 +1,4 @@
 # shellcheck shell=bash
-# `nix run .#deploy -- [--plan] [<git ref>]`: deploys stage `prod` (the api, MCP, web app and
-# landing page in alchemy.run.ts) from a commit, default `origin/main`, then checks the live site.
-# `--plan` stops after Alchemy's plan, changing nothing. See docs/deploy.md, "Deploy".
 
 usage="usage: nix run .#deploy -- [--plan] [<git ref>]"
 plan_only=0

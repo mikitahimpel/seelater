@@ -1,6 +1,3 @@
-/// The same numbers for the same seed on every launch and device, so a site's cover never
-/// changes. Swift's `hashValue` changes per process, so the seed goes through FNV-1a, then
-/// SplitMix64.
 struct SeededRandom {
     private var state: UInt64
 
@@ -21,7 +18,6 @@ struct SeededRandom {
         return mixed ^ (mixed >> 31)
     }
 
-    /// A number in `0..<1`.
     mutating func unit() -> Double {
         Double(next() >> 11) / Double(UInt64(1) << 53)
     }

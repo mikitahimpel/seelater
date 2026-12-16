@@ -16,13 +16,6 @@ import * as SaveLinksBatch from "./save/save-links-batch.ts";
 import * as SaveRateLimiter from "./save/save-rate-limiter.ts";
 import * as ListSpaces from "./spaces/list-spaces.ts";
 
-// Database, queue and KV failures are defects here: the endpoints declare no error for them, so
-// they answer 500. An unknown cursor answers 400 through the respondable `BadRequest`.
-
-/**
- * The `links` group of the `StashApi`. Needs `LinksRepo`, `SaveRateLimiter`, `EnrichmentQueue`,
- * `LinkEvents` and the `Authorization` middleware.
- */
 export const layer = HttpApiBuilder.group(Api.StashApi, "links", (handlers) =>
   Effect.gen(function* () {
     const context = yield* ServiceContext.capture<

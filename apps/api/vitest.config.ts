@@ -7,7 +7,6 @@ export default mergeConfig(
     test: {
       name: "api",
       include: ["smoke/**/*.test.ts", "e2e/**/*.test.ts"],
-      // The end-to-end test boots `alchemy dev` (workerd + local D1 and Queue simulators).
       testTimeout: 120_000,
       hookTimeout: 120_000,
     },

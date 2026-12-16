@@ -1,5 +1,3 @@
-// Synthetic pages, invented for these tests. None of them is a copy of a real page.
-
 export const articlePage = `<!doctype html>
 <html lang="en-US">
 <head>
@@ -77,8 +75,6 @@ export const timedTextV3 = `<?xml version="1.0" encoding="utf-8" ?><timedtext fo
 <p t="2100" d="1000">Second cue</p>
 </body></timedtext>`;
 
-// What YouTube answers a data-center address in place of a watch page: a 200 with a consent form
-// and no video. Its `<title>` is the bare site name.
 export const consentPage = `<!doctype html>
 <html lang="en"><head><title> - YouTube</title>
 <meta property="og:image" content="https://www.youtube.com/img/desktop/yt_1200.png"></head>
@@ -87,7 +83,6 @@ export const consentPage = `<!doctype html>
 <p>We use cookies and data to deliver and maintain our services.</p>
 <button>Reject all</button><button>Accept all</button></form></body></html>`;
 
-// The bot check: a player response, but with no video in it.
 export const botCheckPage = `<!doctype html>
 <html><head><title> - YouTube</title></head><body>
 <script>var ytInitialPlayerResponse = ${JSON.stringify({
@@ -100,7 +95,6 @@ export const botCheckPage = `<!doctype html>
 
 export const playlistId = "PLaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
-/** An oEmbed answer for a video, in the shape YouTube sends. */
 export const oembedVideo = JSON.stringify({
   title: "A Synthetic Video, Told by oEmbed",
   author_name: "Synthetic Channel",
@@ -145,15 +139,10 @@ export const dataImagePage = `<html><head><title>Inline Image</title>
 <meta property="article:author" content="https://example.com/people/ada">
 </head><body><p>Body text of the page with an inline image.</p></body></html>`;
 
-/** A page with a title and a description and no readable text: a script-rendered app. */
 export const emptyAppPage = `<html><head><title>Synthetic Board</title>
 <meta property="og:description" content="A kanban board for small teams.">
 <meta property="og:image" content="https://example.com/board.png">
 </head><body><div id="app"></div><script>boot()</script></body></html>`;
-
-// The `<head>` of a GitHub repository page and of a Hugging Face Space page, as those sites write
-// their meta tags (attribute order, self-closing tags, the image's alt and size next to it). The
-// owner, repository, Space and hash are invented.
 
 export const githubRepoImage =
   "https://opengraph.githubassets.com/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef/synthetic-owner/synthetic-repo";

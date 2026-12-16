@@ -4,14 +4,11 @@ import { fileURLToPath } from "node:url";
 import { resolveConfig } from "vitest/node";
 import { describe, expect, it } from "vitest";
 
-// Resolves each package's real `vitest.config.ts` the way `vitest run` in that package does, and
-// checks that the shared cap from `vitest-base.ts` survives. Covers every context.
 const repoRoot = fileURLToPath(new URL("../../../../", import.meta.url));
 const configs = globSync(["apps/*/vitest.config.ts", "packages/*/*/vitest.config.ts"], {
   cwd: repoRoot,
 }).sort();
 
-// The env var overrides any config, so the outer run's value must not leak into the check.
 delete process.env["VITEST_MAX_WORKERS"];
 
 describe("vitest maxWorkers", () => {

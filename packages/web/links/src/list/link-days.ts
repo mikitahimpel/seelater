@@ -1,11 +1,9 @@
 import type * as Link from "@stash/contracts-domain/link";
 import * as DateTime from "effect/DateTime";
 
-/** The calendar day of `date` in `zone`, as `YYYY-MM-DD`. */
 export const dayKey = (date: DateTime.DateTime, zone: DateTime.TimeZone): string =>
   DateTime.formatIsoDate(DateTime.setZone(date, zone));
 
-/** The keys of the `count` days that end with today, oldest first. */
 export const lastDays = (now: DateTime.Utc, zone: DateTime.TimeZone, count: number) => {
   const today = DateTime.setZone(now, zone);
   return Array.from({ length: count }, (_, i) =>
@@ -13,10 +11,8 @@ export const lastDays = (now: DateTime.Utc, zone: DateTime.TimeZone, count: numb
   );
 };
 
-/** The links saved on one day. */
 export interface DayGroup {
   readonly key: string;
-  /** `Today`, `Yesterday`, or the date (`Mon, Oct 20`, with the year when it isn't this one). */
   readonly label: string;
   readonly links: ReadonlyArray<Link.Link>;
 }
@@ -36,7 +32,6 @@ const label = (date: DateTime.DateTime, now: DateTime.Utc, zone: DateTime.TimeZo
   });
 };
 
-/** Groups newest-first links by the day they were saved, in `zone`. Keeps the order. */
 export const groupByDay = (
   links: ReadonlyArray<Link.Link>,
   now: DateTime.Utc,

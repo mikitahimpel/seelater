@@ -9,13 +9,6 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-// The handoff codes of Google sign-ins the iPhone app started (`google_app_handoffs` in D1). A
-// code is minted when Google's callback signed a user in, kept as its hash with the user and the
-// app's PKCE challenge for `appHandoffTtlSeconds`, and taken once, strictly, with one
-// `DELETE ... RETURNING`. The caller is the app, which has only the code: the code says whose it
-// is, like a pairing code.
-
-/** A taken handoff: who signed in, and the challenge the verifier must match. */
 export interface Taken {
   readonly user: Security.CurrentUser["Service"];
   readonly codeChallenge: string;
@@ -29,7 +22,6 @@ export class AppHandoffsStore extends Context.Service<
       readonly userId: User.UserId;
       readonly codeChallenge: string;
     }) => Effect.Effect<void>;
-    /** The handoff of `codeHash`, once, if it has not expired and its user still exists. */
     readonly take: (codeHash: string) => Effect.Effect<Option.Option<Taken>>;
   }
 >()("@stash/backend-auth/AppHandoffsStore") {}
@@ -77,6 +69,5 @@ export const make = Effect.gen(function* () {
   });
 });
 
-/** The store over the D1 `Database`. */
 export const layer: Layer.Layer<AppHandoffsStore, never, D1Database.Database> =
   Layer.effect(AppHandoffsStore)(make);

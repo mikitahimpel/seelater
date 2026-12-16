@@ -14,7 +14,6 @@ const t0 = "2026-01-01T00:00:00.000Z";
 const t1 = "2026-01-01T00:00:05.000Z";
 const t2 = "2026-01-01T00:00:09.000Z";
 
-/** `a` as enrichment left it at `at`. */
 const enriched = (id: string, at: string) =>
   decode(id, { summary: `Summary of ${id}.`, enrichedAt: at, updatedAt: at, tags: ["economics"] });
 
@@ -33,7 +32,6 @@ describe("LinkPatches.apply", () => {
     const patchedPull = LinkPatches.apply(pull, patches);
     expect(patchedPull.items[0]).toMatchObject({ id: "a", summary: "Summary of a." });
     expect(patchedPull.items[0]!.enrichedAt).not.toBeNull();
-    // The untouched link is the same object: its row has nothing to render again.
     expect(patchedPull.items[1]).toBe(b);
     expect(patchedPull.done).toBe(false);
 
@@ -47,7 +45,6 @@ describe("LinkPatches.apply", () => {
     const history = { links: [b, a], now: a.createdAt };
     const patchedHistory = LinkPatches.apply(history, patches);
     expect(patchedHistory.links[1]!.tags).toEqual(["economics"]);
-    // A value that is not plain data (a `DateTime`) is left as it is.
     expect(patchedHistory.now).toBe(history.now);
   });
 
@@ -66,7 +63,6 @@ describe("LinkPatches.apply", () => {
     expect(LinkPatches.apply(older, patches).summary).toBe("Summary of a.");
     expect(LinkPatches.apply(same, patches)).toBe(same);
     expect(LinkPatches.apply(newer, patches)).toBe(newer);
-    // A copy without a time (an api that does not send it yet) takes the patch.
     expect(LinkPatches.apply(decode("a"), patches).summary).toBe("Summary of a.");
   });
 
@@ -121,7 +117,6 @@ describe("LinkPatches.insert", () => {
 
   it("returns the very same list when there is nothing to put in", () => {
     expect(LinkPatches.insert(items, { ...options, patches: new Map() })).toBe(items);
-    // A link the list holds is only replaced (by `apply`), never added twice.
     expect(LinkPatches.insert(items, { ...options, patches: patchesOf(items[1]!) })).toBe(items);
     expect(LinkPatches.insert(items, { ...options, patches: deleted("gone") })).toBe(items);
   });
@@ -151,10 +146,8 @@ describe("LinkPatches.insert", () => {
 
   it("leaves out a link the api did not list in a later answer", () => {
     const patches = patchesOf(at("new", day(6)));
-    // The answer came long after the patch and has no such link: it was deleted since.
     const later = 1000 + LinkPatches.insertGraceMillis + 1;
     expect(LinkPatches.insert(items, { ...options, answeredAt: later, patches })).toBe(items);
-    // An answer that was on its way while the link was saved may just have missed it.
     expect(
       ids(LinkPatches.insert(items, { ...options, answeredAt: later - 2, patches })),
     ).toContain("new");
@@ -168,7 +161,6 @@ describe("LinkPatches.pendingIds", () => {
       hits: [{ link: decode("c"), score: 1 }],
       one: decode("a"),
     };
-    // The fixtures were saved at `t0`.
     const now = Date.parse(t0) + 60_000;
     expect([...LinkPatches.pendingIds(answer, now)].sort()).toEqual(["a", "c"]);
     expect(LinkPatches.pendingIds(null, now).size).toBe(0);
@@ -188,7 +180,6 @@ describe("LinkPatches.record", () => {
     const registry = AtomRegistry.make();
     const patch = () => registry.get(LinkPatches.state).get(Link.LinkId.make("a"));
     LinkPatches.record(registry, { type: "link.updated", at, link: enriched("a", t1) });
-    // An older copy that arrives late (a slow catch-up) does not undo the newer one.
     LinkPatches.update(registry, decode("a", { updatedAt: t0 }));
     expect(patch()).toMatchObject({ _tag: "Updated", link: { summary: "Summary of a." } });
     LinkPatches.record(registry, { type: "stream.ready", at });

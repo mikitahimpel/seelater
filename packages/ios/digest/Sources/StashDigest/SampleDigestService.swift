@@ -1,12 +1,9 @@
 import Foundation
 import StashAPI
 
-/// A `DigestService` that keeps a digest and its links in memory: for tests, SwiftUI previews and
-/// the app's demo launch. Every value in it is invented.
 public actor SampleDigestService: DigestService {
     private var digest: Digest?
     private var links: [Link]
-    /// What a test wants the next calls to fail with, if anything.
     private var failure: DigestFailure?
     public private(set) var statusChanges: [(LinkID, LinkStatusInput)] = []
 
@@ -18,7 +15,6 @@ public actor SampleDigestService: DigestService {
         self.links = links.sorted { $0.createdAt > $1.createdAt }
     }
 
-    /// No digest and no links: a new account.
     public static func empty() -> SampleDigestService {
         SampleDigestService(digest: nil, links: [])
     }
@@ -63,11 +59,8 @@ public actor SampleDigestService: DigestService {
 }
 
 extension SampleDigestService {
-    /// The samples' times count back from the first use, so "new since yesterday" holds on any
-    /// day.
     public static let now = Date()
 
-    /// Invented links: two of the last day, the rest older, one done.
     public static let links: [Link] = [
         sample(
             1, "https://example.com/essays/slow-software", "In praise of slow software",
@@ -97,11 +90,8 @@ extension SampleDigestService {
         ),
     ]
 
-    /// The week's digest: two highlights still waiting and one already done.
     public static let digest = digest(highlighting: [links[2], links[4], links[1]])
 
-    /// A week's digest that highlights `links`, in that order: for a demo that shares its links
-    /// with another sample service.
     public static func digest(highlighting links: [Link]) -> Digest {
         Digest(
             periodStart: now.addingTimeInterval(-7 * 24 * 3600),
@@ -114,7 +104,6 @@ extension SampleDigestService {
         )
     }
 
-    /// Today from the samples, as a fresh load would put it together.
     public static let today = Today.make(
         digest: digest,
         current: links,

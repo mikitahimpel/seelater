@@ -4,13 +4,8 @@ import Foundation
 import UIKit
 #endif
 
-/// What the clipboard holds, learned without reading it: asking whether it has a web link shows
-/// no paste alert, and neither does its change count. Reading the link itself goes through
-/// SwiftUI's `PasteButton`, which the person taps.
 public protocol PasteboardLinkDetecting: Sendable {
-    /// Changes whenever something new is copied.
     @MainActor func changeCount() -> Int
-    /// Whether the clipboard probably holds a web link.
     @MainActor func hasLink() async -> Bool
 }
 
@@ -30,7 +25,6 @@ public struct SystemPasteboard: PasteboardLinkDetecting {
 }
 #endif
 
-/// A clipboard for tests and previews.
 @MainActor
 public final class FakePasteboard: PasteboardLinkDetecting {
     private var count: Int
@@ -41,7 +35,6 @@ public final class FakePasteboard: PasteboardLinkDetecting {
         self.count = changeCount
     }
 
-    /// Something new was copied.
     public func copy(holdingLink: Bool) {
         count += 1
         holdsLink = holdingLink

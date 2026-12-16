@@ -1,17 +1,10 @@
 import StashAPI
 
-/// What can go wrong when the Inbox or search asks the api, reduced to what a screen does about
-/// it: sign out, drop the row, say what the api refused, or say that Stash can't be reached.
 public enum LinksFailure: Error, Sendable, Equatable {
-    /// The token no longer works (revoked, device removed): the app signs out.
     case unauthorized
-    /// The link is gone, deleted elsewhere: the row leaves.
     case notFound
-    /// No answer: offline, timed out.
     case unreachable
-    /// The api refused, with a message worded for the person (a device that takes no commands).
     case refused(String)
-    /// Anything else, with a description for the log.
     case unexpected(String)
 
     public var message: String {

@@ -3,44 +3,30 @@ import Observation
 import StashAPI
 import StashPlatform
 
-/// The state of Open now and what a person does to a tab.
 @MainActor
 @Observable
 public final class OpenTabsModel {
-    /// The longest title the api takes for a saved link.
     static let maxTitleLength = 1000
-    /// How long Undo stays on screen after a whole group is closed or saved, before the api is
-    /// asked.
     public static let defaultUndoWindow: Duration = .seconds(5)
 
     public private(set) var board = OpenTabsBoard()
     public private(set) var isLoading = false
-    /// The last thing that failed, for a line over the list. Cleared by the next success.
     public private(set) var failure: OpenTabsFailure?
-    /// How many Done and Save the api took, and how many it refused: a haptic for each.
     public private(set) var succeededActions = 0
     public private(set) var failedActions = 0
 
-    /// Which tabs the list shows: all of them, or only the old ones.
     public var filter = TabFilter()
-    /// What the sections are; kept between launches.
     public var groupBy: TabGroupBy {
         didSet {
             defaults.set(groupBy.rawValue, forKey: Self.groupByKey)
         }
     }
-    /// The message over the screen after a bulk action, with Undo while the api has not been asked.
     public private(set) var notice: OpenTabsNotice?
-    /// A haptic for starting and undoing a bulk action; each action makes a new value.
     public private(set) var feedback: OpenTabsFeedback?
-    /// Whether the on-device model is working on names now.
     public private(set) var isNaming = false
-    /// Whether any tab has a topic from the model: false means the groups are the sites.
     public var isTopical: Bool { !topicNames.isEmpty }
 
-    /// The topic the model gave each url, kept while the app runs so only new tabs are asked.
     private var topicNames: [String: String] = [:]
-    /// Urls the model failed on: not asked again until the app restarts.
     @ObservationIgnored private var failedURLs: Set<String> = []
     @ObservationIgnored private var namingAgain = false
     @ObservationIgnored private var namingTask: Task<Void, Never>?
@@ -74,8 +60,6 @@ public final class OpenTabsModel {
         self.now = now
     }
 
-    /// Asks for every device's tabs again: on first show, pull to refresh, and after a gap in the
-    /// live stream (tabs have no catch-up by time).
     public func reload() async {
         isLoading = true
         defer { isLoading = false }
@@ -89,7 +73,6 @@ public final class OpenTabsModel {
         }
     }
 
-    /// The tab events of the live stream; the link events are for the Inbox.
     public func apply(_ event: LinkEvent) {
         switch event {
         case .tabsUpdated(let update):
@@ -104,24 +87,19 @@ public final class OpenTabsModel {
 
     // MARK: - Groups
 
-    /// Every row of every device, the filter not applied.
     var allRows: [TabRow] {
         board.sections.flatMap(\.rows)
     }
 
-    /// The rows the filter lets through.
     public var visibleRows: [TabRow] {
         let current = now()
         return allRows.filter { filter.accepts($0, now: current) }
     }
 
-    /// The groups of the visible rows: one per device, or by topic where the model named them and
-    /// by site for the rest.
     public var groups: [TabGroup] {
         groups(of: visibleRows)
     }
 
-    /// How many groups there are with no filter, for the header's subtitle.
     public var totalGroupCount: Int {
         groups(of: allRows).count
     }
@@ -135,14 +113,11 @@ public final class OpenTabsModel {
         }
     }
 
-    /// How many tabs are old.
     public var oldTabCount: Int {
         let current = now()
         return allRows.filter { TabFilter.isOld($0.tab, now: current) }.count
     }
 
-    /// Asks the model to name the tabs it has not named yet, without holding anything up: the
-    /// list is already on screen, and the groups change when the answer comes.
     func startNaming() {
         guard namingTask == nil else {
             namingAgain = true
@@ -154,7 +129,6 @@ public final class OpenTabsModel {
         }
     }
 
-    /// Waits for the model to finish naming (tests and screenshots).
     public func waitForNaming() async {
         await namingTask?.value
     }
@@ -200,7 +174,6 @@ public final class OpenTabsModel {
                     named[id] = suggestion.name
                 }
             }
-            // What the model left out belongs to no topic: "Other", and not asked about again.
             for description in descriptions where named[description.id] == nil {
                 named[description.id] = TabGroups.otherName
             }
@@ -212,10 +185,6 @@ public final class OpenTabsModel {
 
     // MARK: - One tab
 
-    /// Done: saves the tab as a done link and closes it on its device when Stash may. A tab that
-    /// closes leaves at once and stays away until the device reports without it, or comes back if
-    /// the api says no. A tab on a device Stash can't control stays open, so its row stays and
-    /// says Saved, as on the web.
     public func markDone(_ row: TabRow) async {
         guard !row.silent else {
             return
@@ -226,7 +195,6 @@ public final class OpenTabsModel {
         await sendDone(row)
     }
 
-    /// Saves the tab and leaves it open; the row says Saved.
     public func save(_ row: TabRow) async {
         guard !row.isSaved else {
             return
@@ -235,7 +203,6 @@ public final class OpenTabsModel {
     }
 
     @discardableResult
-    /// `hapticFollows` is false inside a bulk action, which has its own single haptic.
     private func sendDone(_ row: TabRow, hapticFollows: Bool = true) async -> Bool {
         let request = ArchiveTab(
             deviceId: row.deviceID,
@@ -282,9 +249,6 @@ public final class OpenTabsModel {
 
     // MARK: - A whole group
 
-    /// Done for every tab of `rows`. The tabs that close leave the list at once and Undo is offered
-    /// for `undoWindow`; only then are the devices and the api asked. A second bulk action in that
-    /// time commits the first right away.
     public func closeAll(_ rows: [TabRow]) async {
         let closable = rows.filter { !$0.silent }
         guard !closable.isEmpty else {
@@ -306,7 +270,6 @@ public final class OpenTabsModel {
         await commitPending()
     }
 
-    /// Save for every tab of `rows` that is not saved yet, with the same Undo window.
     public func saveAll(_ rows: [TabRow]) async {
         let unsaved = rows.filter { !$0.isSaved }
         guard !unsaved.isEmpty else {
@@ -325,7 +288,6 @@ public final class OpenTabsModel {
         await commitPending()
     }
 
-    /// Takes back the bulk action whose Undo is on screen.
     public func undoBulk() {
         guard let action = pending else {
             return
@@ -340,7 +302,6 @@ public final class OpenTabsModel {
         signal(.selection)
     }
 
-    /// Does what the pending bulk action says now: nothing more to undo.
     private func commitPending() async {
         guard let action = pending else {
             return
@@ -363,8 +324,6 @@ public final class OpenTabsModel {
         }
     }
 
-    /// What Close all says: the tabs that really close on their device, and the ones on a device
-    /// Stash can't control, which are only marked done and stay open there.
     static func closeMessage(for rows: [TabRow]) -> String {
         let closing = rows.filter(\.closesOnDone).count
         let marked = rows.count - closing
@@ -385,7 +344,6 @@ public final class OpenTabsModel {
         return noticeCount
     }
 
-    /// Shows `message` and takes it away after `undoWindow`, unless another took its place.
     private func show(message: String, systemImage: String, id: Int? = nil) {
         let number = id ?? nextNoticeID()
         notice = OpenTabsNotice(
@@ -421,7 +379,6 @@ public final class OpenTabsModel {
     }
 }
 
-/// A bulk action the person can still undo.
 private struct PendingBulk {
     enum Kind {
         case close
@@ -433,7 +390,6 @@ private struct PendingBulk {
     let rows: [TabRow]
 }
 
-/// A short message over Open now after a bulk action.
 public struct OpenTabsNotice: Sendable, Equatable, Identifiable {
     public let id: Int
     public let message: String
@@ -441,12 +397,9 @@ public struct OpenTabsNotice: Sendable, Equatable, Identifiable {
     public let offersUndo: Bool
 }
 
-/// What a haptic should feel like after a bulk action; each action makes a new `id`.
 public struct OpenTabsFeedback: Sendable, Equatable {
     public enum Kind: Sendable, Equatable {
-        /// A group is closed or saved: the action went in.
         case success
-        /// Undo.
         case selection
     }
 

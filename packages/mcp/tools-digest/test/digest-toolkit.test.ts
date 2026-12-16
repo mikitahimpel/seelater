@@ -26,7 +26,6 @@ const digest: Digest.Digest = {
 const layer = (seed: Testing.Seed = {}) =>
   DigestToolkit.layer.pipe(Layer.provideMerge(Testing.layer(seed)));
 
-/** Calls the tool the way the MCP server does and returns its final result. */
 const getLatestDigest = Effect.gen(function* () {
   const toolkit = yield* DigestToolkit.toolkit;
   const results = yield* toolkit.handle("get_latest_digest", {});

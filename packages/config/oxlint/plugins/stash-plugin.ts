@@ -1,7 +1,6 @@
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
-// oxlint does not export its plugin types, so this declares the small subset the rule uses.
 type Node = {
   readonly type: string;
   readonly source?: { readonly type: string; readonly value?: unknown } | null;
@@ -15,7 +14,6 @@ type Context = {
 const isRelative = (specifier: string) =>
   specifier === "." || specifier === ".." || /^\.\.?\//.test(specifier);
 
-// The directory of the nearest package.json at or above `path`.
 const packageRoot = (path: string): string | undefined => {
   for (let dir = path; ; dir = dirname(dir)) {
     if (existsSync(join(dir, "package.json"))) return dir;
@@ -23,8 +21,6 @@ const packageRoot = (path: string): string | undefined => {
   }
 };
 
-// Same idea as eslint-plugin-import's `no-relative-packages`, which oxlint does not have:
-// a relative import must resolve inside the importing file's own package.
 const noRelativePackages = {
   meta: {
     type: "problem",

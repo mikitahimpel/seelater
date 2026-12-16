@@ -1,9 +1,7 @@
 import StashUI
 import SwiftUI
 
-/// "1 of 3 read" over a thin line that fills with copper as the day's picks are read.
 struct TodayProgress: View {
-    /// The line's height, in points: a hairline with enough body to show its fill.
     private static var lineHeight: CGFloat { 4 }
 
     let today: Today

@@ -3,7 +3,6 @@ import { createMemoryHistory, createRouter } from "vue-router";
 import * as AppRouter from "@stash/web-shell/app-router";
 import WebWorker, { type Fetcher } from "../src/web-worker.ts";
 
-// Records what reaches each binding and answers with its name.
 const bindings = () => {
   const seen: Array<{ binding: string; request: Request }> = [];
   const fetcher = (binding: string): Fetcher => ({
@@ -15,8 +14,6 @@ const bindings = () => {
   return { env: { API: fetcher("api"), ASSETS: fetcher("assets") }, seen, fetcher };
 };
 
-// A stage on a custom domain: the site and the MCP server share `stash.example.com`, and the
-// Worker still answers on its old `workers.dev` host.
 const site = "https://stash.example.com";
 const oldHost = "https://stash-web.example-account.workers.dev";
 const moved = () => {
@@ -24,7 +21,6 @@ const moved = () => {
   return { env: { ...env, MCP: fetcher("mcp"), STASH_WEB_ORIGIN: site }, seen };
 };
 
-// Every path the `Mcp` Worker serves (see packages/mcp/auth/src/oauth-provider.ts).
 const mcpPaths = [
   "/mcp",
   "/authorize",
@@ -57,7 +53,6 @@ describe("web worker", () => {
     expect(seen.map((s) => s.binding)).toEqual(["api"]);
     expect(forwarded.url).toBe("https://web.example.com/auth/passkey/sign-in?x=1");
     expect(forwarded.method).toBe("POST");
-    // happy-dom drops the browser-forbidden `cookie` header, so other headers stand in for it.
     expect(forwarded.headers.get("authorization")).toBe("Bearer synthetic");
     expect(forwarded.headers.get("cf-connecting-ip")).toBe("192.0.2.1");
     expect(await forwarded.json()).toEqual({ challengeId: "challenge-1" });
@@ -113,7 +108,6 @@ describe("web worker", () => {
   it("no route of the SPA is an MCP path", () => {
     const router = createRouter({ history: createMemoryHistory(), routes: [...AppRouter.routes] });
     for (const path of mcpPaths) {
-      // Only the catch-all (which redirects to the Inbox) may match.
       expect(router.resolve(path).matched.map((record) => record.path)).toEqual([
         "/:pathMatch(.*)*",
       ]);
@@ -127,7 +121,6 @@ describe("web worker", () => {
       ["GET", "/links/abc?from=inbox"],
       ["GET", "/save?device=d-1&url=https%3A%2F%2Fexample.com%2Fa"],
       ["HEAD", "/settings"],
-      // The old web host never served the MCP server.
       ["GET", "/mcp"],
     ] as const) {
       const response = await WebWorker.fetch(new Request(`${oldHost}${path}`, { method }), env);
@@ -199,9 +192,6 @@ describe("web worker", () => {
     expect(seen.map((s) => s.binding)).toEqual(["assets", "assets", "assets"]);
   });
 
-  // A WebSocket upgrade under `/api` (the api's live events) needs the api's own answer: a copy
-  // of a 101 would lose its socket. happy-dom drops the `upgrade` request header, so only the
-  // answer is checked.
   it("returns the api's answer as is", async () => {
     const { env } = moved();
     const answer = new Response("events");
@@ -215,7 +205,6 @@ describe("web worker", () => {
 
 describe("apple-app-site-association", () => {
   const path = "/.well-known/apple-app-site-association";
-  // A synthetic Team ID: the real one comes from env and is never committed.
   const teamId = "ABCDE12345";
 
   it("lets the iPhone app use the site's passkeys when the Team ID is set", async () => {

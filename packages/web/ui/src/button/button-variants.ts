@@ -6,12 +6,6 @@ import {
   controlSurfaces,
 } from "../control/control-variants";
 
-/**
- * `raised` (the default) is the everyday key, `primary` the one main action of a screen, `ghost`
- * and `secondary` quiet actions in rows, section headers and toolbars (`secondary` is a raised
- * key), `destructive` a raised key with destructive text. Sizes are the control heights: `sm` 32,
- * `md` 36 (default), `lg` 44, and `icon-sm` / `icon` / `icon-lg` squares of the same heights.
- */
 export const buttonVariants = cva(controlBase, {
   variants: {
     variant: {

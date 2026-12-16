@@ -1,10 +1,3 @@
-// Synthetic preview images for the screenshots and the layout audit: small SVG pictures drawn
-// here, so no real thumbnail ever enters the repo and the scripts need no network. They stand in
-// for a video frame, an article's og:image and a photo. The seeded links name them as
-// `https://example.com/previews/<name>.svg` (`origin`), and the scripts answer those requests in
-// the browser with `forUrl`.
-
-/** Where the seeded links' preview images live. Nothing is ever fetched from there. */
 export const origin = "https://example.com/previews/";
 
 const uri = (body: string): string =>
@@ -13,7 +6,6 @@ const uri = (body: string): string =>
 const text = (x: number, y: number, size: number, fill: string, value: string, weight = 700) =>
   `<text x="${x}" y="${y}" font-family="Arial, Helvetica, sans-serif" font-size="${size}" font-weight="${weight}" fill="${fill}">${value}</text>`;
 
-/** A talking-head video frame: a presenter on the right, a big caption on the left. */
 export const talk = (background: string, accent: string, caption: readonly [string, string]) =>
   uri(
     `<rect width="320" height="180" fill="${background}"/>` +
@@ -24,7 +16,6 @@ export const talk = (background: string, accent: string, caption: readonly [stri
       text(16, 112, 25, accent, caption[1]),
   );
 
-/** A chart explainer: bars and a trend line on a dark board. */
 export const chart = (background: string, accent: string) =>
   uri(
     `<rect width="320" height="180" fill="${background}"/>` +
@@ -38,7 +29,6 @@ export const chart = (background: string, accent: string) =>
       `<circle cx="292" cy="28" r="9" fill="${accent}"/>`,
   );
 
-/** A screen recording: an editor window with lines of code. */
 export const code = (background: string, accent: string) =>
   uri(
     `<rect width="320" height="180" fill="${background}"/>` +
@@ -59,7 +49,6 @@ export const code = (background: string, accent: string) =>
         .join(""),
   );
 
-/** An article's og:image: the site's card with a headline set in blocks of colour. */
 export const card = (background: string, foreground: string, site: string, headline: string) =>
   uri(
     `<rect width="320" height="180" fill="${background}"/>` +
@@ -70,7 +59,6 @@ export const card = (background: string, foreground: string, site: string, headl
       `<rect x="24" y="140" width="96" height="8" rx="4" fill="${foreground}" fill-opacity="0.45"/>`,
   );
 
-/** A photo: sky, sun and two ridges. */
 export const photo = (sky: string, sun: string, near: string, far: string) =>
   uri(
     `<rect width="320" height="180" fill="${sky}"/>` +
@@ -79,11 +67,6 @@ export const photo = (sky: string, sun: string, near: string, far: string) =>
       `<path d="M0 156l70-34 60 22 76-40 114 46v30H0z" fill="${near}"/>`,
   );
 
-/**
- * A picture of a given size, for media that are not 16:9 (#176): a person against a sky, with the
- * face in the upper third and the shirt below. A centre crop to 16:9 would show the shirt only.
- * The SVG states its size, so the browser reports the real shape when it has loaded.
- */
 export const figure = (width: number, height: number, sky: string, shirt: string) => {
   const unit = Math.min(width, height);
   const cx = width / 2;
@@ -103,7 +86,6 @@ export const figure = (width: number, height: number, sky: string, shirt: string
   );
 };
 
-/** The shapes of `…/previews/shapes/<name>.svg`, as width and height in pixels. */
 export const shapes = {
   portrait: [1080, 1920],
   tall: [900, 1600],
@@ -127,7 +109,6 @@ const shaped = (path: string): string | undefined => {
   return figure(shapes[key][0], shapes[key][1], ...shapeColors[key]);
 };
 
-/** A person's picture: a square in one colour with a head and shoulders. */
 export const avatar = (background: string, foreground: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">` +
   `<rect width="200" height="200" fill="${background}"/>` +
@@ -152,29 +133,17 @@ const pictures: ReadonlyArray<string> = [
   talk("#2a1a12", "#ff9d5c", ["CENTRAL", "BANKS"]),
 ];
 
-/** The SVG for a preview URL: always the same picture for the same URL. */
 export const forUrl = (url: string): string => {
   let sum = 0;
   const path = new URL(url).pathname;
   for (const char of path) sum = (sum * 31 + char.charCodeAt(0)) >>> 0;
   const shape = shaped(path);
   if (shape !== undefined) return shape;
-  // `…/previews/avatars/<name>.svg` is a person's picture.
   return path.includes("/avatars/")
     ? avatars[sum % avatars.length]!
     : pictures[sum % pictures.length]!;
 };
 
-// Favicons. The app asks a tab's site for `/favicon.ico`. Playwright aborts every request whose
-// URL ends in `/favicon.ico` before a route sees it, so the scripts could never answer one (and
-// every tab would show its initial). `faviconShim` runs in the page before the app and adds
-// `?drawn` to such an image URL; the scripts then answer it with `favicon`. Either way nothing is
-// fetched from the network.
-
-/**
- * An init script (a string, so no script here names the DOM globals): an `<img>` pointed at
- * `…/favicon.ico` asks for `…/favicon.ico?drawn` instead.
- */
 export const faviconShim = `(() => {
   const drawn = (value) =>
     typeof value === "string" && value.endsWith("/favicon.ico") ? value + "?drawn" : value;
@@ -192,7 +161,6 @@ export const faviconShim = `(() => {
   };
 })();`;
 
-/** Whether a request asks a synthetic site (`example.com`, `docs.example.org`, …) for its icon. */
 export const isFavicon = (url: URL): boolean =>
   url.pathname === "/favicon.ico" &&
   url.search === "?drawn" &&
@@ -217,10 +185,6 @@ const faviconMarks: ReadonlyArray<(fill: string) => string> = [
   (fill) => `<path d="M12 9l12 7-12 7z" fill="${fill}"/>`,
 ];
 
-/**
- * The favicon of a synthetic site, drawn here: a coloured square with a simple mark, always the
- * same for the same host. The scripts answer `https://<host>/favicon.ico?drawn` with it.
- */
 export const favicon = (url: string): string => {
   let sum = 0;
   for (const char of new URL(url).hostname) sum = (sum * 31 + char.charCodeAt(0)) >>> 0;

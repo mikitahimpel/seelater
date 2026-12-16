@@ -4,9 +4,7 @@ import StashPlatform
 import SwiftUI
 import UIKit
 
-/// The share extension's entry point: reads the shared link, queues it and shows the result.
 final class ShareViewController: UIViewController {
-    /// Long enough to read “Saved to Stash”, short enough not to wait for Done.
     private static let closeDelay = Duration.seconds(1.2)
 
     private let state = ShareState()
@@ -47,7 +45,6 @@ final class ShareViewController: UIViewController {
         finish()
     }
 
-    /// Closes the sheet once, whether Done or the timer comes first.
     private func finish() {
         guard !finished else {
             return
@@ -57,7 +54,6 @@ final class ShareViewController: UIViewController {
     }
 }
 
-/// The extension process's services, made once (one background session per identifier).
 @MainActor
 enum ShareServices {
     static let wiring: Result<CaptureWiring, any Error> = Result { try CaptureWiring.make() }

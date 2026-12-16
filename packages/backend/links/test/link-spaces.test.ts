@@ -10,8 +10,6 @@ import * as SaveLinksBatch from "../src/save/save-links-batch.ts";
 import * as ListSpaces from "../src/spaces/list-spaces.ts";
 import * as LinksTestLayer from "./links-test-layer.ts";
 
-// Spaces (#195): a saved link keeps the browser space it came from. Synthetic data only.
-
 const url = (value: string) => Link.Url.make(value);
 const learning: Space.Space = { name: "Learning", color: "green" };
 const work: Space.Space = { name: "Work" };
@@ -47,7 +45,6 @@ describe("spaces of links", () => {
       expect(again.space).toEqual(work);
       expect(yield* idsInSpace("Work")).toEqual([first.id]);
       expect(yield* idsInSpace("Learning")).toEqual([]);
-      // The move is a change of a stored link, so open pages see it.
       const events = yield* published;
       expect(events.at(-1)).toMatchObject({ type: "link.updated", link: { space: work } });
     }).pipe(Effect.provide(LinksTestLayer.layer())),
@@ -108,7 +105,6 @@ describe("spaces of links", () => {
         space: work,
       }).pipe(asMember);
 
-      // The member's save of the same URL is their own link: the owner's stays in Learning.
       expect(yield* idsInSpace("Work")).toEqual([]);
       expect((yield* ListSpaces.listSpaces()).spaces.map((space) => space.name)).toEqual([
         "Learning",

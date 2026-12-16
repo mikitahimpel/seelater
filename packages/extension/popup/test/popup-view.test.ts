@@ -141,7 +141,6 @@ describe("catchUp", () => {
     const api = PopupApi.make({
       links: [PopupApi.link("a"), PopupApi.link("b", { enrichedAt }), PopupApi.link("c")],
     });
-    // `a` is enriched by the second ask, `c` by the third.
     const asks = () => api.sent.filter((it) => it.query["ids"] !== undefined).length;
     api.beforeGet((link) => {
       const due = link.id === "a" ? 2 : link.id === "c" ? 3 : 0;
@@ -170,7 +169,6 @@ describe("catchUp", () => {
         ["a", true, ["invented"]],
         ["c", true, ["invented"]],
       ]);
-      // Nothing is pending: no more requests.
       yield* TestClock.adjust("10 minutes");
       expect(api.sent).toHaveLength(3);
     }).pipe(Effect.provide(layerOf(api)));

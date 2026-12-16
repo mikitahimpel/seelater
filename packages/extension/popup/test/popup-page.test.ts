@@ -7,9 +7,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type * as PopupActions from "../src/popup-actions.ts";
 import PopupPage from "../src/popup-page.vue";
 
-// What only the page decides: where the focus goes, and that deleting a link takes a deliberate
-// click. Undo is a hard `DELETE /links/:id`, so Enter must never reach it by itself.
-
 enableAutoUnmount(afterEach);
 
 const page: PopupView.Page = {
@@ -68,7 +65,6 @@ const mountPopup = async (options: {
   const wrapper = mount(PopupPage, { props: { actions }, attachTo: "body" });
   await flushPromises();
   const focused = () => wrapper.element.ownerDocument.activeElement;
-  /** Enter on the focused element: it activates a button, and does nothing to delete elsewhere. */
   const pressEnter = async () => {
     const element = focused();
     if (element instanceof HTMLButtonElement) element.click();
@@ -88,7 +84,6 @@ describe("popup page", () => {
     expect(wrapper.find("button[name=undo]").exists()).toBe(true);
     expect(focused()).toBe(field());
 
-    // Enter again, or a held Enter, does not take the page out again.
     await pressEnter();
     await pressEnter();
     expect(actions.save).toHaveBeenCalledTimes(1);
@@ -137,7 +132,6 @@ describe("popup page", () => {
     await pressEnter();
     expect(actions.undo).not.toHaveBeenCalled();
 
-    // Remove only asks. The focus is on Keep, so Enter there deletes nothing either.
     await wrapper.find("button[name=remove]").trigger("click");
     expect(actions.undo).not.toHaveBeenCalled();
     expect(wrapper.text()).toContain("Remove from Stash?");
@@ -190,7 +184,6 @@ describe("popup page", () => {
       host: "x.com",
       post: { state: "unavailable" },
     };
-    // Enrichment found nothing to title it by: the title says it, once.
     const untitled: PopupLink.PopupLink = {
       ...gone,
       id: Link.LinkId.make("untitled"),
@@ -202,7 +195,6 @@ describe("popup page", () => {
     expect(row!.find(".byline").text()).toContain("@ada_example");
     expect(row!.find(".post-text").text()).toBe("Words of the post");
     expect(row!.find(".row-title").exists()).toBe(false);
-    // The byline comes before the words.
     const text = row!.text();
     expect(text.indexOf("@ada_example")).toBeLessThan(text.indexOf("Words of the post"));
     for (const image of row!.findAll("img")) {

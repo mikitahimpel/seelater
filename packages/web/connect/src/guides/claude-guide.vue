@@ -9,13 +9,10 @@ import * as ConnectAtoms from "../connect-atoms.ts";
 import CopyValue from "./copy-value.vue";
 import GuideWait from "./guide-wait.vue";
 
-// Claude: add this deploy's MCP server as a custom connector. Signing in mints its token, so the
-// guide only waits for Claude to use it.
 const info = useAtomValue(() => ConnectAtoms.info);
 const mcpUrl = computed(() =>
   AsyncResult.isSuccess(info.value) ? info.value.value.mcpUrl : undefined,
 );
-// Claude counts as connected once it uses a token after the guide opened.
 const since = DateTime.nowUnsafe();
 </script>
 

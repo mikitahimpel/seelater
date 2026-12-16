@@ -7,16 +7,9 @@ import type * as StashApiClient from "./stash-api-client.ts";
 import * as MozLz4 from "@stash/migrate-zen/mozlz4";
 import * as ZenSessionParser from "@stash/migrate-zen/zen-session-parser";
 
-/**
- * `import --zen <file> | --craft <dir> [--dry-run] [--batch-size <n>]`. The api client comes in as
- * a layer and is only built when links are actually sent, so `--dry-run` needs neither env nor
- * network.
- */
-
 const isMozLz4 = (bytes: Uint8Array): boolean =>
   bytes.length >= MozLz4.magic.length && MozLz4.magic.every((byte, i) => bytes[i] === byte);
 
-/** A `recovery.jsonlz4` / `*.baklz4` file, or the same session store as plain JSON. */
 const readZen = (file: string) =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
@@ -30,7 +23,6 @@ const readZen = (file: string) =>
 const readCraft = (directory: string) =>
   Effect.map(CraftExportParser.parseExport(directory), BatchImporter.fromCraftLinks);
 
-/** `pnpm --filter` runs the script in the package folder; paths are meant relative to the caller. */
 const resolveInput = (input: string) =>
   Effect.gen(function* () {
     const path = yield* Path.Path;

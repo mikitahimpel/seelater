@@ -6,13 +6,9 @@ import * as Exit from "effect/Exit";
 import { ref, watch } from "vue";
 import * as LinksAtoms from "../links-atoms.ts";
 
-// Copies a value shown beside it (a link's URL) or named by its own text (a post's words), and
-// says so for a moment's glance.
 const props = defineProps<{
-  /** Names the value for screen readers: `URL`, `Canonical URL`. */
   label: string;
   value: string;
-  /** With a text the button is a labelled one (`Copy text`), not an icon beside a value. */
   text?: string;
 }>();
 

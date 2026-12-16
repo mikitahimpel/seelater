@@ -3,9 +3,6 @@ import { describe, expect, it } from "@effect/vitest";
 import { Effect, FileSystem, Path } from "effect";
 import { execFileSync } from "node:child_process";
 
-// End to end: `src/main.ts` in its own Node process, as `pnpm codegen` runs it, writes a Swift
-// package's generated folders and fixtures from scratch, and replaces what an earlier run left.
-
 const appDir = new URL("..", import.meta.url);
 
 const runCodegen = (args: ReadonlyArray<string>) =>

@@ -5,7 +5,6 @@ import Testing
 @testable import StashAuth
 
 struct WebExtensionConfigTests {
-    // Synthetic values only.
     let configuration = AppConfiguration(
         host: "stash.example.com",
         appGroupID: "group.link.seelater.ios",

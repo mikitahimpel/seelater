@@ -4,9 +4,6 @@ import Foundation
 import SafariServices
 import SwiftUI
 
-/// A web page in Safari's in-app browser (`SFSafariViewController`): the person stays in the app
-/// with Safari's reader, sign-ins and share sheet. Present it full screen; its Done button calls
-/// `onDone`. It only takes `http` and `https` pages (`canOpen`).
 public struct SafariView: UIViewControllerRepresentable {
     let url: URL
     let onDone: @MainActor () -> Void
@@ -46,9 +43,7 @@ public struct SafariView: UIViewControllerRepresentable {
 }
 #endif
 
-/// Which pages the in-app browser can show.
 public enum SafariPages {
-    /// `SFSafariViewController` raises an exception on anything but a web page.
     public static func canOpen(_ url: URL) -> Bool {
         let scheme = url.scheme?.lowercased()
         return scheme == "http" || scheme == "https"

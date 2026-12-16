@@ -32,7 +32,6 @@ const save = SaveLink.saveLink(LinksTestLayer.user, {
 
 const published = Effect.flatMap(Testing.TestLinkEvents, (events) => events.published);
 
-/** Puts the link's last change at `at`, as if it happened then. */
 const changedAt = (id: Link.LinkId, at: string) =>
   D1Database.Database.use((db) =>
     db.run(D1Database.sql`UPDATE links SET updated_at = ${at} WHERE id = ${id}`),
@@ -162,7 +161,6 @@ describe("link details", () => {
       const at = (link: Link.Link) => DateTime.formatIso(link.updatedAt!);
       expect(at(yield* GetLink.getLink(saved.id))).toBe("2026-01-02T03:04:05.000Z");
 
-      // A field, the tags alone, and what enrichment writes: each moves the stamp.
       const seen = yield* UpdateLink.updateLink(saved.id, { status: "seen" });
       expect(at(seen) > "2026-01-02T03:04:05.000Z").toBe(true);
       yield* changedAt(saved.id, "2026-01-02T03:04:05.000Z");
@@ -183,7 +181,6 @@ describe("link events", () => {
     Effect.gen(function* () {
       const saved = yield* save;
       const updated = yield* UpdateLink.updateLink(saved.id, { status: "done" });
-      // After the save's own event.
       expect((yield* published).slice(1)).toEqual([
         { type: "link.updated", at: yield* DateTime.now, link: updated },
       ]);
@@ -227,7 +224,6 @@ describe("link events", () => {
         new Errors.NotFound({ resource: "link", id: saved.id }),
       );
     }).pipe(
-      // The object behind the stream rejects every call, as when it is overloaded or gone.
       Effect.provide(
         LinkEvents.layer({
           idFromName: (name) => name,

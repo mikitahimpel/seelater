@@ -14,7 +14,6 @@ import * as InboxShortcuts from "../src/list/inbox-shortcuts.ts";
 import { useSaveTypedLink } from "../src/list/save-typed-link.ts";
 import { routes } from "../src/routes.ts";
 
-// The app header's field over the page, wired as the app wires it.
 const withField = defineComponent({
   setup: () => {
     const save = useSaveTypedLink();
@@ -22,16 +21,11 @@ const withField = defineComponent({
   },
 });
 
-/**
- * Mounts the links routes at `path` against the stub api `routes`, on an in-memory keyboard.
- * `press` simulates a key press on it. With `field`, the header's search field sits over the page.
- */
 export const mountAt = async (
   path: string,
   api: ApiTesting.Routes,
   options: { readonly field?: boolean } = {},
 ) => {
-  // A stand-in for the page the onboarding card links to.
   const settings = {
     path: "/settings/devices",
     name: "settings-devices",
@@ -39,7 +33,6 @@ export const mountAt = async (
   };
   const router = createRouter({ history: createMemoryHistory(), routes: [...routes, settings] });
   await router.push(path);
-  // Built once, so the test presses keys on the same instance the page listens on.
   const keyboard = Layer.build(PlatformTesting.layerKeyboard).pipe(Effect.scoped, Effect.runSync);
   const registry = ApiTesting.makeRegistry(api, {
     initialValues: [
@@ -65,7 +58,6 @@ export const mountAt = async (
   return { wrapper, router, registry, press };
 };
 
-/** Waits for pending requests, route changes and re-renders. */
 export const settle = async () => {
   for (let i = 0; i < 5; i++) {
     await flushPromises();

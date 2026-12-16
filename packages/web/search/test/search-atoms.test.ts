@@ -9,7 +9,6 @@ import * as Fixtures from "./fixtures.ts";
 let registry: AtomRegistry.AtomRegistry | undefined;
 let requests: Array<Record<string, unknown>> = [];
 
-// A registry whose `GET /search` records the query parameters of every request.
 const start = () => {
   requests = [];
   registry = ApiTesting.makeRegistry({

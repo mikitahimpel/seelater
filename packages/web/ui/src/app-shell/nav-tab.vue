@@ -2,15 +2,11 @@
 import { Primitive, type PrimitiveProps } from "reka-ui";
 
 interface Props extends PrimitiveProps {
-  /** The tab of the current page: underlined, full contrast. */
   active?: boolean;
-  /** A keyboard hint after the label (`⌘K`), hidden on phones. */
   shortcut?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), { as: "a", active: false });
-
-// `as-child` puts the look on the `<a>` of a RouterLink.
 </script>
 
 <template>

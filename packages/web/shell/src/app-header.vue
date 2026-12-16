@@ -28,18 +28,13 @@ import * as ThemeAtoms from "@stash/web-settings/theme-atoms";
 
 const route = useRoute();
 const router = useRouter();
-// The header's one field searches, and saves a pasted link the way the Inbox shows a save.
 const saveTypedLink = useSaveTypedLink();
 
-// Search is not a tab: its field sits in the bar on every page. Settings is not one either: it
-// opens from the account menu.
 const nav = [
   { name: "links", label: "Inbox" },
   { name: "open-tabs", label: "Open now" },
 ] as const;
 
-// Where a navigation that is still running leads. The tab of that page is marked from the click
-// on, so a page that has to wait (for its code, on a first visit) answers the click at once.
 const heading = ref<string>();
 const stopBefore = router.beforeEach((to) => {
   heading.value = to.path;
@@ -56,7 +51,6 @@ onBeforeUnmount(() => {
   stopError();
 });
 
-// The section of the current page. Pages below a section (`/links/:id`) keep it marked.
 const current = computed(() => {
   const here = heading.value ?? route.path;
   return nav.find((item) => {
@@ -65,16 +59,12 @@ const current = computed(() => {
   });
 });
 
-// The pointer, a finger or the keyboard focus on a tab: its code and first data load before the
-// click (and a tab that was open refreshes its cached data).
 const registry = injectRegistry();
-// The tab of the page that is open is left alone: its page reads its data already.
 const prefetch = (name: string) => {
   if (route.name !== name) AppPrefetch.prefetch(name, registry);
 };
 
 const listen = useAtomSet(() => AppShortcuts.listen);
-// Runs until the header unmounts, which disposes the atom and stops listening.
 onMounted(() => listen());
 
 const online = useAtomValue(() => AppNetwork.online);
@@ -87,7 +77,6 @@ const statusHint = computed(() =>
     : "Online: changes sync as they happen",
 );
 
-// The menu names who is signed in, once the account has loaded.
 const account = useAtomValue(() => MembersAtoms.profile);
 const accountName = computed(() =>
   AsyncResult.isSuccess(account.value) ? account.value.value.displayName : undefined,
@@ -142,7 +131,6 @@ const pickTheme = (value: unknown) => {
     <AppBarSearch><SearchBox :save="saveTypedLink" /></AppBarSearch>
 
     <div class="flex shrink-0 items-center">
-      <!-- The status lives in the menu; the button only speaks up when the device is offline. -->
       <AccountMenu :alert="status === 'Offline' ? 'offline' : undefined" :heading="accountName">
         <DropdownMenuItem
           v-bind="{

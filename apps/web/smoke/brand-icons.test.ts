@@ -3,11 +3,9 @@ import { createRequire } from "node:module";
 import * as Path from "node:path";
 import { describe, expect, it } from "vitest";
 
-// The files `scripts/brand-icons.ts` writes, as the page and the manifest name them.
 const appDir = Path.resolve(import.meta.dirname, "..");
 const publicFile = (path: string) => Path.join(appDir, "public", path);
 
-/** Width, height and whether the PNG has an alpha channel (colour type 4 or 6), from its IHDR. */
 const png = (path: string) => {
   const bytes = readFileSync(publicFile(path));
   expect(bytes.subarray(1, 4).toString("latin1"), path).toBe("PNG");

@@ -2,10 +2,7 @@ import StashAPI
 import StashUI
 import SwiftUI
 
-/// What Search shows before anything is typed: recent searches, the person's topics, the newest
-/// saves and a couple of old ones never opened. Each section shows only when it has something.
 struct SearchHome: View {
-    /// The page's text margin, as the header's.
     static let margin: CGFloat = 20
 
     let model: LinksModel
@@ -52,8 +49,6 @@ struct SearchHome: View {
             ProgressView()
         }
     }
-
-    // MARK: Sections
 
     @ViewBuilder private var recent: some View {
         let terms = model.recentSearches.terms
@@ -147,7 +142,6 @@ struct SearchHome: View {
     }
 }
 
-/// A link the person saved long ago and never opened, set large with how long ago it was.
 struct RediscoverCard: View {
     private static let coverHeight: CGFloat = 168
 
@@ -190,7 +184,6 @@ struct RediscoverCard: View {
     }
 }
 
-/// A tappable word: a recent search or a topic. A bordered capsule, so it reads as a control.
 struct SearchChip: View {
     let title: String
     let action: () -> Void
@@ -209,7 +202,6 @@ struct SearchChip: View {
     }
 }
 
-/// Views laid left to right and wrapped onto the next line when the row is full.
 struct ChipFlow: Layout {
     let spacing: CGFloat
 

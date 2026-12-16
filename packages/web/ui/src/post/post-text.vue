@@ -2,8 +2,6 @@
 import { computed } from "vue";
 import * as PostText from "./post-text";
 
-// The words of a post, with its line breaks, and its links, mentions and hashtags as links that
-// open in a new tab. `prose` is reading text (16), `body` the size of a quoted post (14).
 const props = withDefaults(
   defineProps<{
     text: string;

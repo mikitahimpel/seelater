@@ -1,15 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 
-// A person's picture: round, in one of four sizes (16 in a row's meta line, 24 in a quoted post,
-// 40 in a post's header, 48 on a row's generated cover). The image is remote: it loads lazily and
-// without a referrer. With no image, or one that fails to load, the name's initial takes its
-// place.
 const props = withDefaults(
   defineProps<{
-    /** The image. Decorative: the name stands beside it. */
     src?: string | null | undefined;
-    /** Whose picture it is: the initial comes from it. */
     name?: string | undefined;
     size?: "xs" | "sm" | "md" | "lg";
   }>(),

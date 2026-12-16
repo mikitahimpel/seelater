@@ -1,9 +1,4 @@
-<script setup lang="ts">
-// The place of the search field in <AppBar>. From `sm` up it is a compact field (300px) at the
-// right end of the row, next to the account button. While it has the focus it is 480px (or what
-// the row has left): it grows to the left, into the free space of its own place, so the nav and
-// the account button stay where they are. On phones it is a full-width line under the row.
-</script>
+<script setup lang="ts"></script>
 
 <template>
   <div

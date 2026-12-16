@@ -11,10 +11,8 @@ import * as Stream from "effect/Stream";
 import * as CommandsPoller from "../src/commands-poller.ts";
 import * as DeviceMode from "../src/device-mode.ts";
 
-// Synthetic placeholders, not real tokens.
 const config = { apiBaseUrl: "https://api.example.com", deviceToken: "synthetic-token" };
 
-// Lets forked fibers run before the test looks at the state.
 const settle = Effect.repeat(Effect.yieldNow, { times: 20 });
 
 const command = (id: string, payload: unknown) => ({
@@ -26,10 +24,6 @@ const command = (id: string, payload: unknown) => ({
   completedAt: null,
 });
 
-/**
- * A fake API: `/auth/me` answers `principal`, the device list has `device-1` in `mode` (control
- * unless a test says so), the pending list answers `pending`.
- */
 const fakeApi = (
   options: {
     readonly pending?: ReadonlyArray<unknown>;

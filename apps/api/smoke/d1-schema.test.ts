@@ -1,6 +1,3 @@
-// Applies every migration in `apps/api/migrations` to a fresh in-memory SQLite (node:sqlite, built
-// with FTS5 like D1) in the order Alchemy applies them, then checks the schema and keyword search.
-// The local-dev smoke test covers the same files applied by Alchemy to its D1 simulator.
 import * as Fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import * as Path from "node:path";
@@ -9,7 +6,6 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 const migrationsDir = `${Path.resolve(import.meta.dirname, "../migrations")}/`;
 
-// Alchemy orders by the numeric prefix, then by name.
 const prefix = (name: string): number => Number(/^(\d+)/.exec(name)?.[1] ?? Number.NaN);
 const migrationFiles = Fs.readdirSync(migrationsDir)
   .filter((name) => name.endsWith(".sql"))
@@ -43,8 +39,6 @@ describe("D1 migrations", () => {
     for (const file of migrationFiles) expect(file).toMatch(/^\d{4}-[a-z0-9-]+\.sql$/);
   });
 
-  // D1 builds SQLite with SQLITE_MAX_LIKE_PATTERN_LENGTH = 50 and fails the whole migration batch
-  // with "LIKE or GLOB pattern too complex" (#152). node:sqlite allows 50 000, so check the text.
   it("keeps every LIKE and GLOB pattern within D1's 50 bytes", () => {
     const encoder = new TextEncoder();
     for (const file of migrationFiles) {
@@ -53,7 +47,6 @@ describe("D1 migrations", () => {
       const patterns = [...sql.matchAll(/\b(?:LIKE|GLOB)\s+'((?:[^']|'')*)'/gi)].map((match) =>
         String(match[1]).replaceAll("''", "'"),
       );
-      // Every pattern is a literal, so its length is known here.
       expect(patterns.length, file).toBe(operators.length);
       for (const pattern of patterns) {
         expect(encoder.encode(pattern).length, `${file}: ${pattern}`).toBeLessThanOrEqual(50);
@@ -109,7 +102,6 @@ describe("D1 migrations", () => {
     expect(() =>
       insert.run("l4", "owner", "https://example.com/a", "https://example.com/a"),
     ).toThrow(/UNIQUE/);
-    // Another user may save the same page.
     insert.run("l5", "u2", "https://example.com/a", "https://example.com/a");
     expect(() => insert.run("l6", "u2", "https://example.com/a", "https://example.com/a")).toThrow(
       /UNIQUE/,
@@ -225,11 +217,9 @@ describe("D1 migrations", () => {
   it("stores a user token without a device, and only with a name and a user", () => {
     db.exec(`INSERT INTO api_tokens (id, user_id, name, hash)
       VALUES ('t1', 'owner', 'Claude (MCP)', 'hash-1')`);
-    // Neither a device nor a name.
     expect(() =>
       db.exec("INSERT INTO api_tokens (id, user_id, hash) VALUES ('t2', 'owner', 'hash-2')"),
     ).toThrow(/CHECK/);
-    // Nobody's token.
     expect(() =>
       db.exec("INSERT INTO api_tokens (id, name, hash) VALUES ('t3', 'Claude (MCP)', 'hash-3')"),
     ).toThrow(/NOT NULL/);
@@ -287,7 +277,6 @@ describe("D1 migrations", () => {
       expect(stamp(), change).not.toBe(past);
     }
 
-    // Bookkeeping a client never sees leaves the stamp alone.
     for (const change of [
       "UPDATE links SET enrichment_attempts = enrichment_attempts + 1 WHERE id = 'link-1'",
       "UPDATE links SET enrichment_error = 'classify: x', metadata_version = 1 WHERE id = 'link-1'",
@@ -358,7 +347,6 @@ describe("migration 0006: preview images and the repair of junk enrichments (#14
   const junkSummary =
     "The page text and title were unavailable, so the topic of this YouTube video cannot be determined.";
 
-  // Links as they were stored before the fix, on the schema before the migration.
   const seeded = (): DatabaseSync => {
     const before = new DatabaseSync(":memory:", { enableForeignKeyConstraints: true });
     for (const file of migrationFiles.filter((name) => prefix(name) < 6)) {
@@ -477,7 +465,6 @@ describe("migration 0006: preview images and the repair of junk enrichments (#14
       expect(after[id]).toMatchObject({ enriched_at: enriched });
       expect(after[id]?.["summary"]).not.toBeNull();
     }
-    // The placeholder tags are gone, real ones stay.
     expect(database.prepare("SELECT name FROM tags ORDER BY name").all()).toEqual([
       { name: "economics" },
     ]);
@@ -485,7 +472,6 @@ describe("migration 0006: preview images and the repair of junk enrichments (#14
       { link_id: "good-page" },
       { link_id: "junk-tag" },
     ]);
-    // The keyword index follows: the junk summary is no longer found.
     expect(search(database, "unavailable")).toEqual([]);
     database.exec("INSERT INTO links_fts (links_fts) VALUES ('integrity-check')");
   });
@@ -494,7 +480,6 @@ describe("migration 0006: preview images and the repair of junk enrichments (#14
     const database = seeded();
     database.exec(migration);
     const first = rows(database);
-    // Everything after the ALTER TABLE, which D1 never runs twice.
     database.exec(migration.slice(migration.indexOf("UPDATE links")));
     expect(rows(database)).toEqual(first);
   });
@@ -505,7 +490,6 @@ describe("migration 0009: posts on X (#170)", () => {
   const migration = Fs.readFileSync(`${migrationsDir}0009-link-post.sql`, "utf8");
   const post = "/example_writer/status/1700000000000000001";
 
-  // Links as they were stored before the migration.
   const seeded = (): DatabaseSync => {
     const before = new DatabaseSync(":memory:", { enableForeignKeyConstraints: true });
     for (const file of migrationFiles.filter((name) => prefix(name) < 9)) {
@@ -591,7 +575,6 @@ describe("migration 0009: posts on X (#170)", () => {
       "fixupx",
       "fixvx",
     ]) {
-      // The title and the summary stay until the post is read.
       expect(after[id], id).toMatchObject({
         title: "A title",
         summary: "A summary.",
@@ -599,7 +582,6 @@ describe("migration 0009: posts on X (#170)", () => {
         enriched_at: null,
       });
     }
-    // A link that had failed for good gets its attempts back.
     expect(after["failed"]).toMatchObject({ enrichment_error: null, enrichment_attempts: 0 });
     for (const id of ["profile", "page"])
       expect(after[id]).toMatchObject({ enriched_at: enriched });
@@ -608,7 +590,6 @@ describe("migration 0009: posts on X (#170)", () => {
 
 describe("migrations 0011 to 0022: users, and every row to the owner (#177)", () => {
   const sqlOf = (file: string) => Fs.readFileSync(`${migrationsDir}${file}`, "utf8");
-  // 0028 drops GitHub sign-in, and with it the sessions this seed has (tested on its own below).
   const multiUser = migrationFiles.filter((name) => prefix(name) >= 11 && prefix(name) < 28);
   const userTables = [
     "devices",
@@ -622,7 +603,6 @@ describe("migrations 0011 to 0022: users, and every row to the owner (#177)", ()
     "digests",
   ];
 
-  // A database as prod has it before this change: every table with rows, no users.
   const seeded = (): DatabaseSync => {
     const before = new DatabaseSync(":memory:", { enableForeignKeyConstraints: true });
     for (const file of migrationFiles.filter((name) => prefix(name) < 11)) before.exec(sqlOf(file));
@@ -654,7 +634,6 @@ describe("migrations 0011 to 0022: users, and every row to the owner (#177)", ()
     return before;
   };
 
-  // Each file runs as one transaction here, a stand-in for Alchemy's single batched call per file.
   const apply = (database: DatabaseSync, file: string) => {
     database.exec("BEGIN");
     try {
@@ -687,21 +666,17 @@ describe("migrations 0011 to 0022: users, and every row to the owner (#177)", ()
     for (const file of multiUser) apply(database, file);
 
     expect(all(database, "SELECT id, display_name, role, daily_ai_quota FROM users")).toEqual([
-      // Named after the login of the latest session.
       { id: "owner", display_name: "synthetic-owner", role: "owner", daily_ai_quota: null },
     ]);
     for (const table of userTables) {
       expect(count(database, table), table).toBe(counts[table]);
       expect(count(database, table, "user_id = 'owner'"), table).toBe(counts[table]);
     }
-    // Every column a link had is as it was, `seq` and `updated_at` included. Later migrations
-    // add columns of their own (the version of its vector, its space).
     const linksAfter = all(database, "SELECT * FROM links ORDER BY seq");
     const added = ["user_id", "vector_version", "space", "space_key", "space_color"];
     const withoutAdded = (row: Record<string, unknown>) =>
       Object.fromEntries(Object.entries(row).filter(([column]) => !added.includes(column)));
     expect(linksAfter.map(withoutAdded)).toEqual(linksBefore);
-    // Tokens keep their hashes, so every device and the MCP connector stay signed in.
     expect(all(database, "SELECT id, hash, device_id, name, revoked_at FROM api_tokens")).toEqual(
       tokensBefore,
     );
@@ -734,7 +709,6 @@ describe("migrations 0011 to 0022: users, and every row to the owner (#177)", ()
         `SELECT links.id AS id FROM links_fts JOIN links ON links.seq = links_fts.rowid
          WHERE links_fts MATCH '${query}' AND links_fts.user_id = '${user}'`,
       ).map((row) => row["id"]);
-    // Rows stored before the migration are found, as the owner's.
     expect(matches("economics", "owner")).toEqual(["l1"]);
     expect(matches("inflation", "owner")).toEqual(["l1"]);
     expect(matches("gardening", "owner")).toEqual(["l2"]);
@@ -751,7 +725,6 @@ describe("migrations 0011 to 0022: users, and every row to the owner (#177)", ()
     expect(matches("renamed", "u2")).toEqual(["m1"]);
     database.exec("DELETE FROM links WHERE id = 'm1'");
     expect(matches("renamed", "u2")).toEqual([]);
-    // FTS5 compares the index with the content table and fails when they differ.
     database.exec("INSERT INTO links_fts (links_fts, rank) VALUES ('integrity-check', 1)");
   });
 
@@ -776,11 +749,9 @@ describe("migrations 0011 to 0022: users, and every row to the owner (#177)", ()
     for (const [table, sql] of Object.entries(inserts)) {
       expect(() => database.exec(sql), table).toThrow(/user_id/);
     }
-    // And a row cannot lose its user later.
     for (const table of ["devices", "links", "link_tags", "open_tabs", "commands", "sessions"]) {
       expect(() => database.exec(`UPDATE ${table} SET user_id = NULL`), table).toThrow(/user_id/);
     }
-    // A user that does not exist owns nothing.
     expect(() =>
       database.exec(
         "INSERT INTO links (id, user_id, url) VALUES ('l9', 'nobody', 'https://example.com/z')",
@@ -817,13 +788,11 @@ describe("migrations 0011 to 0022: users, and every row to the owner (#177)", ()
       expect(count(database, table, "user_id = 'u2'"), table).toBe(0);
     }
     for (const table of userTables) expect(count(database, table), table).toBe(ownerCounts[table]);
-    // The invite they used stays in the owner's list, without them.
     expect(all(database, "SELECT id, accepted_by FROM invites")).toEqual([
       { id: "i1", accepted_by: null },
     ]);
     expect(all(database, "PRAGMA foreign_key_check")).toEqual([]);
     database.exec("INSERT INTO links_fts (links_fts, rank) VALUES ('integrity-check', 1)");
-    // There is one owner, always.
     expect(() =>
       database.exec("INSERT INTO users (id, display_name, role) VALUES ('o2', 'Second', 'owner')"),
     ).toThrow(/UNIQUE/);
@@ -832,7 +801,6 @@ describe("migrations 0011 to 0022: users, and every row to the owner (#177)", ()
   it("a file that fails leaves nothing behind, and applying it again finishes the job", () => {
     const database = seeded();
     for (const file of multiUser) {
-      // The deploy dies on the file's last statement: everything it did is rolled back.
       database.exec("BEGIN");
       database.exec(sqlOf(file));
       database.exec("ROLLBACK");
@@ -848,8 +816,6 @@ describe("migrations 0011 to 0022: users, and every row to the owner (#177)", ()
   });
 
   it("repeating a file by hand loses no row", () => {
-    // D1 never applies a file twice. If someone does, by hand: the statements that can repeat do
-    // nothing, and the rest fail before changing anything.
     const database = migrated();
     database.exec("INSERT INTO users (id, display_name, role) VALUES ('u2', 'Member', 'member')");
     database.exec(
@@ -866,12 +832,9 @@ describe("migrations 0011 to 0022: users, and every row to the owner (#177)", ()
     for (const file of multiUser) {
       try {
         apply(database, file);
-      } catch {
-        // `ALTER TABLE ... ADD COLUMN` of a column that exists: nothing was changed.
-      }
+      } catch {}
     }
     expect(snapshot()).toEqual(before);
-    // A member's rows are not handed to the owner by a repeat.
     expect(all(database, "SELECT user_id FROM links WHERE id = 'm1'")).toEqual([{ user_id: "u2" }]);
     expect(database.prepare("PRAGMA integrity_check").get()).toEqual({ integrity_check: "ok" });
     database.exec("INSERT INTO links_fts (links_fts, rank) VALUES ('integrity-check', 1)");
@@ -881,9 +844,7 @@ describe("migrations 0011 to 0022: users, and every row to the owner (#177)", ()
     for (const file of multiUser) {
       const sql = sqlOf(file).replaceAll(/--.*$/gm, "");
       expect(sql, file).not.toMatch(/\b(?:LIKE|GLOB)\b/i);
-      // D1 runs a migration in its own transaction and rejects these.
       expect(sql, file).not.toMatch(/\b(?:BEGIN TRANSACTION|COMMIT|ROLLBACK|PRAGMA)\b/i);
-      // No statement binds a value, and each is far below D1's 100 KB.
       expect(sql, file).not.toContain("?");
       expect(new TextEncoder().encode(sql).length, file).toBeLessThan(20_000);
     }
@@ -898,7 +859,6 @@ describe("migrations 0011 to 0022: users, and every row to the owner (#177)", ()
 describe("migration 0026: archived is done (#193)", () => {
   const archivedAt = "2026-02-01T00:00:00.000Z";
 
-  // Links as prod has them before the migration, one in each status.
   const seeded = (): DatabaseSync => {
     const before = new DatabaseSync(":memory:", { enableForeignKeyConstraints: true });
     for (const file of migrationFiles.filter((name) => prefix(name) < 26)) {
@@ -931,7 +891,6 @@ describe("migration 0026: archived is done (#193)", () => {
       new: ["new", archivedAt],
       seen: ["seen", archivedAt],
     });
-    // The touch trigger works again.
     database.exec("UPDATE links SET status = 'seen' WHERE id = 'new'");
     expect(statuses(database)["new"]?.[1]).not.toBe(archivedAt);
   });
@@ -984,8 +943,6 @@ describe("migration 0027: spaces (#195)", () => {
 describe("migration 0028: no GitHub sign-in (#199)", () => {
   const file = "0028-remove-github-sign-in.sql";
 
-  // Sign-ins as a deploy has them before the migration. Every member with a GitHub account has
-  // another way in: u2 a Google account, u3 a passkey.
   const seeded = (): DatabaseSync => {
     const before = new DatabaseSync(":memory:", { enableForeignKeyConstraints: true });
     for (const name of migrationFiles.filter((name) => prefix(name) < 28)) {
@@ -1007,7 +964,6 @@ describe("migration 0028: no GitHub sign-in (#199)", () => {
     return before;
   };
 
-  // No transaction: D1 over HTTP has none, so the file must be safe when it stops halfway.
   const apply = (database: DatabaseSync) => {
     database.exec(Fs.readFileSync(`${migrationsDir}${file}`, "utf8"));
   };
@@ -1051,7 +1007,6 @@ describe("migration 0028: no GitHub sign-in (#199)", () => {
     expect(() => apply(database)).toThrow(/CHECK/);
     expect(count(database, "user_identities", "provider = 'github'")).toBe(2);
     expect(count(database, "sessions")).toBe(3);
-    // Once the member has another way in, the next run goes through.
     database.exec(
       "INSERT INTO passkeys (id, user_id, public_key, name) VALUES ('p9', 'u3', 'k', 'n')",
     );
@@ -1101,7 +1056,6 @@ describe("the schema copy for tests", () => {
       )
       .all();
     const text = `\n${rows.map((row) => `${String(row["sql"])};`).join("\n\n")}\n`;
-    // On a mismatch, paste the left side into `packages/backend/platform/src/testing-schema.ts`.
     expect(text).toBe(TestingSchema.schema);
   });
 });

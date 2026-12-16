@@ -5,10 +5,8 @@ import { cn } from "../cn";
 
 const props = withDefaults(
   defineProps<{
-    /** Its place in the list, shown in a sunken circle. */
     number: number;
     title: string;
-    /** A finished step shows a check instead of its number. */
     done?: boolean;
     class?: HTMLAttributes["class"];
   }>(),
@@ -22,7 +20,6 @@ const props = withDefaults(
     :data-state="done ? 'done' : undefined"
     :class="cn('flex min-w-0 gap-3', props.class)"
   >
-    <!-- The number sits in a 32px line, like the title beside it, so both centre on one row. -->
     <span aria-hidden="true" class="flex h-control-sm shrink-0 items-center">
       <span
         data-slot="step-number"

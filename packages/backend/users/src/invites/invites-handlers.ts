@@ -11,12 +11,6 @@ import * as AcceptInvite from "./accept-invite.ts";
 import * as CreateInvite from "./create-invite.ts";
 import * as InvitesRepo from "./invites-repo.ts";
 
-// Database failures are defects here: the endpoints declare no error for them, so they answer 500.
-
-/**
- * The `invites` group of the `StashApi`. Needs `InvitesRepo`, `UsersRepo` and the `Authorization`
- * middleware (`check` is open).
- */
 export const layer = HttpApiBuilder.group(Api.StashApi, "invites", (handlers) =>
   Effect.gen(function* () {
     const context = yield* ServiceContext.capture<InvitesRepo.InvitesRepo | UsersRepo.UsersRepo>();
@@ -51,7 +45,6 @@ export const layer = HttpApiBuilder.group(Api.StashApi, "invites", (handlers) =>
           Effect.catchTag("DatabaseError", Effect.die),
           Effect.flatMap(
             Option.match({
-              // Never which of unknown, used, revoked or expired: the endpoint is open.
               onNone: () => Effect.fail(new Errors.NotFound({ resource: "invite", id: "token" })),
               onSome: (invite) => Effect.succeed({ expiresAt: invite.expiresAt }),
             }),

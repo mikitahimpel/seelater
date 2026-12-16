@@ -1,8 +1,3 @@
-// End-to-end check of the `Mcp` Worker on Node: `src/worker.ts` as deployed, with KV in memory
-// and `@stash/mcp-platform/testing` behind the `API` binding. It checks the entry's wiring: the
-// MCP endpoint at its path with every tool, the token check against the api, and the 503 on the
-// sign-in pages of an origin without the web sign-in. The OAuth flow itself is tested in
-// `@stash/mcp-auth`. All values are synthetic.
 import * as AuthTesting from "@stash/mcp-auth/testing";
 import * as Testing from "@stash/mcp-platform/testing";
 import { Context, Effect, Exit, Layer, Scope } from "effect";
@@ -12,7 +7,6 @@ import * as CloudflareWorkers from "./cloudflare-workers-stub.ts";
 
 const origin = "https://mcp.example.com";
 
-// Every registered tool, in registration order.
 const expectedTools = [
   { name: "save_link", annotations: { readOnlyHint: false, openWorldHint: false } },
   { name: "search_links", annotations: { readOnlyHint: true, openWorldHint: false } },
@@ -31,7 +25,6 @@ const fakeApi = await Effect.runPromise(Layer.buildWithScope(Testing.layerFetche
 const testApi = Context.get(fakeApi, Testing.TestApi);
 afterAll(() => Effect.runPromise(Scope.close(fakeApiScope, Exit.void)));
 
-// The site's own host: the MCP server shares the web origin, so the web sign-in works there.
 let kvStore = new Map<string, string>();
 const workerEnv = {
   API: Context.get(fakeApi, Testing.FetcherService),
@@ -55,7 +48,6 @@ const sendTo = async (at: string, path: string, init?: RequestInit) =>
 
 const client = AuthTesting.makeClient(origin, (path, init) => sendTo(origin, path, init));
 
-/** One JSON-RPC message over Streamable HTTP. The reply may be JSON or a one-event SSE stream. */
 const rpc = async (
   token: string,
   message: Record<string, unknown>,
@@ -82,7 +74,6 @@ const rpc = async (
   return { response, body: json ? (JSON.parse(json) as Record<string, any>) : undefined };
 };
 
-/** The `_meta` and headers of a sessionless (2026-07-28) request for `method`. */
 const sessionless = (method: string, name?: string) => ({
   meta: {
     "io.modelcontextprotocol/protocolVersion": "2026-07-28",
@@ -95,7 +86,6 @@ const sessionless = (method: string, name?: string) => ({
   },
 });
 
-/** A tools/call of `get_latest_digest` without a session. */
 const callDigest = (token: string) => {
   const { meta, headers } = sessionless("tools/call", "get_latest_digest");
   return rpc(
@@ -137,7 +127,6 @@ describe("MCP with a token from the web sign-in", () => {
     expect(list.response.status).toBe(200);
     expect(list.body).toMatchObject({ id: 2, result: { tools: expectedTools } });
 
-    // A tool call goes through the api client to the fake api, which has no digest yet.
     const call = await rpc(
       token,
       { id: 3, method: "tools/call", params: { name: "get_latest_digest", arguments: {} } },

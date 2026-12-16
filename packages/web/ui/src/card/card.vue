@@ -15,8 +15,6 @@ const props = defineProps<{ class?: HTMLAttributes["class"] }>();
       )
     "
   >
-    <!-- A surface: radius 12, hairline border, 16px content edge. Rows inside start on that edge
-         too (ListRow reaches 12px past it for its background). -->
     <slot />
   </div>
 </template>

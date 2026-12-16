@@ -5,7 +5,6 @@ import * as Stream from "effect/Stream";
 import * as Testing from "../src/testing.ts";
 import * as Visibility from "../src/visibility.ts";
 
-// Lets the forked stream subscribe before the test changes state.
 const settle = Effect.repeat(Effect.yieldNow, { times: 10 });
 
 afterEach(() => {

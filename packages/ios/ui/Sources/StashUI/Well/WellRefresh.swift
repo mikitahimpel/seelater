@@ -1,20 +1,9 @@
 import SwiftUI
 
-/// Pull to refresh as a well: pulling winds its steps 7° for every detent, with a tick each;
-/// when the refresh starts the core lights and the well keeps turning until it ends; then the
-/// rows that arrive drop in one after another (`wellDropIn(order:)`).
-///
-/// It drives the system's refresh (`refreshable`), so the list holds open while it runs. The
-/// app hides the system's spinner (`StashPlatform.SystemRefreshIndicator.hide()`): this well
-/// replaces it.
 struct WellRefresh: ViewModifier {
-    /// The well's side.
     private static let side: CGFloat = 34
-    /// Points of pull per detent.
     private static let detent: CGFloat = 14
-    /// Detents before the pull reaches the system's refresh threshold.
     private static let detents = 6
-    /// Degrees a turning well makes per second while the refresh runs.
     private static let spin: Double = 160
 
     let action: @Sendable () async -> Void
@@ -49,7 +38,6 @@ struct WellRefresh: ViewModifier {
             .sensoryFeedback(.impact(weight: .medium), trigger: lit)
     }
 
-    /// The detent the pull has reached, up to the threshold.
     private var detent: Int {
         min(Int(pull / Self.detent), Self.detents)
     }
@@ -92,12 +80,8 @@ struct WellRefresh: ViewModifier {
     }
 }
 
-/// A row that settles into place when it arrives with a load or a refresh: its text fades in
-/// and rises 8 pt, after the rows above it. Rows that only scroll into view do not move.
 struct WellDropIn: ViewModifier {
-    /// How long after a load a row still counts as arriving with it.
     private static let window: TimeInterval = 0.8
-    /// The gap between one row and the next; past `maxOrder` rows all come at once.
     private static let stagger: Double = 0.045
     private static let maxOrder = 8
 
@@ -129,19 +113,14 @@ extension EnvironmentValues {
 }
 
 public extension View {
-    /// Pull to refresh with the well. Use it instead of `refreshable`.
     func wellRefresh(action: @escaping @Sendable () async -> Void) -> some View {
         modifier(WellRefresh(action: action))
     }
 
-    /// Rows inside with `wellDropIn` that appear within a moment of `date` drop in: call it with
-    /// the time a list's items arrived, for a list that loads on its own (not by `wellRefresh`).
     func wellArrivals(at date: Date) -> some View {
         environment(\.wellDropInDate, date)
     }
 
-    /// Drops this row in when it arrives with a load or a `wellRefresh`, `order` rows after the
-    /// first.
     func wellDropIn(order: Int) -> some View {
         modifier(WellDropIn(order: order))
     }

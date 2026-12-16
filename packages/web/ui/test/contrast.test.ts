@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-// Reads the hex tokens of one theme block (`:root` is light, `.dark` is dark) from styles.css.
 const css = readFileSync(fileURLToPath(new URL("../src/styles.css", import.meta.url)), "utf8");
 
 const tokens = (selector: ":root" | ".dark"): ReadonlyMap<string, string> => {
@@ -18,7 +17,6 @@ const tokens = (selector: ":root" | ".dark"): ReadonlyMap<string, string> => {
   );
 };
 
-// WCAG 2.x relative luminance and contrast ratio.
 const luminance = (hex: string): number => {
   const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => {
     const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
@@ -32,7 +30,6 @@ const contrast = (a: string, b: string): number => {
   return ((high ?? 0) + 0.05) / ((low ?? 0) + 0.05);
 };
 
-// Every text color, on every background it is drawn on.
 const textPairs: ReadonlyArray<readonly [text: string, backgrounds: ReadonlyArray<string>]> = [
   [
     "foreground",
@@ -52,7 +49,6 @@ const textPairs: ReadonlyArray<readonly [text: string, backgrounds: ReadonlyArra
   ["destructive-foreground", ["destructive"]],
 ];
 
-// The accent marks stale / unread / match with ticks, dots and bars: non-text, so 3:1.
 const markPairs: ReadonlyArray<readonly [mark: string, backgrounds: ReadonlyArray<string>]> = [
   ["signal", ["background", "surface", "row-selected-from"]],
 ];

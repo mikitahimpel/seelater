@@ -13,8 +13,6 @@ import ConfirmDialog from "../members/confirm-dialog.vue";
 import * as SettingsRows from "../settings-rows.ts";
 import * as SecurityAtoms from "./security-atoms.ts";
 
-// Settings → Account → Sign-in methods (#178): passkeys, and the Google accounts that sign this
-// user in. The section appears with its data, and nothing comes after it on the page.
 const result = useAtomValue(() => SecurityAtoms.methods);
 const methods = computed(() =>
   AsyncResult.isSuccess(result.value) ? result.value.value : undefined,
@@ -25,7 +23,6 @@ const hasGoogle = computed(() => methods.value?.accounts.some((a) => a.provider 
 const providerNames: Record<SignIn.AccountProvider, string> = { google: "Google" };
 const providerName = (provider: SignIn.AccountProvider) => providerNames[provider];
 
-// The Google callback comes back here with `?signin=google_taken` when the account was not linked.
 const route = useRoute();
 const linkError = computed(() =>
   route.query["signin"] === "google_taken"
@@ -56,7 +53,6 @@ const linkText = computed(() =>
   AsyncResult.isFailure(googleLink.value) ? "Couldn't start linking. Try again." : undefined,
 );
 
-// Removing asks first.
 const removePasskey = useAtomSet(() => SecurityAtoms.removePasskey, { mode: "promiseExit" });
 const removeAccount = useAtomSet(() => SecurityAtoms.removeAccount, { mode: "promiseExit" });
 type Asking =

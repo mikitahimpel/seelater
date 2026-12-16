@@ -4,8 +4,6 @@ import * as Effect from "effect/Effect";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 import * as PopupActions from "../src/popup-actions.ts";
 
-// Wiring only: the popup's actions run on the platform services. Their behavior is tested in
-// `open-stash.test.ts`, `popup-view.test.ts` and `save-page.test.ts`.
 describe("popup actions", () => {
   it("shows the page and offers to connect before the browser is paired", async () => {
     const runtime = ManagedRuntime.make(
