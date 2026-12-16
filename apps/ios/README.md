@@ -108,10 +108,11 @@ most likely to.
   `seelater://today?id=…&url=…`: the app switches to Today, opens the link and marks it seen.
 - **Screens.** Signed in, the app is a tab view: **Today**, **Inbox** (the links that are not
   done, with New and Done, one space (`GET /spaces`) and where links open in its menu), **Open
-  now** (the tabs of every device that reports, one section per device), and **search** as the tab
-  bar's search tab. Search has the large title at the top left like the other root screens and
-  a glass field under it (Clear, and Cancel while it has focus; a second tap on the tab focuses
-  it). Before anything is typed it offers recent searches (the last six, kept on the iPhone,
+  now** (the tabs of every device that reports, one section per device), and **Add**, the tab
+  bar's separate glass circle with a plus (iOS 26 sets the `.search`-role tab apart; a tap never
+  changes the tab, it opens the "Add a link" sheet over the current one). Search is the Inbox's
+  glass field under its title (Clear, and Cancel while it has focus). Empty, the Inbox is the
+  list; focused with nothing typed, a place to start from: it offers recent searches (the last six, kept on the iPhone,
   with Clear), the person's most used tags, the newest saves and two links never opened, all
   from the Inbox already loaded (the api has no tags endpoint). **Account** is a sheet from the person button at the top right of Today and
   the Inbox. Tapping a link opens its screen (`GET /links/:id`), laid out to be
@@ -156,7 +157,7 @@ most likely to.
   mode (a UI test's `XCUIDevice.shared.appearance` does not reach the app), `-long-undo`
   keeps Undo for 30 seconds instead of 4, for a slow simulator, `-many` fills the Inbox to 200
   links for checking that a long list scrolls smoothly, and `-empty` starts on an empty Inbox
-  (its well). `-real-search-model` reads Search phrases with the on-device model instead of the
+  (its well). `-real-search-model` reads search phrases with the on-device model instead of the
   demo's scripted reading (on a Mac with Apple Intelligence the simulator runs it).
   In the demo each refresh after the first brings in one new link. `-sign-in-demo` starts on the
   sign-in screen of an invented account whose Google button signs in at once into the same demo,
@@ -327,8 +328,9 @@ of it once the team is set):
 - [ ] While `mac-agent` runs on a Mac, the iPhone shows twice in Open now: its own device and the
       iCloud copy `mac-agent` registered. Remove the iCloud one in Settings → Devices if you like;
       deduplicating them is a follow-up.
-- [ ] Signed in, the tab bar shows Today, Inbox, Open now and Search, in
-      Liquid Glass, monochrome (no blue tint), and it shrinks when the Inbox scrolls down.
+- [ ] Signed in, the tab bar shows Today, Inbox and Open now, with Add
+      as a separate glass circle at the right, in Liquid Glass, monochrome (no blue tint). A tap on
+      Add opens the Add sheet and the tab stays where it was.
 - [ ] Inbox: the links that are not done, newest first, a dot on new ones. Tap one: Safari opens
       it, and back in the app its dot is gone (and in the web app it is Seen). Pull to refresh.
       Scroll to the end of a long Inbox: the next page loads once, with no duplicate rows.
@@ -350,8 +352,9 @@ of it once the team is set):
       and nothing changes on the web; without Undo the link is gone on the web after 4 seconds.
 - [ ] Inbox menu → Space → a space: only its links, the space under the title, the menu button
       filled; All spaces shows every link again.
-- [ ] Search: type a topic, results after a short pause, done links included; tapping a result
-      opens it; clearing the field shows the "Search your Stash" hint.
+- [ ] Search (Inbox, the field under the title): tap it for recent searches and topics, type a
+      topic, results after a short pause, done links included; tapping a result opens it; Cancel
+      brings the Inbox back.
 - [ ] Open now: one section per device that reports, a count per device, Saved marks. Open a tab
       on a computer: it appears within seconds. Swipe a tab right on a Zen in control mode: Done
       and close; the tab closes in Zen and does not come back. On a view-only device or a Mac
@@ -409,7 +412,7 @@ Fix these first if the build fails, roughly in order of likelihood. The Inbox, s
    `OpenTabsView.swift`), and other iOS-only modifiers that would break `swift test` on macOS:
    the package views use only `.primaryAction`, `.swipeActions`, `.refreshable` and
    `.searchable`, which exist on both.
-5. **`XCUIDevice.shared.appearance`**, `app.tabBars.buttons["Search"]` (the search tab's
+5. **`XCUIDevice.shared.appearance`**, `app.tabBars.buttons["Add"]` (the Add tab's
    label) and finding rows by identifier (`link-link-1`) in `e2e/StashDemoUITests.swift`. If the
    rows are not found, look at `app.debugDescription` for how the List exposes them.
 6. **`LiveUpdates` tests** wait for a parked third connection (`ScriptedEvents.parked`) and then

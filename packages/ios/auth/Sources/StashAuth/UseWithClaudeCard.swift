@@ -24,30 +24,51 @@ public struct UseWithClaudeCard: View {
     ]
 
     let connectorURL: URL
+    /// Inside a settings row: without its own header, padding and card.
+    let isEmbedded: Bool
     let copy: @MainActor (URL) -> Void
 
     @Environment(\.openURL) private var openURL
     @State private var copiedCount = 0
     @State private var showsCopied = false
 
-    public init(connectorURL: URL, copy: @escaping @MainActor (URL) -> Void = Clipboard.copy) {
+    public init(
+        connectorURL: URL,
+        isEmbedded: Bool = false,
+        copy: @escaping @MainActor (URL) -> Void = Clipboard.copy
+    ) {
         self.connectorURL = connectorURL
+        self.isEmbedded = isEmbedded
         self.copy = copy
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            header
-            address
-            stepList
-            openClaude
-            questionList
+        content
+            .sensoryFeedback(.success, trigger: copiedCount)
+            .accessibilityIdentifier("use-with-claude-card")
+    }
+
+    @ViewBuilder private var content: some View {
+        if isEmbedded {
+            VStack(alignment: .leading, spacing: 16) {
+                address
+                stepList
+                openClaude
+                questionList
+            }
+            .padding(.vertical, 8)
+        } else {
+            VStack(alignment: .leading, spacing: 20) {
+                header
+                address
+                stepList
+                openClaude
+                questionList
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.fill.quaternary, in: .rect(cornerRadius: 28, style: .continuous))
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.fill.quaternary, in: .rect(cornerRadius: 28, style: .continuous))
-        .sensoryFeedback(.success, trigger: copiedCount)
-        .accessibilityIdentifier("use-with-claude-card")
     }
 
     private var header: some View {
@@ -89,7 +110,10 @@ public struct UseWithClaudeCard: View {
         .padding(.leading, 14)
         .padding(.trailing, 8)
         .padding(.vertical, 8)
-        .background(.background, in: .rect(cornerRadius: 18, style: .continuous))
+        .background(
+            isEmbedded ? AnyShapeStyle(.fill.quaternary) : AnyShapeStyle(.background),
+            in: .rect(cornerRadius: 18, style: .continuous)
+        )
     }
 
     private var stepList: some View {

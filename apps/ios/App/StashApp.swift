@@ -165,12 +165,14 @@ struct DemoRootView: View {
         SignedInView(session: session, router: AppServices.router) {
             AccountView(
                 account: account,
+                profile: session.accountProfile,
                 waitingUploads: 0,
                 webURL: URL(string: "https://example.com")!,
                 connectorURL: URL(string: "https://example.com/mcp")!,
                 focus: AppServices.router.accountFocus
             ) {
                 ReminderSettingsView(model: AppServices.today.reminder)
+                LinkOpeningSection()
             }
         }
         .preferredColorScheme(Self.has(StashApp.darkArgument) ? .dark : nil)
@@ -263,12 +265,14 @@ struct RootView: View {
             SignedInView(session: session, router: AppServices.router) {
                 AccountView(
                     account: model.account,
+                    profile: session.accountProfile,
                     waitingUploads: model.waitingUploads,
                     webURL: model.configuration.webURL,
                     connectorURL: model.configuration.mcpURL,
                     focus: AppServices.router.accountFocus
                 ) {
                     ReminderSettingsView(model: AppServices.today.reminder)
+                    LinkOpeningSection()
                 }
             }
         } else {

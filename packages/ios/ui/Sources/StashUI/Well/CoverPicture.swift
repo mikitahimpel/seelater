@@ -39,15 +39,25 @@ struct CoverPicture: Equatable, @unchecked Sendable {
         CGFloat(image.width) / CGFloat(image.height)
     }
 
-    /// Downloads and decodes `url`, or `nil` when it fails or `CoverPictureRules` rejects it.
-    static func load(_ url: URL) async -> CoverPicture? {
+    /// How a download ended.
+    enum Fetched {
+        case picture(CoverPicture)
+        /// The server answered, but there is no usable cover (a 404, a favicon, a banner).
+        case rejected
+        /// No answer (offline, timed out): worth asking again later.
+        case unreachable
+    }
+
+    /// Downloads and decodes `url`.
+    static func fetch(_ url: URL) async -> Fetched {
         guard let (data, response) = try? await URLSession.shared.data(from: url) else {
-            return nil
+            return .unreachable
         }
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-            return nil
+            return .rejected
         }
-        return await Task.detached(priority: .utility) { decode(data) }.value
+        let decoded = await Task.detached(priority: .utility) { decode(data) }.value
+        return decoded.map(Fetched.picture) ?? .rejected
     }
 
     static func decode(_ data: Data) -> CoverPicture? {

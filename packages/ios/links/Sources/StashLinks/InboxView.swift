@@ -5,46 +5,68 @@ import SwiftUI
 /// The Inbox: the links that are not done, newest first, with the New and Done feeds, one space
 /// and where links open one menu away. Pull to refresh winds the well; the next page loads as
 /// the last row comes on screen. A row zooms open into the link's screen.
+///
+/// Search is the glass field under the title. Focused with nothing typed it brings in the place
+/// to start from (`SearchHome`); once something is typed its results replace the list, and
+/// Cancel brings the Inbox back.
 public struct InboxView: View {
-    let model: LinksModel
+    /// How long typing must pause before a search runs: fewer requests, no flicker.
+    private static let typingPause: Duration = .milliseconds(300)
+
+    /// What the Inbox shows under its header.
+    private enum Mode {
+        case inbox
+        case searchHome
+        case searchResults
+    }
+
+    @Bindable var model: LinksModel
 
     @Namespace private var covers
     @Environment(\.showAccount) private var showAccount
-    @Environment(\.showAddLink) private var showAddLink
+    @FocusState private var isSearchFocused: Bool
+    @State private var chipTaps = 0
+    @State private var path = NavigationPath()
 
     public init(model: LinksModel) {
-        self.model = model
+        _model = Bindable(model)
+    }
+
+    private var trimmedQuery: String {
+        model.query.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var mode: Mode {
+        if !trimmedQuery.isEmpty {
+            return .searchResults
+        }
+        return isSearchFocused ? .searchHome : .inbox
     }
 
     public var body: some View {
-        NavigationStack {
-            List {
-                if let failure = model.failure, !model.feed.links.isEmpty, model.notice == nil {
-                    FailureLine(failure: failure)
+        NavigationStack(path: $path) {
+            ZStack {
+                inboxList
+                    .accessibilityHidden(mode != .inbox)
+                if mode == .searchHome {
+                    SearchHome(model: model, search: search)
+                        .background(.background)
+                        .transition(.opacity.combined(with: .offset(y: 24)))
                 }
-                ForEach(Array(model.feed.links.enumerated()), id: \.element.id) { order, link in
-                    LinkListRow(link: link, model: model)
-                        .wellDropIn(order: order)
-                        .listRowSeparator(.hidden, edges: order == 0 ? .top : [])
-                        .onAppear { loadMoreIfLast(link) }
-                }
-                if model.feed.hasMore {
-                    nextPageRow
-                        .frame(maxWidth: .infinity)
-                        .listRowSeparator(.hidden)
+                if mode == .searchResults {
+                    SearchResults(model: model, search: search) { chipTaps += 1 }
+                        .transition(.opacity)
                 }
             }
-            .listStyle(.plain)
-            .animation(.default, value: model.feed.links.map(\.id))
-            .overlay { emptyState }
-            .wellRefresh { await model.reload() }
+            .animation(.smooth(duration: 0.25), value: mode)
             .photosStyleHeader(title: model.feed.kind.title, subtitle: subtitle) {
                 feedMenu
-                if let showAddLink {
-                    AddLinkButton(action: showAddLink)
-                }
                 if let showAccount {
                     AccountButton(action: showAccount)
+                }
+            } accessory: {
+                SearchField(text: $model.query, isFocused: $isSearchFocused) {
+                    model.rememberSearch(model.query)
                 }
             }
             .linkDestinations(model: model, zoom: covers)
@@ -54,8 +76,47 @@ public struct InboxView: View {
                     await model.reload()
                 }
             }
+            .task(id: model.query) {
+                try? await Task.sleep(for: Self.typingPause)
+                guard !Task.isCancelled else {
+                    return
+                }
+                await model.search()
+            }
         }
+        .sensoryFeedback(.selection, trigger: chipTaps)
+        .hidesTabBar(whilePushed: !path.isEmpty)
         .linkBrowser()
+    }
+
+    /// Runs `term` as if it was typed: from a recent search or a tag.
+    private func search(_ term: String) {
+        chipTaps += 1
+        model.query = term
+        model.rememberSearch(term)
+    }
+
+    private var inboxList: some View {
+        List {
+            if let failure = model.failure, !model.feed.links.isEmpty, model.notice == nil {
+                FailureLine(failure: failure)
+            }
+            ForEach(Array(model.feed.links.enumerated()), id: \.element.id) { order, link in
+                LinkListRow(link: link, model: model)
+                    .wellDropIn(order: order)
+                    .listRowSeparator(.hidden, edges: order == 0 ? .top : [])
+                    .onAppear { loadMoreIfLast(link) }
+            }
+            if model.feed.hasMore {
+                nextPageRow
+                    .frame(maxWidth: .infinity)
+                    .listRowSeparator(.hidden)
+            }
+        }
+        .listStyle(.plain)
+        .animation(.default, value: model.feed.links.map(\.id))
+        .overlay { emptyState }
+        .wellRefresh { await model.reload() }
     }
 
     /// What the header says under the title: the space and how many links are loaded ("24+" while
@@ -186,7 +247,7 @@ public struct InboxView: View {
     private var emptyDetail: String {
         switch model.feed.kind {
         case .inbox, .new:
-            "Share a page to SeeLater from any app, tap + above, or ask Siri to save a link."
+            "Share a page to SeeLater from any app, tap + below, or ask Siri to save a link."
         case .done:
             "Swipe a link to the right to mark it done."
         }

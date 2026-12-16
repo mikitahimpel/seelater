@@ -1,7 +1,7 @@
 import StashPlatform
 import SwiftUI
 
-/// The evening reminder on the Account screen: a switch, and the time once it is on. Turning it
+/// The evening reminder's section of the Account screen: a switch, and the time once it is on. Turning it
 /// on asks for notification permission; when notifications are off in Settings it says so and
 /// offers the way there.
 public struct ReminderSettingsView: View {
@@ -15,44 +15,38 @@ public struct ReminderSettingsView: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Image(systemName: "bell")
-                    .font(.title3)
-                    .frame(width: 28)
-                    .accessibilityHidden(true)
-                Toggle(isOn: isOn) {
+        Section("Evening reminder") {
+            Toggle(isOn: isOn) {
+                Label {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Evening reminder")
-                            .font(.headline)
+                        Text("Remind me")
                         Text(detail)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
+                } icon: {
+                    Image(systemName: "bell")
                 }
-                .accessibilityIdentifier("reminder-toggle")
+            }
+            .accessibilityIdentifier("reminder-toggle")
+            .task(id: scenePhase) {
+                guard scenePhase == .active else {
+                    return
+                }
+                await model.checkPermission()
             }
             if model.settings.isOn, !model.isBlocked {
                 DatePicker("Time", selection: time, displayedComponents: .hourAndMinute)
-                    .padding(.leading, 40)
                     .accessibilityIdentifier("reminder-time")
             }
             if model.isBlocked, let settingsURL = SystemSettings.appURL {
                 Button("Open Settings") {
                     openURL(settingsURL)
                 }
-                .buttonStyle(.bordered)
-                .padding(.leading, 40)
             }
         }
         .animation(.default, value: model.settings.isOn)
         .sensoryFeedback(.selection, trigger: model.settings.isOn)
-        .task(id: scenePhase) {
-            guard scenePhase == .active else {
-                return
-            }
-            await model.checkPermission()
-        }
     }
 
     private var detail: String {
@@ -82,12 +76,13 @@ public struct ReminderSettingsView: View {
 }
 
 #Preview("Reminder") {
-    ReminderSettingsView(
+    List {
+        ReminderSettingsView(
         model: ReminderModel(
             notifications: RecordingNotifications(),
             directory: nil,
             latestToday: { SampleDigestService.today }
         )
     )
-    .padding()
+    }
 }

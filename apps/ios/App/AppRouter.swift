@@ -13,7 +13,8 @@ final class AppRouter {
         case today
         case inbox
         case openNow
-        case search
+        /// The tab bar's "+": it only opens the Add sheet and is never the selected screen.
+        case add
     }
 
     var screen = Screen.today
