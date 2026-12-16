@@ -3,9 +3,6 @@ import StashUI
 import SwiftUI
 import UIKit
 
-/// Every sample picture in every frame, to judge the cover framework at a glance. With
-/// `-demo -cover-gallery`; `-cover-gallery-folder <path>` adds every picture in a folder (real
-/// ones, kept out of git). The committed samples are drawn in code.
 struct CoverGalleryView: View {
     static let argument = "-cover-gallery"
     static let folderArgument = "-cover-gallery-folder"
@@ -29,7 +26,6 @@ struct CoverGalleryView: View {
                                 pageURL: "https://example.com/page", frame: .thumbnail
                             )
                             .frame(width: Self.thumbnailSide, height: Self.thumbnailSide)
-                            // The same, for a site that has no icon.
                             LinkCover(seed: "example.com", image: sample.url, frame: .thumbnail)
                                 .frame(width: Self.thumbnailSide, height: Self.thumbnailSide)
                             LinkCover(
@@ -56,9 +52,7 @@ struct CoverSample: Identifiable {
     var id: String { name }
 }
 
-/// The sample pictures, written once as PNG files so `LinkCover` loads them as it loads any url.
 enum CoverSamples {
-    /// With `-cover-gallery-skip <n>`: starts at the n-th sample, to screenshot the gallery in pages.
     static var skipped: Int {
         let arguments = ProcessInfo.processInfo.arguments
         guard let index = arguments.firstIndex(of: "-cover-gallery-skip"),
@@ -85,7 +79,6 @@ enum CoverSamples {
         return samples
     }
 
-    /// A 32×32 icon on a flat colour, as a site's own icon is.
     static func siteIcon() -> CGImage? {
         let size = CGSize(width: 64, height: 64)
         return UIGraphicsImageRenderer(size: size, format: pixelFormat).image { context in
@@ -133,7 +126,6 @@ enum CoverSamples {
         ("tiny-favicon", CGSize(width: 32, height: 32), logoOnWhite),
     ]
 
-    /// A sky-to-ground gradient with a lit round subject, as a photo has a subject off centre.
     private static func photo(subjectX: CGFloat, subjectY: CGFloat = 0.55) -> Drawing {
         { context, size in
             let colors = [
@@ -163,8 +155,6 @@ enum CoverSamples {
         }
     }
 
-    /// Text lines as bars on a flat background, with a coloured strip along the bottom, as a
-    /// repository's preview card has.
     private static func textCard(dark: Bool) -> Drawing {
         { context, size in
             (dark ? UIColor(red: 0.08, green: 0.09, blue: 0.12, alpha: 1) : .white).setFill()
@@ -184,8 +174,6 @@ enum CoverSamples {
         }
     }
 
-    /// A white card whose content sits in the middle in wide empty margins, as a repository's
-    /// preview card does.
     private static let marginCard: Drawing = { context, size in
         UIColor.white.setFill()
         context.fill(CGRect(origin: .zero, size: size))
@@ -201,7 +189,6 @@ enum CoverSamples {
         context.fill(CGRect(x: 300, y: 390, width: 600, height: 14))
     }
 
-    /// A 4:3 frame with black bars above and below a 16:9 picture, as a video thumbnail has.
     private static let letterboxed: Drawing = { context, size in
         UIColor.black.setFill()
         context.fill(CGRect(origin: .zero, size: size))
@@ -212,7 +199,6 @@ enum CoverSamples {
         context.restoreGState()
     }
 
-    /// A big X-shaped mark whose arms reach every side, in two flat colours: no flat edge.
     private static func wordmark(ink: CGFloat, paper: CGFloat) -> Drawing {
         { context, size in
             UIColor(white: paper, alpha: 1).setFill()

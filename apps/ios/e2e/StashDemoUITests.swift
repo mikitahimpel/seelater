@@ -1,16 +1,9 @@
 import XCTest
 
-/// Launches the built app on its demo session (`-demo`: invented links and tabs, signed in, no
-/// server) and walks Today, the Inbox, a link's screen, Open now and search in light and dark
-/// mode. Each screen is kept as a screenshot attachment of the test result; apps/ios/README.md
-/// says how to export them.
 @MainActor
 final class StashDemoUITests: XCTestCase {
-    /// Long enough for a cold launch on a busy simulator.
     private static let launchTimeout: TimeInterval = 30
-    /// Long enough for a screen change or a search to finish.
     private static let stepTimeout: TimeInterval = 10
-    /// How long to look for a revealed swipe action before deciding the swipe went all the way.
     private static let revealTimeout: TimeInterval = 2
 
     override func setUp() async throws {
@@ -26,7 +19,6 @@ final class StashDemoUITests: XCTestCase {
             XCUIDevice.shared.appearance = appearance
             let app = launchDemo(appearance == .dark ? ["-dark"] : [])
 
-            // The app opens on Today: the digest's highlight first, then the Inbox's newest.
             let firstPick = element(app, "today-link-4")
             XCTAssertTrue(firstPick.waitForExistence(timeout: Self.launchTimeout))
             XCTAssertTrue(element(app, "account-button").exists)
@@ -57,7 +49,6 @@ final class StashDemoUITests: XCTestCase {
             XCTAssertTrue(element(app, "tab-filters").waitForExistence(timeout: Self.stepTimeout))
             keepScreenshot(app, "open-now-\(name)")
 
-            // Search is the Inbox's field: empty, the Inbox itself; focused, the place to start.
             app.tabBars.buttons["Inbox"].tap()
             let field = element(app, "search-field")
             XCTAssertTrue(field.waitForExistence(timeout: Self.stepTimeout))
@@ -72,7 +63,6 @@ final class StashDemoUITests: XCTestCase {
             XCTAssertTrue(element(app, "link-link-2").waitForExistence(timeout: Self.stepTimeout))
             keepScreenshot(app, "search-\(name)")
 
-            // A phrase in plain words: the demo's scripted reading gives chips, each removable.
             element(app, "search-clear").tap()
             field.typeText("software I saved in the past week on my laptop")
             let chips = element(app, "understood-chips")
@@ -87,7 +77,6 @@ final class StashDemoUITests: XCTestCase {
             waitForExpectations(timeout: Self.stepTimeout)
             keepScreenshot(app, "search-phrase-chip-removed-\(name)")
 
-            // Cancel brings the Inbox back.
             element(app, "search-cancel").tap()
             XCTAssertTrue(firstLink.waitForExistence(timeout: Self.stepTimeout))
             XCTAssertFalse(element(app, "search-results").exists)
@@ -96,15 +85,12 @@ final class StashDemoUITests: XCTestCase {
         }
     }
 
-    /// Open now shows each group's tabs under its heading; a long group opens in place, Close all
-    /// from the heading's menu hides a group's tabs, and Undo brings them back.
     func testOpenNowShowsTabsUnderHeadingsAndClosesAGroupWithUndo() {
         let app = launchDemo(["-stand-in-topics", "-long-undo"])
         app.tabBars.buttons["Open now"].tap()
         chooseGrouping(app, "Topic")
         let menu = element(app, "group-menu-topic:home renovation")
         XCTAssertTrue(menu.waitForExistence(timeout: Self.launchTimeout))
-        // The tabs are on screen without tapping anything.
         let firstTab = app.buttons.matching(
             NSPredicate(format: "label CONTAINS 'Farba do'")
         ).firstMatch
@@ -131,8 +117,6 @@ final class StashDemoUITests: XCTestCase {
         XCTAssertTrue(firstTab.waitForExistence(timeout: Self.stepTimeout))
     }
 
-    /// Open now starts grouped by device, newest tabs first; the Group by menu switches to topics,
-    /// a device's heading menu closes its tabs, and Undo brings them back.
     func testOpenNowGroupsByDeviceByDefault() {
         let app = launchDemo(["-long-undo"])
         app.tabBars.buttons["Open now"].tap()
@@ -160,14 +144,12 @@ final class StashDemoUITests: XCTestCase {
 
         chooseGrouping(app, "Topic")
         XCTAssertFalse(element(app, "group-menu-device:device-laptop").exists)
-        // The choice is kept while the app runs; it comes back to Device the same way.
         chooseGrouping(app, "Device")
         XCTAssertTrue(
             element(app, "group-menu-device:device-laptop").waitForExistence(timeout: Self.stepTimeout)
         )
     }
 
-    /// Picks `option` (Device or Topic) in the Group by menu over Open now's list.
     private func chooseGrouping(_ app: XCUIApplication, _ option: String) {
         let menu = element(app, "group-by-menu")
         XCTAssertTrue(menu.waitForExistence(timeout: Self.launchTimeout))
@@ -177,7 +159,6 @@ final class StashDemoUITests: XCTestCase {
         choice.tap()
     }
 
-    /// Without the model the groups are the sites.
     func testOpenNowWithoutTheModelGroupsBySite() {
         let app = launchDemo(["-no-topics"])
         app.tabBars.buttons["Open now"].tap()
@@ -188,12 +169,10 @@ final class StashDemoUITests: XCTestCase {
         )
     }
 
-    /// A More like this card opens that link's page, from the Inbox and from a Today pick.
     func testAMoreLikeThisCardOpensItsLink() {
         let app = launchDemo()
         XCTAssertTrue(element(app, "today-link-4").waitForExistence(timeout: Self.launchTimeout))
 
-        // Today's stack has no destination of its own: the screen brings it.
         let pick = element(app, "today-link-1")
         XCTAssertTrue(pick.waitForExistence(timeout: Self.stepTimeout))
         pick.tap()
@@ -214,7 +193,6 @@ final class StashDemoUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Tools that last"].waitForExistence(
             timeout: Self.stepTimeout
         ))
-        // From a page opened by a card, its own cards open pages too.
         openRelatedCard(app, "related-link-21")
         XCTAssertTrue(app.staticTexts["Offline first, in practice"].waitForExistence(
             timeout: Self.stepTimeout
@@ -236,11 +214,9 @@ final class StashDemoUITests: XCTestCase {
         let app = launchDemo()
         let lead = element(app, "today-link-4")
         XCTAssertTrue(lead.waitForExistence(timeout: Self.launchTimeout))
-        // Pull to refresh winds the well; the picks come back.
         lead.swipeDown(velocity: .slow)
         XCTAssertTrue(lead.waitForExistence(timeout: Self.stepTimeout))
 
-        // A pick opens its link's screen, zooming out of the cover, and Back returns to Today.
         lead.tap()
         XCTAssertTrue(element(app, "detail-more").waitForExistence(timeout: Self.stepTimeout))
         keepScreenshot(app, "today-detail")
@@ -249,7 +225,6 @@ final class StashDemoUITests: XCTestCase {
 
         let picks = app.descendants(matching: .any)
             .matching(NSPredicate(format: "identifier BEGINSWITH 'today-link-'"))
-        // Each Done sinks its pick into the well and fills the day's progress line.
         for read in 1...2 {
             let pick = picks.firstMatch
             XCTAssertTrue(pick.waitForExistence(timeout: Self.stepTimeout))
@@ -267,7 +242,6 @@ final class StashDemoUITests: XCTestCase {
         let caughtUp = element(app, "today-caught-up")
         XCTAssertTrue(caughtUp.waitForExistence(timeout: Self.stepTimeout))
         keepScreenshot(app, "today-caught-up")
-        // The well turns like a dial under a drag.
         let well = caughtUp.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.3))
         well.press(
             forDuration: 0.05,
@@ -282,7 +256,6 @@ final class StashDemoUITests: XCTestCase {
         account.tap()
         let toggle = element(app, "reminder-toggle")
         XCTAssertTrue(toggle.waitForExistence(timeout: Self.launchTimeout))
-        // Off until the person turns it on: no permission prompt on the way here.
         XCTAssertFalse(element(app, "reminder-time").exists)
         keepScreenshot(app, "account-reminder")
         keepScreenshot(app, "account-top")
@@ -368,7 +341,6 @@ final class StashDemoUITests: XCTestCase {
         XCTAssertTrue(element(app, "link-link-1").waitForExistence(timeout: Self.launchTimeout))
 
         element(app, "feed-menu").tap()
-        // The submenu reads its choice too ("Space, All spaces").
         let space = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Space'")).firstMatch
         XCTAssertTrue(space.waitForExistence(timeout: Self.stepTimeout))
         keepScreenshot(app, "inbox-menu")
@@ -415,7 +387,6 @@ final class StashDemoUITests: XCTestCase {
         keepScreenshot(app, "link-detail-done")
     }
 
-    /// A swipe may run Done itself (a full swipe) or only reveal the button; tap it then.
     private func swipeDone(_ app: XCUIApplication, _ row: XCUIElement) {
         row.swipeRight()
         let revealedDone = app.buttons["Done"]
@@ -431,20 +402,16 @@ final class StashDemoUITests: XCTestCase {
         return app
     }
 
-    /// A row by its accessibility identifier, whatever element type the list exposes it as.
     private func element(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch
     }
 
-    /// A More like this card, scrolled into view from the foot of the page.
     private func openRelatedCard(_ app: XCUIApplication, _ identifier: String) {
         let header = app.staticTexts["More like this"]
         XCTAssertTrue(header.waitForExistence(timeout: Self.stepTimeout), "no More like this")
         app.swipeUp()
-        // The card is an "other" element carrying its identifier, not a button, in this tree.
         let card = element(app, identifier)
         XCTAssertTrue(card.waitForExistence(timeout: Self.stepTimeout), "\(identifier) is missing")
-        // Its cover, which stays clear of the Open bar at the foot of the page.
         card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
     }
 

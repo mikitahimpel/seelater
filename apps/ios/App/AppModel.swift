@@ -5,8 +5,6 @@ import StashAuth
 import StashCapture
 import StashPlatform
 
-/// The app's state: the account, the signed-in screens' session, and how many saves still wait
-/// to upload.
 @MainActor
 @Observable
 final class AppModel {
@@ -14,7 +12,6 @@ final class AppModel {
     let account: AccountModel
     @ObservationIgnored private let capture: CaptureWiring
     private(set) var waitingUploads = 0
-    /// The Inbox, search and Open now of the signed-in account; `nil` while signed out.
     private(set) var session: SignedInSession?
 
     init(capture: CaptureWiring) {
@@ -43,8 +40,6 @@ final class AppModel {
         AppServices.wiring.map { AppModel(capture: $0) }
     }
 
-    /// Matches the session to the account, checks the token, uploads what waits, and counts what
-    /// is left.
     func refresh() async {
         updateSession()
         await account.verify()
@@ -53,7 +48,6 @@ final class AppModel {
         waitingUploads = capture.service.waitingCount()
     }
 
-    /// A new session for a new sign-in, none once signed out.
     private func updateSession() {
         let tokenID = account.credentials?.tokenID
         guard tokenID != session?.tokenID else {
@@ -77,7 +71,6 @@ final class AppModel {
         )
     }
 
-    /// A screen got a 401: the token may be revoked. `verify` signs out if it is.
     private func signOutIfRevoked() async {
         await account.verify()
         updateSession()

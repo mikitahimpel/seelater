@@ -2,8 +2,6 @@ import StashCapture
 import StashPlatform
 import SwiftUI
 
-/// The "+" sheet of the Inbox: its model lives as long as the sheet is open, and it asks the
-/// clipboard whether a link waits, without reading it.
 struct AddLinkSheet: View {
     @State private var model: AddLinkModel
     @State private var clipboardHasLink = false

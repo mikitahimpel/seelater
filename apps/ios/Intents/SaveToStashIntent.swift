@@ -3,9 +3,6 @@ import Foundation
 import StashCapture
 import StashPlatform
 
-/// “Save link to SeeLater” in Siri, Spotlight, Shortcuts, the Action button and Back Tap. It
-/// queues the link like the share extension does and uploads it in the background. Without a
-/// link it takes the one on the clipboard, and asks for one when there is none.
 struct SaveToStashIntent: AppIntent {
     static let title: LocalizedStringResource = "Save link to SeeLater"
     static let description = IntentDescription(

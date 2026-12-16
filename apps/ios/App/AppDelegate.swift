@@ -3,8 +3,6 @@ import StashPlatform
 import UIKit
 import UserNotifications
 
-/// Receives the system's wake-ups: finished background uploads (the app's own and the share
-/// extension's), the background refresh of Today, and a tap on the evening reminder.
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(
         _ application: UIApplication,
@@ -34,7 +32,6 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         }
     }
 
-    /// The reminder opens Today.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse
@@ -48,7 +45,6 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         }
     }
 
-    /// The reminder shows as a banner also while the app is open.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification
