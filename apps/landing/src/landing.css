@@ -634,6 +634,9 @@ h3 {
   height: 44px;
   flex: none;
   border-radius: 11px;
+  object-fit: cover;
+  outline: 0.5px solid color-mix(in srgb, var(--fg) 12%, transparent);
+  outline-offset: -0.5px;
 }
 
 /* Inbox */

@@ -72,6 +72,9 @@ Every service has a live version and an in-memory `Sample…` version (tests, pr
   owner's avatar (`LinkDisplay.thumbnailURL`), falling back to `LinkCover(fallbackImage:)`.
   `-demo -cover-gallery` (debug) shows every sample picture in every frame;
   `-cover-gallery-folder <path>` adds real pictures from a folder kept out of git.
+  Debug builds bundle CC0 photos for the `-demo` links (`apps/ios/DemoPictures`, credits in its
+  `CREDITS.md`, read through `DemoPictures`); Release has none. A few samples keep the well on
+  purpose. New demo pictures must be CC0 or public domain.
 - Swift 6.2 language mode, strict concurrency: cross-actor types are `Sendable`, UI state is
   `@MainActor @Observable`. Typed throws for errors a caller handles.
 - No personal values (Team ID): identifiers come from the Info.plist `apps/ios/project.yml` writes.

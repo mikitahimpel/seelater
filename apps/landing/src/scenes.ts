@@ -63,21 +63,54 @@ type StreamItem = {
   readonly host: string;
   readonly source: Source;
   readonly label: string;
+  readonly cover?: string;
 };
 
 const STREAM: ReadonlyArray<StreamItem> = [
   { title: "Why we left the cloud", host: "example.org", source: "zen", label: "Zen" },
-  { title: "How tides really work", host: "video.example.org", source: "iphone", label: "iPhone" },
-  { title: "The case for boring tech", host: "example.net", source: "web", label: "Web" },
-  { title: "Lisbon in four days", host: "travel.example.com", source: "mac", label: "Mac" },
-  { title: "A small guide to kerning", host: "docs.example.com", source: "zen", label: "Zen" },
+  {
+    title: "How tides really work",
+    host: "video.example.org",
+    source: "iphone",
+    label: "iPhone",
+    cover: "lighthouse",
+  },
+  {
+    title: "The case for boring tech",
+    host: "example.net",
+    source: "web",
+    label: "Web",
+    cover: "quiet-desk",
+  },
+  {
+    title: "Lisbon in four days",
+    host: "travel.example.com",
+    source: "mac",
+    label: "Mac",
+    cover: "tram",
+  },
+  {
+    title: "A small guide to kerning",
+    host: "docs.example.com",
+    source: "zen",
+    label: "Zen",
+    cover: "slow-software",
+  },
   { title: "Open source at a small scale", host: "github.com", source: "iphone", label: "iPhone" },
   { title: "Why sleep is a feature", host: "example.com", source: "mac", label: "Mac" },
-  { title: "Notes from a slow week", host: "example.net", source: "web", label: "Web" },
+  {
+    title: "Notes from a slow week",
+    host: "example.net",
+    source: "web",
+    label: "Web",
+    cover: "notebook",
+  },
 ];
 
-const coverMarkup = (rotation: number): string =>
-  `<svg class="cover" style="--r: ${rotation}deg" aria-hidden="true"><use href="#cover"></use></svg>`;
+const coverMarkup = (picture: string | undefined): string =>
+  picture === undefined
+    ? `<svg class="cover" aria-hidden="true"><use href="#cover"></use></svg>`
+    : `<img class="cover" src="/covers/${picture}.webp" width="44" height="44" alt="" aria-hidden="true" />`;
 
 const inboxScene = ({ stage }: SceneContext): Scene => {
   const rows = must<HTMLOListElement>(stage, "[data-rows]");
@@ -94,8 +127,7 @@ const inboxScene = ({ stage }: SceneContext): Scene => {
     const row = document.createElement("li");
     row.className = "row is-new";
     row.style.setProperty("--n", "-1");
-    const rotation = Math.round((Math.random() - 0.5) * 40);
-    row.innerHTML = `${coverMarkup(rotation)}<div><p class="row-title"></p><p class="row-meta"></p></div>`;
+    row.innerHTML = `${coverMarkup(item.cover)}<div><p class="row-title"></p><p class="row-meta"></p></div>`;
     must<HTMLElement>(row, ".row-title").textContent = item.title;
     must<HTMLElement>(row, ".row-meta").textContent = `${item.host} · ${item.label} · just now`;
     rows.append(row);

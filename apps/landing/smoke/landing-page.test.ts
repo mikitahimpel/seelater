@@ -74,8 +74,8 @@ describe("landing page", () => {
   });
 
   it("has every image it names", () => {
-    const images = [...attributes("src"), ...attributes("srcset")].filter((path) =>
-      path.startsWith("/screens/"),
+    const images = [...attributes("src"), ...attributes("srcset")].filter(
+      (path) => path.startsWith("/screens/") || path.startsWith("/covers/"),
     );
     expect(images.length).toBeGreaterThan(0);
     for (const path of images) expect(existsSync(new URL(`public${path}`, appRoot))).toBe(true);
@@ -83,7 +83,11 @@ describe("landing page", () => {
 
   it("describes every image", () => {
     const imgs = [...html.matchAll(/<img[^>]*>/g)].map(([tag]) => tag);
-    for (const img of imgs) expect(img).toMatch(/\salt="[^"]+"/);
+    for (const img of imgs) {
+      // A link's cover is decoration beside its title: empty alt and hidden from readers.
+      if (img.includes("/covers/")) expect(img).toMatch(/\salt=""[^>]*aria-hidden="true"/);
+      else expect(img).toMatch(/\salt="[^"]+"/);
+    }
   });
 
   it("draws light only from the well: no gradient wallpaper, no glowing borders", () => {
@@ -91,6 +95,28 @@ describe("landing page", () => {
     expect(css).not.toMatch(/(?:body|html|\.section|\.hero|\.closing)\s*\{[^}]*gradient/);
     expect(css).not.toMatch(/border[^;]*gradient/);
     expect(css).not.toMatch(/background-clip:\s*text/);
+  });
+
+  it("carries the Open Graph and Twitter tags for the share image", () => {
+    const content = (attribute: "property" | "name", key: string): string | undefined =>
+      html.match(new RegExp(`<meta\\s+${attribute}="${key}"\\s+content="([^"]*)"`))?.[1];
+    expect(content("property", "og:type")).toBe("website");
+    expect(content("property", "og:url")).toBe("https://seelater.link/");
+    expect(content("property", "og:title")).toBe("SeeLater");
+    expect(content("property", "og:description")).toBeTruthy();
+    expect(content("property", "og:image")).toBe("https://seelater.link/og.png");
+    expect(content("property", "og:image:width")).toBe("1200");
+    expect(content("property", "og:image:height")).toBe("630");
+    expect(content("property", "og:image:alt")).toMatch(/SeeLater/);
+    expect(content("name", "twitter:card")).toBe("summary_large_image");
+    expect(content("name", "twitter:image")).toBe("https://seelater.link/og.png");
+  });
+
+  it("ships og.png as a 1200 by 630 PNG", () => {
+    const file = readFileSync(new URL("public/og.png", appRoot));
+    expect(file.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+    expect(file.readUInt32BE(16)).toBe(1200);
+    expect(file.readUInt32BE(20)).toBe(630);
   });
 
   it("answers reduced motion with still frames", () => {
