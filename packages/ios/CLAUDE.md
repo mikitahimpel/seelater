@@ -9,7 +9,7 @@ Swift packages, outside pnpm and turbo; build and test on a Mac with `swift test
 | `api/` | `SeeLaterAPI` | generated client (`pnpm codegen`) |
 | `platform/` | `SeeLaterPlatform` | runtime services: configuration, Keychain, shared container, background transfer, authenticators, share reader, device info, clipboard, site icons, on-device search intent |
 | `auth/` | `SeeLaterAuth` | sign-in flows, credentials, account model and views, Claude onboarding |
-| `capture/` | `SeeLaterCapture` | capture queue and uploader, add-link, copied-link banner, share view |
+| `capture/` | `SeeLaterCapture` | capture queue and uploader, add-link, paste-link button, share view |
 | `links/` | `SeeLaterLinks` | links and devices services, feed, live updates, inbox, search, details |
 | `open-tabs/` | `SeeLaterOpenTabs` | open-tabs service, board, tab groups, site grouping |
 | `digest/` | `SeeLaterDigest` | Today, evening reminder, widget |

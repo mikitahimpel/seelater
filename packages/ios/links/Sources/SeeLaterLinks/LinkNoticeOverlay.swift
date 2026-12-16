@@ -5,6 +5,7 @@ struct LinkNoticeOverlay: ViewModifier {
     let clearance: CGFloat
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.tabBarClearance) private var tabBarClearance
 
     func body(content: Content) -> some View {
         content
@@ -17,7 +18,7 @@ struct LinkNoticeOverlay: ViewModifier {
                     }
                 }
                 .animation(animation, value: model.notice?.id)
-                .padding(.bottom, clearance)
+                .padding(.bottom, clearance + tabBarClearance)
             }
     }
 

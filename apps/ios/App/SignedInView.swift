@@ -17,6 +17,7 @@ struct SignedInView<Account: View>: View {
     @State private var deviceTilt = DeviceTilt()
     @Environment(\.openURL) private var openURL
     @State private var tabBar = TabBarVisibility()
+    @State private var tabBarHeight: CGFloat = 0
 
     init(
         session: SignedInSession,
@@ -43,6 +44,8 @@ struct SignedInView<Account: View>: View {
             addLabel: "Add a link",
             add: { router.isShowingAddLink = true }
         )
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { tabBarHeight = $0 }
+        .onDisappear { tabBarHeight = 0 }
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
@@ -78,6 +81,7 @@ struct SignedInView<Account: View>: View {
         .animation(.smooth(duration: 0.35), value: tabBar.isHidden)
         .tint(.primary)
         .environment(tilt)
+        .environment(\.tabBarClearance, tabBarHeight)
         .linkHaptics(session.links)
         .environment(\.showAccount, ShowAccountAction { router.isShowingAccount = true })
         .animation(.smooth, value: session.copiedLink.isOffered)

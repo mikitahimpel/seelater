@@ -17,6 +17,7 @@ public final class TabBarVisibility {
 
 extension EnvironmentValues {
     @Entry public var tabBarVisibility: TabBarVisibility?
+    @Entry public var tabBarClearance: CGFloat = 0
 }
 
 extension View {
