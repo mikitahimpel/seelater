@@ -1,3 +1,5 @@
+import StashAuth
+import StashCapture
 import StashDigest
 import StashLinks
 import StashOpenTabs
@@ -59,9 +61,11 @@ struct SignedInView<Account: View>: View {
                         AnyView(stack.modifier(LinkStackDestinations(model: session.links)))
                     }
                 )
+                .environment(\.headerBanner, todayCard)
             }
             Tab("Inbox", systemImage: "tray", value: AppRouter.Screen.inbox) {
                 InboxView(model: session.links)
+                    .environment(\.headerBanner, copiedLinkCard)
             }
             Tab("Open now", systemImage: "macbook.and.iphone", value: AppRouter.Screen.openNow) {
                 OpenTabsView(model: session.openTabs)
@@ -79,8 +83,18 @@ struct SignedInView<Account: View>: View {
         // One tick when the tab changes, whether by a tap or by a link that asks for a screen.
         .sensoryFeedback(.selection, trigger: router.screen)
         .environment(\.showAccount, ShowAccountAction { router.isShowingAccount = true })
-        .sheet(isPresented: $router.isShowingAccount) {
+        .environment(\.showAddLink, ShowAddLinkAction { router.isShowingAddLink = true })
+        .animation(.smooth, value: session.copiedLink.isOffered)
+        .animation(.smooth, value: session.claudeOnboarding.isOffered)
+        .sheet(isPresented: $router.isShowingAccount, onDismiss: { router.accountFocus = nil }) {
             accountSheet
+        }
+        .sheet(isPresented: $router.isShowingAddLink) {
+            AddLinkSheet(
+                saver: session.saver,
+                pasteboard: session.copiedLink.pasteboard,
+                close: { router.isShowingAddLink = false }
+            )
         }
         .onDisappear {
             // Signing out from the sheet ends these screens; the next sign-in starts on Today.
@@ -95,9 +109,46 @@ struct SignedInView<Account: View>: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             followTilt(phase == .active)
         }
+        .task(id: scenePhase) {
+            guard scenePhase == .active else {
+                return
+            }
+            await session.copiedLink.check()
+        }
         .task(id: router.pendingLink?.id) {
             openPendingLink()
         }
+    }
+
+    /// The banner for a copied link, in the header of Today and the Inbox.
+    private var copiedLinkCard: AnyView? {
+        guard session.copiedLink.isOffered else {
+            return nil
+        }
+        return AnyView(
+            CopiedLinkBanner(model: session.copiedLink)
+                .transition(.move(edge: .top).combined(with: .opacity))
+        )
+    }
+
+    /// Today's card: a copied link comes first, then the one-time "Ask Claude" card.
+    private var todayCard: AnyView? {
+        if let copied = copiedLinkCard {
+            return copied
+        }
+        guard session.claudeOnboarding.isOffered else {
+            return nil
+        }
+        return AnyView(
+            ClaudeOnboardingCard(
+                show: {
+                    session.claudeOnboarding.finish()
+                    router.showClaudeCard()
+                },
+                dismiss: { session.claudeOnboarding.finish() }
+            )
+            .transition(.move(edge: .top).combined(with: .opacity))
+        )
     }
 
     /// Account over the tabs, with Done at the top as every sheet has.

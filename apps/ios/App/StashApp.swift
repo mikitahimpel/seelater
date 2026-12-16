@@ -1,4 +1,5 @@
 import StashAuth
+import StashCapture
 import StashDigest
 import StashLinks
 import StashOpenTabs
@@ -22,6 +23,12 @@ struct StashApp: App {
     static let noTopicsArgument = "-no-topics"
     /// With `-demo`: an empty Inbox, for its well.
     static let emptyArgument = "-empty"
+    /// With `-demo`: offer the clipboard's link as a banner (`xcrun simctl pbcopy` fills it).
+    static let copiedLinkArgument = "-copied-link"
+    /// With `-demo`: Today's one-time "Ask Claude about your links" card.
+    static let claudeOnboardingArgument = "-claude-onboarding"
+    /// Shows the share sheet's view alone, saved, for screenshots (`-share-preview`).
+    static let sharePreviewArgument = "-share-preview"
     /// The launch argument that keeps the sign-in screen's rings still, for the UI tests and
     /// agent-device: XCTest waits for an idle app, and the drifting rings never are (`-still`).
     static let stillArgument = "-still"
@@ -52,7 +59,9 @@ struct StashApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                if AppServices.isDemo {
+                if ProcessInfo.processInfo.arguments.contains(Self.sharePreviewArgument) {
+                    ShareView(phase: .saved(.uploading), done: {})
+                } else if AppServices.isDemo {
                     demoRoot
                 } else if isSignInDemo {
                     DemoSignInRootView()
@@ -116,7 +125,20 @@ struct DemoRootView: View {
             ? Self.longUndoWindow
             : LinksModel.defaultUndoWindow,
         linkCount: Self.linkCount,
-        tabGrouping: Self.tabGrouping
+        tabGrouping: Self.tabGrouping,
+        offersCopiedLink: Self.has(StashApp.copiedLinkArgument),
+        offersClaudeOnboarding: Self.has(StashApp.claudeOnboardingArgument)
+    )
+
+    /// An account that signs nobody out: the demo has no server.
+    @State private var account = AccountModel(
+        flow: SignInFlow(
+            apiBaseURL: URL(string: "https://example.com/api")!,
+            relyingPartyID: "example.com",
+            credentials: CredentialStore(secrets: InMemorySecretStore())
+        ),
+        store: CredentialStore(secrets: InMemorySecretStore()),
+        apiBaseURL: URL(string: "https://example.com/api")!
     )
 
     private static var tabGrouping: any TabGrouping {
@@ -141,15 +163,15 @@ struct DemoRootView: View {
 
     var body: some View {
         SignedInView(session: session, router: AppServices.router) {
-            VStack(spacing: 24) {
-                Spacer()
-                StashMark(
-                    subtitle: "Demo: invented links and tabs. Launch without -demo to sign in."
-                )
+            AccountView(
+                account: account,
+                waitingUploads: 0,
+                webURL: URL(string: "https://example.com")!,
+                connectorURL: URL(string: "https://example.com/mcp")!,
+                focus: AppServices.router.accountFocus
+            ) {
                 ReminderSettingsView(model: AppServices.today.reminder)
-                Spacer()
             }
-            .padding(.horizontal, 24)
         }
         .preferredColorScheme(Self.has(StashApp.darkArgument) ? .dark : nil)
     }
@@ -242,7 +264,9 @@ struct RootView: View {
                 AccountView(
                     account: model.account,
                     waitingUploads: model.waitingUploads,
-                    webURL: model.configuration.webURL
+                    webURL: model.configuration.webURL,
+                    connectorURL: model.configuration.mcpURL,
+                    focus: AppServices.router.accountFocus
                 ) {
                     ReminderSettingsView(model: AppServices.today.reminder)
                 }

@@ -28,4 +28,11 @@ describe("the consent page", () => {
     for (const [, ref] of (mark ?? "").matchAll(/url\(#([^)]+)\)/g)) expect(ids).toContain(ref);
     expect(page).toContain(".glow{mix-blend-mode:screen}");
   });
+
+  it("is comfortable on a phone: wide touch targets, readable text, a stacked Continue", () => {
+    expect(page).toContain('name="viewport" content="width=device-width, initial-scale=1"');
+    expect(page).toContain("@media (pointer:coarse)");
+    expect(page).toMatch(/\.button\{min-height:48px/);
+    expect(page).toContain("body{font-size:16px}");
+  });
 });

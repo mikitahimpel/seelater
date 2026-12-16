@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import StashAPI
+import StashAuth
 import StashDigest
 
 /// Which tab shows, and a link the widget asked to open: the evening notification and the widget
@@ -18,6 +19,10 @@ final class AppRouter {
     var screen = Screen.today
     /// Account shows as a sheet over the tabs, from the person button of Today and the Inbox.
     var isShowingAccount = false
+    /// The part of Account to bring into view when it opens.
+    var accountFocus: AccountSection?
+    /// The "+" sheet that adds a link by hand.
+    var isShowingAddLink = false
     /// A widget's link, waiting for the signed-in screens to open it in the browser.
     private(set) var pendingLink: (id: LinkID, url: URL)?
 
@@ -33,9 +38,16 @@ final class AppRouter {
         return true
     }
 
+    /// Account, scrolled to its "Use with Claude" card.
+    func showClaudeCard() {
+        accountFocus = .claude
+        isShowingAccount = true
+    }
+
     /// Today in front, with no sheet over it: where the reminder and the widget lead.
     func showToday() {
         isShowingAccount = false
+        isShowingAddLink = false
         screen = .today
     }
 

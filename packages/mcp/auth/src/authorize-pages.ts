@@ -12,6 +12,7 @@ const styles = `:root{color-scheme:dark light;--bg:#f7f7f8;--fg:#111113;--muted:
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 Geist,ui-sans-serif,system-ui,sans-serif}
 main{max-width:420px;margin:12vh auto;padding:0 16px}
+@media (max-width:480px){main{margin:max(8vh,env(safe-area-inset-top)) auto 32px}}
 .mark{display:flex;align-items:center;gap:10px;font-size:21px;line-height:1;font-weight:600;letter-spacing:-.05em;margin:0 0 24px}
 .mark svg{display:block;flex:none}
 .glow{mix-blend-mode:screen}
@@ -27,6 +28,7 @@ p{margin:0 0 16px}
 .button{background:linear-gradient(180deg,#262629 0%,#1d1d1f 100%);border-color:#080809;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(0,0,0,.3),0 1px 1px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.2);color:#ededed}
 .primary{background:linear-gradient(180deg,#f6f6f6 0%,#dbdbdb 100%);border-color:#808080;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 #c2c2c2,0 1px 1px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.25);color:#111}}
 .button:focus-visible,a:focus-visible{outline:2px solid color-mix(in srgb,var(--fg) 40%,transparent);outline-offset:2px}
+@media (pointer:coarse){body{font-size:16px}.mono{font-size:13px;overflow-wrap:anywhere}.actions{flex-direction:column-reverse}.button{min-height:48px;justify-content:center;font-size:16px;border-radius:12px}}
 a{color:inherit;text-decoration-color:var(--line);text-underline-offset:4px}
 a:hover{text-decoration-color:currentColor}`;
 

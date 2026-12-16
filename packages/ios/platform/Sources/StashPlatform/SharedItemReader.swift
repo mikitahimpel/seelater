@@ -26,6 +26,10 @@ public enum SharedItemReader {
                     return SharedLink(url: url, title: title == url.absoluteString ? nil : title)
                 }
             }
+            // Some apps put the link only in the item's text.
+            if let url = title.flatMap(LinkText.firstWebURL(in:)) {
+                return SharedLink(url: url, title: nil)
+            }
         }
         return nil
     }
@@ -44,9 +48,9 @@ public enum SharedItemReader {
                 return url
             }
         }
-        if provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier) {
+        if provider.hasItemConformingToTypeIdentifier(UTType.text.identifier) {
             let text = await loadText(provider)
-            return text.flatMap(firstWebURL(in:))
+            return text.flatMap(LinkText.firstWebURL(in:))
         }
         return nil
     }
@@ -72,18 +76,8 @@ public enum SharedItemReader {
         }
     }
 
-    static func firstWebURL(in text: String) -> URL? {
-        let types = NSTextCheckingResult.CheckingType.link.rawValue
-        guard let detector = try? NSDataDetector(types: types) else {
-            return nil
-        }
-        let range = NSRange(text.startIndex..., in: text)
-        let matches = detector.matches(in: text, options: [], range: range)
-        return matches.lazy.compactMap(\.url).first(where: isWeb)
-    }
-
     static func isWeb(_ url: URL) -> Bool {
-        url.scheme == "https" || url.scheme == "http"
+        LinkText.isWeb(url)
     }
 }
 #endif
