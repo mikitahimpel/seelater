@@ -5,6 +5,8 @@ import SwiftUI
 /// The "+" sheet of the Inbox: its model lives as long as the sheet is open, and it asks the
 /// clipboard whether a link waits, without reading it.
 struct AddLinkSheet: View {
+    private static let height: CGFloat = 250
+
     @State private var model: AddLinkModel
     @State private var clipboardHasLink = false
     let pasteboard: any PasteboardLinkDetecting
@@ -22,7 +24,7 @@ struct AddLinkSheet: View {
 
     var body: some View {
         AddLinkView(model: model, clipboardHasLink: clipboardHasLink, close: close)
-            .presentationDetents([.height(280), .large])
+            .presentationDetents([.height(Self.height)])
             .presentationDragIndicator(.visible)
             .task {
                 clipboardHasLink = await pasteboard.hasLink()
