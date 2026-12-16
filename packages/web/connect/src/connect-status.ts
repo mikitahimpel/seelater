@@ -1,5 +1,5 @@
-import * as ApiToken from "@stash/contracts-domain/api-token";
-import type * as Device from "@stash/contracts-domain/device";
+import * as ApiToken from "@seelater/contracts-domain/api-token";
+import type * as Device from "@seelater/contracts-domain/device";
 import * as DateTime from "effect/DateTime";
 
 export type Source = "iphone" | "extension" | "mac" | "claude";

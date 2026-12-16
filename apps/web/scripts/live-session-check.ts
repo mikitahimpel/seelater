@@ -1,3 +1,3 @@
-import * as LiveSessionCheck from "@stash/web-checks/live-session-check";
+import * as LiveSessionCheck from "@seelater/web-checks/live-session-check";
 
 await LiveSessionCheck.run();

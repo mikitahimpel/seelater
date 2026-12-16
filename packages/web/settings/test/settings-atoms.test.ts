@@ -1,8 +1,8 @@
 import * as Clipboard from "@effect/platform-browser/Clipboard";
-import type * as ApiToken from "@stash/contracts-domain/api-token";
-import type * as Device from "@stash/contracts-domain/device";
-import * as ApiTesting from "@stash/web-api-client/testing";
-import * as PlatformTesting from "@stash/web-platform/testing";
+import type * as ApiToken from "@seelater/contracts-domain/api-token";
+import type * as Device from "@seelater/contracts-domain/device";
+import * as ApiTesting from "@seelater/web-api-client/testing";
+import * as PlatformTesting from "@seelater/web-platform/testing";
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

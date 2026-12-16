@@ -1,9 +1,9 @@
-import * as ServiceContext from "@stash/backend-platform/service-context";
-import type * as Blobs from "@stash/backend-platform/blobs";
-import type * as D1Database from "@stash/backend-platform/d1-database";
-import type * as LinkEvents from "@stash/backend-platform/link-events";
-import type * as Vectors from "@stash/backend-platform/vectors";
-import * as Api from "@stash/contracts-api/api";
+import * as ServiceContext from "@seelater/backend-platform/service-context";
+import type * as Blobs from "@seelater/backend-platform/blobs";
+import type * as D1Database from "@seelater/backend-platform/d1-database";
+import type * as LinkEvents from "@seelater/backend-platform/link-events";
+import type * as Vectors from "@seelater/backend-platform/vectors";
+import * as Api from "@seelater/contracts-api/api";
 import * as Effect from "effect/Effect";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import type * as AiQuota from "../ai-quota.ts";
@@ -12,7 +12,7 @@ import * as GetAccount from "./get-account.ts";
 import * as RemoveMember from "./remove-member.ts";
 import * as RequireOwner from "./require-owner.ts";
 
-export const layer = HttpApiBuilder.group(Api.StashApi, "members", (handlers) =>
+export const layer = HttpApiBuilder.group(Api.SeeLaterApi, "members", (handlers) =>
   Effect.gen(function* () {
     const context = yield* ServiceContext.capture<
       | UsersRepo.UsersRepo

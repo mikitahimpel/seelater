@@ -1,13 +1,13 @@
 import * as AtomVue from "@effect/atom-vue";
-import * as LiveLinks from "@stash/web-api-client/live-links";
-import * as Auth from "@stash/web-auth/routes";
+import * as LiveLinks from "@seelater/web-api-client/live-links";
+import * as Auth from "@seelater/web-auth/routes";
 import { createApp } from "vue";
 import { createWebHistory } from "vue-router";
-import AppLayout from "@stash/web-shell/app-layout";
-import * as AppPrefetch from "@stash/web-shell/app-prefetch";
-import * as AppRegistry from "@stash/web-shell/app-registry";
-import * as AppRouter from "@stash/web-shell/app-router";
-import * as ThemeAtoms from "@stash/web-settings/theme-atoms";
+import AppLayout from "@seelater/web-shell/app-layout";
+import * as AppPrefetch from "@seelater/web-shell/app-prefetch";
+import * as AppRegistry from "@seelater/web-shell/app-registry";
+import * as AppRouter from "@seelater/web-shell/app-router";
+import * as ThemeAtoms from "@seelater/web-settings/theme-atoms";
 import "./styles.css";
 
 const registry = AppRegistry.make();

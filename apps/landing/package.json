@@ -1,5 +1,5 @@
 {
-  "name": "@stash/landing",
+  "name": "@seelater/landing",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -19,8 +19,8 @@
   "devDependencies": {
     "@fontsource-variable/geist": "catalog:",
     "@fontsource-variable/geist-mono": "catalog:",
-    "@stash/config-tsconfig": "workspace:*",
-    "@stash/config-vitest": "workspace:*",
+    "@seelater/config-tsconfig": "workspace:*",
+    "@seelater/config-vitest": "workspace:*",
     "@types/node": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",

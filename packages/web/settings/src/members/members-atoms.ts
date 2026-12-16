@@ -1,7 +1,7 @@
 import * as Clipboard from "@effect/platform-browser/Clipboard";
-import * as Invite from "@stash/contracts-domain/invite";
-import type * as User from "@stash/contracts-domain/user";
-import * as ApiAtoms from "@stash/web-api-client/api-atoms";
+import * as Invite from "@seelater/contracts-domain/invite";
+import type * as User from "@seelater/contracts-domain/user";
+import * as ApiAtoms from "@seelater/web-api-client/api-atoms";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Atom from "effect/reactivity/Atom";

@@ -1,19 +1,19 @@
-import * as SaveLinksBatch from "@stash/backend-links/save-links-batch";
-import * as UpdateLink from "@stash/backend-links/update-link";
-import * as StashConfig from "@stash/backend-platform/stash-config";
-import * as CommandsRepo from "@stash/backend-tabs/commands-repo";
-import * as DeviceSilence from "@stash/backend-tabs/device-silence";
-import * as DevicesRepo from "@stash/backend-tabs/devices-repo";
-import * as EnqueueCommand from "@stash/backend-tabs/enqueue-command";
-import * as OpenTabsRepo from "@stash/backend-tabs/open-tabs-repo";
-import type * as Tab from "@stash/contracts-domain/tab";
+import * as SaveLinksBatch from "@seelater/backend-links/save-links-batch";
+import * as UpdateLink from "@seelater/backend-links/update-link";
+import * as SeeLaterConfig from "@seelater/backend-platform/seelater-config";
+import * as CommandsRepo from "@seelater/backend-tabs/commands-repo";
+import * as DeviceSilence from "@seelater/backend-tabs/device-silence";
+import * as DevicesRepo from "@seelater/backend-tabs/devices-repo";
+import * as EnqueueCommand from "@seelater/backend-tabs/enqueue-command";
+import * as OpenTabsRepo from "@seelater/backend-tabs/open-tabs-repo";
+import type * as Tab from "@seelater/contracts-domain/tab";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 
 const openedAt = (tab: Tab.OpenTab): DateTime.Utc => tab.openedAt ?? tab.lastSeenAt;
 
 export const autoDoneTabs = Effect.fn("autoDoneTabs")(function* () {
-  const config = yield* StashConfig.StashConfig;
+  const config = yield* SeeLaterConfig.SeeLaterConfig;
   const openTabs = yield* OpenTabsRepo.OpenTabsRepo;
   const commands = yield* CommandsRepo.CommandsRepo;
   const now = yield* DateTime.now;

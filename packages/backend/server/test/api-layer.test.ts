@@ -1,8 +1,8 @@
-import * as ApiTokenSecret from "@stash/backend-auth/api-token-secret";
-import * as SessionToken from "@stash/backend-auth/session-token";
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as LinkEvents from "@stash/backend-platform/link-events";
-import * as Testing from "@stash/backend-platform/testing";
+import * as ApiTokenSecret from "@seelater/backend-auth/api-token-secret";
+import * as SessionToken from "@seelater/backend-auth/session-token";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as LinkEvents from "@seelater/backend-platform/link-events";
+import * as Testing from "@seelater/backend-platform/testing";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpRouter from "effect/http/HttpRouter";
@@ -59,7 +59,9 @@ const makeApp = (layer: typeof ApiLayer.layer) =>
   HttpRouter.toWebHandler(
     layer.pipe(
       Layer.provide(layerDatabase),
-      Layer.provide(Testing.layerStashConfig({ webOrigin, mcpOrigin: "https://mcp.example.com" })),
+      Layer.provide(
+        Testing.layerSeeLaterConfig({ webOrigin, mcpOrigin: "https://mcp.example.com" }),
+      ),
       Layer.provide(Testing.layerAi()),
       Layer.provide(Testing.layerVectors),
       Layer.provide(Testing.layerBlobs),
@@ -520,7 +522,7 @@ describe("InternalApi entrypoint", () => {
     ).toBe(404);
   });
 
-  it("still serves the public StashApi", async () => {
+  it("still serves the public SeeLaterApi", async () => {
     expect((await internalRequest("GET", "/tokens", bearer)).status).toBe(200);
   });
 });

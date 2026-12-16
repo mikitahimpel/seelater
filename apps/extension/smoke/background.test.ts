@@ -1,9 +1,9 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as SaveAllAndClose from "@stash/ext-capture/save-all-and-close";
-import * as SaveCurrentTab from "@stash/ext-capture/save-current-tab";
-import * as CommandsPoller from "@stash/ext-device-commands/commands-poller";
-import * as Alarms from "@stash/ext-platform/browser-alarms";
-import * as Testing from "@stash/ext-platform/testing";
+import * as SaveAllAndClose from "@seelater/ext-capture/save-all-and-close";
+import * as SaveCurrentTab from "@seelater/ext-capture/save-current-tab";
+import * as CommandsPoller from "@seelater/ext-device-commands/commands-poller";
+import * as Alarms from "@seelater/ext-platform/browser-alarms";
+import * as Testing from "@seelater/ext-platform/testing";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
@@ -101,7 +101,7 @@ describe("background", () => {
       default: "Alt+Shift+A",
     });
     expect(manifest.browser_action).toEqual({
-      default_title: "Stash",
+      default_title: "SeeLater",
       default_icon: { 16: "icon/16.png", 32: "icon/32.png" },
     });
     expect(Object.keys(manifest.icons ?? {})).toEqual(["16", "32", "48", "96", "128"]);

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-vue";
-import type * as SignIn from "@stash/contracts-domain/sign-in";
-import Button from "@stash/web-ui/button";
-import ListRow from "@stash/web-ui/list-row";
-import ListRowTitle from "@stash/web-ui/list-row-title";
-import SectionHeader from "@stash/web-ui/section-header";
+import type * as SignIn from "@seelater/contracts-domain/sign-in";
+import Button from "@seelater/web-ui/button";
+import ListRow from "@seelater/web-ui/list-row";
+import ListRowTitle from "@seelater/web-ui/list-row-title";
+import SectionHeader from "@seelater/web-ui/section-header";
 import * as Exit from "effect/Exit";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { computed, ref } from "vue";
@@ -26,7 +26,7 @@ const providerName = (provider: SignIn.AccountProvider) => providerNames[provide
 const route = useRoute();
 const linkError = computed(() =>
   route.query["signin"] === "google_taken"
-    ? "That Google account already signs in another member of this stash."
+    ? "That Google account already signs in another member of this seelater."
     : route.query["signin"] !== undefined
       ? "Google didn't link the account. Try again."
       : undefined,

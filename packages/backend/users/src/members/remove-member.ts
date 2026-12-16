@@ -1,9 +1,9 @@
-import * as Blobs from "@stash/backend-platform/blobs";
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as LinkEvents from "@stash/backend-platform/link-events";
-import * as Vectors from "@stash/backend-platform/vectors";
-import * as Errors from "@stash/contracts-domain/errors";
-import type * as User from "@stash/contracts-domain/user";
+import * as Blobs from "@seelater/backend-platform/blobs";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as LinkEvents from "@seelater/backend-platform/link-events";
+import * as Vectors from "@seelater/backend-platform/vectors";
+import * as Errors from "@seelater/contracts-domain/errors";
+import type * as User from "@seelater/contracts-domain/user";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";

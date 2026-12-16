@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "@effect/vitest";
-import * as Link from "@stash/contracts-domain/link";
-import type * as Tag from "@stash/contracts-domain/tag";
-import * as ApiTesting from "@stash/web-api-client/testing";
+import * as Link from "@seelater/contracts-domain/link";
+import type * as Tag from "@seelater/contracts-domain/tag";
+import * as ApiTesting from "@seelater/web-api-client/testing";
 import * as Effect from "effect/Effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as Schema from "effect/Schema";

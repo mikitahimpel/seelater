@@ -9,7 +9,7 @@ and posts snapshots with a per-device token. `src/main.ts` reads env and wires N
 
 - Dependencies: `mac-agent-*`, `contracts-*`, `config-*`, catalog packages (`effect`,
   `@effect/platform-node`, a SQLite driver).
-- tsconfig `@stash/config-tsconfig/node.json` with `@types/node` (`catalog:`).
+- tsconfig `@seelater/config-tsconfig/node.json` with `@types/node` (`catalog:`).
 
 ## Rules
 

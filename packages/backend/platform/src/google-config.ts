@@ -38,7 +38,7 @@ export type Config =
     };
 
 export class GoogleConfig extends Context.Service<GoogleConfig, Config>()(
-  "@stash/backend-platform/GoogleConfig",
+  "@seelater/backend-platform/GoogleConfig",
 ) {}
 
 export class GoogleConfigError extends Data.TaggedError("GoogleConfigError")<{

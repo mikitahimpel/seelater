@@ -1,8 +1,8 @@
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as Security from "@stash/contracts-api/security";
-import type * as Device from "@stash/contracts-domain/device";
-import * as Link from "@stash/contracts-domain/link";
-import * as Tag from "@stash/contracts-domain/tag";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Security from "@seelater/contracts-api/security";
+import type * as Device from "@seelater/contracts-domain/device";
+import * as Link from "@seelater/contracts-domain/link";
+import * as Tag from "@seelater/contracts-domain/tag";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -10,7 +10,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as SchemaTransformation from "effect/SchemaTransformation";
-import * as SpaceColumns from "@stash/backend-links/space-columns";
+import * as SpaceColumns from "@seelater/backend-links/space-columns";
 
 export interface SearchFilters {
   readonly type?: Link.LinkType;
@@ -46,7 +46,7 @@ export class SearchRepo extends Context.Service<
       Security.CurrentUser
     >;
   }
->()("@stash/backend-search/SearchRepo") {}
+>()("@seelater/backend-search/SearchRepo") {}
 
 const bm25 = "bm25(links_fts, 10.0, 4.0, 1.0)";
 

@@ -1,5 +1,5 @@
-import * as Device from "@stash/contracts-domain/device";
-import * as Link from "@stash/contracts-domain/link";
+import * as Device from "@seelater/contracts-domain/device";
+import * as Link from "@seelater/contracts-domain/link";
 import * as Schema from "effect/Schema";
 
 export interface SaveRequest {

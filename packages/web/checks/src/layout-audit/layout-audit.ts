@@ -6,7 +6,7 @@ import * as Fixtures from "../fixtures/layout-fixtures.ts";
 import * as PreviewImages from "../fixtures/preview-images.ts";
 import * as PreviewServer from "../fixtures/preview-server.ts";
 
-const port = Number(process.env["STASH_AUDIT_PORT"] ?? 4179);
+const port = Number(process.env["SEELATER_AUDIT_PORT"] ?? 4179);
 const baseUrl = `http://localhost:${port}`;
 
 const viewports = [

@@ -1,4 +1,4 @@
-import * as PlatformTesting from "@stash/web-platform/testing";
+import * as PlatformTesting from "@seelater/web-platform/testing";
 import * as Effect from "effect/Effect";
 import type * as HttpClient from "effect/http/HttpClient";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";
@@ -6,7 +6,7 @@ import type * as Layer from "effect/Layer";
 import type * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as ApiBaseUrl from "./api-base-url.ts";
-import * as StashApiClient from "./stash-api-client.ts";
+import * as SeeLaterApiClient from "./seelater-api-client.ts";
 
 export type Handler = (
   request: HttpClientRequest.HttpClientRequest,
@@ -58,7 +58,10 @@ export const makeRegistry = (
   },
 ): AtomRegistry.AtomRegistry =>
   AtomRegistry.make({
-    initialValues: [[StashApiClient.transport, layer(routes)], ...(options?.initialValues ?? [])],
+    initialValues: [
+      [SeeLaterApiClient.transport, layer(routes)],
+      ...(options?.initialValues ?? []),
+    ],
   });
 
 export const json = (body: unknown, status = 200): Response => Response.json(body, { status });

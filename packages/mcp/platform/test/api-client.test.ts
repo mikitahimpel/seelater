@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
-import * as Errors from "@stash/contracts-domain/errors";
+import * as Errors from "@seelater/contracts-domain/errors";
 import { Effect, Redacted } from "effect";
 import * as ApiClient from "../src/api-client.ts";
 
@@ -34,7 +34,7 @@ describe("ApiClient.layer", () => {
   it.effect("sends requests through the binding with the bearer token", () => {
     const { binding, requests } = recordingBinding(() => Response.json(digest));
     return Effect.gen(function* () {
-      const client = yield* ApiClient.StashApiClient;
+      const client = yield* ApiClient.SeeLaterApiClient;
       const latest = yield* client.digest.latest();
 
       assert.strictEqual(latest.totals.saved, 3);
@@ -51,7 +51,7 @@ describe("ApiClient.layer", () => {
       Response.json({ _tag: "Unauthorized", message: "Invalid token" }, { status: 401 }),
     );
     return Effect.gen(function* () {
-      const client = yield* ApiClient.StashApiClient;
+      const client = yield* ApiClient.SeeLaterApiClient;
       const error = yield* client.links.list({ query: {} }).pipe(Effect.flip);
       assert.instanceOf(error, Errors.Unauthorized);
     }).pipe(Effect.provide(ApiClient.layer({ API: binding }, { token: Redacted.make(token) })));
@@ -62,7 +62,7 @@ describe("GrantApiToken", () => {
   it.effect("sends the current request's grant token instead of the fallback", () => {
     const { binding, requests } = recordingBinding(() => Response.json(digest));
     return Effect.gen(function* () {
-      const client = yield* ApiClient.StashApiClient;
+      const client = yield* ApiClient.SeeLaterApiClient;
       yield* client.digest
         .latest()
         .pipe(
@@ -79,7 +79,7 @@ describe("GrantApiToken", () => {
   it.effect("sends no bearer token without a grant token or fallback", () => {
     const { binding, requests } = recordingBinding(() => Response.json(digest));
     return Effect.gen(function* () {
-      const client = yield* ApiClient.StashApiClient;
+      const client = yield* ApiClient.SeeLaterApiClient;
       yield* client.digest.latest();
       assert.isNull(requests[0]!.headers.get("authorization"));
     }).pipe(Effect.provide(ApiClient.layer({ API: binding })));

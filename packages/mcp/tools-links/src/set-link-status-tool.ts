@@ -1,6 +1,6 @@
-import * as Errors from "@stash/contracts-domain/errors";
-import * as Link from "@stash/contracts-domain/link";
-import type * as ApiClient from "@stash/mcp-platform/api-client";
+import * as Errors from "@seelater/contracts-domain/errors";
+import * as Link from "@seelater/contracts-domain/link";
+import type * as ApiClient from "@seelater/mcp-platform/api-client";
 import { Effect, Schema } from "effect";
 import { Tool } from "effect/ai";
 
@@ -20,7 +20,7 @@ export const tool = Tool.make("set_link_status", {
   .annotate(Tool.OpenWorld, false);
 
 export const handle =
-  (api: ApiClient.StashApiClient["Service"]) =>
+  (api: ApiClient.SeeLaterApiClient["Service"]) =>
   ({ id, status }: typeof tool.parametersSchema.Type) =>
     api.links
       .update({ params: { id }, payload: { status } })

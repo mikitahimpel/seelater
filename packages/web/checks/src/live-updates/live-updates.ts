@@ -5,7 +5,7 @@ import { boxes, record, shifts } from "../loading-states/loading-states-probe.ts
 import * as PreviewImages from "../fixtures/preview-images.ts";
 import * as PreviewServer from "../fixtures/preview-server.ts";
 
-const port = Number(process.env["STASH_AUDIT_PORT"] ?? 4179);
+const port = Number(process.env["SEELATER_AUDIT_PORT"] ?? 4179);
 const baseUrl = `http://localhost:${port}`;
 
 export const maxCls = 0.01;

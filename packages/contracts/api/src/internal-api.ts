@@ -1,5 +1,5 @@
-import * as ApiToken from "@stash/contracts-domain/api-token";
-import * as User from "@stash/contracts-domain/user";
+import * as ApiToken from "@seelater/contracts-domain/api-token";
+import * as User from "@seelater/contracts-domain/user";
 import { Schema } from "effect";
 import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api";
 import * as ErrorStatuses from "./error-statuses.ts";
@@ -23,6 +23,6 @@ export class InternalGroup extends HttpApiGroup.make("internal").add(
   }),
 ) {}
 
-export class InternalApi extends HttpApi.make("stash-internal")
+export class InternalApi extends HttpApi.make("seelater-internal")
   .add(InternalGroup)
-  .annotateMerge(OpenApi.annotations({ title: "Stash internal API" })) {}
+  .annotateMerge(OpenApi.annotations({ title: "SeeLater internal API" })) {}

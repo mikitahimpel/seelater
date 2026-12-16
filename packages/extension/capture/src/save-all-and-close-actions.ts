@@ -1,4 +1,4 @@
-import type * as Live from "@stash/ext-platform/live";
+import type * as Live from "@seelater/ext-platform/live";
 import * as Effect from "effect/Effect";
 import type * as ManagedRuntime from "effect/ManagedRuntime";
 import * as Option from "effect/Option";

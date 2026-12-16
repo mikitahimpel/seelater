@@ -1,5 +1,5 @@
-import StashDigest
-import StashPlatform
+import SeeLaterDigest
+import SeeLaterPlatform
 import UIKit
 import UserNotifications
 

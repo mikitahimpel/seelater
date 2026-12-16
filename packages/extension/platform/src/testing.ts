@@ -12,7 +12,7 @@ import * as Stream from "effect/Stream";
 import * as ExtensionConfig from "./extension-config.ts";
 import { ExtensionPages } from "./extension-pages.ts";
 import { HostApp } from "./host-app.ts";
-import * as StashApiClient from "./stash-api-client.ts";
+import * as SeeLaterApiClient from "./seelater-api-client.ts";
 import { ToolbarAction, type Badge } from "./browser-action.ts";
 import { Alarms, type Alarm } from "./browser-alarms.ts";
 import { BrowserError } from "./browser-error.ts";
@@ -47,7 +47,7 @@ export class TestTabs extends Context.Service<
     readonly focus: (windowId: number) => Effect.Effect<void>;
     readonly popups: Effect.Effect<ReadonlyArray<string>>;
   }
->()("@stash/ext-platform/TestTabs") {}
+>()("@seelater/ext-platform/TestTabs") {}
 
 const matches = (filter: TabsFilter, currentWindowId: number) => (tab: Tab) =>
   (filter.windowId === undefined || tab.windowId === filter.windowId) &&
@@ -184,7 +184,7 @@ export class TestAlarms extends Context.Service<
   {
     readonly fire: (name: string) => Effect.Effect<boolean>;
   }
->()("@stash/ext-platform/TestAlarms") {}
+>()("@seelater/ext-platform/TestAlarms") {}
 
 export const layerAlarms: Layer.Layer<Alarms | TestAlarms> = Layer.effectContext(
   Effect.gen(function* () {
@@ -229,7 +229,7 @@ export const layerAlarms: Layer.Layer<Alarms | TestAlarms> = Layer.effectContext
 export class TestCommands extends Context.Service<
   TestCommands,
   { readonly trigger: (name: string) => Effect.Effect<void> }
->()("@stash/ext-platform/TestCommands") {}
+>()("@seelater/ext-platform/TestCommands") {}
 
 export const layerCommands = (
   commands: ReadonlyArray<Command> = [],
@@ -256,7 +256,7 @@ export class TestWorkspaces extends Context.Service<
       tabIds?: ReadonlyArray<number>,
     ) => Effect.Effect<void>;
   }
->()("@stash/ext-platform/TestWorkspaces") {}
+>()("@seelater/ext-platform/TestWorkspaces") {}
 
 export const layerWorkspaces = (
   options: { readonly current?: Workspace; readonly tabIds?: ReadonlyArray<number> } = {},
@@ -292,7 +292,7 @@ export class TestTabGroups extends Context.Service<
     readonly groups: Effect.Effect<ReadonlyArray<Spaces.TabGroup>>;
     readonly opened: Effect.Effect<ReadonlyArray<OpenedInGroup>>;
   }
->()("@stash/ext-platform/TestTabGroups") {}
+>()("@seelater/ext-platform/TestTabGroups") {}
 
 export const layerTabGroups = (
   initial: ReadonlyArray<Spaces.TabGroup> = [],
@@ -348,7 +348,7 @@ export class TestToolbarAction extends Context.Service<
     readonly history: Effect.Effect<ReadonlyArray<Badge | null>>;
     readonly click: Effect.Effect<void>;
   }
->()("@stash/ext-platform/TestToolbarAction") {}
+>()("@seelater/ext-platform/TestToolbarAction") {}
 
 export const layerToolbarAction: Layer.Layer<ToolbarAction | TestToolbarAction> =
   Layer.effectContext(
@@ -375,7 +375,7 @@ export class TestExtensionPages extends Context.Service<
     readonly closed: Effect.Effect<number>;
     readonly install: Effect.Effect<void>;
   }
->()("@stash/ext-platform/TestExtensionPages") {}
+>()("@seelater/ext-platform/TestExtensionPages") {}
 
 export const layerExtensionPages: Layer.Layer<ExtensionPages | TestExtensionPages> =
   Layer.effectContext(
@@ -410,7 +410,7 @@ export const layerHttpClient = (
 export class TestHostApp extends Context.Service<
   TestHostApp,
   { readonly messages: Effect.Effect<ReadonlyArray<unknown>> }
->()("@stash/ext-platform/testing/TestHostApp") {}
+>()("@seelater/ext-platform/testing/TestHostApp") {}
 
 export const layerHostApp = (
   answer: (message: unknown) => unknown,
@@ -467,7 +467,7 @@ export const make = (options: Options = {}): Layer.Layer<Live.Services | Control
       ...(options.config === undefined ? {} : { [ExtensionConfig.storageKey]: options.config }),
     },
   });
-  return StashApiClient.layer.pipe(
+  return SeeLaterApiClient.layer.pipe(
     Layer.provideMerge(ExtensionConfig.layer),
     Layer.provideMerge(Layer.mergeAll(Spaces.layer, Spaces.layerOpenInSpace)),
     Layer.provideMerge(

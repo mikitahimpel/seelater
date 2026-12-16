@@ -1,5 +1,5 @@
-import * as ServiceContext from "@stash/backend-platform/service-context";
-import * as InternalApi from "@stash/contracts-api/internal-api";
+import * as ServiceContext from "@seelater/backend-platform/service-context";
+import * as InternalApi from "@seelater/contracts-api/internal-api";
 import * as Effect from "effect/Effect";
 import * as Redacted from "effect/Redacted";
 import type * as SessionVerifier from "../authorization/session-verifier.ts";

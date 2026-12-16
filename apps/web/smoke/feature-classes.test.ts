@@ -14,9 +14,9 @@ const vueFiles = (dir: string): Array<string> =>
   });
 
 const features = Object.keys(manifest.dependencies)
-  .filter((name) => name.startsWith("@stash/web-") && name !== "@stash/web-ui")
+  .filter((name) => name.startsWith("@seelater/web-") && name !== "@seelater/web-ui")
   .map((name) => Path.join(appDir, "node_modules", name, "src"));
-const gallery = Path.join(appDir, "node_modules/@stash/web-ui/src/ui-gallery");
+const gallery = Path.join(appDir, "node_modules/@seelater/web-ui/src/ui-gallery");
 const roots = [...features, gallery];
 
 const scale = new Set(["0", "1", "2", "3", "4", "6", "8", "12"]);

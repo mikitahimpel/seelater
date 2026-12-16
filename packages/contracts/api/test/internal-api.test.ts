@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { OpenApi } from "effect/http-api";
 import * as InternalApi from "../src/internal-api.ts";
-import * as Api from "../src/stash-api.ts";
+import * as Api from "../src/seelater-api.ts";
 import * as Security from "../src/security.ts";
 
 interface EndpointShape {
@@ -41,8 +41,8 @@ describe("InternalApi", () => {
     ).toEqual(["201", "401"]);
   });
 
-  it("is not part of the public StashApi", () => {
-    const spec = OpenApi.fromApi(Api.StashApi);
+  it("is not part of the public SeeLaterApi", () => {
+    const spec = OpenApi.fromApi(Api.SeeLaterApi);
     expect(Object.keys(spec.paths).some((path) => path.startsWith("/internal"))).toBe(false);
   });
 });

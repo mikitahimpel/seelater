@@ -14,12 +14,12 @@ const hasTemplates = (dir: string): boolean =>
   );
 
 const features = Object.keys(manifest.dependencies)
-  .filter((name) => name.startsWith("@stash/web-") && name !== "@stash/web-ui")
+  .filter((name) => name.startsWith("@seelater/web-") && name !== "@seelater/web-ui")
   .filter((name) => hasTemplates(Path.join(appDir, "node_modules", name, "src")));
 
 describe("styles.css", () => {
   it("finds feature packages with templates", () => {
-    expect(features).toContain("@stash/web-settings");
+    expect(features).toContain("@seelater/web-settings");
   });
 
   it.each(features)("scans %s for Tailwind classes", (name) => {

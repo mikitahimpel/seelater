@@ -8,7 +8,7 @@ import * as Schema from "effect/Schema";
 export class AnthropicConfig extends Context.Service<
   AnthropicConfig,
   { readonly apiKey: Redacted.Redacted<string> }
->()("@stash/backend-platform/AnthropicConfig") {}
+>()("@seelater/backend-platform/AnthropicConfig") {}
 
 export class AnthropicConfigError extends Data.TaggedError("AnthropicConfigError")<{
   readonly cause: unknown;

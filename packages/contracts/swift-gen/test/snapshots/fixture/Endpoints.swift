@@ -7,14 +7,14 @@ import Foundation
 // - blocks.stream: a WebSocket (426 for a plain request)
 // - auth.start: a browser redirect
 
-extension StashClient {
+extension SeeLaterClient {
     public var notes: NotesClient { NotesClient(client: self) }
     public var blocks: BlocksClient { BlocksClient(client: self) }
     public var search: SearchClient { SearchClient(client: self) }
 }
 
 public struct NotesClient: Sendable {
-    let client: StashClient
+    let client: SeeLaterClient
 
     /// `GET /notes`
     public func list(
@@ -25,12 +25,12 @@ public struct NotesClient: Sendable {
         since: Date? = nil,
         sort: Sort? = nil
     ) async throws(NotesListError) -> [Note] {
-        var request = StashRequest(method: "GET", path: "/notes")
+        var request = SeeLaterRequest(method: "GET", path: "/notes")
         request.addQuery("q", q)
         request.addQuery("color", color?.rawValue)
         request.addQuery("pinned", pinned.map { ($0 ? "true" : "false") })
         request.addQuery("limit", limit.map { String($0) })
-        request.addQuery("since", since.map { StashDate.string(from: $0) })
+        request.addQuery("since", since.map { SeeLaterDate.string(from: $0) })
         request.addQuery("sort", sort?.rawValue)
         let response = try await client.send(request, orThrow: NotesListError.unexpected)
         switch response.status {
@@ -43,7 +43,7 @@ public struct NotesClient: Sendable {
 
     /// `POST /notes`
     public func create(_ body: Note) async throws(NotesCreateError) -> Note {
-        var request = StashRequest(method: "POST", path: "/notes")
+        var request = SeeLaterRequest(method: "POST", path: "/notes")
         request.body = try client.encode(body, orThrow: NotesCreateError.unexpected)
         let response = try await client.send(request, orThrow: NotesCreateError.unexpected)
         switch response.status {
@@ -59,7 +59,7 @@ public struct NotesClient: Sendable {
 
     /// `PATCH /notes/{id}`
     public func update(id: NoteID, _ body: NotePatch) async throws(NotesUpdateError) -> Note {
-        var request = StashRequest(method: "PATCH", path: "/notes/\(StashRequest.pathSegment(id.rawValue))")
+        var request = SeeLaterRequest(method: "PATCH", path: "/notes/\(SeeLaterRequest.pathSegment(id.rawValue))")
         request.body = try client.encode(body, orThrow: NotesUpdateError.unexpected)
         let response = try await client.send(request, orThrow: NotesUpdateError.unexpected)
         switch response.status {
@@ -75,7 +75,7 @@ public struct NotesClient: Sendable {
 
     /// `DELETE /notes/{id}`
     public func remove(id: NoteID) async throws(NotesRemoveError) {
-        let request = StashRequest(method: "DELETE", path: "/notes/\(StashRequest.pathSegment(id.rawValue))")
+        let request = SeeLaterRequest(method: "DELETE", path: "/notes/\(SeeLaterRequest.pathSegment(id.rawValue))")
         let response = try await client.send(request, orThrow: NotesRemoveError.unexpected)
         switch response.status {
         case 204:
@@ -91,33 +91,33 @@ public struct NotesClient: Sendable {
 
 public enum NotesListError: Error, Sendable {
     /// A failure the spec does not describe: transport, an undeclared status, a bad body.
-    case unexpected(StashFailure)
+    case unexpected(SeeLaterFailure)
 }
 
 public enum NotesCreateError: Error, Sendable {
     case missing(Missing)
     /// A failure the spec does not describe: transport, an undeclared status, a bad body.
-    case unexpected(StashFailure)
+    case unexpected(SeeLaterFailure)
 }
 
 public enum NotesUpdateError: Error, Sendable {
     case missing(Missing)
     /// A failure the spec does not describe: transport, an undeclared status, a bad body.
-    case unexpected(StashFailure)
+    case unexpected(SeeLaterFailure)
 }
 
 public enum NotesRemoveError: Error, Sendable {
     case missing(Missing)
     /// A failure the spec does not describe: transport, an undeclared status, a bad body.
-    case unexpected(StashFailure)
+    case unexpected(SeeLaterFailure)
 }
 
 public struct BlocksClient: Sendable {
-    let client: StashClient
+    let client: SeeLaterClient
 
     /// `GET /blocks/latest`
     public func latest() async throws(BlocksLatestError) -> Block {
-        let request = StashRequest(method: "GET", path: "/blocks/latest")
+        let request = SeeLaterRequest(method: "GET", path: "/blocks/latest")
         let response = try await client.send(request, orThrow: BlocksLatestError.unexpected)
         switch response.status {
         case 200:
@@ -130,15 +130,15 @@ public struct BlocksClient: Sendable {
 
 public enum BlocksLatestError: Error, Sendable {
     /// A failure the spec does not describe: transport, an undeclared status, a bad body.
-    case unexpected(StashFailure)
+    case unexpected(SeeLaterFailure)
 }
 
 public struct SearchClient: Sendable {
-    let client: StashClient
+    let client: SeeLaterClient
 
     /// `GET /search`
     public func callAsFunction(q: String) async throws(SearchError) -> [Note] {
-        var request = StashRequest(method: "GET", path: "/search")
+        var request = SeeLaterRequest(method: "GET", path: "/search")
         request.addQuery("q", q)
         let response = try await client.send(request, orThrow: SearchError.unexpected)
         switch response.status {
@@ -152,5 +152,5 @@ public struct SearchClient: Sendable {
 
 public enum SearchError: Error, Sendable {
     /// A failure the spec does not describe: transport, an undeclared status, a bad body.
-    case unexpected(StashFailure)
+    case unexpected(SeeLaterFailure)
 }

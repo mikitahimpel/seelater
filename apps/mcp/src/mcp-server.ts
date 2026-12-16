@@ -1,7 +1,7 @@
-import * as ApiClient from "@stash/mcp-platform/api-client";
-import * as DigestToolkit from "@stash/mcp-tools-digest/digest-toolkit";
-import * as LinksTools from "@stash/mcp-tools-links/links-tools";
-import * as TabsToolkit from "@stash/mcp-tools-tabs/tabs-toolkit";
+import * as ApiClient from "@seelater/mcp-platform/api-client";
+import * as DigestToolkit from "@seelater/mcp-tools-digest/digest-toolkit";
+import * as LinksTools from "@seelater/mcp-tools-links/links-tools";
+import * as TabsToolkit from "@seelater/mcp-tools-tabs/tabs-toolkit";
 import { Layer } from "effect";
 import { McpProtocol, McpServer, Toolkit } from "effect/ai";
 
@@ -21,9 +21,11 @@ const tools = Layer.mergeAll(
   ),
 );
 
-export const layer = (api: Layer.Layer<ApiClient.StashApiClient>) =>
+export const layer = (api: Layer.Layer<ApiClient.SeeLaterApiClient>) =>
   tools.pipe(
-    Layer.provideMerge(McpServer.layerHttp({ name: "stash", version: "0.0.0", path, protocols })),
+    Layer.provideMerge(
+      McpServer.layerHttp({ name: "seelater", version: "0.0.0", path, protocols }),
+    ),
     Layer.provide(api),
     Layer.orDie,
   );

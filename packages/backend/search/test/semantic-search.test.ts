@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Testing from "@stash/backend-platform/testing";
-import * as Vectors from "@stash/backend-platform/vectors";
-import * as Tag from "@stash/contracts-domain/tag";
+import * as Testing from "@seelater/backend-platform/testing";
+import * as Vectors from "@seelater/backend-platform/vectors";
+import * as Tag from "@seelater/contracts-domain/tag";
 import * as Effect from "effect/Effect";
 import * as SemanticSearch from "../src/semantic-search.ts";
 import * as SearchTestLayer from "./search-test-layer.ts";

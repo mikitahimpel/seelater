@@ -1,8 +1,8 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as D1Database from "@stash/backend-platform/d1-database";
-import type * as LinksGroup from "@stash/contracts-api/links";
-import * as Link from "@stash/contracts-domain/link";
-import * as Tag from "@stash/contracts-domain/tag";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import type * as LinksGroup from "@seelater/contracts-api/links";
+import * as Link from "@seelater/contracts-domain/link";
+import * as Tag from "@seelater/contracts-domain/tag";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as TestClock from "effect/testing/TestClock";

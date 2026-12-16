@@ -1,6 +1,6 @@
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as Security from "@stash/contracts-api/security";
-import * as Digest from "@stash/contracts-domain/digest";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Security from "@seelater/contracts-api/security";
+import * as Digest from "@seelater/contracts-domain/digest";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -20,7 +20,7 @@ export class DigestsRepo extends Context.Service<
       Security.CurrentUser
     >;
   }
->()("@stash/backend-digest/DigestsRepo") {}
+>()("@seelater/backend-digest/DigestsRepo") {}
 
 const Content = Schema.fromJsonString(Digest.Digest);
 const DigestRow = Schema.Struct({ content: Content });

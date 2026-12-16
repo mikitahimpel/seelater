@@ -2,16 +2,16 @@
 
 Root [CLAUDE.md](../../CLAUDE.md) first.
 
-CLI that writes the Swift API client (from `@stash/contracts-swift-gen`) and conformance fixtures
-(from `@stash/contracts-api/conformance-fixtures`) into `packages/ios/api`, emptying both
+CLI that writes the Swift API client (from `@seelater/contracts-swift-gen`) and conformance fixtures
+(from `@seelater/contracts-api/conformance-fixtures`) into `packages/ios/api`, emptying both
 generated folders first. Wiring only.
 
 - Dependencies: `contracts-*`, `config-*`, catalog packages (`effect`, `@effect/platform-node`).
-- tsconfig `@stash/config-tsconfig/node.json` with `@types/node`.
+- tsconfig `@seelater/config-tsconfig/node.json` with `@types/node`.
 
 ```sh
 pnpm codegen                                                     # into packages/ios/api
-pnpm --filter @stash/codegen run generate --out <swift-package>  # elsewhere
+pnpm --filter @seelater/codegen run generate --out <swift-package>  # elsewhere
 ```
 
 Run before every Swift build and test; output is never committed. One e2e test

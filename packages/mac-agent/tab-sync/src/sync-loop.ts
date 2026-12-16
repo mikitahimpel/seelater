@@ -1,5 +1,5 @@
-import * as CloudTabsReader from "@stash/mac-agent-cloud-tabs/cloud-tabs-reader";
-import * as CloudTabsWatcher from "@stash/mac-agent-cloud-tabs/cloud-tabs-watcher";
+import * as CloudTabsReader from "@seelater/mac-agent-cloud-tabs/cloud-tabs-reader";
+import * as CloudTabsWatcher from "@seelater/mac-agent-cloud-tabs/cloud-tabs-watcher";
 import { Duration, Effect, Stream } from "effect";
 import * as PostSnapshots from "./post-snapshots.ts";
 

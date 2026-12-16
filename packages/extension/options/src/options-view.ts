@@ -1,8 +1,8 @@
-import type * as Device from "@stash/contracts-domain/device";
-import * as ExtensionConfig from "@stash/ext-platform/extension-config";
-import * as Storage from "@stash/ext-platform/browser-storage";
-import * as StashApiClient from "@stash/ext-platform/stash-api-client";
-import * as TabSync from "@stash/ext-tab-sync/tab-sync";
+import type * as Device from "@seelater/contracts-domain/device";
+import * as ExtensionConfig from "@seelater/ext-platform/extension-config";
+import * as Storage from "@seelater/ext-platform/browser-storage";
+import * as SeeLaterApiClient from "@seelater/ext-platform/seelater-api-client";
+import * as TabSync from "@seelater/ext-tab-sync/tab-sync";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -25,7 +25,7 @@ export type View =
   | { readonly _tag: "Unreachable"; readonly webOrigin: string };
 
 const device = Effect.fnUntraced(function* (deviceId: string) {
-  const client = yield* StashApiClient.StashApiClient;
+  const client = yield* SeeLaterApiClient.SeeLaterApiClient;
   const [devices, activity] = yield* Effect.all(
     [
       client.devices.list().pipe(Effect.orElseSucceed(() => [])),
@@ -50,12 +50,12 @@ export const load = (
 ): Effect.Effect<
   View,
   never,
-  ExtensionConfig.ExtensionConfig | StashApiClient.StashApiClient | Storage.Storage
+  ExtensionConfig.ExtensionConfig | SeeLaterApiClient.SeeLaterApiClient | Storage.Storage
 > =>
   Effect.gen(function* () {
     const config = yield* (yield* ExtensionConfig.ExtensionConfig).get;
     const webOrigin = config.apiBaseUrl.origin;
-    const client = yield* StashApiClient.StashApiClient;
+    const client = yield* SeeLaterApiClient.SeeLaterApiClient;
     return yield* Effect.gen(function* () {
       const principal = yield* client.auth.me();
       const details =

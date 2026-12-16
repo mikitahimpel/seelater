@@ -1,5 +1,5 @@
-import type * as StashApi from "@stash/contracts-api/api";
-import type * as Link from "@stash/contracts-domain/link";
+import type * as SeeLaterApi from "@seelater/contracts-api/api";
+import type * as Link from "@seelater/contracts-domain/link";
 import * as Cause from "effect/Cause";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -13,9 +13,9 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import * as LinkPatches from "./link-patches.ts";
-import { StashApiClient } from "./stash-api-client.ts";
+import { SeeLaterApiClient } from "./seelater-api-client.ts";
 
-export type Client = HttpApiClient.ForApi<typeof StashApi.StashApi>;
+export type Client = HttpApiClient.ForApi<typeof SeeLaterApi.SeeLaterApi>;
 
 export type Group = keyof Client;
 
@@ -143,8 +143,8 @@ export const query = <A, E>(
   run: (client: Client) => Effect.Effect<A, E>,
 ): Atom.Atom<AsyncResult.AsyncResult<A, Exclude<E, Defect>>> =>
   revalidated(
-    StashApiClient.runtime.factory.withReactivity(keys)(
-      StashApiClient.runtime.atom(dieOnDefect(StashApiClient.use(run))),
+    SeeLaterApiClient.runtime.factory.withReactivity(keys)(
+      SeeLaterApiClient.runtime.atom(dieOnDefect(SeeLaterApiClient.use(run))),
     ),
   );
 
@@ -152,8 +152,8 @@ export const mutation = <Arg, A, E>(
   invalidates: Keys,
   run: (client: Client, arg: Arg) => Effect.Effect<A, E>,
 ): Atom.AtomResultFn<Arg, A, Exclude<E, Defect>> =>
-  StashApiClient.runtime.fn<Arg>()((arg) =>
-    dieOnDefect(StashApiClient.use((client) => run(client, arg))).pipe(
+  SeeLaterApiClient.runtime.fn<Arg>()((arg) =>
+    dieOnDefect(SeeLaterApiClient.use((client) => run(client, arg))).pipe(
       Reactivity.mutation(invalidates),
     ),
   );
@@ -169,10 +169,10 @@ export const pages = <A, E>(
   options: { readonly accepts?: (link: Link.Link) => boolean } = {},
 ): Atom.Writable<Atom.PullResult<A, Exclude<E, Defect>>, void> =>
   revalidated(
-    StashApiClient.runtime.factory.withReactivity(keys)(
-      StashApiClient.runtime.pull(
+    SeeLaterApiClient.runtime.factory.withReactivity(keys)(
+      SeeLaterApiClient.runtime.pull(
         Stream.paginate(undefined as string | undefined, (cursor) =>
-          dieOnDefect(StashApiClient.use((client) => run(client, cursor))).pipe(
+          dieOnDefect(SeeLaterApiClient.use((client) => run(client, cursor))).pipe(
             Effect.map((page) => [page.items, Option.fromNullishOr(page.nextCursor)] as const),
           ),
         ),

@@ -4,9 +4,9 @@ import * as Http from "node:http";
 import * as Path from "node:path";
 import { type BrowserContext, chromium, type Page } from "playwright";
 
-const apiPort = Number(process.env["STASH_WALK_API_PORT"] ?? 8807);
-const webPort = Number(process.env["STASH_WALK_WEB_PORT"] ?? 5189);
-const idpPort = Number(process.env["STASH_WALK_IDP_PORT"] ?? 8817);
+const apiPort = Number(process.env["SEELATER_WALK_API_PORT"] ?? 8807);
+const webPort = Number(process.env["SEELATER_WALK_WEB_PORT"] ?? 5189);
+const idpPort = Number(process.env["SEELATER_WALK_IDP_PORT"] ?? 8817);
 const apiUrl = `http://localhost:${apiPort}`;
 const webUrl = `http://localhost:${webPort}`;
 const idpUrl = `http://localhost:${idpPort}`;
@@ -187,7 +187,7 @@ const walkPasskeys = async (context: BrowserContext) => {
   step("passkey: sign up from an invite link");
   await page.goto(`${webUrl}/invite/${await newInvite()}`);
   await page.locator("[data-test=invite][data-state=open]").waitFor();
-  if (!(await page.getByText("You were invited to Stash").isVisible())) {
+  if (!(await page.getByText("You were invited to SeeLater").isVisible())) {
     throw new Error("the invite page does not say the visitor was invited");
   }
   await page.getByRole("button", { name: "Continue with passkey" }).click();
@@ -242,9 +242,9 @@ const main = async (appDir: string) => {
   const repoRoot = Path.resolve(appDir, "../..");
   await new Promise<void>((resolve) => idp.listen(idpPort, "localhost", resolve));
   const alchemyEnv: Record<string, string | undefined> = {
-    STASH_API_PORT: String(apiPort),
-    STASH_MCP_PORT: String(apiPort + 1),
-    STASH_WEB_PORT: String(apiPort + 2),
+    SEELATER_API_PORT: String(apiPort),
+    SEELATER_MCP_PORT: String(apiPort + 1),
+    SEELATER_WEB_PORT: String(apiPort + 2),
     STASH_WEB_ORIGIN: webUrl,
     GOOGLE_CLIENT_ID: clientId,
     GOOGLE_CLIENT_SECRET: clientSecret,
@@ -266,7 +266,7 @@ const main = async (appDir: string) => {
     "node_modules/.bin/vite",
     ["--host", "0.0.0.0", "--port", String(webPort), "--strictPort"],
     appDir,
-    { STASH_DEV_API_URL: apiUrl },
+    { SEELATER_DEV_API_URL: apiUrl },
   );
   await waitFor("the web dev server", `${webUrl}/login`, web.output);
 

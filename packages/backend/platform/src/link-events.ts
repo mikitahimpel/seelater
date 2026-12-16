@@ -1,4 +1,4 @@
-import * as LinkEvent from "@stash/contracts-domain/link-event";
+import * as LinkEvent from "@seelater/contracts-domain/link-event";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -17,7 +17,7 @@ export class LinkEvents extends Context.Service<
     readonly publishAll: (userId: string, events: ReadonlyArray<Published>) => Effect.Effect<void>;
     readonly close: (userId: string) => Effect.Effect<void>;
   }
->()("@stash/backend-platform/LinkEvents") {}
+>()("@seelater/backend-platform/LinkEvents") {}
 
 export const publishPath = "/publish";
 

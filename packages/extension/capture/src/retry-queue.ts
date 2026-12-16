@@ -1,8 +1,8 @@
-import * as Link from "@stash/contracts-domain/link";
-import * as Alarms from "@stash/ext-platform/browser-alarms";
-import type { BrowserError } from "@stash/ext-platform/browser-error";
-import * as Storage from "@stash/ext-platform/browser-storage";
-import type * as StashApiClient from "@stash/ext-platform/stash-api-client";
+import * as Link from "@seelater/contracts-domain/link";
+import * as Alarms from "@seelater/ext-platform/browser-alarms";
+import type { BrowserError } from "@seelater/ext-platform/browser-error";
+import * as Storage from "@seelater/ext-platform/browser-storage";
+import type * as SeeLaterApiClient from "@seelater/ext-platform/seelater-api-client";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -21,7 +21,7 @@ const decode = Schema.decodeUnknownOption(Stored);
 export interface RetryQueue {
   readonly add: (input: Link.SaveLinkInput) => Effect.Effect<void, BrowserError>;
   readonly schedule: (seconds: number) => Effect.Effect<void, BrowserError>;
-  readonly flush: Effect.Effect<void, BrowserError, StashApiClient.StashApiClient>;
+  readonly flush: Effect.Effect<void, BrowserError, SeeLaterApiClient.SeeLaterApiClient>;
   readonly items: Effect.Effect<ReadonlyArray<Link.SaveLinkInput>, BrowserError>;
 }
 

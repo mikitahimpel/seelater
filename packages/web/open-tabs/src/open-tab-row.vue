@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import { ArrowUpRight, Bookmark, BookmarkCheck, Copy, Ellipsis } from "@lucide/vue";
-import Badge from "@stash/web-ui/badge";
-import Button from "@stash/web-ui/button";
-import CheckToggle from "@stash/web-ui/check-toggle";
-import CompactRow from "@stash/web-ui/compact-row";
-import CompactRowThumb from "@stash/web-ui/compact-row-thumb";
-import CompactRowTitle from "@stash/web-ui/compact-row-title";
-import DropdownMenu from "@stash/web-ui/dropdown-menu";
-import DropdownMenuContent from "@stash/web-ui/dropdown-menu-content";
-import DropdownMenuItem from "@stash/web-ui/dropdown-menu-item";
-import DropdownMenuTrigger from "@stash/web-ui/dropdown-menu-trigger";
-import Kbd from "@stash/web-ui/kbd";
-import SiteIcon from "@stash/web-ui/site-icon";
-import * as SiteTitle from "@stash/web-ui/site-title";
+import Badge from "@seelater/web-ui/badge";
+import Button from "@seelater/web-ui/button";
+import CheckToggle from "@seelater/web-ui/check-toggle";
+import CompactRow from "@seelater/web-ui/compact-row";
+import CompactRowThumb from "@seelater/web-ui/compact-row-thumb";
+import CompactRowTitle from "@seelater/web-ui/compact-row-title";
+import DropdownMenu from "@seelater/web-ui/dropdown-menu";
+import DropdownMenuContent from "@seelater/web-ui/dropdown-menu-content";
+import DropdownMenuItem from "@seelater/web-ui/dropdown-menu-item";
+import DropdownMenuTrigger from "@seelater/web-ui/dropdown-menu-trigger";
+import Kbd from "@seelater/web-ui/kbd";
+import SiteIcon from "@seelater/web-ui/site-icon";
+import * as SiteTitle from "@seelater/web-ui/site-title";
 import { computed, useTemplateRef } from "vue";
 import { RouterLink } from "vue-router";
 import type * as OpenTabsView from "./open-tabs-view.ts";
@@ -107,7 +107,7 @@ const onTitleClick = (event: MouseEvent) => {
         <RouterLink
           :to="{ name: 'link-details', params: { id: tab.saved.id } }"
           data-slot="open-tab-saved"
-          title="Saved in Stash: open the link"
+          title="Saved in SeeLater: open the link"
           v-bind="{ onClick: (event: MouseEvent) => event.stopPropagation() }"
         >
           <BookmarkCheck aria-hidden="true" />Saved
@@ -119,8 +119,8 @@ const onTitleClick = (event: MouseEvent) => {
         <button
           type="button"
           data-action="save"
-          aria-label="Save to Stash"
-          title="Save to Stash"
+          aria-label="Save to SeeLater"
+          title="Save to SeeLater"
           @click.stop="emit('save')"
         >
           <Bookmark aria-hidden="true" /><span class="max-sm:hidden">Save</span>

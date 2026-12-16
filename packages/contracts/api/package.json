@@ -1,11 +1,11 @@
 {
-  "name": "@stash/contracts-api",
+  "name": "@seelater/contracts-api",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "sideEffects": false,
   "exports": {
-    "./api": "./src/stash-api.ts",
+    "./api": "./src/seelater-api.ts",
     "./links": "./src/links-group.ts",
     "./search": "./src/search-group.ts",
     "./tabs": "./src/tabs-group.ts",
@@ -32,13 +32,13 @@
     "openapi": "vitest run test/openapi.test.ts --update"
   },
   "dependencies": {
-    "@stash/contracts-domain": "workspace:*",
+    "@seelater/contracts-domain": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
-    "@stash/config-tsconfig": "workspace:*",
-    "@stash/config-vitest": "workspace:*",
+    "@seelater/config-tsconfig": "workspace:*",
+    "@seelater/config-vitest": "workspace:*",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "typescript": "catalog:",

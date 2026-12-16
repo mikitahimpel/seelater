@@ -1,22 +1,22 @@
-import * as ServiceContext from "@stash/backend-platform/service-context";
-import * as AutoDoneTabs from "@stash/backend-digest/auto-done-tabs";
-import * as BuildWeeklyDigest from "@stash/backend-digest/build-weekly-digest";
-import type * as DigestsRepo from "@stash/backend-digest/digests-repo";
-import * as BackfillVectors from "@stash/backend-enrichment/backfill-vectors";
-import type * as EnrichmentRepo from "@stash/backend-enrichment/enrichment-repo";
-import * as RequeueBackfill from "@stash/backend-enrichment/requeue-backfill";
-import * as RequeuePending from "@stash/backend-enrichment/requeue-pending";
-import type * as LinksRepo from "@stash/backend-links/links-repo";
-import type * as EnrichmentQueue from "@stash/backend-platform/enrichment-queue";
-import type * as LinkEvents from "@stash/backend-platform/link-events";
-import type * as StashConfig from "@stash/backend-platform/stash-config";
-import type * as Vectors from "@stash/backend-platform/vectors";
-import type * as CommandsRepo from "@stash/backend-tabs/commands-repo";
-import type * as DevicesRepo from "@stash/backend-tabs/devices-repo";
-import type * as OpenTabsRepo from "@stash/backend-tabs/open-tabs-repo";
-import type * as AiQuota from "@stash/backend-users/ai-quota";
-import * as ForEachUser from "@stash/backend-users/for-each-user";
-import type * as UsersRepo from "@stash/backend-users/users-repo";
+import * as ServiceContext from "@seelater/backend-platform/service-context";
+import * as AutoDoneTabs from "@seelater/backend-digest/auto-done-tabs";
+import * as BuildWeeklyDigest from "@seelater/backend-digest/build-weekly-digest";
+import type * as DigestsRepo from "@seelater/backend-digest/digests-repo";
+import * as BackfillVectors from "@seelater/backend-enrichment/backfill-vectors";
+import type * as EnrichmentRepo from "@seelater/backend-enrichment/enrichment-repo";
+import * as RequeueBackfill from "@seelater/backend-enrichment/requeue-backfill";
+import * as RequeuePending from "@seelater/backend-enrichment/requeue-pending";
+import type * as LinksRepo from "@seelater/backend-links/links-repo";
+import type * as EnrichmentQueue from "@seelater/backend-platform/enrichment-queue";
+import type * as LinkEvents from "@seelater/backend-platform/link-events";
+import type * as SeeLaterConfig from "@seelater/backend-platform/seelater-config";
+import type * as Vectors from "@seelater/backend-platform/vectors";
+import type * as CommandsRepo from "@seelater/backend-tabs/commands-repo";
+import type * as DevicesRepo from "@seelater/backend-tabs/devices-repo";
+import type * as OpenTabsRepo from "@seelater/backend-tabs/open-tabs-repo";
+import type * as AiQuota from "@seelater/backend-users/ai-quota";
+import * as ForEachUser from "@seelater/backend-users/for-each-user";
+import type * as UsersRepo from "@seelater/backend-users/users-repo";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -29,14 +29,14 @@ export const requeuePendingCron = "0 * * * *";
 export class ScheduledJobs extends Context.Service<
   ScheduledJobs,
   { readonly run: (cron: string) => Effect.Effect<void, unknown> }
->()("@stash/backend-server/ScheduledJobs") {}
+>()("@seelater/backend-server/ScheduledJobs") {}
 
 export const layerNoop: Layer.Layer<ScheduledJobs> = Layer.succeed(ScheduledJobs)({
   run: (cron) => Effect.log(`scheduled: ${cron} has no jobs`),
 });
 
 export type Requirements =
-  | StashConfig.StashConfig
+  | SeeLaterConfig.SeeLaterConfig
   | OpenTabsRepo.OpenTabsRepo
   | CommandsRepo.CommandsRepo
   | DevicesRepo.DevicesRepo

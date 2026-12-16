@@ -8,7 +8,7 @@ import { afterAll, describe, expect, it } from "vitest";
 const repoRoot = fileURLToPath(new URL("../../../../", import.meta.url));
 const turbo = join(repoRoot, "node_modules/.bin/turbo");
 
-const root = mkdtempSync(join(tmpdir(), "stash-turbo-transit-"));
+const root = mkdtempSync(join(tmpdir(), "seelater-turbo-transit-"));
 const write = (path: string, content: unknown): void =>
   writeFileSync(join(root, path), typeof content === "string" ? content : JSON.stringify(content));
 

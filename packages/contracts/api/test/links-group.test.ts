@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect, Schema } from "effect";
-import * as Link from "@stash/contracts-domain/link";
+import * as Link from "@seelater/contracts-domain/link";
 import * as LinksGroup from "../src/links-group.ts";
 
 const link = {

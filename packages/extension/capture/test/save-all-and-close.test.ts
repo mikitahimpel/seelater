@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Storage from "@stash/ext-platform/browser-storage";
-import type * as Tabs from "@stash/ext-platform/browser-tabs";
-import * as Testing from "@stash/ext-platform/testing";
+import * as Storage from "@seelater/ext-platform/browser-storage";
+import type * as Tabs from "@seelater/ext-platform/browser-tabs";
+import * as Testing from "@seelater/ext-platform/testing";
 import * as Effect from "effect/Effect";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as Layer from "effect/Layer";

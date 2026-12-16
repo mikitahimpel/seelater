@@ -1,6 +1,6 @@
 import { Data } from "effect";
 
-// The part of OpenAPI 3.1 that `OpenApi.fromApi` writes for `StashApi` and that the generator
+// The part of OpenAPI 3.1 that `OpenApi.fromApi` writes for `SeeLaterApi` and that the generator
 // reads. Anything else in a schema is ignored, and a shape the generator cannot map fails with
 // `UnsupportedSchema` instead of producing Swift that drifts from the wire format.
 

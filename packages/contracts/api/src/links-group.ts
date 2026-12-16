@@ -1,11 +1,11 @@
-import * as Link from "@stash/contracts-domain/link";
-import * as Space from "@stash/contracts-domain/space";
-import * as Tag from "@stash/contracts-domain/tag";
+import * as Link from "@seelater/contracts-domain/link";
+import * as Space from "@seelater/contracts-domain/space";
+import * as Tag from "@seelater/contracts-domain/tag";
 import { Schema, SchemaTransformation } from "effect";
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api";
 import * as ErrorStatuses from "./error-statuses.ts";
 import * as Security from "./security.ts";
-import * as Timestamp from "@stash/contracts-domain/timestamp";
+import * as Timestamp from "@seelater/contracts-domain/timestamp";
 
 export const maxBatchSize = 500;
 

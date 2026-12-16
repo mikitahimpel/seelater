@@ -2,7 +2,7 @@
 // Do not edit: run `pnpm codegen` at the repo root.
 
 import Foundation
-import StashAPI
+import SeeLaterAPI
 
 /// Decodes a fixture of the named schema and encodes the value again.
 let conformanceRoundTrips: [String: @Sendable (Data) throws -> Data] = [

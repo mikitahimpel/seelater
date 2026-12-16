@@ -1,8 +1,8 @@
-import * as RegisterDevice from "@stash/backend-tabs/register-device";
-import * as SecretHash from "@stash/backend-users/secret-hash";
-import * as Security from "@stash/contracts-api/security";
-import type * as SignInGroup from "@stash/contracts-api/sign-in";
-import * as Errors from "@stash/contracts-domain/errors";
+import * as RegisterDevice from "@seelater/backend-tabs/register-device";
+import * as SecretHash from "@seelater/backend-users/secret-hash";
+import * as Security from "@seelater/contracts-api/security";
+import type * as SignInGroup from "@seelater/contracts-api/sign-in";
+import * as Errors from "@seelater/contracts-domain/errors";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as CreateApiToken from "../api-tokens/create-api-token.ts";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Link from "@stash/contracts-domain/link";
+import * as Link from "@seelater/contracts-domain/link";
 import * as Effect from "effect/Effect";
 import * as HybridSearch from "../src/hybrid-search.ts";
 import * as SearchTestLayer from "./search-test-layer.ts";

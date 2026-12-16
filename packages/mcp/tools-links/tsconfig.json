@@ -1,4 +1,4 @@
 {
-  "extends": "@stash/config-tsconfig/workers.json",
+  "extends": "@seelater/config-tsconfig/workers.json",
   "include": ["src", "test", "vitest.config.ts"]
 }

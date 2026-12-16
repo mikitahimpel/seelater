@@ -1,5 +1,5 @@
-import * as Device from "@stash/contracts-domain/device";
-import type * as User from "@stash/contracts-domain/user";
+import * as Device from "@seelater/contracts-domain/device";
+import type * as User from "@seelater/contracts-domain/user";
 import { Context, Schema } from "effect";
 import { HttpApiMiddleware, HttpApiSecurity } from "effect/http-api";
 import * as ErrorStatuses from "./error-statuses.ts";
@@ -21,20 +21,20 @@ export const Principal = Schema.Union([UserPrincipal, DevicePrincipal]).annotate
 export type Principal = typeof Principal.Type;
 
 export class CurrentPrincipal extends Context.Service<CurrentPrincipal, Principal>()(
-  "@stash/contracts-api/security/CurrentPrincipal",
+  "@seelater/contracts-api/security/CurrentPrincipal",
 ) {}
 
 export class CurrentUser extends Context.Service<
   CurrentUser,
   { readonly id: User.UserId; readonly role: User.UserRole }
->()("@stash/contracts-api/security/CurrentUser") {}
+>()("@seelater/contracts-api/security/CurrentUser") {}
 
 export const sessionCookieName = "stash_session";
 
 export class Authorization extends HttpApiMiddleware.Service<
   Authorization,
   { provides: CurrentPrincipal | CurrentUser }
->()("@stash/contracts-api/security/Authorization", {
+>()("@seelater/contracts-api/security/Authorization", {
   requiredForClient: true,
   security: {
     bearer: HttpApiSecurity.bearer,

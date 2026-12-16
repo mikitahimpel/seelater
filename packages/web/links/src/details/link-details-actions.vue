@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import * as AtomVue from "@effect/atom-vue";
-import type * as Link from "@stash/contracts-domain/link";
-import ActionBar from "@stash/web-ui/action-bar";
-import Button from "@stash/web-ui/button";
-import Kbd from "@stash/web-ui/kbd";
+import type * as Link from "@seelater/contracts-domain/link";
+import ActionBar from "@seelater/web-ui/action-bar";
+import Button from "@seelater/web-ui/button";
+import Kbd from "@seelater/web-ui/kbd";
 import * as Exit from "effect/Exit";
 import { computed, onMounted, ref } from "vue";
 import * as LinkStatusActions from "../link-status-actions.ts";

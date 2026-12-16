@@ -1,4 +1,4 @@
-import type * as SearchGroup from "@stash/contracts-api/search";
+import type * as SearchGroup from "@seelater/contracts-api/search";
 import * as SearchRequest from "./search-request.ts";
 
 export type Query = Readonly<Record<string, string | null | ReadonlyArray<string | null>>>;

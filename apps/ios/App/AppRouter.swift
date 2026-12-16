@@ -1,8 +1,8 @@
 import Foundation
 import Observation
-import StashAPI
-import StashAuth
-import StashDigest
+import SeeLaterAPI
+import SeeLaterAuth
+import SeeLaterDigest
 
 @MainActor
 @Observable

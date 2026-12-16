@@ -1,6 +1,6 @@
 import Observation
-import StashCapture
-import StashPlatform
+import SeeLaterCapture
+import SeeLaterPlatform
 import SwiftUI
 import UIKit
 

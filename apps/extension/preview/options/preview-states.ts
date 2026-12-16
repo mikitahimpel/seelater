@@ -1,7 +1,7 @@
-import type * as OptionsActions from "@stash/ext-options/options-actions";
-import type * as OptionsView from "@stash/ext-options/options-view";
+import type * as OptionsActions from "@seelater/ext-options/options-actions";
+import type * as OptionsView from "@seelater/ext-options/options-view";
 
-const webOrigin = "https://stash.example.com";
+const webOrigin = "https://seelater.example.com";
 const minute = 60_000;
 
 const notPaired: OptionsView.View = { _tag: "NotPaired", webOrigin };
@@ -36,7 +36,7 @@ export const actions = (state: State): OptionsActions.Actions => ({
     });
   },
   saveToken: async () => ({ _tag: "Failed", message: "The preview saves nothing." }),
-  openStash: async () => {},
+  openSeeLater: async () => {},
   setMode: async () => ({ _tag: "Failed", message: "The preview changes nothing." }),
   syncTabs: async () => ({ _tag: "Synced" }),
   disconnect: async () => {},

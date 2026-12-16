@@ -24,7 +24,7 @@ export class Alarms extends Context.Service<
     readonly list: Effect.Effect<ReadonlyArray<Alarm>, BrowserError>;
     readonly fired: Stream.Stream<Alarm>;
   }
->()("@stash/ext-platform/Alarms") {}
+>()("@seelater/ext-platform/Alarms") {}
 
 const fromBrowser = (alarm: browser.alarms.Alarm): Alarm => ({
   name: alarm.name,

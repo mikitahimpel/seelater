@@ -1,4 +1,4 @@
-import * as ApiTesting from "@stash/web-api-client/testing";
+import * as ApiTesting from "@seelater/web-api-client/testing";
 import { enableAutoUnmount } from "@vue/test-utils";
 import * as Effect from "effect/Effect";
 import { afterEach, describe, expect, it, vi } from "vitest";

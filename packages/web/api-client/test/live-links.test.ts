@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "@effect/vitest";
-import * as Link from "@stash/contracts-domain/link";
-import * as LinkEvent from "@stash/contracts-domain/link-event";
-import * as PlatformTesting from "@stash/web-platform/testing";
+import * as Link from "@seelater/contracts-domain/link";
+import * as LinkEvent from "@seelater/contracts-domain/link-event";
+import * as PlatformTesting from "@seelater/web-platform/testing";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";

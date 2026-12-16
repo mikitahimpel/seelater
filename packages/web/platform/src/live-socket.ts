@@ -25,7 +25,7 @@ export class LiveSocket extends Context.Service<
       options?: { readonly keepAlive?: KeepAlive },
     ) => Stream.Stream<string, LiveSocketError>;
   }
->()("@stash/web-platform/LiveSocket") {}
+>()("@seelater/web-platform/LiveSocket") {}
 
 export const socketUrl = (url: string, base: string): string => {
   const target = new URL(url, base);

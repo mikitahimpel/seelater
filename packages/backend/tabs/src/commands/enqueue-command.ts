@@ -1,6 +1,6 @@
-import * as Command from "@stash/contracts-domain/command";
-import type * as Device from "@stash/contracts-domain/device";
-import * as Errors from "@stash/contracts-domain/errors";
+import * as Command from "@seelater/contracts-domain/command";
+import type * as Device from "@seelater/contracts-domain/device";
+import * as Errors from "@seelater/contracts-domain/errors";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FindDevice from "../devices/find-device.ts";
@@ -14,9 +14,9 @@ export const takesCommands = (device: Device.Device): boolean =>
 export const viewOnly = (device: Device.Device): Errors.Conflict =>
   new Errors.Conflict({
     message: pollsCommands(device)
-      ? `${device.name} is view only, so Stash changes nothing in its browser. ` +
+      ? `${device.name} is view only, so SeeLater changes nothing in its browser. ` +
         "To let it, choose Control browser in Settings → Devices & connections."
-      : `${device.name} only reports its tabs, so Stash can't change anything in it.`,
+      : `${device.name} only reports its tabs, so SeeLater can't change anything in it.`,
   });
 
 export const enqueueIfControlled = Effect.fn("enqueueIfControlled")(function* (

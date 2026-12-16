@@ -1,5 +1,5 @@
 import { injectRegistry, useAtomValue } from "@effect/atom-vue";
-import type * as SearchGroup from "@stash/contracts-api/search";
+import type * as SearchGroup from "@seelater/contracts-api/search";
 import * as DateTime from "effect/DateTime";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { computed, shallowRef, watch } from "vue";

@@ -86,7 +86,7 @@ export class TestShare extends Context.Service<
   {
     readonly shared: Effect.Effect<ReadonlyArray<ShareData>>;
   }
->()("@stash/web-platform/TestShare") {}
+>()("@seelater/web-platform/TestShare") {}
 
 export const layerShare = (
   options: { readonly supported?: boolean } = {},
@@ -108,7 +108,7 @@ export const layerShare = (
 export class TestNetwork extends Context.Service<
   TestNetwork,
   { readonly setOnline: (online: boolean) => Effect.Effect<void> }
->()("@stash/web-platform/TestNetwork") {}
+>()("@seelater/web-platform/TestNetwork") {}
 
 export const layerNetwork = (
   options: { readonly online?: boolean } = {},
@@ -131,7 +131,7 @@ export class TestVisibility extends Context.Service<
     readonly setState: (state: VisibilityState) => Effect.Effect<void>;
     readonly focus: Effect.Effect<void>;
   }
->()("@stash/web-platform/TestVisibility") {}
+>()("@seelater/web-platform/TestVisibility") {}
 
 export const layerVisibility = (
   options: { readonly state?: VisibilityState } = {},
@@ -162,7 +162,7 @@ export class TestLiveSocket extends Context.Service<
     readonly drop: (reason?: LiveSocketError["reason"]) => Effect.Effect<void>;
     readonly setReachable: (reachable: boolean) => Effect.Effect<void>;
   }
->()("@stash/web-platform/TestLiveSocket") {}
+>()("@seelater/web-platform/TestLiveSocket") {}
 
 export const layerLiveSocket = (
   options: { readonly reachable?: boolean } = {},
@@ -215,7 +215,7 @@ export class TestTheme extends Context.Service<
     readonly setSystemScheme: (scheme: Theme.Scheme) => Effect.Effect<void>;
     readonly isDark: Effect.Effect<boolean>;
   }
->()("@stash/web-platform/TestTheme") {}
+>()("@seelater/web-platform/TestTheme") {}
 
 export const layerTheme = (
   options: { readonly system?: Theme.Scheme } = {},
@@ -244,7 +244,7 @@ export class TestKeyboard extends Context.Service<
     readonly press: (press: Partial<KeyPress> & Pick<KeyPress, "key">) => Effect.Effect<boolean>;
     readonly focused: Effect.Effect<ReadonlyArray<string>>;
   }
->()("@stash/web-platform/TestKeyboard") {}
+>()("@seelater/web-platform/TestKeyboard") {}
 
 export const layerKeyboard: Layer.Layer<Keyboard | TestKeyboard> = Layer.effectContext(
   Effect.gen(function* () {

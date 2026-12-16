@@ -16,7 +16,7 @@ describe("pnpm codegen", () => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped();
-      const stale = path.join(root, "Sources/StashAPI/Generated/Stale.swift");
+      const stale = path.join(root, "Sources/SeeLaterAPI/Generated/Stale.swift");
       yield* fs.makeDirectory(path.dirname(stale), { recursive: true });
       yield* fs.writeFileString(stale, "// left by an earlier run\n");
 
@@ -24,19 +24,19 @@ describe("pnpm codegen", () => {
       expect(output).toContain(`to ${root}`);
 
       const models = yield* fs.readFileString(
-        path.join(root, "Sources/StashAPI/Generated/Models.swift"),
+        path.join(root, "Sources/SeeLaterAPI/Generated/Models.swift"),
       );
       expect(models).toContain("public struct Link: Codable, Sendable, Hashable {");
       const endpoints = yield* fs.readFileString(
-        path.join(root, "Sources/StashAPI/Generated/Endpoints.swift"),
+        path.join(root, "Sources/SeeLaterAPI/Generated/Endpoints.swift"),
       );
       expect(endpoints).toContain("public struct LinksClient: Sendable {");
       const table = yield* fs.readFileString(
-        path.join(root, "Tests/StashAPITests/Generated/ConformanceRoundTrips.swift"),
+        path.join(root, "Tests/SeeLaterAPITests/Generated/ConformanceRoundTrips.swift"),
       );
       expect(table).toContain('"LinkEvent": { try roundTrip(LinkEvent.self, $0) },');
       const fixtures = JSON.parse(
-        yield* fs.readFileString(path.join(root, "Tests/StashAPITests/Generated/fixtures.json")),
+        yield* fs.readFileString(path.join(root, "Tests/SeeLaterAPITests/Generated/fixtures.json")),
       ) as ReadonlyArray<{ readonly schema: string }>;
       expect(fixtures.map(({ schema }) => schema)).toContain("LinkEvent");
       expect(yield* fs.exists(stale)).toBe(false);

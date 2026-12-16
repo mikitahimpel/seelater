@@ -1,8 +1,8 @@
-import type * as SearchGroup from "@stash/contracts-api/search";
-import * as Device from "@stash/contracts-domain/device";
-import * as Link from "@stash/contracts-domain/link";
-import * as Space from "@stash/contracts-domain/space";
-import * as Tag from "@stash/contracts-domain/tag";
+import type * as SearchGroup from "@seelater/contracts-api/search";
+import * as Device from "@seelater/contracts-domain/device";
+import * as Link from "@seelater/contracts-domain/link";
+import * as Space from "@seelater/contracts-domain/space";
+import * as Tag from "@seelater/contracts-domain/tag";
 import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";
 

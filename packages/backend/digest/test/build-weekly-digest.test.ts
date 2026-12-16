@@ -1,8 +1,8 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as LinksRepo from "@stash/backend-links/links-repo";
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as Link from "@stash/contracts-domain/link";
-import * as Tag from "@stash/contracts-domain/tag";
+import * as LinksRepo from "@seelater/backend-links/links-repo";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Link from "@seelater/contracts-domain/link";
+import * as Tag from "@seelater/contracts-domain/tag";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

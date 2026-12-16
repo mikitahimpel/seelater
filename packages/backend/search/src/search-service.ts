@@ -1,9 +1,9 @@
-import * as ServiceContext from "@stash/backend-platform/service-context";
-import type * as Ai from "@stash/backend-platform/ai";
-import type * as D1Database from "@stash/backend-platform/d1-database";
-import type * as Vectors from "@stash/backend-platform/vectors";
-import type * as Security from "@stash/contracts-api/security";
-import type * as SearchGroup from "@stash/contracts-api/search";
+import * as ServiceContext from "@seelater/backend-platform/service-context";
+import type * as Ai from "@seelater/backend-platform/ai";
+import type * as D1Database from "@seelater/backend-platform/d1-database";
+import type * as Vectors from "@seelater/backend-platform/vectors";
+import type * as Security from "@seelater/contracts-api/security";
+import type * as SearchGroup from "@seelater/contracts-api/search";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -30,7 +30,7 @@ export class SearchService extends Context.Service<
       request: SearchRequest,
     ) => Effect.Effect<SearchGroup.SearchResults, SearchError, Security.CurrentUser>;
   }
->()("@stash/backend-search/SearchService") {}
+>()("@seelater/backend-search/SearchService") {}
 
 const rank = (
   { q, mode = "hybrid", filters = {} }: SearchRequest,

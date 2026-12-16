@@ -1,6 +1,6 @@
-import type * as Link from "@stash/contracts-domain/link";
-import type * as Live from "@stash/ext-platform/live";
-import * as OpenStash from "./open-stash.ts";
+import type * as Link from "@seelater/contracts-domain/link";
+import type * as Live from "@seelater/ext-platform/live";
+import * as OpenSeeLater from "./open-seelater.ts";
 import type * as PopupLink from "./popup-link.ts";
 import * as PopupView from "./popup-view.ts";
 import * as SavePage from "./save-page.ts";
@@ -16,7 +16,7 @@ export interface Actions {
     links: ReadonlyArray<PopupLink.PopupLink>,
     onUpdate: (link: PopupLink.PopupLink) => void,
   ) => Promise<void>;
-  readonly openStash: (webOrigin: string) => Promise<void>;
+  readonly openSeeLater: (webOrigin: string) => Promise<void>;
   readonly search: (webOrigin: string, query: string) => Promise<void>;
   readonly openLink: (link: PopupLink.PopupLink) => Promise<void>;
   readonly connect: () => Promise<void>;
@@ -29,8 +29,8 @@ export const make = (runtime: ManagedRuntime.ManagedRuntime<Live.Services, never
   undo: (id) => runtime.runPromise(SavePage.undo(id)),
   watch: (id, onUpdate) => runtime.runPromise(SavePage.watch(id, onUpdate)),
   catchUp: (links, onUpdate) => runtime.runPromise(PopupView.catchUp(links, onUpdate)),
-  openStash: (webOrigin) => runtime.runPromise(OpenStash.openStash(webOrigin)),
-  search: (webOrigin, query) => runtime.runPromise(OpenStash.search(webOrigin, query)),
-  openLink: (link) => runtime.runPromise(OpenStash.openLink(link.url, link.space)),
-  connect: () => runtime.runPromise(OpenStash.connect),
+  openSeeLater: (webOrigin) => runtime.runPromise(OpenSeeLater.openSeeLater(webOrigin)),
+  search: (webOrigin, query) => runtime.runPromise(OpenSeeLater.search(webOrigin, query)),
+  openLink: (link) => runtime.runPromise(OpenSeeLater.openLink(link.url, link.space)),
+  connect: () => runtime.runPromise(OpenSeeLater.connect),
 });

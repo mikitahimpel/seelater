@@ -1,5 +1,5 @@
 {
-  "name": "@stash/web-ui",
+  "name": "@seelater/web-ui",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -92,8 +92,8 @@
     "./nav-tab": "./src/app-shell/nav-tab.vue",
     "./wordmark": "./src/app-shell/wordmark.vue",
     "./logo-mark": "./src/logo/logo-mark.vue",
-    "./stash-mark.svg": "./src/logo/stash-mark.svg",
-    "./stash-mark-sm.svg": "./src/logo/stash-mark-sm.svg",
+    "./seelater-mark.svg": "./src/logo/seelater-mark.svg",
+    "./seelater-mark-sm.svg": "./src/logo/seelater-mark-sm.svg",
     "./centered-screen": "./src/app-shell/centered-screen.vue",
     "./device-code": "./src/device-code/device-code.vue",
     "./avatar-button": "./src/avatar/avatar-button.vue",
@@ -134,8 +134,8 @@
     "vue": "catalog:"
   },
   "devDependencies": {
-    "@stash/config-tsconfig": "workspace:*",
-    "@stash/config-vitest": "workspace:*",
+    "@seelater/config-tsconfig": "workspace:*",
+    "@seelater/config-vitest": "workspace:*",
     "@tailwindcss/node": "catalog:",
     "@types/node": "catalog:",
     "@vitejs/plugin-vue": "catalog:",

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as DevicesRepo from "@stash/backend-tabs/devices-repo";
-import * as Testing from "@stash/backend-platform/testing";
-import * as CreateInvite from "@stash/backend-users/create-invite";
-import * as InvitesRepo from "@stash/backend-users/invites-repo";
-import * as UsersRepo from "@stash/backend-users/users-repo";
-import * as AuthGroup from "@stash/contracts-api/auth";
-import * as Security from "@stash/contracts-api/security";
-import * as SignInGroup from "@stash/contracts-api/sign-in";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as DevicesRepo from "@seelater/backend-tabs/devices-repo";
+import * as Testing from "@seelater/backend-platform/testing";
+import * as CreateInvite from "@seelater/backend-users/create-invite";
+import * as InvitesRepo from "@seelater/backend-users/invites-repo";
+import * as UsersRepo from "@seelater/backend-users/users-repo";
+import * as AuthGroup from "@seelater/contracts-api/auth";
+import * as Security from "@seelater/contracts-api/security";
+import * as SignInGroup from "@seelater/contracts-api/sign-in";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
@@ -115,7 +115,7 @@ const layerFakeProviders = Layer.succeed(HttpClient.HttpClient)(
   }),
 );
 
-const TestApi = HttpApi.make("stash").add(AuthGroup.AuthGroup).add(SignInGroup.SignInGroup);
+const TestApi = HttpApi.make("seelater").add(AuthGroup.AuthGroup).add(SignInGroup.SignInGroup);
 
 const app = (
   options: {
@@ -149,7 +149,7 @@ const app = (
     ),
     Layer.provide(Testing.layerKv),
     Layer.provide(
-      Testing.layerStashConfig({
+      Testing.layerSeeLaterConfig({
         webOrigin,
         ...(options.ownerEmail === undefined ? {} : { ownerEmail: options.ownerEmail }),
       }),

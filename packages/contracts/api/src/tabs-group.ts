@@ -1,13 +1,13 @@
-import * as Command from "@stash/contracts-domain/command";
-import * as Device from "@stash/contracts-domain/device";
-import * as Link from "@stash/contracts-domain/link";
-import * as Space from "@stash/contracts-domain/space";
-import * as Tab from "@stash/contracts-domain/tab";
+import * as Command from "@seelater/contracts-domain/command";
+import * as Device from "@seelater/contracts-domain/device";
+import * as Link from "@seelater/contracts-domain/link";
+import * as Space from "@seelater/contracts-domain/space";
+import * as Tab from "@seelater/contracts-domain/tab";
 import { Schema } from "effect";
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api";
 import * as ErrorStatuses from "./error-statuses.ts";
 import * as Security from "./security.ts";
-import * as Timestamp from "@stash/contracts-domain/timestamp";
+import * as Timestamp from "@seelater/contracts-domain/timestamp";
 
 export const ReportTabs = Schema.Struct({
   takenAt: Timestamp.Timestamp,

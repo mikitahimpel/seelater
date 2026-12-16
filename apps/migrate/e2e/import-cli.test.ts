@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import * as Path from "node:path";
-import * as CraftTesting from "@stash/migrate-craft/testing";
-import * as ZenTesting from "@stash/migrate-zen/testing";
+import * as CraftTesting from "@seelater/migrate-craft/testing";
+import * as ZenTesting from "@seelater/migrate-zen/testing";
 import { describe, expect, it } from "vitest";
 
 const appDir = Path.resolve(import.meta.dirname, "..");

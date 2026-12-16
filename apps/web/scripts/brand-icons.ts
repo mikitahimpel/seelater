@@ -9,13 +9,13 @@ const sheetFile = Path.resolve(appDir, "../../docs/screenshots/brand-icons.png")
 const iosAppIcon = Path.resolve(appDir, "../ios/App/Assets.xcassets/AppIcon.appiconset/icon.png");
 const iosAppMark = Path.resolve(
   appDir,
-  "../../packages/ios/ui/Sources/StashUI/Resources/Media.xcassets/AppMark.imageset/app-mark.png",
+  "../../packages/ios/ui/Sources/SeeLaterUI/Resources/Media.xcassets/AppMark.imageset/app-mark.png",
 );
 
 const read = (specifier: string) =>
   Fs.readFileSync(fileURLToPath(import.meta.resolve(specifier)), "utf8");
-const full = read("@stash/web-ui/stash-mark.svg");
-const small = read("@stash/web-ui/stash-mark-sm.svg");
+const full = read("@seelater/web-ui/seelater-mark.svg");
+const small = read("@seelater/web-ui/seelater-mark-sm.svg");
 
 const dataUrl = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 
@@ -63,8 +63,8 @@ const png = (file: string) =>
 
 const sheetHtml = () => {
   const tab = (theme: "dark" | "light") => `<div class="tabs ${theme}">
-  <div class="tab"><img src="${png("icons/favicon-16.png")}" width="16" height="16"><span>Stash</span></div>
-  <div class="tab idle"><img src="${dataUrl(small)}" width="16" height="16"><span>Stash (favicon.svg)</span></div>
+  <div class="tab"><img src="${png("icons/favicon-16.png")}" width="16" height="16"><span>SeeLater</span></div>
+  <div class="tab idle"><img src="${dataUrl(small)}" width="16" height="16"><span>SeeLater (favicon.svg)</span></div>
 </div>`;
   const zoom = (file: string, size: number) =>
     `<figure><img class="zoom" src="${png(file)}" width="${size * 6}" height="${size * 6}"><figcaption>${size} px × 6</figcaption></figure>`;

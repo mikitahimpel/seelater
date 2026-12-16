@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Links from "@stash/contracts-api/links";
+import * as Links from "@seelater/contracts-api/links";
 import * as BatchImporter from "../src/batch-importer.ts";
 
 describe("collect", () => {

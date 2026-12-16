@@ -1,6 +1,6 @@
-import type * as TabsGroup from "@stash/contracts-api/tabs";
-import type * as Device from "@stash/contracts-domain/device";
-import type * as LinkEvent from "@stash/contracts-domain/link-event";
+import type * as TabsGroup from "@seelater/contracts-api/tabs";
+import type * as Device from "@seelater/contracts-domain/device";
+import type * as LinkEvent from "@seelater/contracts-domain/link-event";
 import * as DateTime from "effect/DateTime";
 import * as Atom from "effect/reactivity/Atom";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";

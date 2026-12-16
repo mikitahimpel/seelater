@@ -1,7 +1,7 @@
-import * as ApiToken from "@stash/contracts-domain/api-token";
-import * as Device from "@stash/contracts-domain/device";
-import * as Invite from "@stash/contracts-domain/invite";
-import * as SignIn from "@stash/contracts-domain/sign-in";
+import * as ApiToken from "@seelater/contracts-domain/api-token";
+import * as Device from "@seelater/contracts-domain/device";
+import * as Invite from "@seelater/contracts-domain/invite";
+import * as SignIn from "@seelater/contracts-domain/sign-in";
 import { Schema } from "effect";
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api";
 import * as ErrorStatuses from "./error-statuses.ts";

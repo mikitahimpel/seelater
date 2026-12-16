@@ -1,11 +1,11 @@
-import type * as AnthropicConfig from "@stash/backend-platform/anthropic-config";
-import type * as GoogleConfig from "@stash/backend-platform/google-config";
-import type * as Live from "@stash/backend-platform/live";
-import type * as StashConfig from "@stash/backend-platform/stash-config";
+import type * as AnthropicConfig from "@seelater/backend-platform/anthropic-config";
+import type * as GoogleConfig from "@seelater/backend-platform/google-config";
+import type * as Live from "@seelater/backend-platform/live";
+import type * as SeeLaterConfig from "@seelater/backend-platform/seelater-config";
 
 export interface WorkerEnv
   extends
-    StashConfig.Env,
+    SeeLaterConfig.Env,
     Partial<GoogleConfig.Env>,
     Partial<AnthropicConfig.Env>,
     Pick<Live.PlatformEnv, "DB" | "ENRICHMENT_QUEUE" | "KV">,

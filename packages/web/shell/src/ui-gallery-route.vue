@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useAtomSet, useAtomValue } from "@effect/atom-vue";
-import type * as Theme from "@stash/web-platform/theme";
-import * as ThemeAtoms from "@stash/web-settings/theme-atoms";
-import UiGalleryPage from "@stash/web-ui/ui-gallery-page";
+import type * as Theme from "@seelater/web-platform/theme";
+import * as ThemeAtoms from "@seelater/web-settings/theme-atoms";
+import UiGalleryPage from "@seelater/web-ui/ui-gallery-page";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { computed } from "vue";
 

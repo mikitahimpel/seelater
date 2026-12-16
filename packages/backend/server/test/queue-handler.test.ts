@@ -1,9 +1,9 @@
-import * as ClassifyLink from "@stash/backend-enrichment/classify-link";
-import * as EnrichmentRepo from "@stash/backend-enrichment/enrichment-repo";
-import * as LinksRepo from "@stash/backend-links/links-repo";
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as Testing from "@stash/backend-platform/testing";
-import * as AiQuota from "@stash/backend-users/ai-quota";
+import * as ClassifyLink from "@seelater/backend-enrichment/classify-link";
+import * as EnrichmentRepo from "@seelater/backend-enrichment/enrichment-repo";
+import * as LinksRepo from "@seelater/backend-links/links-repo";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Testing from "@seelater/backend-platform/testing";
+import * as AiQuota from "@seelater/backend-users/ai-quota";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";

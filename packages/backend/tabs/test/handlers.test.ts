@@ -1,11 +1,11 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as Testing from "@stash/backend-platform/testing";
-import * as Api from "@stash/contracts-api/api";
-import * as Security from "@stash/contracts-api/security";
-import * as Device from "@stash/contracts-domain/device";
-import * as Errors from "@stash/contracts-domain/errors";
-import * as Link from "@stash/contracts-domain/link";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Testing from "@seelater/backend-platform/testing";
+import * as Api from "@seelater/contracts-api/api";
+import * as Security from "@seelater/contracts-api/security";
+import * as Device from "@seelater/contracts-domain/device";
+import * as Errors from "@seelater/contracts-domain/errors";
+import * as Link from "@seelater/contracts-domain/link";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
@@ -55,7 +55,7 @@ const server = Layer.mergeAll(TabsHandlers.layer, DevicesHandlers.layer).pipe(
 );
 
 const clientAs = (token?: string) =>
-  HttpApiTest.groups(Api.StashApi, ["tabs", "devices"]).pipe(
+  HttpApiTest.groups(Api.SeeLaterApi, ["tabs", "devices"]).pipe(
     Effect.provide(
       HttpApiMiddleware.layerClient(Security.Authorization, ({ next, request }) =>
         next(token === undefined ? request : HttpClientRequest.bearerToken(request, token)),

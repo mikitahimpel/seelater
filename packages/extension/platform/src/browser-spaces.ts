@@ -1,4 +1,4 @@
-import * as Space from "@stash/contracts-domain/space";
+import * as Space from "@seelater/contracts-domain/space";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -32,21 +32,21 @@ export class TabGroups extends Context.Service<
     readonly findByName: (name: string) => Effect.Effect<Option.Option<TabGroup>>;
     readonly openIn: (url: string, target: GroupTarget) => Effect.Effect<void, BrowserError>;
   }
->()("@stash/ext-platform/TabGroups") {}
+>()("@seelater/ext-platform/TabGroups") {}
 
 export class Containers extends Context.Service<
   Containers,
   {
     readonly get: (ids: ReadonlyArray<string>) => Effect.Effect<ReadonlyArray<Container>>;
   }
->()("@stash/ext-platform/Containers") {}
+>()("@seelater/ext-platform/Containers") {}
 
 export class OpenInSpace extends Context.Service<
   OpenInSpace,
   {
     readonly open: (url: string, space: Space.Space | null) => Effect.Effect<void, BrowserError>;
   }
->()("@stash/ext-platform/OpenInSpace") {}
+>()("@seelater/ext-platform/OpenInSpace") {}
 
 export class SpaceOf extends Context.Service<
   SpaceOf,
@@ -56,7 +56,7 @@ export class SpaceOf extends Context.Service<
     ) => Effect.Effect<ReadonlyMap<number, Space.Space>>;
     readonly of: (tab: Tabs.Tab) => Effect.Effect<Option.Option<Space.Space>>;
   }
->()("@stash/ext-platform/SpaceOf") {}
+>()("@seelater/ext-platform/SpaceOf") {}
 
 export interface ShownWorkspace {
   readonly name: string;

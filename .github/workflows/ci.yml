@@ -30,7 +30,7 @@ jobs:
           restore-keys: pnpm-store-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo run lint format:check typecheck test
-      - run: pnpm --filter @stash/extension build
+      - run: pnpm --filter @seelater/extension build
       # The release commands of flake.nix build, and shellcheck passes on their scripts.
       - run: nix flake check
 
@@ -47,17 +47,17 @@ jobs:
           key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: pnpm-store-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @stash/web exec playwright install --with-deps chromium
-      - run: pnpm --filter @stash/web audit:layout
+      - run: pnpm --filter @seelater/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @seelater/web audit:layout
       # The Connect guides end to end on the same build and fixtures, one page at a time.
-      - run: pnpm --filter @stash/web walk:connect
+      - run: pnpm --filter @seelater/web walk:connect
       # The header tabs on the same build: a switch to a visited tab paints within 100 ms from
       # cached data, without a skeleton, and keeps the tab's scroll position.
-      - run: pnpm --filter @stash/web check:tab-switch
+      - run: pnpm --filter @seelater/web check:tab-switch
       # The loading states on the same build, with a slow api: every skeleton has the box of what
       # replaces it, and no page shifts (CLS at most 0.01).
-      - run: pnpm --filter @stash/web check:loading
+      - run: pnpm --filter @seelater/web check:loading
       # Live updates on the same build, with the event stream played by the check: a pending row
       # turns into its summary, and a link saved on another device appears on top, with no reload,
       # no request and no shift (CLS at most 0.01).
-      - run: pnpm --filter @stash/web check:live-updates
+      - run: pnpm --filter @seelater/web check:live-updates

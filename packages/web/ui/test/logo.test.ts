@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const read = (name: string) =>
   readFileSync(Path.resolve(import.meta.dirname, "../src/logo", name), "utf8");
-const marks = { full: read("stash-mark.svg"), small: read("stash-mark-sm.svg") };
+const marks = { full: read("seelater-mark.svg"), small: read("seelater-mark-sm.svg") };
 
 const ids = (svg: string) => [...svg.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
 const refs = (svg: string) => [...svg.matchAll(/url\(#([^)]+)\)/g)].map((match) => match[1]);
@@ -22,7 +22,7 @@ describe("the logo SVGs", () => {
   it("keeps the ids of the two apart, so both can be inlined in one page", () => {
     const small = new Set(ids(marks.small));
     expect(ids(marks.full).filter((id) => small.has(id))).toEqual([]);
-    for (const id of ids(marks.full)) expect(id).toMatch(/^stash-well-/);
-    for (const id of small) expect(id).toMatch(/^stash-well-sm-/);
+    for (const id of ids(marks.full)) expect(id).toMatch(/^seelater-well-/);
+    for (const id of small) expect(id).toMatch(/^seelater-well-sm-/);
   });
 });

@@ -1,6 +1,6 @@
-import type * as D1Database from "@stash/backend-platform/d1-database";
-import type * as Invite from "@stash/contracts-domain/invite";
-import * as User from "@stash/contracts-domain/user";
+import type * as D1Database from "@seelater/backend-platform/d1-database";
+import type * as Invite from "@seelater/contracts-domain/invite";
+import * as User from "@seelater/contracts-domain/user";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

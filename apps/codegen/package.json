@@ -1,5 +1,5 @@
 {
-  "name": "@stash/codegen",
+  "name": "@seelater/codegen",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -13,14 +13,14 @@
   },
   "dependencies": {
     "@effect/platform-node": "catalog:",
-    "@stash/contracts-api": "workspace:*",
-    "@stash/contracts-swift-gen": "workspace:*",
+    "@seelater/contracts-api": "workspace:*",
+    "@seelater/contracts-swift-gen": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
-    "@stash/config-tsconfig": "workspace:*",
-    "@stash/config-vitest": "workspace:*",
+    "@seelater/config-tsconfig": "workspace:*",
+    "@seelater/config-vitest": "workspace:*",
     "@types/node": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",

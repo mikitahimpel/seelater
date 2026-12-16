@@ -1,4 +1,4 @@
-import type * as Link from "@stash/contracts-domain/link";
+import type * as Link from "@seelater/contracts-domain/link";
 import * as DateTime from "effect/DateTime";
 
 export const dayKey = (date: DateTime.DateTime, zone: DateTime.TimeZone): string =>

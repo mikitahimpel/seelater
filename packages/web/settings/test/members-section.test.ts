@@ -1,6 +1,6 @@
 import * as AtomVue from "@effect/atom-vue";
 import * as Clipboard from "@effect/platform-browser/Clipboard";
-import * as ApiTesting from "@stash/web-api-client/testing";
+import * as ApiTesting from "@seelater/web-api-client/testing";
 import { DOMWrapper, enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

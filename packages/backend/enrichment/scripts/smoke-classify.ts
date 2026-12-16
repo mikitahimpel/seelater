@@ -1,6 +1,6 @@
-import * as AnthropicConfig from "@stash/backend-platform/anthropic-config";
-import * as HttpClientLive from "@stash/backend-platform/http-client";
-import type * as Link from "@stash/contracts-domain/link";
+import * as AnthropicConfig from "@seelater/backend-platform/anthropic-config";
+import * as HttpClientLive from "@seelater/backend-platform/http-client";
+import type * as Link from "@seelater/contracts-domain/link";
 import * as LanguageModel from "effect/ai/LanguageModel";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

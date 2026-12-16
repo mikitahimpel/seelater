@@ -24,7 +24,7 @@ export class Passkeys extends Context.Service<
     readonly create: (options: Json) => Effect.Effect<Json, PasskeyError>;
     readonly get: (options: Json) => Effect.Effect<Json, PasskeyError>;
   }
->()("@stash/web-platform/Passkeys") {}
+>()("@seelater/web-platform/Passkeys") {}
 
 const reasonOf = (cause: unknown): PasskeyErrorReason => {
   const name = cause instanceof Error ? cause.name : "";

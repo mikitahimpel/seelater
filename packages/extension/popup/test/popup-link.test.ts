@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Link from "@stash/contracts-domain/link";
+import * as Link from "@seelater/contracts-domain/link";
 import * as Schema from "effect/Schema";
 import * as PopupLink from "../src/popup-link.ts";
 import * as PopupApi from "./popup-api.ts";

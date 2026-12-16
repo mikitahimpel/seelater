@@ -1,5 +1,5 @@
 import { Check, Undo2 } from "@lucide/vue";
-import type * as Link from "@stash/contracts-domain/link";
+import type * as Link from "@seelater/contracts-domain/link";
 import type { Component } from "vue";
 
 export const toggled = (link: Link.Link): Link.LinkStatus =>

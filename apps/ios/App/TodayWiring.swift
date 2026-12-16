@@ -1,8 +1,8 @@
 import Foundation
-import StashAPI
-import StashAuth
-import StashDigest
-import StashPlatform
+import SeeLaterAPI
+import SeeLaterAuth
+import SeeLaterDigest
+import SeeLaterPlatform
 
 @MainActor
 final class TodayWiring {
@@ -91,11 +91,11 @@ final class TodayWiring {
             await clear()
             return
         }
-        let client = StashClient(
+        let client = SeeLaterClient(
             baseURL: configuration.apiBaseURL,
             token: { credentials.load()?.token }
         )
-        let loader = TodayLoader(service: StashDigestService(client: client))
+        let loader = TodayLoader(service: SeeLaterDigestService(client: client))
         do {
             let now = Date()
             let finished = cached()?.finished(carriedTo: now) ?? 0

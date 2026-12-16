@@ -1,5 +1,5 @@
-import * as ConnectStatus from "@stash/web-connect/connect-status";
-import * as ConnectRoutes from "@stash/web-connect/routes";
+import * as ConnectStatus from "@seelater/web-connect/connect-status";
+import * as ConnectRoutes from "@seelater/web-connect/routes";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import type { RouteLocationNormalized, RouteLocationRaw, RouteRecordRaw, Router } from "vue-router";
 import * as SettingsSections from "./settings-sections.ts";

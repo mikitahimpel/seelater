@@ -1,7 +1,7 @@
-import * as Link from "@stash/contracts-domain/link";
-import * as Tabs from "@stash/ext-platform/browser-tabs";
-import * as ExtensionConfig from "@stash/ext-platform/extension-config";
-import * as StashApiClient from "@stash/ext-platform/stash-api-client";
+import * as Link from "@seelater/contracts-domain/link";
+import * as Tabs from "@seelater/ext-platform/browser-tabs";
+import * as ExtensionConfig from "@seelater/ext-platform/extension-config";
+import * as SeeLaterApiClient from "@seelater/ext-platform/seelater-api-client";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -65,7 +65,7 @@ const notPaired = (rejected: boolean): View => ({
 });
 
 const deviceName = Effect.gen(function* () {
-  const client = yield* StashApiClient.StashApiClient;
+  const client = yield* SeeLaterApiClient.SeeLaterApiClient;
   const principal = yield* client.auth.me();
   if (principal.kind !== "device") return null;
   const devices = yield* client.devices.list();
@@ -83,13 +83,13 @@ const savedLink = Effect.gen(function* () {
     (tab) => decodeUrl(tab.url),
   );
   if (Option.isNone(url)) return null;
-  const client = yield* StashApiClient.StashApiClient;
+  const client = yield* SeeLaterApiClient.SeeLaterApiClient;
   const page = yield* client.links.list({ query: { url: url.value, limit: 1 } });
   return page.items[0] === undefined ? null : PopupLink.fromLink(page.items[0]);
 });
 
 const recentLinks = Effect.gen(function* () {
-  const client = yield* StashApiClient.StashApiClient;
+  const client = yield* SeeLaterApiClient.SeeLaterApiClient;
   const page = yield* client.links.list({ query: { sort: "recent", limit: recentCount } });
   return page.items.map(PopupLink.fromLink);
 });
@@ -97,7 +97,7 @@ const recentLinks = Effect.gen(function* () {
 export const load: Effect.Effect<
   View,
   never,
-  Tabs.Tabs | ExtensionConfig.ExtensionConfig | StashApiClient.StashApiClient
+  Tabs.Tabs | ExtensionConfig.ExtensionConfig | SeeLaterApiClient.SeeLaterApiClient
 > = Effect.gen(function* () {
   const config = yield* (yield* ExtensionConfig.ExtensionConfig).get;
   const origin = webOrigin(config.apiBaseUrl);
@@ -120,11 +120,11 @@ export const load: Effect.Effect<
 export const catchUp = (
   links: ReadonlyArray<PopupLink.PopupLink>,
   onUpdate: (link: PopupLink.PopupLink) => void,
-): Effect.Effect<void, never, StashApiClient.StashApiClient> =>
+): Effect.Effect<void, never, SeeLaterApiClient.SeeLaterApiClient> =>
   Effect.gen(function* () {
     let pending = links.filter((link) => !link.enriched).map((link) => link.id);
     if (pending.length === 0) return;
-    const client = yield* StashApiClient.StashApiClient;
+    const client = yield* SeeLaterApiClient.SeeLaterApiClient;
     let wait = catchUpFirst;
     for (let attempt = 0; attempt < catchUpAttempts && pending.length > 0; attempt++) {
       yield* Effect.sleep(wait);

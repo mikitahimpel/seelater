@@ -1,9 +1,9 @@
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as Testing from "@stash/backend-platform/testing";
-import * as InvitesRepo from "@stash/backend-users/invites-repo";
-import * as UsersRepo from "@stash/backend-users/users-repo";
-import type * as Security from "@stash/contracts-api/security";
-import * as Device from "@stash/contracts-domain/device";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Testing from "@seelater/backend-platform/testing";
+import * as InvitesRepo from "@seelater/backend-users/invites-repo";
+import * as UsersRepo from "@seelater/backend-users/users-repo";
+import type * as Security from "@seelater/contracts-api/security";
+import * as Device from "@seelater/contracts-domain/device";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 

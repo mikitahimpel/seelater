@@ -1,7 +1,7 @@
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as Security from "@stash/contracts-api/security";
-import * as Errors from "@stash/contracts-domain/errors";
-import type * as User from "@stash/contracts-domain/user";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Security from "@seelater/contracts-api/security";
+import * as Errors from "@seelater/contracts-domain/errors";
+import type * as User from "@seelater/contracts-domain/user";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

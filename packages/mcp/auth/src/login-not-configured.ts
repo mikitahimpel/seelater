@@ -14,7 +14,7 @@ export const handleLoginNotConfigured = (
   if (OAuthProvider.sharesWebOrigin(url.origin, env)) return undefined;
   const current = new URL(env.MCP_ORIGIN).origin;
   const message = OAuthProvider.sharesWebOrigin(current, env)
-    ? `Sign in on Stash's own address: add the connector again with ${current}/mcp.\n`
+    ? `Sign in on SeeLater's own address: add the connector again with ${current}/mcp.\n`
     : "Signing in from Claude needs the site's own domain, which this deployment has not.\n";
   return new Response(message, {
     status: 503,

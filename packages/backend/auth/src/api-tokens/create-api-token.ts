@@ -1,6 +1,6 @@
-import * as ApiToken from "@stash/contracts-domain/api-token";
-import type * as Device from "@stash/contracts-domain/device";
-import * as Errors from "@stash/contracts-domain/errors";
+import * as ApiToken from "@seelater/contracts-domain/api-token";
+import type * as Device from "@seelater/contracts-domain/device";
+import * as Errors from "@seelater/contracts-domain/errors";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as ApiTokenSecret from "./api-token-secret.ts";

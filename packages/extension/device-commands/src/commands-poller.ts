@@ -1,10 +1,10 @@
-import * as Command from "@stash/contracts-domain/command";
-import type * as Device from "@stash/contracts-domain/device";
-import * as Alarms from "@stash/ext-platform/browser-alarms";
-import type * as Spaces from "@stash/ext-platform/browser-spaces";
-import type * as Storage from "@stash/ext-platform/browser-storage";
-import type * as Tabs from "@stash/ext-platform/browser-tabs";
-import * as StashApiClient from "@stash/ext-platform/stash-api-client";
+import * as Command from "@seelater/contracts-domain/command";
+import type * as Device from "@seelater/contracts-domain/device";
+import * as Alarms from "@seelater/ext-platform/browser-alarms";
+import type * as Spaces from "@seelater/ext-platform/browser-spaces";
+import type * as Storage from "@seelater/ext-platform/browser-storage";
+import type * as Tabs from "@seelater/ext-platform/browser-tabs";
+import * as SeeLaterApiClient from "@seelater/ext-platform/seelater-api-client";
 import * as Effect from "effect/Effect";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as Layer from "effect/Layer";
@@ -28,7 +28,7 @@ const decodeCommand = Schema.decodeUnknownOption(Command.Command);
 const decodeId = Schema.decodeUnknownOption(Schema.Struct({ id: Command.CommandId }));
 
 const pendingCommands = Effect.fnUntraced(function* (deviceId: Device.DeviceId) {
-  const client = yield* StashApiClient.StashApiClient;
+  const client = yield* SeeLaterApiClient.SeeLaterApiClient;
   const response = yield* client.devices.listCommands({
     params: { id: deviceId },
     query: { status: "pending" },
@@ -41,7 +41,7 @@ const pendingCommands = Effect.fnUntraced(function* (deviceId: Device.DeviceId) 
 });
 
 const ack = (id: Command.CommandId, status: ExecuteCommand.Outcome) =>
-  Effect.flatMap(StashApiClient.StashApiClient, (client) =>
+  Effect.flatMap(SeeLaterApiClient.SeeLaterApiClient, (client) =>
     client.devices.ackCommand({ params: { id }, payload: { status } }),
   ).pipe(
     Effect.as(Option.some<Executed>({ id, status })),
@@ -71,7 +71,7 @@ const run = (mode: Device.DeviceMode) => (raw: unknown) =>
 export const pollOnce: Effect.Effect<
   ReadonlyArray<Executed>,
   Effect.Error<typeof DeviceMode.currentDevice> | Effect.Error<ReturnType<typeof pendingCommands>>,
-  StashApiClient.StashApiClient | Tabs.Tabs | Spaces.OpenInSpace | Storage.Storage
+  SeeLaterApiClient.SeeLaterApiClient | Tabs.Tabs | Spaces.OpenInSpace | Storage.Storage
 > = Effect.gen(function* () {
   const deviceId = yield* DeviceMode.currentDevice;
   const mode = yield* DeviceMode.refresh(deviceId).pipe(Effect.catch(() => DeviceMode.stored));
@@ -88,7 +88,11 @@ export const pollOnce: Effect.Effect<
 export const layer: Layer.Layer<
   never,
   never,
-  Alarms.Alarms | StashApiClient.StashApiClient | Tabs.Tabs | Spaces.OpenInSpace | Storage.Storage
+  | Alarms.Alarms
+  | SeeLaterApiClient.SeeLaterApiClient
+  | Tabs.Tabs
+  | Spaces.OpenInSpace
+  | Storage.Storage
 > = Layer.effectDiscard(
   Effect.gen(function* () {
     const alarms = yield* Alarms.Alarms;

@@ -65,7 +65,7 @@ export class Database extends Context.Service<
     ) => Effect.Effect<ReadonlyArray<RunResult>, DatabaseError>;
     readonly exec: (sql: string) => Effect.Effect<void, DatabaseError>;
   }
->()("@stash/backend-platform/Database") {}
+>()("@seelater/backend-platform/Database") {}
 
 const toRunResult = (result: D1BindingResult): RunResult => ({
   changes: result.meta.changes,

@@ -1,8 +1,8 @@
-import type * as TabsGroup from "@stash/contracts-api/tabs";
-import type * as Device from "@stash/contracts-domain/device";
-import type * as Link from "@stash/contracts-domain/link";
-import type * as Space from "@stash/contracts-domain/space";
-import type * as Tab from "@stash/contracts-domain/tab";
+import type * as TabsGroup from "@seelater/contracts-api/tabs";
+import type * as Device from "@seelater/contracts-domain/device";
+import type * as Link from "@seelater/contracts-domain/link";
+import type * as Space from "@seelater/contracts-domain/space";
+import type * as Tab from "@seelater/contracts-domain/tab";
 import * as DateTime from "effect/DateTime";
 
 export interface Hidden {

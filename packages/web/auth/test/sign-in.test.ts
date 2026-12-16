@@ -1,8 +1,8 @@
 import * as AtomVue from "@effect/atom-vue";
-import * as ApiTesting from "@stash/web-api-client/testing";
-import type * as Invite from "@stash/contracts-domain/invite";
-import * as PageNavigation from "@stash/web-platform/page-navigation";
-import * as WebTesting from "@stash/web-platform/testing";
+import * as ApiTesting from "@seelater/web-api-client/testing";
+import type * as Invite from "@seelater/contracts-domain/invite";
+import * as PageNavigation from "@seelater/web-platform/page-navigation";
+import * as WebTesting from "@seelater/web-platform/testing";
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -12,7 +12,7 @@ import LoginPage from "../src/login-page.vue";
 import * as Routes from "../src/routes.ts";
 import * as SignInAtoms from "../src/sign-in-atoms.ts";
 
-vi.mock("@stash/web-platform/page-navigation", () => ({ navigateTo: vi.fn() }));
+vi.mock("@seelater/web-platform/page-navigation", () => ({ navigateTo: vi.fn() }));
 
 enableAutoUnmount(afterEach);
 let registry: AtomRegistry.AtomRegistry | undefined;
@@ -171,7 +171,7 @@ describe("login page: passkeys", () => {
 describe("invite page", () => {
   it("says the visitor was invited, and makes a passkey for the new account", async () => {
     const { wrapper, router, sent } = await mountPage({ invite: token });
-    expect(wrapper.find("[data-test=invite]").text()).toContain("You were invited to Stash");
+    expect(wrapper.find("[data-test=invite]").text()).toContain("You were invited to SeeLater");
     await wrapper.find("[data-test=passkey]").trigger("click");
     await settle();
     expect(sent).toEqual([

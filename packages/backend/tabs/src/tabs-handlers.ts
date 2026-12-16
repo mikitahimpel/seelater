@@ -1,10 +1,10 @@
-import * as ServiceContext from "@stash/backend-platform/service-context";
-import type * as SaveRateLimiter from "@stash/backend-links/save-rate-limiter";
-import type * as LinksRepo from "@stash/backend-links/links-repo";
-import type * as EnrichmentQueue from "@stash/backend-platform/enrichment-queue";
-import type * as LinkEvents from "@stash/backend-platform/link-events";
-import * as Api from "@stash/contracts-api/api";
-import * as Security from "@stash/contracts-api/security";
+import * as ServiceContext from "@seelater/backend-platform/service-context";
+import type * as SaveRateLimiter from "@seelater/backend-links/save-rate-limiter";
+import type * as LinksRepo from "@seelater/backend-links/links-repo";
+import type * as EnrichmentQueue from "@seelater/backend-platform/enrichment-queue";
+import type * as LinkEvents from "@seelater/backend-platform/link-events";
+import * as Api from "@seelater/contracts-api/api";
+import * as Security from "@seelater/contracts-api/security";
 import * as Effect from "effect/Effect";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import * as ArchiveTab from "./archive-tab.ts";
@@ -14,7 +14,7 @@ import * as ListOpenTabs from "./snapshots/list-open-tabs.ts";
 import type * as OpenTabsRepo from "./snapshots/open-tabs-repo.ts";
 import * as ReplaceTabsSnapshot from "./snapshots/replace-tabs-snapshot.ts";
 
-export const layer = HttpApiBuilder.group(Api.StashApi, "tabs", (handlers) =>
+export const layer = HttpApiBuilder.group(Api.SeeLaterApi, "tabs", (handlers) =>
   Effect.gen(function* () {
     const context = yield* ServiceContext.capture<
       | DevicesRepo.DevicesRepo

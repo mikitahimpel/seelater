@@ -1,4 +1,4 @@
-import * as Device from "@stash/contracts-domain/device";
+import * as Device from "@seelater/contracts-domain/device";
 import { Config, Context, Effect, FileSystem, Layer, Option, Ref, Schema } from "effect";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
@@ -23,7 +23,7 @@ export class DeviceMap extends Context.Service<
     ) => Effect.Effect<void, DeviceMapError>;
     readonly remove: (cloudDeviceId: string) => Effect.Effect<void, DeviceMapError>;
   }
->()("@stash/mac-agent/DeviceMap") {}
+>()("@seelater/mac-agent/DeviceMap") {}
 
 const State = Schema.Struct({
   devices: Schema.Record(Schema.String, Device.DeviceId),

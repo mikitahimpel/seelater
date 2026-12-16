@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import * as AtomVue from "@effect/atom-vue";
 import { TriangleAlert } from "@lucide/vue";
-import Button from "@stash/web-ui/button";
-import EmptyState from "@stash/web-ui/empty-state";
-import MediaRow from "@stash/web-ui/media-row";
-import MediaRowTitle from "@stash/web-ui/media-row-title";
-import MediaThumb from "@stash/web-ui/media-thumb";
-import PageHeader from "@stash/web-ui/page-header";
-import type * as Link from "@stash/contracts-domain/link";
+import Button from "@seelater/web-ui/button";
+import EmptyState from "@seelater/web-ui/empty-state";
+import MediaRow from "@seelater/web-ui/media-row";
+import MediaRowTitle from "@seelater/web-ui/media-row-title";
+import MediaThumb from "@seelater/web-ui/media-thumb";
+import PageHeader from "@seelater/web-ui/page-header";
+import type * as Link from "@seelater/contracts-domain/link";
 import * as Exit from "effect/Exit";
 import * as Option from "effect/Option";
 import { onMounted, ref } from "vue";
@@ -62,7 +62,7 @@ onMounted(async () => {
         state: "failed",
         message: Option.exists(Exit.findErrorOption(exit), (error) => error._tag === "RateLimited")
           ? "Too many saves at once. Wait a minute and try again."
-          : "Stash could not save this link. Try again.",
+          : "SeeLater could not save this link. Try again.",
       };
 });
 

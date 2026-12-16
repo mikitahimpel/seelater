@@ -1,11 +1,11 @@
 {
-  "name": "stash",
+  "name": "seelater",
   "private": true,
   "type": "module",
   "scripts": {
     "dev:api": "alchemy dev",
-    "dev:web": "pnpm --filter @stash/web dev",
-    "codegen": "pnpm --filter @stash/codegen run generate",
+    "dev:web": "pnpm --filter @seelater/web dev",
+    "codegen": "pnpm --filter @seelater/codegen run generate",
     "lint": "turbo run lint",
     "lint:root": "oxlint --ignore-pattern 'apps/**' --ignore-pattern 'packages/**' .",
     "format": "oxfmt .",
@@ -19,7 +19,7 @@
   "devDependencies": {
     "@alchemy.run/cloudflare": "catalog:",
     "@effect/platform-node": "catalog:",
-    "@stash/web": "workspace:*",
+    "@seelater/web": "workspace:*",
     "@types/node": "catalog:",
     "alchemy": "catalog:",
     "cf": "catalog:",

@@ -1,7 +1,7 @@
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as Security from "@stash/contracts-api/security";
-import * as Device from "@stash/contracts-domain/device";
-import * as User from "@stash/contracts-domain/user";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Security from "@seelater/contracts-api/security";
+import * as Device from "@seelater/contracts-domain/device";
+import * as User from "@seelater/contracts-domain/user";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -24,7 +24,7 @@ export class PairingsRepo extends Context.Service<
       now: DateTime.Utc,
     ) => Effect.Effect<Option.Option<Taken>, D1Database.DatabaseError>;
   }
->()("@stash/backend-auth/PairingsRepo") {}
+>()("@seelater/backend-auth/PairingsRepo") {}
 
 const TakenRow = Schema.Struct({ deviceId: Device.DeviceId, userId: User.UserId });
 const RoleRow = Schema.Struct({ role: User.UserRole });

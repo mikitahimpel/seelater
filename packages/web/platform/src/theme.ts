@@ -29,7 +29,7 @@ export class Theme extends Context.Service<
     readonly setPreference: (preference: Preference) => Effect.Effect<void>;
     readonly changes: Stream.Stream<State>;
   }
->()("@stash/web-platform/Theme") {}
+>()("@seelater/web-platform/Theme") {}
 
 export interface Host {
   readonly systemScheme: Effect.Effect<Scheme>;

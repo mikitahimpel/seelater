@@ -1,4 +1,4 @@
-# Connecting Stash to Claude (custom connector)
+# Connecting SeeLater to Claude (custom connector)
 
 In Claude: **Settings → Connectors → Add custom connector**, paste `https://<domain>/mcp` (the web
 app's **Connect** page → **Claude** shows it), leave OAuth client fields empty, **Connect**, sign in
@@ -38,13 +38,13 @@ MCP authorization (OAuth 2.1, PKCE). `Mcp` is authorization server and resource,
 
 ## Add the connector
 
-Add once on claude.ai or Desktop; it appears in iOS. Enable Stash in a chat's tools menu. Claude Code:
+Add once on claude.ai or Desktop; it appears in iOS. Enable SeeLater in a chat's tools menu. Claude Code:
 
 ```sh
-claude mcp add --transport http stash https://<domain>/mcp   # --scope user for every project
+claude mcp add --transport http seelater https://<domain>/mcp   # --scope user for every project
 ```
 
-Then `/mcp`, `stash`, **Authenticate**. Local dev `Mcp` (`http://localhost:8790/mcp`) cannot sign in.
+Then `/mcp`, `seelater`, **Authenticate**. Local dev `Mcp` (`http://localhost:8790/mcp`) cannot sign in.
 
 ## Tools
 
@@ -64,9 +64,9 @@ Closing a tab is a device command, run at the device's next command check.
 
 | Symptom | Cause, fix |
 |---|---|
-| Cannot connect, no sign-in page | URL lacks `/mcp`, or `MCP_ORIGIN` differs from it: check `curl -s https://<domain>/.well-known/oauth-authorization-server` (`issuer` = origin) and `.../oauth-protected-resource/mcp` (`resource` = `<origin>/mcp`), redeploy with the right `STASH_MCP_ORIGIN` |
+| Cannot connect, no sign-in page | URL lacks `/mcp`, or `MCP_ORIGIN` differs from it: check `curl -s https://<domain>/.well-known/oauth-authorization-server` (`issuer` = origin) and `.../oauth-protected-resource/mcp` (`resource` = `<origin>/mcp`), redeploy with the right `SEELATER_MCP_ORIGIN` |
 | `/authorize` 503 | old `workers.dev` address, or a stage without a domain ([deploy.md](deploy.md#custom-domain)): add `https://<domain>/mcp` |
-| Login says no Stash account | join with an invite in the web app, connect again |
+| Login says no SeeLater account | join with an invite in the web app, connect again |
 | Consent page 400, or "could not be verified" | registration lost, redirect mismatch, or Client ID Metadata Document client: remove and add the connector |
 | Asks to connect again, or tools vanish after a month | token revoked or refresh token expired: connect again |
 | "could not issue a token", or every tool call fails | `API` binding or `Api` failed: `alchemy logs` for `Mcp` and `Api` |

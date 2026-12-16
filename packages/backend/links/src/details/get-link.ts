@@ -1,5 +1,5 @@
-import type * as Link from "@stash/contracts-domain/link";
-import * as Errors from "@stash/contracts-domain/errors";
+import type * as Link from "@seelater/contracts-domain/link";
+import * as Errors from "@seelater/contracts-domain/errors";
 import * as Effect from "effect/Effect";
 import * as LinksRepo from "../links-repo.ts";
 

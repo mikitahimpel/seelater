@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import * as AtomVue from "@effect/atom-vue";
 import { Trash2 } from "@lucide/vue";
-import type * as Link from "@stash/contracts-domain/link";
-import Button from "@stash/web-ui/button";
-import Dialog from "@stash/web-ui/dialog";
-import DialogClose from "@stash/web-ui/dialog-close";
-import DialogContent from "@stash/web-ui/dialog-content";
-import DialogDescription from "@stash/web-ui/dialog-description";
-import DialogFooter from "@stash/web-ui/dialog-footer";
-import DialogHeader from "@stash/web-ui/dialog-header";
-import DialogTitle from "@stash/web-ui/dialog-title";
+import type * as Link from "@seelater/contracts-domain/link";
+import Button from "@seelater/web-ui/button";
+import Dialog from "@seelater/web-ui/dialog";
+import DialogClose from "@seelater/web-ui/dialog-close";
+import DialogContent from "@seelater/web-ui/dialog-content";
+import DialogDescription from "@seelater/web-ui/dialog-description";
+import DialogFooter from "@seelater/web-ui/dialog-footer";
+import DialogHeader from "@seelater/web-ui/dialog-header";
+import DialogTitle from "@seelater/web-ui/dialog-title";
 import * as Exit from "effect/Exit";
 import { ref } from "vue";
 import * as LinkDisplay from "./link-display.ts";

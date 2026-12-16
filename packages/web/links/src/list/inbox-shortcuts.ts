@@ -1,4 +1,4 @@
-import * as Keyboard from "@stash/web-platform/keyboard";
+import * as Keyboard from "@seelater/web-platform/keyboard";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Atom from "effect/reactivity/Atom";

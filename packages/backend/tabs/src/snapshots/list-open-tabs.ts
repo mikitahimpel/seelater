@@ -1,4 +1,4 @@
-import type * as TabsApi from "@stash/contracts-api/tabs";
+import type * as TabsApi from "@seelater/contracts-api/tabs";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as DeviceSilence from "../devices/device-silence.ts";

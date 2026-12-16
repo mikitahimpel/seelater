@@ -16,7 +16,7 @@ for argument in "$@"; do
 done
 
 find_repo_root
-load_secrets "stash deploy" "$@"
+load_secrets "seelater deploy" "$@"
 require_env CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID ANTHROPIC_API_KEY
 
 say "Commit"
@@ -41,10 +41,10 @@ pnpm exec alchemy deploy --stage prod --yes
 say "Check the live site"
 web_domain="$(alchemy_value PROD_DOMAIN)"
 landing_domain="$(alchemy_value LANDING_DOMAIN)"
-STASH_WEB_URL="https://$web_domain" \
-  STASH_MCP_URL="https://$web_domain/mcp" \
-  STASH_D1_DATABASE="$(alchemy_value Database)" \
-  pnpm --filter @stash/web check:live
+SEELATER_WEB_URL="https://$web_domain" \
+  SEELATER_MCP_URL="https://$web_domain/mcp" \
+  SEELATER_D1_DATABASE="$(alchemy_value Database)" \
+  pnpm --filter @seelater/web check:live
 landing_status="$(curl -s -o /dev/null -w '%{http_code}' "https://$landing_domain/")"
 if [[ "$landing_status" != "200" ]]; then
   die "https://$landing_domain/ answered $landing_status"

@@ -1,6 +1,6 @@
-import * as LinksGroup from "@stash/contracts-api/links";
-import type * as Link from "@stash/contracts-domain/link";
-import * as ApiAtoms from "@stash/web-api-client/api-atoms";
+import * as LinksGroup from "@seelater/contracts-api/links";
+import type * as Link from "@seelater/contracts-domain/link";
+import * as ApiAtoms from "@seelater/web-api-client/api-atoms";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as LinkDays from "./link-days.ts";

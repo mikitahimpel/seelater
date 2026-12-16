@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Testing from "@stash/ext-platform/testing";
+import * as Testing from "@seelater/ext-platform/testing";
 import * as DateTime from "effect/DateTime";
 import * as TabsSnapshot from "../src/tabs-snapshot.ts";
 

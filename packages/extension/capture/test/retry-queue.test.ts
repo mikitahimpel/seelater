@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
-import type * as Link from "@stash/contracts-domain/link";
-import * as Testing from "@stash/ext-platform/testing";
+import type * as Link from "@seelater/contracts-domain/link";
+import * as Testing from "@seelater/ext-platform/testing";
 import * as Effect from "effect/Effect";
 import * as RetryQueue from "../src/retry-queue.ts";
 

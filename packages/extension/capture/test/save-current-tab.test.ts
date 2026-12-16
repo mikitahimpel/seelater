@@ -1,8 +1,8 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Alarms from "@stash/ext-platform/browser-alarms";
-import * as Storage from "@stash/ext-platform/browser-storage";
-import * as ExtensionConfig from "@stash/ext-platform/extension-config";
-import * as Testing from "@stash/ext-platform/testing";
+import * as Alarms from "@seelater/ext-platform/browser-alarms";
+import * as Storage from "@seelater/ext-platform/browser-storage";
+import * as ExtensionConfig from "@seelater/ext-platform/extension-config";
+import * as Testing from "@seelater/ext-platform/testing";
 import * as Effect from "effect/Effect";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as Layer from "effect/Layer";
@@ -193,7 +193,7 @@ describe("save current tab", () => {
       Effect.gen(function* () {
         yield* press;
         yield* Effect.map(badgeTitle, (title) =>
-          expect(title).toEqual(Option.some("Only http(s) pages can be saved to Stash.")),
+          expect(title).toEqual(Option.some("Only http(s) pages can be saved to SeeLater.")),
         ).pipe(eventually);
         expect(sent).toEqual([]);
       }),
@@ -271,7 +271,7 @@ describe("save current tab", () => {
       Effect.gen(function* () {
         yield* press;
         yield* Effect.map(badgeTitle, (title) =>
-          expect(title).toEqual(Option.some("Stash could not save this tab.")),
+          expect(title).toEqual(Option.some("SeeLater could not save this tab.")),
         ).pipe(eventually);
         expect(api_.sent).toHaveLength(1);
         expect(yield* queued).toEqual(Option.none());
@@ -311,7 +311,9 @@ describe("save current tab", () => {
       Effect.gen(function* () {
         yield* press;
         yield* Effect.map(badgeTitle, (title) =>
-          expect(title).toEqual(Option.some("Queued. Connect this browser in the Stash settings.")),
+          expect(title).toEqual(
+            Option.some("Queued. Connect this browser in the SeeLater settings."),
+          ),
         ).pipe(eventually);
         expect(Option.isSome(yield* queued)).toBe(true);
       }),

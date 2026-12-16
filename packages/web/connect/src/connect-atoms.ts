@@ -1,8 +1,8 @@
 import * as Clipboard from "@effect/platform-browser/Clipboard";
-import type * as Device from "@stash/contracts-domain/device";
-import type * as Pairing from "@stash/contracts-domain/pairing";
-import * as ApiAtoms from "@stash/web-api-client/api-atoms";
-import * as WebPlatform from "@stash/web-platform/live";
+import type * as Device from "@seelater/contracts-domain/device";
+import type * as Pairing from "@seelater/contracts-domain/pairing";
+import * as ApiAtoms from "@seelater/web-api-client/api-atoms";
+import * as WebPlatform from "@seelater/web-platform/live";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
 import * as Option from "effect/Option";

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import * as AtomVue from "@effect/atom-vue";
-import * as Link from "@stash/contracts-domain/link";
-import type * as Space from "@stash/contracts-domain/space";
+import * as Link from "@seelater/contracts-domain/link";
+import type * as Space from "@seelater/contracts-domain/space";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { computed } from "vue";
-import FilterMenu from "@stash/web-ui/filter-menu";
-import SegmentedControl from "@stash/web-ui/segmented-control";
-import type { SegmentedControlOption } from "@stash/web-ui/segmented-control-option";
-import ToggleChip from "@stash/web-ui/toggle-chip";
+import FilterMenu from "@seelater/web-ui/filter-menu";
+import SegmentedControl from "@seelater/web-ui/segmented-control";
+import type { SegmentedControlOption } from "@seelater/web-ui/segmented-control-option";
+import ToggleChip from "@seelater/web-ui/toggle-chip";
 import * as LinkDisplay from "../link-display.ts";
 import * as LinksAtoms from "../links-atoms.ts";
 

@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { injectRegistry, useAtom, useAtomSet, useAtomValue } from "@effect/atom-vue";
-import type * as Members from "@stash/contracts-api/members";
-import type * as Invite from "@stash/contracts-domain/invite";
-import * as PageOrigin from "@stash/web-platform/page-origin";
-import Button from "@stash/web-ui/button";
-import ErrorState from "@stash/web-ui/error-state";
-import ListRow from "@stash/web-ui/list-row";
-import ListRowSkeleton from "@stash/web-ui/list-row-skeleton";
-import ListRowTitle from "@stash/web-ui/list-row-title";
-import SectionHeader from "@stash/web-ui/section-header";
-import { useDelayedLoading } from "@stash/web-ui/use-delayed-loading";
+import type * as Members from "@seelater/contracts-api/members";
+import type * as Invite from "@seelater/contracts-domain/invite";
+import * as PageOrigin from "@seelater/web-platform/page-origin";
+import Button from "@seelater/web-ui/button";
+import ErrorState from "@seelater/web-ui/error-state";
+import ListRow from "@seelater/web-ui/list-row";
+import ListRowSkeleton from "@seelater/web-ui/list-row-skeleton";
+import ListRowTitle from "@seelater/web-ui/list-row-title";
+import SectionHeader from "@seelater/web-ui/section-header";
+import { useDelayedLoading } from "@seelater/web-ui/use-delayed-loading";
 import * as DateTime from "effect/DateTime";
 import * as Exit from "effect/Exit";
 import * as AsyncResult from "effect/reactivity/AsyncResult";

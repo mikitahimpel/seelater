@@ -17,7 +17,7 @@ let dir: string;
 let dbPath: string;
 
 beforeAll(() => {
-  dir = mkdtempSync(join(tmpdir(), "stash-cloud-tabs-"));
+  dir = mkdtempSync(join(tmpdir(), "seelater-cloud-tabs-"));
   dbPath = join(dir, "CloudTabs.db");
   makeCloudTabsDb(dbPath);
 });

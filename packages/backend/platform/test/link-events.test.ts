@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "@effect/vitest";
-import * as Link from "@stash/contracts-domain/link";
-import * as LinkEvent from "@stash/contracts-domain/link-event";
+import * as Link from "@seelater/contracts-domain/link";
+import * as LinkEvent from "@seelater/contracts-domain/link-event";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";

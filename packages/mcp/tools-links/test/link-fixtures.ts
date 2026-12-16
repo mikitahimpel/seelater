@@ -1,6 +1,6 @@
-import * as Link from "@stash/contracts-domain/link";
-import * as Tag from "@stash/contracts-domain/tag";
-import * as Testing from "@stash/mcp-platform/testing";
+import * as Link from "@seelater/contracts-domain/link";
+import * as Tag from "@seelater/contracts-domain/tag";
+import * as Testing from "@seelater/mcp-platform/testing";
 import { Schema } from "effect";
 
 // Synthetic links for the fake api. Invented URLs and titles only.

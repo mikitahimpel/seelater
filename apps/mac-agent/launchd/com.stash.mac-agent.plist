@@ -29,7 +29,7 @@
     <key>PATH</key>
     <string>__PATH__</string>
     <key>PROTON_PASS_AGENT_REASON</key>
-    <string>stash mac-agent: post iCloud tabs</string>
+    <string>seelater mac-agent: post iCloud tabs</string>
   </dict>
 
   <!-- Start at login and restart after a crash, at most once a minute. -->

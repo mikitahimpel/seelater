@@ -1,5 +1,5 @@
-import * as Kv from "@stash/backend-platform/kv";
-import * as Errors from "@stash/contracts-domain/errors";
+import * as Kv from "@seelater/backend-platform/kv";
+import * as Errors from "@seelater/contracts-domain/errors";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -22,7 +22,7 @@ export class SignInRateLimiter extends Context.Service<
   {
     readonly consume: (action: Action, ip: string) => Effect.Effect<void, Errors.RateLimited>;
   }
->()("@stash/backend-auth/SignInRateLimiter") {}
+>()("@seelater/backend-auth/SignInRateLimiter") {}
 
 export const make = (options: Options) =>
   Effect.gen(function* () {

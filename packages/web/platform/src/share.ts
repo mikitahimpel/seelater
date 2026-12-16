@@ -22,7 +22,7 @@ export class Share extends Context.Service<
     readonly canShare: (data: ShareData) => Effect.Effect<boolean>;
     readonly share: (data: ShareData) => Effect.Effect<void, ShareError>;
   }
->()("@stash/web-platform/Share") {}
+>()("@seelater/web-platform/Share") {}
 
 const reasonOf = (cause: unknown): ShareErrorReason => {
   if (cause instanceof DOMException) {

@@ -1,10 +1,10 @@
 import * as Clipboard from "@effect/platform-browser/Clipboard";
-import type * as Devices from "@stash/contracts-api/devices";
-import type * as ApiToken from "@stash/contracts-domain/api-token";
-import type * as Device from "@stash/contracts-domain/device";
-import * as ApiAtoms from "@stash/web-api-client/api-atoms";
-import * as TabPatches from "@stash/web-api-client/tab-patches";
-import * as WebPlatform from "@stash/web-platform/live";
+import type * as Devices from "@seelater/contracts-api/devices";
+import type * as ApiToken from "@seelater/contracts-domain/api-token";
+import type * as Device from "@seelater/contracts-domain/device";
+import * as ApiAtoms from "@seelater/web-api-client/api-atoms";
+import * as TabPatches from "@seelater/web-api-client/tab-patches";
+import * as WebPlatform from "@seelater/web-platform/live";
 import * as Effect from "effect/Effect";
 import type * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";

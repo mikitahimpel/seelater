@@ -13,7 +13,7 @@ export class Visibility extends Context.Service<
     readonly changes: Stream.Stream<VisibilityState>;
     readonly focused: Stream.Stream<void>;
   }
->()("@stash/web-platform/Visibility") {}
+>()("@seelater/web-platform/Visibility") {}
 
 export const layer: Layer.Layer<Visibility> = Layer.succeed(Visibility)({
   current: Effect.sync(() => document.visibilityState),

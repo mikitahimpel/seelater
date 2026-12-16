@@ -1,6 +1,6 @@
-import * as Ai from "@stash/backend-platform/ai";
-import * as AnthropicConfig from "@stash/backend-platform/anthropic-config";
-import * as HttpClientLive from "@stash/backend-platform/http-client";
+import * as Ai from "@seelater/backend-platform/ai";
+import * as AnthropicConfig from "@seelater/backend-platform/anthropic-config";
+import * as HttpClientLive from "@seelater/backend-platform/http-client";
 import * as Data from "effect/Data";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";

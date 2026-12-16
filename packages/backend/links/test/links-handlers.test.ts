@@ -1,10 +1,10 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Testing from "@stash/backend-platform/testing";
-import * as Api from "@stash/contracts-api/api";
-import * as Security from "@stash/contracts-api/security";
-import * as Errors from "@stash/contracts-domain/errors";
-import * as Link from "@stash/contracts-domain/link";
-import * as Tag from "@stash/contracts-domain/tag";
+import * as Testing from "@seelater/backend-platform/testing";
+import * as Api from "@seelater/contracts-api/api";
+import * as Security from "@seelater/contracts-api/security";
+import * as Errors from "@seelater/contracts-domain/errors";
+import * as Link from "@seelater/contracts-domain/link";
+import * as Tag from "@seelater/contracts-domain/tag";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -36,7 +36,7 @@ const server = (rateLimit?: { limit: number; windowSeconds: number }) =>
     Layer.merge(HttpServer.layerServices),
   );
 
-const client = HttpApiTest.groups(Api.StashApi, ["links"]).pipe(
+const client = HttpApiTest.groups(Api.SeeLaterApi, ["links"]).pipe(
   Effect.provide(
     HttpApiMiddleware.layerClient(Security.Authorization, ({ next, request }) => next(request)),
   ),

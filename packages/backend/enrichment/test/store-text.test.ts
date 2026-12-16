@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Blobs from "@stash/backend-platform/blobs";
-import * as PlatformTesting from "@stash/backend-platform/testing";
-import * as Link from "@stash/contracts-domain/link";
+import * as Blobs from "@seelater/backend-platform/blobs";
+import * as PlatformTesting from "@seelater/backend-platform/testing";
+import * as Link from "@seelater/contracts-domain/link";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";

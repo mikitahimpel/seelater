@@ -1,6 +1,6 @@
 import * as AtomVue from "@effect/atom-vue";
-import * as ApiTesting from "@stash/web-api-client/testing";
-import * as PlatformTesting from "@stash/web-platform/testing";
+import * as ApiTesting from "@seelater/web-api-client/testing";
+import * as PlatformTesting from "@seelater/web-platform/testing";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import { DOMWrapper, enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
@@ -13,7 +13,7 @@ import * as AppPrefetch from "../src/app-prefetch.ts";
 import * as AppRegistry from "../src/app-registry.ts";
 import * as AppRouter from "../src/app-router.ts";
 import * as AppShortcuts from "../src/app-shortcuts.ts";
-import * as ThemeAtoms from "@stash/web-settings/theme-atoms";
+import * as ThemeAtoms from "@seelater/web-settings/theme-atoms";
 
 enableAutoUnmount(afterEach);
 
@@ -637,7 +637,7 @@ describe("header controls", () => {
     const { wrapper } = await mountApp("/links");
     const header = wrapper.find("header");
     const names = header.findAll("button, a").map(accessibleName);
-    expect(names).toEqual(["stash", "Inbox", "Open now", "Account"]);
+    expect(names).toEqual(["SeeLater", "Inbox", "Open now", "Account"]);
     expect(header.findAll("input")).toHaveLength(1);
     expect(header.find("input[type=search]").attributes("aria-keyshortcuts")).toBe(
       "Meta+K Control+K /",
@@ -695,7 +695,7 @@ describe("header controls", () => {
 describe("ui gallery", () => {
   it("opens /_ui in dev without a session and outside the app layout", async () => {
     const { wrapper, router } = await mountApp("/_ui", false);
-    await vi.waitFor(() => expect(wrapper.find("h1").text()).toBe("stash / ui"), {
+    await vi.waitFor(() => expect(wrapper.find("h1").text()).toBe("SeeLater / ui"), {
       timeout: 10_000,
     });
     expect(router.currentRoute.value.name).toBe("ui-gallery");

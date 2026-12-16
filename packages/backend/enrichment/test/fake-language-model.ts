@@ -12,7 +12,7 @@ export type Reply = ClassifyLink.ClassificationOutput | AiError.AiErrorReason;
 export class FakeLanguageModel extends Context.Service<
   FakeLanguageModel,
   { readonly prompts: Effect.Effect<ReadonlyArray<Prompt.Prompt>> }
->()("@stash/backend-enrichment/test/FakeLanguageModel") {}
+>()("@seelater/backend-enrichment/test/FakeLanguageModel") {}
 
 const isReason = (reply: Reply): reply is AiError.AiErrorReason => "_tag" in reply;
 

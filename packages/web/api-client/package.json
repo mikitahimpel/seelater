@@ -1,5 +1,5 @@
 {
-  "name": "@stash/web-api-client",
+  "name": "@seelater/web-api-client",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     "./api-base-url": "./src/api-base-url.ts",
     "./link-patches": "./src/link-patches.ts",
     "./live-links": "./src/live-links.ts",
-    "./stash-api-client": "./src/stash-api-client.ts",
+    "./seelater-api-client": "./src/seelater-api-client.ts",
     "./tab-patches": "./src/tab-patches.ts",
     "./testing": "./src/testing.ts",
     "./unauthenticated": "./src/unauthenticated.ts"
@@ -21,15 +21,15 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@stash/contracts-api": "workspace:*",
-    "@stash/contracts-domain": "workspace:*",
-    "@stash/web-platform": "workspace:*",
+    "@seelater/contracts-api": "workspace:*",
+    "@seelater/contracts-domain": "workspace:*",
+    "@seelater/web-platform": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
-    "@stash/config-tsconfig": "workspace:*",
-    "@stash/config-vitest": "workspace:*",
+    "@seelater/config-tsconfig": "workspace:*",
+    "@seelater/config-vitest": "workspace:*",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "typescript": "catalog:",

@@ -1,5 +1,5 @@
-import * as Security from "@stash/contracts-api/security";
-import * as ApiToken from "@stash/contracts-domain/api-token";
+import * as Security from "@seelater/contracts-api/security";
+import * as ApiToken from "@seelater/contracts-domain/api-token";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import type * as Redacted from "effect/Redacted";

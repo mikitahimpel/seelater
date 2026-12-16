@@ -1,7 +1,7 @@
 import * as Clipboard from "@effect/platform-browser/Clipboard";
-import * as Pairing from "@stash/contracts-domain/pairing";
-import * as ApiTesting from "@stash/web-api-client/testing";
-import * as PlatformTesting from "@stash/web-platform/testing";
+import * as Pairing from "@seelater/contracts-domain/pairing";
+import * as ApiTesting from "@seelater/web-api-client/testing";
+import * as PlatformTesting from "@seelater/web-platform/testing";
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Redacted from "effect/Redacted";
@@ -102,11 +102,13 @@ describe("ConnectAtoms", () => {
   it.effect("copies a value", () =>
     Effect.gen(function* () {
       const reg = use(fakeApi().routes);
-      yield* run(reg, ConnectAtoms.copy, "https://stash.example.com/save?url=");
+      yield* run(reg, ConnectAtoms.copy, "https://seelater.example.com/save?url=");
       const read = Atom.runtime((get) => get(ConnectAtoms.clipboard)).atom(
         Effect.flatMap(Clipboard.Clipboard, (clipboard) => clipboard.readString),
       );
-      expect(yield* AtomRegistry.getResult(reg, read)).toBe("https://stash.example.com/save?url=");
+      expect(yield* AtomRegistry.getResult(reg, read)).toBe(
+        "https://seelater.example.com/save?url=",
+      );
     }),
   );
 });

@@ -1,11 +1,11 @@
 import * as Clipboard from "@effect/platform-browser/Clipboard";
-import type * as LinksGroup from "@stash/contracts-api/links";
-import * as Link from "@stash/contracts-domain/link";
-import * as Space from "@stash/contracts-domain/space";
-import * as Tag from "@stash/contracts-domain/tag";
-import * as ApiAtoms from "@stash/web-api-client/api-atoms";
-import { StashApiClient } from "@stash/web-api-client/stash-api-client";
-import * as WebPlatform from "@stash/web-platform/live";
+import type * as LinksGroup from "@seelater/contracts-api/links";
+import * as Link from "@seelater/contracts-domain/link";
+import * as Space from "@seelater/contracts-domain/space";
+import * as Tag from "@seelater/contracts-domain/tag";
+import * as ApiAtoms from "@seelater/web-api-client/api-atoms";
+import { SeeLaterApiClient } from "@seelater/web-api-client/seelater-api-client";
+import * as WebPlatform from "@seelater/web-platform/live";
 import * as Effect from "effect/Effect";
 import type * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -13,7 +13,7 @@ import * as Atom from "effect/reactivity/Atom";
 import * as Reactivity from "effect/reactivity/Reactivity";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as Schema from "effect/Schema";
-import type { ToastMessage } from "@stash/web-ui/toast-message";
+import type { ToastMessage } from "@seelater/web-ui/toast-message";
 import * as LinkDisplay from "./link-display.ts";
 import * as LinkStatusActions from "./link-status-actions.ts";
 
@@ -121,10 +121,10 @@ export const setStatus = ApiAtoms.mutation(
     client.links.update({ params: { id }, payload: { status } }),
 );
 
-export const markOpened = StashApiClient.runtime.fn<Link.Link>()((link) => {
+export const markOpened = SeeLaterApiClient.runtime.fn<Link.Link>()((link) => {
   const status = LinkStatusActions.opened(link);
   if (status === undefined) return Effect.succeed(link);
-  return StashApiClient.use((client) =>
+  return SeeLaterApiClient.use((client) =>
     client.links.update({ params: { id: link.id }, payload: { status } }),
   ).pipe(Reactivity.mutation(["links"]));
 });
@@ -143,10 +143,10 @@ export const dismissToast = (registry: AtomRegistry.AtomRegistry, id: string): v
 
 export const undoTarget = (toastId: string): Link.LinkId | undefined => undoable.get(toastId);
 
-export const toggleDone = StashApiClient.runtime.fn<Link.Link>()((link, get) =>
+export const toggleDone = SeeLaterApiClient.runtime.fn<Link.Link>()((link, get) =>
   Effect.gen(function* () {
     const status = LinkStatusActions.toggled(link);
-    yield* StashApiClient.use((client) =>
+    yield* SeeLaterApiClient.use((client) =>
       client.links.update({ params: { id: link.id }, payload: { status } }),
     ).pipe(Reactivity.mutation(["links"]));
     if (status === "done") {

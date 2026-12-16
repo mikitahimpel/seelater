@@ -2,10 +2,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "StashLinks",
+    name: "SeeLaterLinks",
     platforms: [.iOS(.v26), .macOS(.v26)],
     products: [
-        .library(name: "StashLinks", targets: ["StashLinks"]),
+        .library(name: "SeeLaterLinks", targets: ["SeeLaterLinks"]),
     ],
     dependencies: [
         .package(path: "../api"),
@@ -14,13 +14,13 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "StashLinks",
+            name: "SeeLaterLinks",
             dependencies: [
-                .product(name: "StashAPI", package: "api"),
-                .product(name: "StashPlatform", package: "platform"),
-                .product(name: "StashUI", package: "ui"),
+                .product(name: "SeeLaterAPI", package: "api"),
+                .product(name: "SeeLaterPlatform", package: "platform"),
+                .product(name: "SeeLaterUI", package: "ui"),
             ]
         ),
-        .testTarget(name: "StashLinksTests", dependencies: ["StashLinks"]),
+        .testTarget(name: "SeeLaterLinksTests", dependencies: ["SeeLaterLinks"]),
     ]
 )

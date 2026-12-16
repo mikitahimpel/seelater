@@ -1,5 +1,5 @@
-import * as Links from "@stash/contracts-api/links";
-import type * as ApiClient from "@stash/mcp-platform/api-client";
+import * as Links from "@seelater/contracts-api/links";
+import type * as ApiClient from "@seelater/mcp-platform/api-client";
 import { Effect } from "effect";
 import { Tool } from "effect/ai";
 
@@ -14,7 +14,7 @@ export const tool = Tool.make("list_spaces", {
   .annotate(Tool.Readonly, true)
   .annotate(Tool.OpenWorld, false);
 
-export const handle = (api: ApiClient.StashApiClient["Service"]) => () =>
+export const handle = (api: ApiClient.SeeLaterApiClient["Service"]) => () =>
   api.links.spaces().pipe(Effect.orDie);
 
 export const text = ({ spaces }: typeof Links.Spaces.Encoded) =>

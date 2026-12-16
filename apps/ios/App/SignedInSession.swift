@@ -1,11 +1,11 @@
 import Foundation
-import StashAPI
-import StashAuth
-import StashCapture
-import StashDigest
-import StashLinks
-import StashOpenTabs
-import StashPlatform
+import SeeLaterAPI
+import SeeLaterAuth
+import SeeLaterCapture
+import SeeLaterDigest
+import SeeLaterLinks
+import SeeLaterOpenTabs
+import SeeLaterPlatform
 
 @MainActor
 final class SignedInSession {
@@ -49,10 +49,10 @@ final class SignedInSession {
         saver: any LinkSaving,
         onUnauthorized: @escaping @MainActor () async -> Void
     ) -> SignedInSession {
-        let client = StashClient(baseURL: apiBaseURL, token: token)
-        let linksService = StashLinksService(client: client)
+        let client = SeeLaterClient(baseURL: apiBaseURL, token: token)
+        let linksService = SeeLaterLinksService(client: client)
         let today = TodayModel(
-            service: StashDigestService(client: client),
+            service: SeeLaterDigestService(client: client),
             cached: todayWiring.cached(),
             onUnauthorized: onUnauthorized,
             onUpdate: { await todayWiring.publish($0) }
@@ -62,25 +62,25 @@ final class SignedInSession {
             today: today,
             links: LinksModel(
                 service: linksService,
-                devices: StashDevicesService(client: client),
+                devices: SeeLaterDevicesService(client: client),
                 recentSearches: DefaultsRecentSearchesStore(),
                 searchParser: OnDeviceSearchIntentParser(),
                 onUnauthorized: onUnauthorized
             ),
             openTabs: OpenTabsModel(
-                service: StashOpenTabsService(client: client),
+                service: SeeLaterOpenTabsService(client: client),
                 grouping: OnDeviceTabGrouping(),
                 onUnauthorized: onUnauthorized
             ),
             saver: saver,
             copiedLink: CopiedLinkModel(pasteboard: SystemPasteboard(), saver: saver),
             claudeOnboarding: ClaudeOnboarding(),
-            accountProfile: AccountProfileModel(loader: StashAccountProfileLoader(client: client)),
+            accountProfile: AccountProfileModel(loader: SeeLaterAccountProfileLoader(client: client)),
             stream: LiveUpdates(client: client, service: linksService)
         )
     }
 
-    private static func demoDigest(links: [StashAPI.Link]) -> SampleDigestService {
+    private static func demoDigest(links: [SeeLaterAPI.Link]) -> SampleDigestService {
         let highlighted = links.filter { ["link-4", "link-2"].contains($0.id.rawValue) }
             .sorted { $0.id.rawValue > $1.id.rawValue }
         return SampleDigestService(
@@ -97,7 +97,7 @@ final class SignedInSession {
         offersCopiedLink: Bool = false,
         offersClaudeOnboarding: Bool = false
     ) -> SignedInSession {
-        let links: [StashAPI.Link] = switch linkCount {
+        let links: [SeeLaterAPI.Link] = switch linkCount {
         case nil:
             SampleDemoLinks.links
         case 0:

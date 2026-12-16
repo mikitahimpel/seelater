@@ -9,8 +9,8 @@ import * as CheckClock from "../fixtures/check-clock.ts";
 import * as Fixtures from "../fixtures/layout-fixtures.ts";
 import * as PreviewImages from "../fixtures/preview-images.ts";
 
-const apiPort = Number(process.env["STASH_SCREENSHOTS_API_PORT"] ?? 8797);
-const webPort = Number(process.env["STASH_SCREENSHOTS_WEB_PORT"] ?? 5179);
+const apiPort = Number(process.env["SEELATER_SCREENSHOTS_API_PORT"] ?? 8797);
+const webPort = Number(process.env["SEELATER_SCREENSHOTS_WEB_PORT"] ?? 5179);
 const apiUrl = `http://localhost:${apiPort}`;
 const webUrl = `http://localhost:${webPort}`;
 
@@ -569,7 +569,7 @@ const capture = async (
   return problems;
 };
 
-const only = (process.env["STASH_SCREENSHOTS_VIEWS"] ?? "")
+const only = (process.env["SEELATER_SCREENSHOTS_VIEWS"] ?? "")
   .split(",")
   .filter((name) => name !== "");
 const wanted = (view: View) =>
@@ -579,9 +579,9 @@ const main = async (appDir: string) => {
   const repoRoot = Path.resolve(appDir, "../..");
   const outDir = Path.join(repoRoot, "docs/screenshots");
   const alchemyEnv: Record<string, string | undefined> = {
-    STASH_API_PORT: String(apiPort),
-    STASH_MCP_PORT: String(apiPort + 1),
-    STASH_WEB_PORT: String(apiPort + 2),
+    SEELATER_API_PORT: String(apiPort),
+    SEELATER_MCP_PORT: String(apiPort + 1),
+    SEELATER_WEB_PORT: String(apiPort + 2),
     STASH_WEB_ORIGIN: webUrl,
     GOOGLE_CLIENT_ID: "synthetic-google-client-id",
     GOOGLE_CLIENT_SECRET: "synthetic-google-client-secret",
@@ -610,7 +610,7 @@ const main = async (appDir: string) => {
       "node_modules/.bin/vite",
       ["--host", "0.0.0.0", "--port", String(webPort), "--strictPort"],
       appDir,
-      { STASH_DEV_API_URL: apiUrl },
+      { SEELATER_DEV_API_URL: apiUrl },
     );
     await waitFor("the web dev server", `${webUrl}/login`, web.output);
   }

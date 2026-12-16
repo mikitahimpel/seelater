@@ -1,10 +1,10 @@
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as Security from "@stash/contracts-api/security";
-import type * as Device from "@stash/contracts-domain/device";
-import * as Link from "@stash/contracts-domain/link";
-import * as Space from "@stash/contracts-domain/space";
-import * as Tag from "@stash/contracts-domain/tag";
-import type * as User from "@stash/contracts-domain/user";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Security from "@seelater/contracts-api/security";
+import type * as Device from "@seelater/contracts-domain/device";
+import * as Link from "@seelater/contracts-domain/link";
+import * as Space from "@seelater/contracts-domain/space";
+import * as Tag from "@seelater/contracts-domain/tag";
+import type * as User from "@seelater/contracts-domain/user";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -84,7 +84,7 @@ export class LinksRepo extends Context.Service<
       id: Link.LinkId,
     ) => Effect.Effect<boolean, D1Database.DatabaseError, Security.CurrentUser>;
   }
->()("@stash/backend-links/LinksRepo") {}
+>()("@seelater/backend-links/LinksRepo") {}
 
 const decodePost = Schema.decodeUnknownOption(Schema.fromJsonString(Link.LinkPost));
 const encodePost = Schema.encodeSync(Link.LinkPost);

@@ -1,8 +1,8 @@
-import * as Canonicalize from "@stash/backend-links/canonicalize-url";
-import * as LinksRepo from "@stash/backend-links/links-repo";
-import type * as D1Database from "@stash/backend-platform/d1-database";
-import type * as Security from "@stash/contracts-api/security";
-import type * as Tab from "@stash/contracts-domain/tab";
+import * as Canonicalize from "@seelater/backend-links/canonicalize-url";
+import * as LinksRepo from "@seelater/backend-links/links-repo";
+import type * as D1Database from "@seelater/backend-platform/d1-database";
+import type * as Security from "@seelater/contracts-api/security";
+import type * as Tab from "@seelater/contracts-domain/tab";
 import * as Effect from "effect/Effect";
 
 export const savedTabs = (

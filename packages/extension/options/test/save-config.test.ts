@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as ExtensionConfig from "@stash/ext-platform/extension-config";
-import * as Testing from "@stash/ext-platform/testing";
+import * as ExtensionConfig from "@seelater/ext-platform/extension-config";
+import * as Testing from "@seelater/ext-platform/testing";
 import * as Effect from "effect/Effect";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as Redacted from "effect/Redacted";

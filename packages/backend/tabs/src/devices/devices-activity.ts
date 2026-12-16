@@ -1,4 +1,4 @@
-import type * as Device from "@stash/contracts-domain/device";
+import type * as Device from "@seelater/contracts-domain/device";
 import * as Effect from "effect/Effect";
 import * as DevicesRepo from "./devices-repo.ts";
 

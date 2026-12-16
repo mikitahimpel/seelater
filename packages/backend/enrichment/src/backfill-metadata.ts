@@ -1,9 +1,9 @@
-import type * as LinksRepo from "@stash/backend-links/links-repo";
-import * as PublishLinkEvent from "@stash/backend-links/publish-link-event";
-import type * as D1Database from "@stash/backend-platform/d1-database";
-import type * as LinkEvents from "@stash/backend-platform/link-events";
-import type * as Security from "@stash/contracts-api/security";
-import * as Link from "@stash/contracts-domain/link";
+import type * as LinksRepo from "@seelater/backend-links/links-repo";
+import * as PublishLinkEvent from "@seelater/backend-links/publish-link-event";
+import type * as D1Database from "@seelater/backend-platform/d1-database";
+import type * as LinkEvents from "@seelater/backend-platform/link-events";
+import type * as Security from "@seelater/contracts-api/security";
+import * as Link from "@seelater/contracts-domain/link";
 import * as Effect from "effect/Effect";
 import type * as HttpClient from "effect/http/HttpClient";
 import * as Option from "effect/Option";

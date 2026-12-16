@@ -1,11 +1,11 @@
-import * as Api from "@stash/contracts-api/api";
-import * as Security from "@stash/contracts-api/security";
-import * as Device from "@stash/contracts-domain/device";
-import * as Tab from "@stash/contracts-domain/tab";
+import * as Api from "@seelater/contracts-api/api";
+import * as Security from "@seelater/contracts-api/security";
+import * as Device from "@seelater/contracts-domain/device";
+import * as Tab from "@seelater/contracts-domain/tab";
 import { Context, Effect, Layer, Option, Redacted, Ref } from "effect";
 import { HttpClient, HttpClientRequest } from "effect/http";
 import { HttpApiClient, HttpApiMiddleware } from "effect/http-api";
-import * as CloudTabsReader from "@stash/mac-agent-cloud-tabs/cloud-tabs-reader";
+import * as CloudTabsReader from "@seelater/mac-agent-cloud-tabs/cloud-tabs-reader";
 import * as DeviceMap from "./device-map.ts";
 
 export interface ApiConfig {
@@ -18,7 +18,7 @@ const makeClient = (config: ApiConfig) =>
     const httpClient = (yield* HttpClient.HttpClient).pipe(
       HttpClient.mapRequest(HttpClientRequest.prependUrl(config.baseUrl)),
     );
-    return yield* HttpApiClient.makeWith(Api.StashApi, { httpClient }).pipe(
+    return yield* HttpApiClient.makeWith(Api.SeeLaterApi, { httpClient }).pipe(
       Effect.provide(
         HttpApiMiddleware.layerClient(Security.Authorization, ({ next, request }) =>
           next(HttpClientRequest.bearerToken(request, Redacted.value(config.deviceToken))),
@@ -27,15 +27,15 @@ const makeClient = (config: ApiConfig) =>
     );
   });
 
-export class StashClient extends Context.Service<
-  StashClient,
+export class SeeLaterClient extends Context.Service<
+  SeeLaterClient,
   Effect.Success<ReturnType<typeof makeClient>>
->()("@stash/mac-agent/StashClient") {}
+>()("@seelater/mac-agent/SeeLaterClient") {}
 
 export const clientLayer = (
   config: ApiConfig,
-): Layer.Layer<StashClient, never, HttpClient.HttpClient> =>
-  Layer.effect(StashClient, makeClient(config));
+): Layer.Layer<SeeLaterClient, never, HttpClient.HttpClient> =>
+  Layer.effect(SeeLaterClient, makeClient(config));
 
 export interface PostResult {
   readonly registered: ReadonlyArray<string>;
@@ -54,7 +54,7 @@ export const fingerprint = (snapshot: Tab.TabsSnapshot): string =>
   JSON.stringify(snapshot.tabs.map((tab) => [tab.url, tab.title]));
 
 const make = Effect.gen(function* () {
-  const client = yield* StashClient;
+  const client = yield* SeeLaterClient;
   const devices = yield* DeviceMap.DeviceMap;
   const lastPosted = yield* Ref.make(new Map<string, string>());
 
@@ -112,8 +112,8 @@ const make = Effect.gen(function* () {
 });
 
 export class SnapshotPoster extends Context.Service<SnapshotPoster, Effect.Success<typeof make>>()(
-  "@stash/mac-agent/SnapshotPoster",
+  "@seelater/mac-agent/SnapshotPoster",
 ) {}
 
-export const layer: Layer.Layer<SnapshotPoster, never, StashClient | DeviceMap.DeviceMap> =
+export const layer: Layer.Layer<SnapshotPoster, never, SeeLaterClient | DeviceMap.DeviceMap> =
   Layer.effect(SnapshotPoster, make);

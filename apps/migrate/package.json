@@ -1,5 +1,5 @@
 {
-  "name": "@stash/migrate",
+  "name": "@seelater/migrate",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -13,14 +13,14 @@
   },
   "dependencies": {
     "@effect/platform-node": "catalog:",
-    "@stash/migrate-craft": "workspace:*",
-    "@stash/migrate-importer": "workspace:*",
-    "@stash/migrate-zen": "workspace:*",
+    "@seelater/migrate-craft": "workspace:*",
+    "@seelater/migrate-importer": "workspace:*",
+    "@seelater/migrate-zen": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@stash/config-tsconfig": "workspace:*",
-    "@stash/config-vitest": "workspace:*",
+    "@seelater/config-tsconfig": "workspace:*",
+    "@seelater/config-vitest": "workspace:*",
     "@types/node": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",

@@ -14,7 +14,7 @@ export class Workspaces extends Context.Service<
     readonly current: Effect.Effect<Option.Option<Workspace>>;
     readonly tabIds: (workspace: Workspace) => Effect.Effect<ReadonlyArray<number>>;
   }
->()("@stash/ext-platform/Workspaces") {}
+>()("@seelater/ext-platform/Workspaces") {}
 
 export const layer: Layer.Layer<Workspaces> = Layer.succeed(Workspaces)({
   current: Effect.succeedNone,

@@ -1,7 +1,7 @@
-import * as LinksRepo from "@stash/backend-links/links-repo";
-import * as SaveRateLimiter from "@stash/backend-links/save-rate-limiter";
-import * as Testing from "@stash/backend-platform/testing";
-import * as AiQuota from "@stash/backend-users/ai-quota";
+import * as LinksRepo from "@seelater/backend-links/links-repo";
+import * as SaveRateLimiter from "@seelater/backend-links/save-rate-limiter";
+import * as Testing from "@seelater/backend-platform/testing";
+import * as AiQuota from "@seelater/backend-users/ai-quota";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schedule from "effect/Schedule";

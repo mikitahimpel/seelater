@@ -1,9 +1,9 @@
-import * as SaveLink from "@stash/backend-links/save-link";
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as LinkEvents from "@stash/backend-platform/link-events";
-import * as Testing from "@stash/backend-platform/testing";
-import * as Vectors from "@stash/backend-platform/vectors";
-import * as Link from "@stash/contracts-domain/link";
+import * as SaveLink from "@seelater/backend-links/save-link";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as LinkEvents from "@seelater/backend-platform/link-events";
+import * as Testing from "@seelater/backend-platform/testing";
+import * as Vectors from "@seelater/backend-platform/vectors";
+import * as Link from "@seelater/contracts-domain/link";
 import { describe, expect, it } from "@effect/vitest";
 import * as AiError from "effect/ai/AiError";
 import * as Effect from "effect/Effect";

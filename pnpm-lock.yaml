@@ -317,7 +317,7 @@ importers:
       '@effect/platform-node':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(redis@6.3.0)
-      '@stash/web':
+      '@seelater/web':
         specifier: workspace:*
         version: link:apps/web
       '@types/node':
@@ -350,31 +350,31 @@ importers:
 
   apps/api:
     dependencies:
-      '@stash/backend-auth':
+      '@seelater/backend-auth':
         specifier: workspace:*
         version: link:../../packages/backend/auth
-      '@stash/backend-digest':
+      '@seelater/backend-digest':
         specifier: workspace:*
         version: link:../../packages/backend/digest
-      '@stash/backend-enrichment':
+      '@seelater/backend-enrichment':
         specifier: workspace:*
         version: link:../../packages/backend/enrichment
-      '@stash/backend-links':
+      '@seelater/backend-links':
         specifier: workspace:*
         version: link:../../packages/backend/links
-      '@stash/backend-platform':
+      '@seelater/backend-platform':
         specifier: workspace:*
         version: link:../../packages/backend/platform
-      '@stash/backend-server':
+      '@seelater/backend-server':
         specifier: workspace:*
         version: link:../../packages/backend/server
-      '@stash/backend-tabs':
+      '@seelater/backend-tabs':
         specifier: workspace:*
         version: link:../../packages/backend/tabs
-      '@stash/backend-testing':
+      '@seelater/backend-testing':
         specifier: workspace:*
         version: link:../../packages/backend/testing
-      '@stash/backend-users':
+      '@seelater/backend-users':
         specifier: workspace:*
         version: link:../../packages/backend/users
       effect:
@@ -387,10 +387,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../packages/config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../packages/config/vitest
       '@types/node':
@@ -414,10 +414,10 @@ importers:
       '@effect/platform-node':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(redis@6.3.0)
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../packages/contracts/api
-      '@stash/contracts-swift-gen':
+      '@seelater/contracts-swift-gen':
         specifier: workspace:*
         version: link:../../packages/contracts/swift-gen
       effect:
@@ -427,10 +427,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../packages/config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../packages/config/vitest
       '@types/node':
@@ -451,31 +451,31 @@ importers:
 
   apps/extension:
     dependencies:
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../packages/contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../packages/contracts/domain
-      '@stash/ext-build':
+      '@seelater/ext-build':
         specifier: workspace:*
         version: link:../../packages/extension/build
-      '@stash/ext-capture':
+      '@seelater/ext-capture':
         specifier: workspace:*
         version: link:../../packages/extension/capture
-      '@stash/ext-device-commands':
+      '@seelater/ext-device-commands':
         specifier: workspace:*
         version: link:../../packages/extension/device-commands
-      '@stash/ext-options':
+      '@seelater/ext-options':
         specifier: workspace:*
         version: link:../../packages/extension/options
-      '@stash/ext-platform':
+      '@seelater/ext-platform':
         specifier: workspace:*
         version: link:../../packages/extension/platform
-      '@stash/ext-popup':
+      '@seelater/ext-popup':
         specifier: workspace:*
         version: link:../../packages/extension/popup
-      '@stash/ext-tab-sync':
+      '@seelater/ext-tab-sync':
         specifier: workspace:*
         version: link:../../packages/extension/tab-sync
       effect:
@@ -488,10 +488,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../packages/config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../packages/config/vitest
       '@types/firefox-webext-browser':
@@ -542,10 +542,10 @@ importers:
       '@fontsource-variable/geist-mono':
         specifier: 'catalog:'
         version: 5.3.0
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../packages/config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../packages/config/vitest
       '@types/node':
@@ -575,10 +575,10 @@ importers:
       '@effect/platform-node':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(redis@6.3.0)
-      '@stash/mac-agent-cloud-tabs':
+      '@seelater/mac-agent-cloud-tabs':
         specifier: workspace:*
         version: link:../../packages/mac-agent/cloud-tabs
-      '@stash/mac-agent-tab-sync':
+      '@seelater/mac-agent-tab-sync':
         specifier: workspace:*
         version: link:../../packages/mac-agent/tab-sync
       effect:
@@ -588,10 +588,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../packages/config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../packages/config/vitest
       '@types/node':
@@ -618,19 +618,19 @@ importers:
 
   apps/mcp:
     dependencies:
-      '@stash/mcp-auth':
+      '@seelater/mcp-auth':
         specifier: workspace:*
         version: link:../../packages/mcp/auth
-      '@stash/mcp-platform':
+      '@seelater/mcp-platform':
         specifier: workspace:*
         version: link:../../packages/mcp/platform
-      '@stash/mcp-tools-digest':
+      '@seelater/mcp-tools-digest':
         specifier: workspace:*
         version: link:../../packages/mcp/tools-digest
-      '@stash/mcp-tools-links':
+      '@seelater/mcp-tools-links':
         specifier: workspace:*
         version: link:../../packages/mcp/tools-links
-      '@stash/mcp-tools-tabs':
+      '@seelater/mcp-tools-tabs':
         specifier: workspace:*
         version: link:../../packages/mcp/tools-tabs
       effect:
@@ -640,10 +640,10 @@ importers:
       '@cloudflare/workers-types':
         specifier: 'catalog:'
         version: 5.20261023.1
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../packages/config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../packages/config/vitest
       '@types/node':
@@ -667,23 +667,23 @@ importers:
       '@effect/platform-node':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(redis@6.3.0)
-      '@stash/migrate-craft':
+      '@seelater/migrate-craft':
         specifier: workspace:*
         version: link:../../packages/migrate/craft
-      '@stash/migrate-importer':
+      '@seelater/migrate-importer':
         specifier: workspace:*
         version: link:../../packages/migrate/importer
-      '@stash/migrate-zen':
+      '@seelater/migrate-zen':
         specifier: workspace:*
         version: link:../../packages/migrate/zen
       effect:
         specifier: 'catalog:'
         version: 4.0.6
     devDependencies:
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../packages/config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../packages/config/vitest
       '@types/node':
@@ -707,31 +707,31 @@ importers:
       '@effect/atom-vue':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vue@3.5.44(typescript@6.0.3))
-      '@stash/web-api-client':
+      '@seelater/web-api-client':
         specifier: workspace:*
         version: link:../../packages/web/api-client
-      '@stash/web-auth':
+      '@seelater/web-auth':
         specifier: workspace:*
         version: link:../../packages/web/auth
-      '@stash/web-connect':
+      '@seelater/web-connect':
         specifier: workspace:*
         version: link:../../packages/web/connect
-      '@stash/web-links':
+      '@seelater/web-links':
         specifier: workspace:*
         version: link:../../packages/web/links
-      '@stash/web-open-tabs':
+      '@seelater/web-open-tabs':
         specifier: workspace:*
         version: link:../../packages/web/open-tabs
-      '@stash/web-search':
+      '@seelater/web-search':
         specifier: workspace:*
         version: link:../../packages/web/search
-      '@stash/web-settings':
+      '@seelater/web-settings':
         specifier: workspace:*
         version: link:../../packages/web/settings
-      '@stash/web-shell':
+      '@seelater/web-shell':
         specifier: workspace:*
         version: link:../../packages/web/shell
-      '@stash/web-ui':
+      '@seelater/web-ui':
         specifier: workspace:*
         version: link:../../packages/web/ui
       vue:
@@ -741,13 +741,13 @@ importers:
         specifier: 'catalog:'
         version: 5.4.0(@vue/compiler-sfc@3.5.44)(rolldown@1.2.13)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.44(typescript@6.0.3))
     devDependencies:
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../packages/config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../packages/config/vitest
-      '@stash/web-checks':
+      '@seelater/web-checks':
         specifier: workspace:*
         version: link:../../packages/web/checks
       '@tailwindcss/vite':
@@ -792,24 +792,24 @@ importers:
 
   packages/backend/auth:
     dependencies:
+      '@seelater/backend-platform':
+        specifier: workspace:*
+        version: link:../platform
+      '@seelater/backend-tabs':
+        specifier: workspace:*
+        version: link:../tabs
+      '@seelater/backend-users':
+        specifier: workspace:*
+        version: link:../users
+      '@seelater/contracts-api':
+        specifier: workspace:*
+        version: link:../../contracts/api
+      '@seelater/contracts-domain':
+        specifier: workspace:*
+        version: link:../../contracts/domain
       '@simplewebauthn/server':
         specifier: 'catalog:'
         version: 14.0.3
-      '@stash/backend-platform':
-        specifier: workspace:*
-        version: link:../platform
-      '@stash/backend-tabs':
-        specifier: workspace:*
-        version: link:../tabs
-      '@stash/backend-users':
-        specifier: workspace:*
-        version: link:../users
-      '@stash/contracts-api':
-        specifier: workspace:*
-        version: link:../../contracts/api
-      '@stash/contracts-domain':
-        specifier: workspace:*
-        version: link:../../contracts/domain
       effect:
         specifier: 'catalog:'
         version: 4.0.6
@@ -820,10 +820,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@types/node':
@@ -844,19 +844,19 @@ importers:
 
   packages/backend/digest:
     dependencies:
-      '@stash/backend-links':
+      '@seelater/backend-links':
         specifier: workspace:*
         version: link:../links
-      '@stash/backend-platform':
+      '@seelater/backend-platform':
         specifier: workspace:*
         version: link:../platform
-      '@stash/backend-tabs':
+      '@seelater/backend-tabs':
         specifier: workspace:*
         version: link:../tabs
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
       effect:
@@ -869,10 +869,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@types/node':
@@ -896,19 +896,19 @@ importers:
       '@effect/ai-anthropic':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)
-      '@stash/backend-links':
+      '@seelater/backend-links':
         specifier: workspace:*
         version: link:../links
-      '@stash/backend-platform':
+      '@seelater/backend-platform':
         specifier: workspace:*
         version: link:../platform
-      '@stash/backend-users':
+      '@seelater/backend-users':
         specifier: workspace:*
         version: link:../users
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
       effect:
@@ -921,10 +921,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@types/node':
@@ -945,13 +945,13 @@ importers:
 
   packages/backend/links:
     dependencies:
-      '@stash/backend-platform':
+      '@seelater/backend-platform':
         specifier: workspace:*
         version: link:../platform
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
       effect:
@@ -964,10 +964,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@types/node':
@@ -988,10 +988,10 @@ importers:
 
   packages/backend/platform:
     dependencies:
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
       effect:
@@ -1004,10 +1004,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@types/node':
@@ -1028,16 +1028,16 @@ importers:
 
   packages/backend/search:
     dependencies:
-      '@stash/backend-links':
+      '@seelater/backend-links':
         specifier: workspace:*
         version: link:../links
-      '@stash/backend-platform':
+      '@seelater/backend-platform':
         specifier: workspace:*
         version: link:../platform
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
       effect:
@@ -1050,10 +1050,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@types/node':
@@ -1074,31 +1074,31 @@ importers:
 
   packages/backend/server:
     dependencies:
-      '@stash/backend-auth':
+      '@seelater/backend-auth':
         specifier: workspace:*
         version: link:../auth
-      '@stash/backend-digest':
+      '@seelater/backend-digest':
         specifier: workspace:*
         version: link:../digest
-      '@stash/backend-enrichment':
+      '@seelater/backend-enrichment':
         specifier: workspace:*
         version: link:../enrichment
-      '@stash/backend-links':
+      '@seelater/backend-links':
         specifier: workspace:*
         version: link:../links
-      '@stash/backend-platform':
+      '@seelater/backend-platform':
         specifier: workspace:*
         version: link:../platform
-      '@stash/backend-search':
+      '@seelater/backend-search':
         specifier: workspace:*
         version: link:../search
-      '@stash/backend-tabs':
+      '@seelater/backend-tabs':
         specifier: workspace:*
         version: link:../tabs
-      '@stash/backend-users':
+      '@seelater/backend-users':
         specifier: workspace:*
         version: link:../users
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
       effect:
@@ -1111,10 +1111,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@types/node':
@@ -1135,16 +1135,16 @@ importers:
 
   packages/backend/tabs:
     dependencies:
-      '@stash/backend-links':
+      '@seelater/backend-links':
         specifier: workspace:*
         version: link:../links
-      '@stash/backend-platform':
+      '@seelater/backend-platform':
         specifier: workspace:*
         version: link:../platform
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
       effect:
@@ -1157,10 +1157,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@types/node':
@@ -1184,10 +1184,10 @@ importers:
       '@cloudflare/workers-types':
         specifier: 'catalog:'
         version: 5.20261023.1
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       oxfmt:
@@ -1205,13 +1205,13 @@ importers:
 
   packages/backend/users:
     dependencies:
-      '@stash/backend-platform':
+      '@seelater/backend-platform':
         specifier: workspace:*
         version: link:../platform
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
       effect:
@@ -1224,10 +1224,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@types/node':
@@ -1248,10 +1248,10 @@ importers:
 
   packages/config/app-tests:
     devDependencies:
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../vitest
       '@types/node':
@@ -1276,10 +1276,10 @@ importers:
         specifier: 'catalog:'
         version: 0.2.1(oxlint@1.89.0)
     devDependencies:
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../vitest
       '@types/node':
@@ -1303,7 +1303,7 @@ importers:
       '@cloudflare/workers-types':
         specifier: 'catalog:'
         version: 5.20261023.1
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../vitest
       '@types/firefox-webext-browser':
@@ -1345,7 +1345,7 @@ importers:
 
   packages/contracts/api:
     dependencies:
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../domain
       effect:
@@ -1355,10 +1355,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       oxfmt:
@@ -1383,10 +1383,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       oxfmt:
@@ -1411,13 +1411,13 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../api
       oxfmt:
@@ -1438,10 +1438,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       oxfmt:
@@ -1459,13 +1459,13 @@ importers:
 
   packages/extension/capture:
     dependencies:
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
-      '@stash/ext-platform':
+      '@seelater/ext-platform':
         specifier: workspace:*
         version: link:../platform
       effect:
@@ -1478,10 +1478,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@types/firefox-webext-browser':
@@ -1505,10 +1505,10 @@ importers:
 
   packages/extension/device-commands:
     dependencies:
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
-      '@stash/ext-platform':
+      '@seelater/ext-platform':
         specifier: workspace:*
         version: link:../platform
       effect:
@@ -1518,10 +1518,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@types/firefox-webext-browser':
@@ -1542,22 +1542,22 @@ importers:
 
   packages/extension/options:
     dependencies:
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
-      '@stash/ext-device-commands':
+      '@seelater/ext-device-commands':
         specifier: workspace:*
         version: link:../device-commands
-      '@stash/ext-platform':
+      '@seelater/ext-platform':
         specifier: workspace:*
         version: link:../platform
-      '@stash/ext-popup':
+      '@seelater/ext-popup':
         specifier: workspace:*
         version: link:../popup
-      '@stash/ext-tab-sync':
+      '@seelater/ext-tab-sync':
         specifier: workspace:*
         version: link:../tab-sync
       effect:
@@ -1570,10 +1570,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@types/firefox-webext-browser':
@@ -1606,10 +1606,10 @@ importers:
 
   packages/extension/platform:
     dependencies:
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
       effect:
@@ -1619,10 +1619,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@types/firefox-webext-browser':
@@ -1646,19 +1646,19 @@ importers:
       '@fontsource-variable/geist':
         specifier: 'catalog:'
         version: 5.3.0
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
-      '@stash/ext-capture':
+      '@seelater/ext-capture':
         specifier: workspace:*
         version: link:../capture
-      '@stash/ext-device-commands':
+      '@seelater/ext-device-commands':
         specifier: workspace:*
         version: link:../device-commands
-      '@stash/ext-platform':
+      '@seelater/ext-platform':
         specifier: workspace:*
         version: link:../platform
       effect:
@@ -1671,10 +1671,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@types/firefox-webext-browser':
@@ -1707,13 +1707,13 @@ importers:
 
   packages/extension/tab-sync:
     dependencies:
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
-      '@stash/ext-platform':
+      '@seelater/ext-platform':
         specifier: workspace:*
         version: link:../platform
       effect:
@@ -1723,10 +1723,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@types/firefox-webext-browser':
@@ -1747,7 +1747,7 @@ importers:
 
   packages/mac-agent/cloud-tabs:
     dependencies:
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
       effect:
@@ -1757,10 +1757,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@types/node':
@@ -1781,13 +1781,13 @@ importers:
 
   packages/mac-agent/tab-sync:
     dependencies:
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
-      '@stash/mac-agent-cloud-tabs':
+      '@seelater/mac-agent-cloud-tabs':
         specifier: workspace:*
         version: link:../cloud-tabs
       effect:
@@ -1800,10 +1800,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@types/node':
@@ -1827,17 +1827,17 @@ importers:
       '@cloudflare/workers-oauth-provider':
         specifier: 'catalog:'
         version: 1.2.3
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
     devDependencies:
       '@cloudflare/workers-types':
         specifier: 'catalog:'
         version: 5.20261023.1
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@types/node':
@@ -1858,10 +1858,10 @@ importers:
 
   packages/mcp/platform:
     dependencies:
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
       effect:
@@ -1874,10 +1874,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       oxfmt:
@@ -1895,10 +1895,10 @@ importers:
 
   packages/mcp/tools-digest:
     dependencies:
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
-      '@stash/mcp-platform':
+      '@seelater/mcp-platform':
         specifier: workspace:*
         version: link:../platform
       effect:
@@ -1911,10 +1911,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       oxfmt:
@@ -1932,13 +1932,13 @@ importers:
 
   packages/mcp/tools-links:
     dependencies:
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
-      '@stash/mcp-platform':
+      '@seelater/mcp-platform':
         specifier: workspace:*
         version: link:../platform
       effect:
@@ -1951,10 +1951,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       oxfmt:
@@ -1972,13 +1972,13 @@ importers:
 
   packages/mcp/tools-tabs:
     dependencies:
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
-      '@stash/mcp-platform':
+      '@seelater/mcp-platform':
         specifier: workspace:*
         version: link:../platform
       effect:
@@ -1991,10 +1991,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       oxfmt:
@@ -2022,10 +2022,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@types/node':
@@ -2046,16 +2046,16 @@ importers:
 
   packages/migrate/importer:
     dependencies:
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
-      '@stash/migrate-craft':
+      '@seelater/migrate-craft':
         specifier: workspace:*
         version: link:../craft
-      '@stash/migrate-zen':
+      '@seelater/migrate-zen':
         specifier: workspace:*
         version: link:../zen
       effect:
@@ -2068,10 +2068,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@types/node':
@@ -2099,10 +2099,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@types/node':
@@ -2123,13 +2123,13 @@ importers:
 
   packages/web/api-client:
     dependencies:
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
-      '@stash/web-platform':
+      '@seelater/web-platform':
         specifier: workspace:*
         version: link:../platform
       effect:
@@ -2139,10 +2139,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       oxfmt:
@@ -2166,19 +2166,19 @@ importers:
       '@lucide/vue':
         specifier: 'catalog:'
         version: 1.61.0(vue@3.5.44(typescript@6.0.3))
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
-      '@stash/web-api-client':
+      '@seelater/web-api-client':
         specifier: workspace:*
         version: link:../api-client
-      '@stash/web-platform':
+      '@seelater/web-platform':
         specifier: workspace:*
         version: link:../platform
-      '@stash/web-ui':
+      '@seelater/web-ui':
         specifier: workspace:*
         version: link:../ui
       effect:
@@ -2191,10 +2191,10 @@ importers:
         specifier: 'catalog:'
         version: 5.4.0(@vue/compiler-sfc@3.5.44)(rolldown@1.2.13)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.44(typescript@6.0.3))
     devDependencies:
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@vitejs/plugin-vue':
@@ -2231,10 +2231,10 @@ importers:
         specifier: 'catalog:'
         version: 1.64.1
     devDependencies:
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@types/node':
@@ -2264,19 +2264,19 @@ importers:
       '@lucide/vue':
         specifier: 'catalog:'
         version: 1.61.0(vue@3.5.44(typescript@6.0.3))
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
-      '@stash/web-api-client':
+      '@seelater/web-api-client':
         specifier: workspace:*
         version: link:../api-client
-      '@stash/web-platform':
+      '@seelater/web-platform':
         specifier: workspace:*
         version: link:../platform
-      '@stash/web-ui':
+      '@seelater/web-ui':
         specifier: workspace:*
         version: link:../ui
       effect:
@@ -2292,10 +2292,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@vitejs/plugin-vue':
@@ -2337,25 +2337,25 @@ importers:
       '@lucide/vue':
         specifier: 'catalog:'
         version: 1.61.0(vue@3.5.44(typescript@6.0.3))
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
-      '@stash/web-api-client':
+      '@seelater/web-api-client':
         specifier: workspace:*
         version: link:../api-client
-      '@stash/web-platform':
+      '@seelater/web-platform':
         specifier: workspace:*
         version: link:../platform
-      '@stash/web-search':
+      '@seelater/web-search':
         specifier: workspace:*
         version: link:../search
-      '@stash/web-settings':
+      '@seelater/web-settings':
         specifier: workspace:*
         version: link:../settings
-      '@stash/web-ui':
+      '@seelater/web-ui':
         specifier: workspace:*
         version: link:../ui
       effect:
@@ -2371,10 +2371,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@vitejs/plugin-vue':
@@ -2413,22 +2413,22 @@ importers:
       '@lucide/vue':
         specifier: 'catalog:'
         version: 1.61.0(vue@3.5.44(typescript@6.0.3))
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
-      '@stash/web-api-client':
+      '@seelater/web-api-client':
         specifier: workspace:*
         version: link:../api-client
-      '@stash/web-platform':
+      '@seelater/web-platform':
         specifier: workspace:*
         version: link:../platform
-      '@stash/web-settings':
+      '@seelater/web-settings':
         specifier: workspace:*
         version: link:../settings
-      '@stash/web-ui':
+      '@seelater/web-ui':
         specifier: workspace:*
         version: link:../ui
       effect:
@@ -2444,10 +2444,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@vitejs/plugin-vue':
@@ -2493,10 +2493,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       oxfmt:
@@ -2520,19 +2520,19 @@ importers:
       '@lucide/vue':
         specifier: 'catalog:'
         version: 1.61.0(vue@3.5.44(typescript@6.0.3))
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
-      '@stash/web-api-client':
+      '@seelater/web-api-client':
         specifier: workspace:*
         version: link:../api-client
-      '@stash/web-platform':
+      '@seelater/web-platform':
         specifier: workspace:*
         version: link:../platform
-      '@stash/web-ui':
+      '@seelater/web-ui':
         specifier: workspace:*
         version: link:../ui
       effect:
@@ -2548,10 +2548,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@vitejs/plugin-vue':
@@ -2593,22 +2593,22 @@ importers:
       '@lucide/vue':
         specifier: 'catalog:'
         version: 1.61.0(vue@3.5.44(typescript@6.0.3))
-      '@stash/contracts-api':
+      '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
-      '@stash/contracts-domain':
+      '@seelater/contracts-domain':
         specifier: workspace:*
         version: link:../../contracts/domain
-      '@stash/web-api-client':
+      '@seelater/web-api-client':
         specifier: workspace:*
         version: link:../api-client
-      '@stash/web-connect':
+      '@seelater/web-connect':
         specifier: workspace:*
         version: link:../connect
-      '@stash/web-platform':
+      '@seelater/web-platform':
         specifier: workspace:*
         version: link:../platform
-      '@stash/web-ui':
+      '@seelater/web-ui':
         specifier: workspace:*
         version: link:../ui
       effect:
@@ -2624,10 +2624,10 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@vitejs/plugin-vue':
@@ -2666,31 +2666,31 @@ importers:
       '@lucide/vue':
         specifier: 'catalog:'
         version: 1.61.0(vue@3.5.44(typescript@6.0.3))
-      '@stash/web-api-client':
+      '@seelater/web-api-client':
         specifier: workspace:*
         version: link:../api-client
-      '@stash/web-auth':
+      '@seelater/web-auth':
         specifier: workspace:*
         version: link:../auth
-      '@stash/web-connect':
+      '@seelater/web-connect':
         specifier: workspace:*
         version: link:../connect
-      '@stash/web-links':
+      '@seelater/web-links':
         specifier: workspace:*
         version: link:../links
-      '@stash/web-open-tabs':
+      '@seelater/web-open-tabs':
         specifier: workspace:*
         version: link:../open-tabs
-      '@stash/web-platform':
+      '@seelater/web-platform':
         specifier: workspace:*
         version: link:../platform
-      '@stash/web-search':
+      '@seelater/web-search':
         specifier: workspace:*
         version: link:../search
-      '@stash/web-settings':
+      '@seelater/web-settings':
         specifier: workspace:*
         version: link:../settings
-      '@stash/web-ui':
+      '@seelater/web-ui':
         specifier: workspace:*
         version: link:../ui
       effect:
@@ -2703,10 +2703,10 @@ importers:
         specifier: 'catalog:'
         version: 5.4.0(@vue/compiler-sfc@3.5.44)(rolldown@1.2.13)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.44(typescript@6.0.3))
     devDependencies:
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@vitejs/plugin-vue':
@@ -2770,10 +2770,10 @@ importers:
         specifier: 'catalog:'
         version: 3.5.44(typescript@6.0.3)
     devDependencies:
-      '@stash/config-tsconfig':
+      '@seelater/config-tsconfig':
         specifier: workspace:*
         version: link:../../config/tsconfig
-      '@stash/config-vitest':
+      '@seelater/config-vitest':
         specifier: workspace:*
         version: link:../../config/vitest
       '@tailwindcss/node':

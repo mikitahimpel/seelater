@@ -1,9 +1,9 @@
-import type * as TabsApi from "@stash/contracts-api/tabs";
-import * as Security from "@stash/contracts-api/security";
-import type * as Device from "@stash/contracts-domain/device";
-import * as Errors from "@stash/contracts-domain/errors";
-import type * as Tab from "@stash/contracts-domain/tab";
-import * as LinkEvents from "@stash/backend-platform/link-events";
+import type * as TabsApi from "@seelater/contracts-api/tabs";
+import * as Security from "@seelater/contracts-api/security";
+import type * as Device from "@seelater/contracts-domain/device";
+import * as Errors from "@seelater/contracts-domain/errors";
+import type * as Tab from "@seelater/contracts-domain/tab";
+import * as LinkEvents from "@seelater/backend-platform/link-events";
 import * as Clock from "effect/Clock";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

@@ -1,5 +1,5 @@
 import { createApp } from "vue";
-import OptionsPage from "@stash/ext-options/options-page";
+import OptionsPage from "@seelater/ext-options/options-page";
 import * as PreviewStates from "./preview-states.ts";
 
 const wanted = location.hash.slice(1);

@@ -1,5 +1,5 @@
 {
-  "name": "@stash/web-auth",
+  "name": "@seelater/web-auth",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -19,18 +19,18 @@
   "dependencies": {
     "@effect/atom-vue": "catalog:",
     "@lucide/vue": "catalog:",
-    "@stash/contracts-api": "workspace:*",
-    "@stash/contracts-domain": "workspace:*",
-    "@stash/web-api-client": "workspace:*",
-    "@stash/web-platform": "workspace:*",
-    "@stash/web-ui": "workspace:*",
+    "@seelater/contracts-api": "workspace:*",
+    "@seelater/contracts-domain": "workspace:*",
+    "@seelater/web-api-client": "workspace:*",
+    "@seelater/web-platform": "workspace:*",
+    "@seelater/web-ui": "workspace:*",
     "effect": "catalog:",
     "vue": "catalog:",
     "vue-router": "catalog:"
   },
   "devDependencies": {
-    "@stash/config-tsconfig": "workspace:*",
-    "@stash/config-vitest": "workspace:*",
+    "@seelater/config-tsconfig": "workspace:*",
+    "@seelater/config-vitest": "workspace:*",
     "@vitejs/plugin-vue": "catalog:",
     "@vue/test-utils": "catalog:",
     "happy-dom": "catalog:",

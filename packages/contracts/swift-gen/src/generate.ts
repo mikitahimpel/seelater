@@ -5,7 +5,7 @@ import * as SwiftEndpoints from "./swift-endpoints.ts";
 import * as SwiftModels from "./swift-models.ts";
 import * as SwiftTypes from "./swift-types.ts";
 
-// Swift for packages/ios/api from the OpenAPI spec of StashApi (`@stash/contracts-api/openapi.json`).
+// Swift for packages/ios/api from the OpenAPI spec of SeeLaterApi (`@seelater/contracts-api/openapi.json`).
 // It reads the spec only, never the TypeScript schemas, so the Swift side depends on a text format.
 
 /** One generated file, `path` relative to the root of the Swift package. */
@@ -24,8 +24,8 @@ const file = (path: string, lines: ReadonlyArray<string>): SwiftFile => ({
 
 /** The folders `generate` writes into; the Swift package gitignores both. */
 export const generatedFolders = [
-  "Sources/StashAPI/Generated",
-  "Tests/StashAPITests/Generated",
+  "Sources/SeeLaterAPI/Generated",
+  "Tests/SeeLaterAPITests/Generated",
 ] as const;
 
 const [sources, tests] = generatedFolders;

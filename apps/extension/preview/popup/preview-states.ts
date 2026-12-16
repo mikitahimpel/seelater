@@ -1,7 +1,7 @@
-import * as Link from "@stash/contracts-domain/link";
-import type * as PopupLink from "@stash/ext-popup/popup-link";
-import type * as PopupView from "@stash/ext-popup/popup-view";
-import type * as PopupActions from "@stash/ext-popup/popup-actions";
+import * as Link from "@seelater/contracts-domain/link";
+import type * as PopupLink from "@seelater/ext-popup/popup-link";
+import type * as PopupView from "@seelater/ext-popup/popup-view";
+import type * as PopupActions from "@seelater/ext-popup/popup-actions";
 
 const svg = (body: string, viewBox = "0 0 320 180"): string =>
   `data:image/svg+xml,${encodeURIComponent(
@@ -165,7 +165,7 @@ const savedPage = link("small-tools", page.title, page.host, 0, hills("#3b5bdb",
 const connected: PopupView.Connection = {
   _tag: "Connected",
   deviceName: "Zen on the desk",
-  webOrigin: "https://stash.example.com",
+  webOrigin: "https://seelater.example.com",
 };
 
 const views = {
@@ -190,7 +190,7 @@ export const actions = (state: State): PopupActions.Actions => ({
   undo: async () => ({ _tag: "Removed" }),
   watch: async () => {},
   catchUp: async () => {},
-  openStash: async () => {},
+  openSeeLater: async () => {},
   search: async () => {},
   openLink: async () => {},
   connect: async () => {},

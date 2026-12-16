@@ -1,5 +1,5 @@
 /**
- * A stub of the two Stash API endpoints the poster calls (`POST /devices`, `PUT /devices/:id/tabs`),
+ * A stub of the two SeeLater API endpoints the poster calls (`POST /devices`, `PUT /devices/:id/tabs`),
  * served through an in-memory `HttpClient`. It records every request so tests can assert on them.
  * All values are synthetic.
  */
@@ -20,7 +20,7 @@ export interface Recorded {
 
 export interface StubApi {
   readonly requests: Array<Recorded>;
-  /** Stash device ids the stub knows. Delete one to simulate a device removed in the web app. */
+  /** SeeLater device ids the stub knows. Delete one to simulate a device removed in the web app. */
   readonly devices: Set<string>;
   /** When true, every request fails with `401 Unauthorized`. */
   unauthorized: boolean;
@@ -57,7 +57,7 @@ export const make = (): StubApi => {
       return Response.json({ _tag: "Unauthorized", message: "Stub failure" }, { status: 401 });
     }
     if (method === "POST" && path === "/devices") {
-      const id = `stash-device-${stub.devices.size + 1}`;
+      const id = `seelater-device-${stub.devices.size + 1}`;
       stub.devices.add(id);
       const body = stub.requests.at(-1)?.body as { name: string; kind: string };
       return Response.json(

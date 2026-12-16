@@ -26,7 +26,7 @@ afterEach(() => {
 });
 
 const lint = (files: Record<string, string>): LintResult => {
-  const root = mkdtempSync(join(tmpdir(), "stash-oxlint-"));
+  const root = mkdtempSync(join(tmpdir(), "seelater-oxlint-"));
   fixtures.push(root);
   writeFileSync(join(root, ".oxlintrc.json"), JSON.stringify({ extends: [sharedConfig] }));
   for (const [path, source] of Object.entries(files)) {
@@ -44,14 +44,14 @@ describe("context boundaries", () => {
   it("rejects a cross-context import from web into backend", () => {
     const result = lint({
       "packages/web/links/src/links-page.ts":
-        'import * as Links from "@stash/backend-x";\nexport const page = Links;\n',
+        'import * as Links from "@seelater/backend-x";\nexport const page = Links;\n',
     });
     expect(result.status).not.toBe(0);
     expect(result.diagnostics).toContainEqual(
       expect.objectContaining({
         code: "eslint(no-restricted-imports)",
         filename: "packages/web/links/src/links-page.ts",
-        message: expect.stringContaining("'@stash/backend-x' import is restricted"),
+        message: expect.stringContaining("'@seelater/backend-x' import is restricted"),
       }),
     );
   });
@@ -59,7 +59,7 @@ describe("context boundaries", () => {
   it("rejects cross-context subpath imports", () => {
     const result = lint({
       "apps/web/src/main.ts":
-        'import * as Repo from "@stash/backend-links/links-repo";\nexport const r = Repo;\n',
+        'import * as Repo from "@seelater/backend-links/links-repo";\nexport const r = Repo;\n',
     });
     expect(result.status).not.toBe(0);
     expect(codes(result)).toEqual(["eslint(no-restricted-imports)"]);
@@ -68,8 +68,8 @@ describe("context boundaries", () => {
   it("allows contracts, own-context and config imports from web", () => {
     const result = lint({
       "packages/web/links/src/links-page.ts": [
-        'import * as Link from "@stash/contracts-domain/link";',
-        'import * as Ui from "@stash/web-ui/button";',
+        'import * as Link from "@seelater/contracts-domain/link";',
+        'import * as Ui from "@seelater/web-ui/button";',
         'import * as Local from "./links-atoms.ts";',
         "export const page = [Link, Ui, Local];",
         "",
@@ -81,17 +81,21 @@ describe("context boundaries", () => {
   });
 
   it.each([
-    ["packages/backend/links/src/a.ts", "@stash/web-ui", "@stash/backend-auth"],
-    ["apps/api/src/a.ts", "@stash/mcp-tools-links", "@stash/backend-links"],
-    ["packages/mcp/tools-links/src/a.ts", "@stash/backend-links", "@stash/mcp-platform"],
-    ["packages/extension/capture/src/a.ts", "@stash/web-ui", "@stash/ext-platform"],
-    ["apps/mac-agent/src/a.ts", "@stash/backend-links", "@stash/contracts-api"],
-    ["apps/mac-agent/src/a.ts", "@stash/ext-tab-sync", "@stash/mac-agent-tab-sync"],
-    ["packages/mac-agent/tab-sync/src/a.ts", "@stash/migrate-x", "@stash/mac-agent-cloud-tabs"],
-    ["apps/migrate/src/a.ts", "@stash/ext-capture", "@stash/contracts-domain"],
-    ["apps/migrate/src/a.ts", "@stash/backend-links", "@stash/migrate-zen"],
-    ["packages/migrate/zen/src/a.ts", "@stash/web-ui", "@stash/migrate-craft"],
-    ["apps/landing/smoke/a.ts", "@stash/web-ui", "@stash/config-vitest/vitest-base"],
+    ["packages/backend/links/src/a.ts", "@seelater/web-ui", "@seelater/backend-auth"],
+    ["apps/api/src/a.ts", "@seelater/mcp-tools-links", "@seelater/backend-links"],
+    ["packages/mcp/tools-links/src/a.ts", "@seelater/backend-links", "@seelater/mcp-platform"],
+    ["packages/extension/capture/src/a.ts", "@seelater/web-ui", "@seelater/ext-platform"],
+    ["apps/mac-agent/src/a.ts", "@seelater/backend-links", "@seelater/contracts-api"],
+    ["apps/mac-agent/src/a.ts", "@seelater/ext-tab-sync", "@seelater/mac-agent-tab-sync"],
+    [
+      "packages/mac-agent/tab-sync/src/a.ts",
+      "@seelater/migrate-x",
+      "@seelater/mac-agent-cloud-tabs",
+    ],
+    ["apps/migrate/src/a.ts", "@seelater/ext-capture", "@seelater/contracts-domain"],
+    ["apps/migrate/src/a.ts", "@seelater/backend-links", "@seelater/migrate-zen"],
+    ["packages/migrate/zen/src/a.ts", "@seelater/web-ui", "@seelater/migrate-craft"],
+    ["apps/landing/smoke/a.ts", "@seelater/web-ui", "@seelater/config-vitest/vitest-base"],
   ])("%s rejects %s and allows %s", (path, banned, allowed) => {
     const bad = lint({ [path]: `import * as X from "${banned}";\nexport const x = X;\n` });
     expect(bad.status).not.toBe(0);
@@ -107,7 +111,7 @@ describe("context boundaries", () => {
       "packages/contracts/domain/src/link.ts": [
         'import * as Z from "zod";',
         'import * as Fs from "node:fs";',
-        'import * as Ui from "@stash/web-ui";',
+        'import * as Ui from "@seelater/web-ui";',
         "export const link = [Z, Fs, Ui];",
         "",
       ].join("\n"),
@@ -119,7 +123,7 @@ describe("context boundaries", () => {
       "packages/contracts/api/src/links-api.ts": [
         'import { Schema } from "effect";',
         'import * as HttpApi from "effect/unstable/httpapi/HttpApi";',
-        'import * as Link from "@stash/contracts-domain/link";',
+        'import * as Link from "@seelater/contracts-domain/link";',
         "export const api = [Schema, HttpApi, Link];",
         "",
       ].join("\n"),
@@ -133,7 +137,7 @@ describe("context boundaries", () => {
   it("allows vitest/config and the shared vitest base in a contracts vitest.config.ts", () => {
     const result = lint({
       "packages/contracts/domain/vitest.config.ts": [
-        'import * as VitestBase from "@stash/config-vitest/vitest-base";',
+        'import * as VitestBase from "@seelater/config-vitest/vitest-base";',
         'import { defineProject, mergeConfig } from "vitest/config";',
         "export default mergeConfig(VitestBase.base, defineProject({}));",
         "",
@@ -165,7 +169,7 @@ describe("relative imports across packages", () => {
     expect(result.status).not.toBe(0);
     expect(result.diagnostics).toEqual([
       expect.objectContaining({
-        code: "stash(no-relative-packages)",
+        code: "seelater(no-relative-packages)",
         filename: "packages/web/links/src/links-page.ts",
       }),
     ]);
@@ -181,7 +185,7 @@ describe("relative imports across packages", () => {
       ].join("\n"),
     });
     expect(result.status).not.toBe(0);
-    expect(codes(result)).toEqual(Array(2).fill("stash(no-relative-packages)"));
+    expect(codes(result)).toEqual(Array(2).fill("seelater(no-relative-packages)"));
   });
 
   it("allows relative imports within the same package", () => {

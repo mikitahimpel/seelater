@@ -1,8 +1,8 @@
 import { assert, describe, it } from "@effect/vitest";
-import * as Digest from "@stash/contracts-domain/digest";
-import * as Link from "@stash/contracts-domain/link";
-import * as Tag from "@stash/contracts-domain/tag";
-import * as Testing from "@stash/mcp-platform/testing";
+import * as Digest from "@seelater/contracts-domain/digest";
+import * as Link from "@seelater/contracts-domain/link";
+import * as Tag from "@seelater/contracts-domain/tag";
+import * as Testing from "@seelater/mcp-platform/testing";
 import { DateTime, Effect, Layer, Option, Schema, Stream } from "effect";
 import * as DigestToolkit from "../src/digest-toolkit.ts";
 

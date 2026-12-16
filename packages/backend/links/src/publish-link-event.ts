@@ -1,6 +1,6 @@
-import * as LinkEvents from "@stash/backend-platform/link-events";
-import * as Security from "@stash/contracts-api/security";
-import type * as Link from "@stash/contracts-domain/link";
+import * as LinkEvents from "@seelater/backend-platform/link-events";
+import * as Security from "@seelater/contracts-api/security";
+import type * as Link from "@seelater/contracts-domain/link";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

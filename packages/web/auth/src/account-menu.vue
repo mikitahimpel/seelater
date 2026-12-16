@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { useAtomSet, useAtomValue } from "@effect/atom-vue";
 import { LogOut } from "@lucide/vue";
-import AvatarButton from "@stash/web-ui/avatar-button";
-import DropdownMenu from "@stash/web-ui/dropdown-menu";
-import DropdownMenuContent from "@stash/web-ui/dropdown-menu-content";
-import DropdownMenuItem from "@stash/web-ui/dropdown-menu-item";
-import DropdownMenuLabel from "@stash/web-ui/dropdown-menu-label";
-import DropdownMenuSeparator from "@stash/web-ui/dropdown-menu-separator";
-import DropdownMenuTrigger from "@stash/web-ui/dropdown-menu-trigger";
+import AvatarButton from "@seelater/web-ui/avatar-button";
+import DropdownMenu from "@seelater/web-ui/dropdown-menu";
+import DropdownMenuContent from "@seelater/web-ui/dropdown-menu-content";
+import DropdownMenuItem from "@seelater/web-ui/dropdown-menu-item";
+import DropdownMenuLabel from "@seelater/web-ui/dropdown-menu-label";
+import DropdownMenuSeparator from "@seelater/web-ui/dropdown-menu-separator";
+import DropdownMenuTrigger from "@seelater/web-ui/dropdown-menu-trigger";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";

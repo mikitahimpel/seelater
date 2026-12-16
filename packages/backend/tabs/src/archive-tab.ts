@@ -1,7 +1,7 @@
-import * as SaveLink from "@stash/backend-links/save-link";
-import * as UpdateLink from "@stash/backend-links/update-link";
-import type * as TabsApi from "@stash/contracts-api/tabs";
-import type * as Security from "@stash/contracts-api/security";
+import * as SaveLink from "@seelater/backend-links/save-link";
+import * as UpdateLink from "@seelater/backend-links/update-link";
+import type * as TabsApi from "@seelater/contracts-api/tabs";
+import type * as Security from "@seelater/contracts-api/security";
 import * as Effect from "effect/Effect";
 import * as EnqueueCommand from "./commands/enqueue-command.ts";
 import * as FindDevice from "./devices/find-device.ts";

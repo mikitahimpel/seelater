@@ -1,8 +1,8 @@
-import * as Search from "@stash/contracts-api/search";
-import * as Link from "@stash/contracts-domain/link";
-import * as Space from "@stash/contracts-domain/space";
-import * as Tag from "@stash/contracts-domain/tag";
-import type * as ApiClient from "@stash/mcp-platform/api-client";
+import * as Search from "@seelater/contracts-api/search";
+import * as Link from "@seelater/contracts-domain/link";
+import * as Space from "@seelater/contracts-domain/space";
+import * as Tag from "@seelater/contracts-domain/tag";
+import type * as ApiClient from "@seelater/mcp-platform/api-client";
 import { Effect, Schema } from "effect";
 import { Tool } from "effect/ai";
 import * as LinkText from "./link-text.ts";
@@ -39,7 +39,7 @@ export const tool = Tool.make("search_links", {
   .annotate(Tool.OpenWorld, false);
 
 export const handle =
-  (api: ApiClient.StashApiClient["Service"]) =>
+  (api: ApiClient.SeeLaterApiClient["Service"]) =>
   ({ query: q, limit = defaultLimit, ...filters }: typeof tool.parametersSchema.Type) =>
     api.search.search({ query: { q, ...filters } }).pipe(
       Effect.map(({ hits }) => ({ hits: hits.slice(0, limit) })),

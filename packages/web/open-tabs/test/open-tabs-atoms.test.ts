@@ -1,10 +1,10 @@
 import * as Clipboard from "@effect/platform-browser/Clipboard";
-import * as Link from "@stash/contracts-domain/link";
-import * as LinkEvent from "@stash/contracts-domain/link-event";
-import * as LinkPatches from "@stash/web-api-client/link-patches";
-import * as TabPatches from "@stash/web-api-client/tab-patches";
-import * as ApiTesting from "@stash/web-api-client/testing";
-import * as PlatformTesting from "@stash/web-platform/testing";
+import * as Link from "@seelater/contracts-domain/link";
+import * as LinkEvent from "@seelater/contracts-domain/link-event";
+import * as LinkPatches from "@seelater/web-api-client/link-patches";
+import * as TabPatches from "@seelater/web-api-client/tab-patches";
+import * as ApiTesting from "@seelater/web-api-client/testing";
+import * as PlatformTesting from "@seelater/web-platform/testing";
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";

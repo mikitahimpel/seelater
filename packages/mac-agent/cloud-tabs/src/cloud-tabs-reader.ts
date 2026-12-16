@@ -1,5 +1,5 @@
-import * as Link from "@stash/contracts-domain/link";
-import * as Tab from "@stash/contracts-domain/tab";
+import * as Link from "@seelater/contracts-domain/link";
+import * as Tab from "@seelater/contracts-domain/tab";
 import { Config, Context, DateTime, Effect, Layer, Schema } from "effect";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -28,7 +28,7 @@ export class CloudTabsReader extends Context.Service<
   {
     readonly read: Effect.Effect<ReadonlyArray<CloudDevice>, CloudTabsReadError>;
   }
->()("@stash/mac-agent/CloudTabsReader") {}
+>()("@seelater/mac-agent/CloudTabsReader") {}
 
 const DeviceRow = Schema.Struct({
   device_uuid: Schema.String,

@@ -1,8 +1,8 @@
-import * as GoogleConfig from "@stash/backend-platform/google-config";
-import * as UsersRepo from "@stash/backend-users/users-repo";
-import * as Security from "@stash/contracts-api/security";
-import * as Errors from "@stash/contracts-domain/errors";
-import * as SignIn from "@stash/contracts-domain/sign-in";
+import * as GoogleConfig from "@seelater/backend-platform/google-config";
+import * as UsersRepo from "@seelater/backend-users/users-repo";
+import * as Security from "@seelater/contracts-api/security";
+import * as Errors from "@seelater/contracts-domain/errors";
+import * as SignIn from "@seelater/contracts-domain/sign-in";
 import * as Effect from "effect/Effect";
 import * as PasskeysRepo from "../passkeys/passkeys-repo.ts";
 

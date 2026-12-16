@@ -2,8 +2,8 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import * as Fs from "node:fs";
 import * as Path from "node:path";
-import * as XpiInfo from "@stash/ext-build/xpi-info";
-import * as XpiVersion from "@stash/ext-build/xpi-version";
+import * as XpiInfo from "@seelater/ext-build/xpi-info";
+import * as XpiVersion from "@seelater/ext-build/xpi-version";
 
 const appDir = Path.resolve(import.meta.dirname, "..");
 const outputDir = Path.join(appDir, ".output");
@@ -85,7 +85,7 @@ if (Fs.existsSync(cached)) {
   copyTo(cached, true);
   console.log(`package-xpi: signed ${version} -> ${target}`);
 } else {
-  const zip = Fs.readdirSync(outputDir).find((name) => /^stash-.*-firefox\.zip$/.test(name));
+  const zip = Fs.readdirSync(outputDir).find((name) => /^seelater-.*-firefox\.zip$/.test(name));
   if (zip === undefined) {
     console.error("package-xpi: wxt zip produced no zip");
     process.exit(1);

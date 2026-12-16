@@ -1,11 +1,11 @@
-import * as AcceptInvite from "@stash/backend-users/accept-invite";
-import * as SecretHash from "@stash/backend-users/secret-hash";
-import * as UsersRepo from "@stash/backend-users/users-repo";
-import * as Security from "@stash/contracts-api/security";
-import * as Errors from "@stash/contracts-domain/errors";
-import type * as Invite from "@stash/contracts-domain/invite";
-import * as SignIn from "@stash/contracts-domain/sign-in";
-import * as User from "@stash/contracts-domain/user";
+import * as AcceptInvite from "@seelater/backend-users/accept-invite";
+import * as SecretHash from "@seelater/backend-users/secret-hash";
+import * as UsersRepo from "@seelater/backend-users/users-repo";
+import * as Security from "@seelater/contracts-api/security";
+import * as Errors from "@seelater/contracts-domain/errors";
+import type * as Invite from "@seelater/contracts-domain/invite";
+import * as SignIn from "@seelater/contracts-domain/sign-in";
+import * as User from "@seelater/contracts-domain/user";
 import {
   generateAuthenticationOptions,
   generateRegistrationOptions,
@@ -173,7 +173,7 @@ export const signUpOptions = Effect.fn("passkeySignUpOptions")(function* (
   const open = yield* AcceptInvite.findOpenInvite(invite).pipe(Effect.orDie);
   if (Option.isNone(open)) return yield* new Errors.NotFound({ resource: "invite", id: "" });
   const userId = User.UserId.make(crypto.randomUUID());
-  const options = yield* registrationOptions({ id: userId, name: "Stash" });
+  const options = yield* registrationOptions({ id: userId, name: "SeeLater" });
   const challengeId = yield* challenges.put({
     kind: "sign-up",
     challenge: options.challenge,
@@ -229,7 +229,7 @@ export const addOptions = Effect.fn("passkeyAddOptions")(function* () {
   const repo = yield* PasskeysRepo.PasskeysRepo;
   const users = yield* UsersRepo.UsersRepo;
   const user = yield* users.findById(current.id).pipe(Effect.orDie);
-  const name = Option.match(user, { onNone: () => "Stash", onSome: (u) => u.displayName });
+  const name = Option.match(user, { onNone: () => "SeeLater", onSome: (u) => u.displayName });
   const options = yield* registrationOptions({
     id: current.id,
     name,

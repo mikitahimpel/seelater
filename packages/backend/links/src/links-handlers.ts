@@ -1,8 +1,8 @@
-import * as ServiceContext from "@stash/backend-platform/service-context";
-import * as EnrichmentQueue from "@stash/backend-platform/enrichment-queue";
-import type * as LinkEvents from "@stash/backend-platform/link-events";
-import * as Api from "@stash/contracts-api/api";
-import * as Security from "@stash/contracts-api/security";
+import * as ServiceContext from "@seelater/backend-platform/service-context";
+import * as EnrichmentQueue from "@seelater/backend-platform/enrichment-queue";
+import type * as LinkEvents from "@seelater/backend-platform/link-events";
+import * as Api from "@seelater/contracts-api/api";
+import * as Security from "@seelater/contracts-api/security";
 import * as Effect from "effect/Effect";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import * as HttpApiError from "effect/http-api/HttpApiError";
@@ -16,7 +16,7 @@ import * as SaveLinksBatch from "./save/save-links-batch.ts";
 import * as SaveRateLimiter from "./save/save-rate-limiter.ts";
 import * as ListSpaces from "./spaces/list-spaces.ts";
 
-export const layer = HttpApiBuilder.group(Api.StashApi, "links", (handlers) =>
+export const layer = HttpApiBuilder.group(Api.SeeLaterApi, "links", (handlers) =>
   Effect.gen(function* () {
     const context = yield* ServiceContext.capture<
       | LinksRepo.LinksRepo

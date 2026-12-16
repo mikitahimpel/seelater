@@ -1,7 +1,7 @@
-import * as BuildOrigin from "@stash/ext-build/build-origin";
-import * as OptionsActions from "@stash/ext-options/options-actions";
-import OptionsPage from "@stash/ext-options/options-page";
-import * as Live from "@stash/ext-platform/live";
+import * as BuildOrigin from "@seelater/ext-build/build-origin";
+import * as OptionsActions from "@seelater/ext-options/options-actions";
+import OptionsPage from "@seelater/ext-options/options-page";
+import * as Live from "@seelater/ext-platform/live";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 import { createApp } from "vue";
 

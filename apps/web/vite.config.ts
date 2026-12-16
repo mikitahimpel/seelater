@@ -7,7 +7,7 @@ import { defineConfig, type Plugin } from "vite";
 const checkManifest = (): Plugin => {
   let outDir = "dist";
   return {
-    name: "stash:check-manifest",
+    name: "seelater:check-manifest",
     apply: "build",
     configResolved: (config) => {
       outDir = config.build.outDir;
@@ -20,7 +20,7 @@ const checkManifest = (): Plugin => {
   };
 };
 
-const allowedHosts = (process.env["STASH_DEV_ALLOWED_HOSTS"] ?? "")
+const allowedHosts = (process.env["SEELATER_DEV_ALLOWED_HOSTS"] ?? "")
   .split(",")
   .map((host) => host.trim())
   .filter((host) => host.length > 0);
@@ -28,7 +28,7 @@ const hostsConfig = allowedHosts.length > 0 ? { allowedHosts } : {};
 
 const apiProxy = {
   "^/api(?:[/?]|$)": {
-    target: process.env["STASH_DEV_API_URL"] || "http://localhost:8787",
+    target: process.env["SEELATER_DEV_API_URL"] || "http://localhost:8787",
     changeOrigin: true,
     ws: true,
     rewrite: (path: string) => {

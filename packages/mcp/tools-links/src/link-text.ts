@@ -1,4 +1,4 @@
-import type * as Link from "@stash/contracts-domain/link";
+import type * as Link from "@seelater/contracts-domain/link";
 
 type EncodedLink = typeof Link.Link.Encoded;
 

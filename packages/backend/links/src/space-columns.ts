@@ -1,4 +1,4 @@
-import * as Space from "@stash/contracts-domain/space";
+import * as Space from "@seelater/contracts-domain/space";
 import * as Schema from "effect/Schema";
 
 export const key = (name: string): string => name.trim().toLowerCase();

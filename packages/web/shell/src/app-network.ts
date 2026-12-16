@@ -1,5 +1,5 @@
-import * as WebPlatform from "@stash/web-platform/live";
-import * as Network from "@stash/web-platform/network";
+import * as WebPlatform from "@seelater/web-platform/live";
+import * as Network from "@seelater/web-platform/network";
 import * as Effect from "effect/Effect";
 import type * as Layer from "effect/Layer";
 import * as Atom from "effect/reactivity/Atom";

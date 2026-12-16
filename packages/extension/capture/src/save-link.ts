@@ -1,5 +1,5 @@
-import type * as Link from "@stash/contracts-domain/link";
-import * as StashApiClient from "@stash/ext-platform/stash-api-client";
+import type * as Link from "@seelater/contracts-domain/link";
+import * as SeeLaterApiClient from "@seelater/ext-platform/seelater-api-client";
 import * as Effect from "effect/Effect";
 
 export const offlineRetrySeconds = 60;
@@ -16,7 +16,7 @@ export type Result =
   | { readonly _tag: "NeedsSetup" }
   | { readonly _tag: "Rejected" };
 
-type Links = StashApiClient.StashApiClient["Service"]["links"];
+type Links = SeeLaterApiClient.SeeLaterApiClient["Service"]["links"];
 
 export type SaveError =
   | Effect.Error<ReturnType<Links["save"]>>
@@ -49,8 +49,8 @@ export const classify = (error: SaveError): Exclude<Result, { readonly _tag: "Sa
 
 export const save = (
   input: Link.SaveLinkInput,
-): Effect.Effect<Result, never, StashApiClient.StashApiClient> =>
-  Effect.flatMap(StashApiClient.StashApiClient, (client) =>
+): Effect.Effect<Result, never, SeeLaterApiClient.SeeLaterApiClient> =>
+  Effect.flatMap(SeeLaterApiClient.SeeLaterApiClient, (client) =>
     client.links.save({ payload: input }).pipe(
       Effect.map((link): Result => ({ _tag: "Saved", link })),
       Effect.catch((error) =>

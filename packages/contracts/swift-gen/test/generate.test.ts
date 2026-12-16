@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import stashSpec from "@stash/contracts-api/openapi.json" with { type: "json" };
+import seeLaterSpec from "@seelater/contracts-api/openapi.json" with { type: "json" };
 import { Effect, Exit } from "effect";
 import * as Generate from "../src/generate.ts";
 import type * as OpenApi from "../src/open-api.ts";
@@ -36,9 +36,9 @@ describe("swift-gen", () => {
 
     it("writes the models, the endpoints and the conformance table", () => {
       expect(files.map(({ path }) => path)).toEqual([
-        "Sources/StashAPI/Generated/Models.swift",
-        "Sources/StashAPI/Generated/Endpoints.swift",
-        "Tests/StashAPITests/Generated/ConformanceRoundTrips.swift",
+        "Sources/SeeLaterAPI/Generated/Models.swift",
+        "Sources/SeeLaterAPI/Generated/Endpoints.swift",
+        "Tests/SeeLaterAPITests/Generated/ConformanceRoundTrips.swift",
       ]);
     });
 
@@ -65,8 +65,8 @@ describe("swift-gen", () => {
 
   // The Swift for the real spec is not committed (openapi.json is the only committed generated
   // file): it must generate, and a few shapes the iOS app relies on are checked by name.
-  describe("openapi.json of StashApi", () => {
-    const files = generateSync(stashSpec as OpenApi.Spec);
+  describe("openapi.json of SeeLaterApi", () => {
+    const files = generateSync(seeLaterSpec as OpenApi.Spec);
     const models = contentsOf(files, "Models.swift");
     const endpoints = contentsOf(files, "Endpoints.swift");
 
@@ -90,7 +90,7 @@ describe("swift-gen", () => {
       expect(endpoints).toContain("case notFound(NotFound)");
     });
 
-    it("calls search as stash.search(q:)", () => {
+    it("calls search as seelater.search(q:)", () => {
       expect(endpoints).toContain("public func callAsFunction(");
       expect(endpoints).toContain(") async throws(SearchError) -> SearchResults {");
     });

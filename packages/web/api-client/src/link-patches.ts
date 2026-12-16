@@ -1,5 +1,5 @@
-import type * as Link from "@stash/contracts-domain/link";
-import type * as LinkEvent from "@stash/contracts-domain/link-event";
+import type * as Link from "@seelater/contracts-domain/link";
+import type * as LinkEvent from "@seelater/contracts-domain/link-event";
 import * as DateTime from "effect/DateTime";
 import * as Atom from "effect/reactivity/Atom";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";

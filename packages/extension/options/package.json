@@ -1,5 +1,5 @@
 {
-  "name": "@stash/ext-options",
+  "name": "@seelater/ext-options",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -18,19 +18,19 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@stash/contracts-api": "workspace:*",
-    "@stash/contracts-domain": "workspace:*",
-    "@stash/ext-device-commands": "workspace:*",
-    "@stash/ext-platform": "workspace:*",
-    "@stash/ext-popup": "workspace:*",
-    "@stash/ext-tab-sync": "workspace:*",
+    "@seelater/contracts-api": "workspace:*",
+    "@seelater/contracts-domain": "workspace:*",
+    "@seelater/ext-device-commands": "workspace:*",
+    "@seelater/ext-platform": "workspace:*",
+    "@seelater/ext-popup": "workspace:*",
+    "@seelater/ext-tab-sync": "workspace:*",
     "effect": "catalog:",
     "vue": "catalog:"
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
-    "@stash/config-tsconfig": "workspace:*",
-    "@stash/config-vitest": "workspace:*",
+    "@seelater/config-tsconfig": "workspace:*",
+    "@seelater/config-vitest": "workspace:*",
     "@types/firefox-webext-browser": "catalog:",
     "@vitejs/plugin-vue": "catalog:",
     "@vue/test-utils": "catalog:",

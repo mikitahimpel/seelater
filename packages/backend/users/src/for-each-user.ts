@@ -1,4 +1,4 @@
-import * as Security from "@stash/contracts-api/security";
+import * as Security from "@seelater/contracts-api/security";
 import * as Effect from "effect/Effect";
 import * as UsersRepo from "./users-repo.ts";
 

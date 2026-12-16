@@ -1,5 +1,5 @@
 {
-  "name": "@stash/backend-digest",
+  "name": "@seelater/backend-digest",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -18,18 +18,18 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@stash/backend-links": "workspace:*",
-    "@stash/backend-platform": "workspace:*",
-    "@stash/backend-tabs": "workspace:*",
-    "@stash/contracts-api": "workspace:*",
-    "@stash/contracts-domain": "workspace:*",
+    "@seelater/backend-links": "workspace:*",
+    "@seelater/backend-platform": "workspace:*",
+    "@seelater/backend-tabs": "workspace:*",
+    "@seelater/contracts-api": "workspace:*",
+    "@seelater/contracts-domain": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:",
     "@effect/vitest": "catalog:",
-    "@stash/config-tsconfig": "workspace:*",
-    "@stash/config-vitest": "workspace:*",
+    "@seelater/config-tsconfig": "workspace:*",
+    "@seelater/config-vitest": "workspace:*",
     "@types/node": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",

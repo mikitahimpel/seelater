@@ -1,6 +1,6 @@
-import * as Kv from "@stash/backend-platform/kv";
-import * as Security from "@stash/contracts-api/security";
-import * as Errors from "@stash/contracts-domain/errors";
+import * as Kv from "@seelater/backend-platform/kv";
+import * as Security from "@seelater/contracts-api/security";
+import * as Errors from "@seelater/contracts-domain/errors";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -21,7 +21,7 @@ export class SaveRateLimiter extends Context.Service<
   {
     readonly consume: Effect.Effect<void, Errors.RateLimited | Kv.KvError, Security.CurrentUser>;
   }
->()("@stash/backend-links/SaveRateLimiter") {}
+>()("@seelater/backend-links/SaveRateLimiter") {}
 
 export const make = (options: Options) =>
   Effect.gen(function* () {

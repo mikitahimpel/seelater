@@ -1,8 +1,8 @@
 import Foundation
-import StashAPI
-import StashAuth
-import StashCapture
-import StashPlatform
+import SeeLaterAPI
+import SeeLaterAuth
+import SeeLaterCapture
+import SeeLaterPlatform
 
 struct CaptureWiring: Sendable {
     static let queueFolder = "capture-queue"

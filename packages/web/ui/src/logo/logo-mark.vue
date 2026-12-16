@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import markUrl from "./stash-mark.svg";
-import smallMarkUrl from "./stash-mark-sm.svg";
+import markUrl from "./seelater-mark.svg";
+import smallMarkUrl from "./seelater-mark-sm.svg";
 
 const props = withDefaults(defineProps<{ size?: "sm" | "md" | "lg"; label?: string }>(), {
   size: "sm",

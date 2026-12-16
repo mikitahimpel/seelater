@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { injectRegistry, useAtomSet, useAtomValue } from "@effect/atom-vue";
 import { Check, Clock, Plus, X } from "@lucide/vue";
-import type * as Link from "@stash/contracts-domain/link";
-import Button from "@stash/web-ui/button";
-import FieldPopup from "@stash/web-ui/field-popup";
-import FieldPopupItem from "@stash/web-ui/field-popup-item";
-import Kbd from "@stash/web-ui/kbd";
-import SearchField from "@stash/web-ui/search-field";
+import type * as Link from "@seelater/contracts-domain/link";
+import Button from "@seelater/web-ui/button";
+import FieldPopup from "@seelater/web-ui/field-popup";
+import FieldPopupItem from "@seelater/web-ui/field-popup-item";
+import Kbd from "@seelater/web-ui/kbd";
+import SearchField from "@seelater/web-ui/search-field";
 import * as Effect from "effect/Effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";

@@ -1,6 +1,6 @@
-import * as Device from "@stash/contracts-domain/device";
-import * as Link from "@stash/contracts-domain/link";
-import * as ApiClient from "@stash/mcp-platform/api-client";
+import * as Device from "@seelater/contracts-domain/device";
+import * as Link from "@seelater/contracts-domain/link";
+import * as ApiClient from "@seelater/mcp-platform/api-client";
 import { Effect, Schema } from "effect";
 import { Tool } from "effect/ai";
 
@@ -16,7 +16,7 @@ const DeviceTabs = Schema.Struct({
   kind: Device.DeviceKind,
   mode: Device.DeviceMode.annotate({
     description:
-      "control: Stash may close its tabs (close_tab_on_device, archive_tab). view: Stash " +
+      "control: SeeLater may close its tabs (close_tab_on_device, archive_tab). view: SeeLater " +
       "changes nothing in it.",
   }),
   reportedAt: Schema.NullOr(Schema.DateTimeUtcFromString).annotate({
@@ -39,7 +39,7 @@ export const tool = Tool.make("list_open_tabs", {
   .annotate(Tool.OpenWorld, false);
 
 export const handler = Effect.gen(function* () {
-  const client = yield* ApiClient.StashApiClient;
+  const client = yield* ApiClient.SeeLaterApiClient;
   return Effect.fn("list_open_tabs")(function* (params: Tool.Parameters<typeof tool>) {
     const all = yield* client.tabs.list().pipe(Effect.orDie);
     return {

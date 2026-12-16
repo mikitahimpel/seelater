@@ -7,7 +7,7 @@ const hasCodableType = (decl: Types.Decl): boolean => decl.kind !== "alias";
 
 export const renderConformance = (decls: ReadonlyArray<Types.Decl>): ReadonlyArray<string> => [
   "import Foundation",
-  "import StashAPI",
+  "import SeeLaterAPI",
   "",
   "/// Decodes a fixture of the named schema and encodes the value again.",
   "let conformanceRoundTrips: [String: @Sendable (Data) throws -> Data] = [",

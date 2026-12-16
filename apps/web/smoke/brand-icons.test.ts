@@ -20,7 +20,7 @@ const png = (path: string) => {
 describe("brand icons", () => {
   it("has the favicon as the kit's small mark, with 32 and 16 px fallbacks", () => {
     const small = readFileSync(
-      createRequire(import.meta.url).resolve("@stash/web-ui/stash-mark-sm.svg"),
+      createRequire(import.meta.url).resolve("@seelater/web-ui/seelater-mark-sm.svg"),
       "utf8",
     );
     expect(readFileSync(publicFile("/favicon.svg"), "utf8")).toBe(small);

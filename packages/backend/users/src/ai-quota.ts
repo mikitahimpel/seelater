@@ -1,6 +1,6 @@
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as Security from "@stash/contracts-api/security";
-import type * as User from "@stash/contracts-domain/user";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Security from "@seelater/contracts-api/security";
+import type * as User from "@seelater/contracts-domain/user";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -28,7 +28,7 @@ export class AiQuota extends Context.Service<
     readonly release: Effect.Effect<void, D1Database.DatabaseError, Security.CurrentUser>;
     readonly usage: Effect.Effect<Usage, D1Database.DatabaseError, Security.CurrentUser>;
   }
->()("@stash/backend-users/AiQuota") {}
+>()("@seelater/backend-users/AiQuota") {}
 
 const UsageRow = Schema.Struct({
   dailyQuota: Schema.NullOr(Schema.Int),

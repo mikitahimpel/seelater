@@ -1,4 +1,4 @@
-import * as GoogleConfig from "@stash/backend-platform/google-config";
+import * as GoogleConfig from "@seelater/backend-platform/google-config";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Data from "effect/Data";
@@ -49,7 +49,7 @@ export class GoogleClient extends Context.Service<
       nonce: string,
     ) => Effect.Effect<GoogleAccount, GoogleError>;
   }
->()("@stash/backend-auth/GoogleClient") {}
+>()("@seelater/backend-auth/GoogleClient") {}
 
 const fail = (reason: string) => new GoogleError({ reason });
 

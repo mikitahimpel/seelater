@@ -1,4 +1,4 @@
-import * as Api from "@stash/contracts-api/api";
+import * as Api from "@seelater/contracts-api/api";
 import * as Effect from "effect/Effect";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import * as ApiTokensRepo from "./api-tokens-repo.ts";
@@ -6,7 +6,7 @@ import * as CreateApiToken from "./create-api-token.ts";
 import * as ListApiTokens from "./list-api-tokens.ts";
 import * as RevokeApiToken from "./revoke-api-token.ts";
 
-export const layer = HttpApiBuilder.group(Api.StashApi, "tokens", (handlers) =>
+export const layer = HttpApiBuilder.group(Api.SeeLaterApi, "tokens", (handlers) =>
   Effect.gen(function* () {
     const repo = yield* ApiTokensRepo.ApiTokensRepo;
     const withRepo = Effect.provideService(ApiTokensRepo.ApiTokensRepo, repo);

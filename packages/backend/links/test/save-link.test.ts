@@ -1,11 +1,11 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as LinkEvents from "@stash/backend-platform/link-events";
-import * as Testing from "@stash/backend-platform/testing";
-import * as Device from "@stash/contracts-domain/device";
-import * as Errors from "@stash/contracts-domain/errors";
-import * as Link from "@stash/contracts-domain/link";
-import * as Tag from "@stash/contracts-domain/tag";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as LinkEvents from "@seelater/backend-platform/link-events";
+import * as Testing from "@seelater/backend-platform/testing";
+import * as Device from "@seelater/contracts-domain/device";
+import * as Errors from "@seelater/contracts-domain/errors";
+import * as Link from "@seelater/contracts-domain/link";
+import * as Tag from "@seelater/contracts-domain/tag";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

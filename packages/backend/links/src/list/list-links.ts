@@ -1,4 +1,4 @@
-import type * as LinksGroup from "@stash/contracts-api/links";
+import type * as LinksGroup from "@seelater/contracts-api/links";
 import * as Data from "effect/Data";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

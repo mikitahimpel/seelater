@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Link from "@stash/contracts-domain/link";
+import * as Link from "@seelater/contracts-domain/link";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -12,7 +12,7 @@ import * as Kv from "../src/kv.ts";
 import * as LinkEvents from "../src/link-events.ts";
 import * as Live from "../src/live.ts";
 import * as SqliteD1 from "../src/sqlite-d1.ts";
-import * as StashConfig from "../src/stash-config.ts";
+import * as SeeLaterConfig from "../src/seelater-config.ts";
 import * as Testing from "../src/testing.ts";
 import * as Vectors from "../src/vectors.ts";
 
@@ -60,7 +60,7 @@ describe("live layer", () => {
       yield* kv.put("k", "v");
       expect(yield* kv.get("k")).toEqual(Option.some("v"));
       expect(yield* (yield* Ai.Ai).embed(["x"])).toEqual([[1, 0]]);
-      expect((yield* StashConfig.StashConfig).archiveAfterDays).toBe(30);
+      expect((yield* SeeLaterConfig.SeeLaterConfig).archiveAfterDays).toBe(30);
       yield* (yield* LinkEvents.LinkEvents).publish("owner", {
         type: "link.deleted",
         at: yield* DateTime.now,
@@ -75,12 +75,12 @@ describe("live layer", () => {
       const error = yield* Effect.flip(
         Effect.provide(
           Effect.gen(function* () {
-            return yield* StashConfig.StashConfig;
+            return yield* SeeLaterConfig.SeeLaterConfig;
           }),
           Live.layer(env as Live.PlatformEnv),
         ),
       );
-      expect(error._tag).toBe("StashConfigError");
+      expect(error._tag).toBe("SeeLaterConfigError");
     }),
   );
 });
@@ -97,7 +97,7 @@ describe("testing layer", () => {
       yield* Ai.Ai;
       yield* LinkEvents.LinkEvents;
       yield* Testing.TestLinkEvents;
-      expect((yield* StashConfig.StashConfig).webOrigin).toBe("https://example.com");
+      expect((yield* SeeLaterConfig.SeeLaterConfig).webOrigin).toBe("https://example.com");
     }).pipe(Effect.provide(Testing.layer)),
   );
 });

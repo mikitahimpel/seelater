@@ -40,7 +40,7 @@ export class Tabs extends Context.Service<
     readonly createBlank: (windowId: number) => Effect.Effect<Tab, BrowserError>;
     readonly changed: Stream.Stream<void>;
   }
->()("@stash/ext-platform/Tabs") {}
+>()("@seelater/ext-platform/Tabs") {}
 
 const containerPrefix = "firefox-container-";
 

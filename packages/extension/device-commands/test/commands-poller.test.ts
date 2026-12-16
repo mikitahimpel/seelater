@@ -1,8 +1,8 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Alarms from "@stash/ext-platform/browser-alarms";
-import { BrowserError } from "@stash/ext-platform/browser-error";
-import * as Tabs from "@stash/ext-platform/browser-tabs";
-import * as Testing from "@stash/ext-platform/testing";
+import * as Alarms from "@seelater/ext-platform/browser-alarms";
+import { BrowserError } from "@seelater/ext-platform/browser-error";
+import * as Tabs from "@seelater/ext-platform/browser-tabs";
+import * as Testing from "@seelater/ext-platform/testing";
 import * as Effect from "effect/Effect";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as UrlParams from "effect/http/UrlParams";

@@ -1,12 +1,12 @@
-import * as ApiTokenSecret from "@stash/backend-auth/api-token-secret";
-import * as SessionToken from "@stash/backend-auth/session-token";
-import * as Blobs from "@stash/backend-platform/blobs";
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as Testing from "@stash/backend-platform/testing";
-import * as Vectors from "@stash/backend-platform/vectors";
-import * as SecretHash from "@stash/backend-users/secret-hash";
-import * as Api from "@stash/contracts-api/api";
-import * as Security from "@stash/contracts-api/security";
+import * as ApiTokenSecret from "@seelater/backend-auth/api-token-secret";
+import * as SessionToken from "@seelater/backend-auth/session-token";
+import * as Blobs from "@seelater/backend-platform/blobs";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Testing from "@seelater/backend-platform/testing";
+import * as Vectors from "@seelater/backend-platform/vectors";
+import * as SecretHash from "@seelater/backend-users/secret-hash";
+import * as Api from "@seelater/contracts-api/api";
+import * as Security from "@seelater/contracts-api/security";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
@@ -157,7 +157,7 @@ const layerNoProvider = Layer.succeed(HttpClient.HttpClient)(
 
 const layerPlatform = Layer.mergeAll(
   Testing.layerDatabase,
-  Testing.layerStashConfig({
+  Testing.layerSeeLaterConfig({
     webOrigin: "https://web.example.com",
     mcpOrigin: "https://mcp.example.com",
   }),
@@ -454,7 +454,7 @@ interface EndpointShape {
   readonly middlewares: ReadonlySet<unknown>;
 }
 const endpoints = Object.entries(
-  Api.StashApi.groups as unknown as Record<
+  Api.SeeLaterApi.groups as unknown as Record<
     string,
     { readonly endpoints: Record<string, EndpointShape> }
   >,
@@ -503,7 +503,7 @@ const sent = (input: Input): ReadonlyArray<string> => {
 const attacker = world(Testing.member);
 const victims = [world(Testing.otherMember), world(Testing.owner)];
 
-describe("isolation between users, for every endpoint of StashApi", () => {
+describe("isolation between users, for every endpoint of SeeLaterApi", () => {
   it("knows every endpoint, and nothing that is not one", () => {
     expect(endpoints.length).toBeGreaterThan(30);
     expect(Object.keys(cases).sort()).toEqual(endpoints.map((endpoint) => endpoint.key).sort());

@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
-import * as Testing from "@stash/mcp-platform/testing";
+import * as Testing from "@seelater/mcp-platform/testing";
 import { Effect } from "effect";
 import * as McpClient from "./mcp-client.ts";
 

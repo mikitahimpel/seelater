@@ -1,4 +1,4 @@
-import type * as Keyboard from "@stash/web-platform/keyboard";
+import type * as Keyboard from "@seelater/web-platform/keyboard";
 import { describe, expect, it } from "vitest";
 import * as InboxShortcuts from "../src/list/inbox-shortcuts.ts";
 

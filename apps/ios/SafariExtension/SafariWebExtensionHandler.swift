@@ -1,6 +1,6 @@
 import Foundation
-import StashAuth
-import StashPlatform
+import SeeLaterAuth
+import SeeLaterPlatform
 
 final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     func beginRequest(with context: NSExtensionContext) {

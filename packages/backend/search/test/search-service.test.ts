@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Tag from "@stash/contracts-domain/tag";
+import * as Tag from "@seelater/contracts-domain/tag";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as SearchService from "../src/search-service.ts";

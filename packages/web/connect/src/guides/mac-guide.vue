@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type * as Device from "@stash/contracts-domain/device";
-import * as PageOrigin from "@stash/web-platform/page-origin";
-import Disclosure from "@stash/web-ui/disclosure";
-import Step from "@stash/web-ui/step";
-import StepList from "@stash/web-ui/step-list";
+import type * as Device from "@seelater/contracts-domain/device";
+import * as PageOrigin from "@seelater/web-platform/page-origin";
+import Disclosure from "@seelater/web-ui/disclosure";
+import Step from "@seelater/web-ui/step";
+import StepList from "@seelater/web-ui/step-list";
 import * as Redacted from "effect/Redacted";
 import { ref } from "vue";
 import * as ConnectValues from "../connect-values.ts";

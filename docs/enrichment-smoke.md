@@ -9,8 +9,8 @@ Opt-in checks against real services; never in `test` or CI. Keys only from Proto
 (`claude-haiku-5-5`). Needs `ANTHROPIC_API_KEY`.
 
 ```sh
-PROTON_PASS_AGENT_REASON="stash classifier smoke test" \
-  pp run --env-file .env -- pnpm --filter @stash/backend-enrichment smoke:classify
+PROTON_PASS_AGENT_REASON="seelater classifier smoke test" \
+  pp run --env-file .env -- pnpm --filter @seelater/backend-enrichment smoke:classify
 ```
 
 `scripts/smoke-classify.ts` classifies 8 synthetic RU and EN inputs (including a cookie-banner-only
@@ -26,8 +26,8 @@ Workers AI. Needs `ANTHROPIC_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_
 access).
 
 ```sh
-PROTON_PASS_AGENT_REASON="stash embeddings smoke test" \
-  pp run --env-file .env -- pnpm --filter @stash/backend-enrichment smoke:embed
+PROTON_PASS_AGENT_REASON="seelater embeddings smoke test" \
+  pp run --env-file .env -- pnpm --filter @seelater/backend-enrichment smoke:embed
 ```
 
 `scripts/smoke-embed.ts` checks:

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as Link from "@stash/contracts-domain/link";
-import * as Testing from "@stash/ext-platform/testing";
+import * as Link from "@seelater/contracts-domain/link";
+import * as Testing from "@seelater/ext-platform/testing";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as TestClock from "effect/testing/TestClock";
@@ -48,7 +48,7 @@ describe("save", () => {
     return Effect.gen(function* () {
       expect(yield* SavePage.save).toEqual({
         _tag: "Failed",
-        message: "Only http(s) pages can be saved to Stash.",
+        message: "Only http(s) pages can be saved to SeeLater.",
       });
       expect(api.sent).toEqual([]);
     }).pipe(
@@ -64,11 +64,11 @@ describe("save", () => {
         SavePage.save.pipe(Effect.provide(layer(PopupApi.make({ status }))));
       expect(yield* failed(401)).toEqual({
         _tag: "Failed",
-        message: "This browser is not connected to Stash.",
+        message: "This browser is not connected to SeeLater.",
       });
       expect(yield* failed(503)).toEqual({
         _tag: "Failed",
-        message: "Could not reach Stash. Try again.",
+        message: "Could not reach SeeLater. Try again.",
       });
     }),
   );
@@ -88,7 +88,7 @@ describe("undo", () => {
     Effect.gen(function* () {
       expect(yield* SavePage.undo(id("a"))).toEqual({
         _tag: "Failed",
-        message: "Could not reach Stash. Try again.",
+        message: "Could not reach SeeLater. Try again.",
       });
     }).pipe(Effect.provide(layer(PopupApi.make({ status: 503 })))),
   );

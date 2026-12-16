@@ -1,7 +1,7 @@
-import type * as Space from "@stash/contracts-domain/space";
-import type * as Tab from "@stash/contracts-domain/tab";
-import * as Link from "@stash/contracts-domain/link";
-import type * as BrowserTabs from "@stash/ext-platform/browser-tabs";
+import type * as Space from "@seelater/contracts-domain/space";
+import type * as Tab from "@seelater/contracts-domain/tab";
+import * as Link from "@seelater/contracts-domain/link";
+import type * as BrowserTabs from "@seelater/ext-platform/browser-tabs";
 import * as DateTime from "effect/DateTime";
 import * as Hash from "effect/Hash";
 import * as Schema from "effect/Schema";

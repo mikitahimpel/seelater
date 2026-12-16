@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createMemoryHistory, createRouter } from "vue-router";
-import * as AppRouter from "@stash/web-shell/app-router";
+import * as AppRouter from "@seelater/web-shell/app-router";
 import WebWorker, { type Fetcher } from "../src/web-worker.ts";
 
 const bindings = () => {
@@ -14,7 +14,7 @@ const bindings = () => {
   return { env: { API: fetcher("api"), ASSETS: fetcher("assets") }, seen, fetcher };
 };
 
-const site = "https://stash.example.com";
+const site = "https://seelater.example.com";
 const oldHost = "https://stash-web.example-account.workers.dev";
 const moved = () => {
   const { env, seen, fetcher } = bindings();
@@ -226,10 +226,10 @@ describe("apple-app-site-association", () => {
     const response = await WebWorker.fetch(new Request(`${site}${path}`), {
       ...env,
       APPLE_TEAM_ID: teamId,
-      APPLE_BUNDLE_ID: "com.example.stash",
+      APPLE_BUNDLE_ID: "com.example.seelater",
     });
     expect(await response.json()).toEqual({
-      webcredentials: { apps: [`${teamId}.com.example.stash`] },
+      webcredentials: { apps: [`${teamId}.com.example.seelater`] },
     });
   });
 

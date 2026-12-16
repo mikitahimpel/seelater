@@ -1,6 +1,6 @@
 import * as AtomVue from "@effect/atom-vue";
-import * as ConnectRoutes from "@stash/web-connect/routes";
-import * as ApiTesting from "@stash/web-api-client/testing";
+import * as ConnectRoutes from "@seelater/web-connect/routes";
+import * as ApiTesting from "@seelater/web-api-client/testing";
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";

@@ -1,5 +1,5 @@
 {
-  "extends": "@stash/config-tsconfig/web.json",
+  "extends": "@seelater/config-tsconfig/web.json",
   "compilerOptions": {
     // The checks run in Node and hand their probes to the page, so they need both Node and the DOM.
     "types": ["node"]

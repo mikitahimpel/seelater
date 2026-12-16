@@ -1,5 +1,5 @@
-import * as WebPlatform from "@stash/web-platform/live";
-import * as Theme from "@stash/web-platform/theme";
+import * as WebPlatform from "@seelater/web-platform/live";
+import * as Theme from "@seelater/web-platform/theme";
 import * as Effect from "effect/Effect";
 import type * as Layer from "effect/Layer";
 import * as Atom from "effect/reactivity/Atom";

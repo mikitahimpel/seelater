@@ -5,7 +5,7 @@ import * as Path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const repoRoot = Path.resolve(import.meta.dirname, "../../..");
-const port = Number(process.env["STASH_SMOKE_PORT"] ?? 8788);
+const port = Number(process.env["SEELATER_SMOKE_PORT"] ?? 8788);
 const baseUrl = `http://localhost:${port}`;
 const webOrigin = "https://web.example.com";
 
@@ -118,8 +118,8 @@ const stopDev = async (): Promise<void> => {
 beforeAll(async () => {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    STASH_API_PORT: String(port),
-    STASH_MCP_PORT: String(port + 1),
+    SEELATER_API_PORT: String(port),
+    SEELATER_MCP_PORT: String(port + 1),
     STASH_WEB_ORIGIN: webOrigin,
   };
   for (const key of Object.keys(env)) if (key.startsWith("CLOUDFLARE_")) delete env[key];

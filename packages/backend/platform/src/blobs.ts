@@ -49,7 +49,7 @@ export class Blobs extends Context.Service<
     readonly delete: (key: string) => Effect.Effect<void, BlobsError>;
     readonly deleteMany: (keys: ReadonlyArray<string>) => Effect.Effect<void, BlobsError>;
   }
->()("@stash/backend-platform/Blobs") {}
+>()("@seelater/backend-platform/Blobs") {}
 
 export const withText = (blobs: Omit<Blobs["Service"], "getText">): Blobs["Service"] => {
   const decoder = new TextDecoder();

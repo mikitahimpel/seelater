@@ -1,4 +1,4 @@
-import type * as OAuthProvider from "@stash/mcp-auth/oauth-provider";
-import type * as ApiClient from "@stash/mcp-platform/api-client";
+import type * as OAuthProvider from "@seelater/mcp-auth/oauth-provider";
+import type * as ApiClient from "@seelater/mcp-platform/api-client";
 
 export interface WorkerEnv extends ApiClient.ApiEnv, OAuthProvider.Bindings {}

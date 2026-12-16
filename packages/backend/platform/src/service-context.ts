@@ -1,4 +1,4 @@
-import * as Security from "@stash/contracts-api/security";
+import * as Security from "@seelater/contracts-api/security";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 

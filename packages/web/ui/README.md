@@ -1,11 +1,11 @@
-# @stash/web-ui
+# @seelater/web-ui
 
-"Stash tactile" design system ([docs/design.md](../../../docs/design.md)): presentational components
+"SeeLater tactile" design system ([docs/design.md](../../../docs/design.md)): presentational components
 on [reka-ui](https://reka-ui.com) and Tailwind CSS v4. No feature logic or app state.
 
 ## Preset
 
-`apps/web` imports it once: `@import "@stash/web-ui/styles.css";` (Tailwind, `tw-animate-css`,
+`apps/web` imports it once: `@import "@seelater/web-ui/styles.css";` (Tailwind, `tw-animate-css`,
 Geist, tokens, `@source` for this package).
 
 - Colors: `background`, `surface`, `foreground`, `muted-foreground`, `hairline`, `hairline-row`,
@@ -13,14 +13,14 @@ Geist, tokens, `@source` for this package).
   `test/contrast.test.ts` reads them from `styles.css`.
 - Tactile utilities: `tactile-raised|primary|sunken|pressed|key|row-selected`, `link-underline`.
 - Never remove the `:focus-visible` ring. Dark mode follows the `dark` class on `<html>`
-  (`@stash/web-platform/theme`). Mobile-first: unprefixed is phone, `sm:` / `md:` / `lg:` widen.
+  (`@seelater/web-platform/theme`). Mobile-first: unprefixed is phone, `sm:` / `md:` / `lg:` widen.
 - Control tokens: `h-control-sm|md|lg` (32 / 36 / 44), `rounded-control` (8), `rounded-surface`
   (12), `text-title|label|body|prose|meta|key`, `chart-text`, `hit-area` (44px on phones).
   `control/control-variants.ts` holds the shared base, surfaces and sizes.
 
 ## Components
 
-One export per `.vue` file, no barrel: `import Button from "@stash/web-ui/button"`. `cn` merges
+One export per `.vue` file, no barrel: `import Button from "@seelater/web-ui/button"`. `cn` merges
 class lists (caller's `class` wins).
 
 | Component | Exports |
@@ -42,7 +42,7 @@ class lists (caller's `class` wins).
 | skeleton | `skeleton` (`shape`), `media-row-skeleton`, `compact-row-skeleton`, `list-row-skeleton`, `use-delayed-loading` (150 ms in, 300 ms minimum) |
 | empty-state, error-state | `empty-state`, `error-state` |
 | app shell | `app-frame`, `app-bar`, `app-bar-search`, `app-main`, `nav-bar`, `nav-tab`, `wordmark`, `logo-mark`, `centered-screen` |
-| logo | `stash-mark.svg`, `stash-mark-sm.svg` ([docs/design.md](../../../docs/design.md#logo)) |
+| logo | `seelater-mark.svg`, `seelater-mark-sm.svg` ([docs/design.md](../../../docs/design.md#logo)) |
 | other | `device-code`, `status-dot`, `match-mark`, `text-link`, `color-swatch` |
 
 `tsconfig.json` sets `vueCompilerOptions.dataAttributes: ["data-*"]` for `data-slot`. Tests cover

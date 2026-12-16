@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import Button from "@stash/web-ui/button";
-import Dialog from "@stash/web-ui/dialog";
-import DialogClose from "@stash/web-ui/dialog-close";
-import DialogContent from "@stash/web-ui/dialog-content";
-import DialogDescription from "@stash/web-ui/dialog-description";
-import DialogFooter from "@stash/web-ui/dialog-footer";
-import DialogHeader from "@stash/web-ui/dialog-header";
-import DialogTitle from "@stash/web-ui/dialog-title";
+import Button from "@seelater/web-ui/button";
+import Dialog from "@seelater/web-ui/dialog";
+import DialogClose from "@seelater/web-ui/dialog-close";
+import DialogContent from "@seelater/web-ui/dialog-content";
+import DialogDescription from "@seelater/web-ui/dialog-description";
+import DialogFooter from "@seelater/web-ui/dialog-footer";
+import DialogHeader from "@seelater/web-ui/dialog-header";
+import DialogTitle from "@seelater/web-ui/dialog-title";
 import * as OpenTabsView from "./open-tabs-view.ts";
 
 defineProps<{ open: boolean; count: number }>();
@@ -20,7 +20,7 @@ const emit = defineEmits<{ confirm: []; cancel: [] }>();
         <DialogTitle>Mark {{ count }} {{ count === 1 ? "tab" : "tabs" }} done?</DialogTitle>
         <DialogDescription>
           Open longer than {{ OpenTabsView.staleAfterDays }} days. Saved as done links, and closed
-          on the devices that let Stash control their browser.
+          on the devices that let SeeLater control their browser.
         </DialogDescription>
       </DialogHeader>
       <DialogFooter>

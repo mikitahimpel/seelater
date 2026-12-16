@@ -1,12 +1,12 @@
-import type * as GoogleConfig from "@stash/backend-platform/google-config";
-import * as ServiceContext from "@stash/backend-platform/service-context";
-import type * as StashConfig from "@stash/backend-platform/stash-config";
-import type * as InvitesRepo from "@stash/backend-users/invites-repo";
-import type * as DevicesRepo from "@stash/backend-tabs/devices-repo";
-import type * as UsersRepo from "@stash/backend-users/users-repo";
-import * as Api from "@stash/contracts-api/api";
-import * as Security from "@stash/contracts-api/security";
-import * as SignInGroup from "@stash/contracts-api/sign-in";
+import type * as GoogleConfig from "@seelater/backend-platform/google-config";
+import * as ServiceContext from "@seelater/backend-platform/service-context";
+import type * as SeeLaterConfig from "@seelater/backend-platform/seelater-config";
+import type * as InvitesRepo from "@seelater/backend-users/invites-repo";
+import type * as DevicesRepo from "@seelater/backend-tabs/devices-repo";
+import type * as UsersRepo from "@seelater/backend-users/users-repo";
+import * as Api from "@seelater/contracts-api/api";
+import * as Security from "@seelater/contracts-api/security";
+import * as SignInGroup from "@seelater/contracts-api/sign-in";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
@@ -52,7 +52,7 @@ const bindingCookie = (response: HttpServerResponse.HttpServerResponse, binding:
     Effect.orDie,
   );
 
-export const layer = HttpApiBuilder.group(Api.StashApi, "signIn", (handlers) =>
+export const layer = HttpApiBuilder.group(Api.SeeLaterApi, "signIn", (handlers) =>
   Effect.gen(function* () {
     const context = yield* ServiceContext.capture<
       | PasskeysRepo.PasskeysRepo
@@ -65,7 +65,7 @@ export const layer = HttpApiBuilder.group(Api.StashApi, "signIn", (handlers) =>
       | SessionsRepo.SessionsRepo
       | UsersRepo.UsersRepo
       | InvitesRepo.InvitesRepo
-      | StashConfig.StashConfig
+      | SeeLaterConfig.SeeLaterConfig
       | GoogleConfig.GoogleConfig
     >();
     const limiter = yield* SignInRateLimiter.SignInRateLimiter;

@@ -1,6 +1,6 @@
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as Security from "@stash/contracts-api/security";
-import * as Invite from "@stash/contracts-domain/invite";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as Security from "@seelater/contracts-api/security";
+import * as Invite from "@seelater/contracts-domain/invite";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -37,7 +37,7 @@ export class InvitesRepo extends Context.Service<
       now: DateTime.Utc,
     ) => Effect.Effect<Option.Option<Invite.Invite>, D1Database.DatabaseError>;
   }
->()("@stash/backend-users/InvitesRepo") {}
+>()("@seelater/backend-users/InvitesRepo") {}
 
 const columns = `id, created_at AS createdAt, expires_at AS expiresAt, revoked_at AS revokedAt,
   accepted_at AS acceptedAt, accepted_by AS acceptedBy`;

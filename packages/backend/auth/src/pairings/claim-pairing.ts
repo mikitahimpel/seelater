@@ -1,6 +1,6 @@
-import * as Security from "@stash/contracts-api/security";
-import * as Errors from "@stash/contracts-domain/errors";
-import type * as Pairing from "@stash/contracts-domain/pairing";
+import * as Security from "@seelater/contracts-api/security";
+import * as Errors from "@seelater/contracts-domain/errors";
+import type * as Pairing from "@seelater/contracts-domain/pairing";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { handleLoginNotConfigured } from "../src/login-not-configured.ts";
 
-const site = "https://stash.example.com";
+const site = "https://seelater.example.com";
 const legacy = "https://stash-mcp.example-account.workers.dev";
 const get = (at: string, path: string) => new Request(`${at}${path}`);
 

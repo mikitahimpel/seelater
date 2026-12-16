@@ -1,4 +1,4 @@
-import type * as User from "@stash/contracts-domain/user";
+import type * as User from "@seelater/contracts-domain/user";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";

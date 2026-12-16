@@ -17,6 +17,6 @@ export const defaultPolicy: Policy = {
   maxRequeues: 5,
 };
 
-export const EnrichPolicy = Context.Reference<Policy>("@stash/backend-enrichment/EnrichPolicy", {
+export const EnrichPolicy = Context.Reference<Policy>("@seelater/backend-enrichment/EnrichPolicy", {
   defaultValue: () => defaultPolicy,
 });

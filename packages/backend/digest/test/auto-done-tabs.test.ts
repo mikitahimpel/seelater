@@ -1,11 +1,11 @@
 import { describe, expect, it } from "@effect/vitest";
-import * as LinksRepo from "@stash/backend-links/links-repo";
-import * as SaveLinksBatch from "@stash/backend-links/save-links-batch";
-import * as CommandsRepo from "@stash/backend-tabs/commands-repo";
-import * as D1Database from "@stash/backend-platform/d1-database";
-import * as OpenTabsRepo from "@stash/backend-tabs/open-tabs-repo";
-import type * as Device from "@stash/contracts-domain/device";
-import * as Link from "@stash/contracts-domain/link";
+import * as LinksRepo from "@seelater/backend-links/links-repo";
+import * as SaveLinksBatch from "@seelater/backend-links/save-links-batch";
+import * as CommandsRepo from "@seelater/backend-tabs/commands-repo";
+import * as D1Database from "@seelater/backend-platform/d1-database";
+import * as OpenTabsRepo from "@seelater/backend-tabs/open-tabs-repo";
+import type * as Device from "@seelater/contracts-domain/device";
+import * as Link from "@seelater/contracts-domain/link";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as TestClock from "effect/testing/TestClock";

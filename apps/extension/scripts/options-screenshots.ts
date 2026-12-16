@@ -6,7 +6,7 @@ import { createServer } from "vite";
 
 const appDir = Path.resolve(import.meta.dirname, "..");
 const outDir = Path.resolve(appDir, "../../docs/screenshots");
-const port = Number(process.env["STASH_OPTIONS_PREVIEW_PORT"] ?? 5192);
+const port = Number(process.env["SEELATER_OPTIONS_PREVIEW_PORT"] ?? 5192);
 
 const states = ["unpaired", "pairing", "paired", "error"] as const;
 const themes = ["dark", "light"] as const;

@@ -1,4 +1,4 @@
-import * as Link from "@stash/contracts-domain/link";
+import * as Link from "@seelater/contracts-domain/link";
 import * as Option from "effect/Option";
 import * as XPostUrl from "./x-post-url.ts";
 

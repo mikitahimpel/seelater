@@ -1,8 +1,8 @@
 {
-  "extends": "@stash/config-tsconfig/web.json",
+  "extends": "@seelater/config-tsconfig/web.json",
   "include": ["src", "test", "vitest.config.ts"],
   "vueCompilerOptions": {
-    // `@stash/web-ui` marks its parts with data-slot, which strictTemplates rejects by default.
+    // `@seelater/web-ui` marks its parts with data-slot, which strictTemplates rejects by default.
     "strictTemplates": true,
     "dataAttributes": ["data-*"]
   }

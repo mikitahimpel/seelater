@@ -1,6 +1,6 @@
-import type * as Link from "@stash/contracts-domain/link";
-import * as MediaShape from "@stash/web-ui/media-shape";
-import * as SiteTitle from "@stash/web-ui/site-title";
+import type * as Link from "@seelater/contracts-domain/link";
+import * as MediaShape from "@seelater/web-ui/media-shape";
+import * as SiteTitle from "@seelater/web-ui/site-title";
 import * as DateTime from "effect/DateTime";
 import * as YoutubeEmbed from "./details/youtube-embed.ts";
 import * as PostDisplay from "./post-display.ts";

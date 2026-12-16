@@ -1,4 +1,4 @@
-import * as GoogleConfig from "@stash/backend-platform/google-config";
+import * as GoogleConfig from "@seelater/backend-platform/google-config";
 
 const googlePaths = new Set([
   "GET /auth/google/start",

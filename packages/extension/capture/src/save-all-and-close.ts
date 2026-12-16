@@ -1,13 +1,13 @@
-import * as LinksGroup from "@stash/contracts-api/links";
-import type * as Link from "@stash/contracts-domain/link";
-import type { BrowserError } from "@stash/ext-platform/browser-error";
-import * as Commands from "@stash/ext-platform/browser-commands";
-import * as Spaces from "@stash/ext-platform/browser-spaces";
-import * as Storage from "@stash/ext-platform/browser-storage";
-import * as Tabs from "@stash/ext-platform/browser-tabs";
-import * as Windows from "@stash/ext-platform/browser-windows";
-import * as Workspaces from "@stash/ext-platform/browser-workspaces";
-import * as StashApiClient from "@stash/ext-platform/stash-api-client";
+import * as LinksGroup from "@seelater/contracts-api/links";
+import type * as Link from "@seelater/contracts-domain/link";
+import type { BrowserError } from "@seelater/ext-platform/browser-error";
+import * as Commands from "@seelater/ext-platform/browser-commands";
+import * as Spaces from "@seelater/ext-platform/browser-spaces";
+import * as Storage from "@seelater/ext-platform/browser-storage";
+import * as Tabs from "@seelater/ext-platform/browser-tabs";
+import * as Windows from "@seelater/ext-platform/browser-windows";
+import * as Workspaces from "@seelater/ext-platform/browser-workspaces";
+import * as SeeLaterApiClient from "@seelater/ext-platform/seelater-api-client";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -90,9 +90,9 @@ const batches = (
 
 export const run = (
   plan: Plan,
-): Effect.Effect<Outcome, never, Tabs.Tabs | StashApiClient.StashApiClient> =>
+): Effect.Effect<Outcome, never, Tabs.Tabs | SeeLaterApiClient.SeeLaterApiClient> =>
   Effect.gen(function* () {
-    const client = yield* StashApiClient.StashApiClient;
+    const client = yield* SeeLaterApiClient.SeeLaterApiClient;
     const tabs = yield* Tabs.Tabs;
     const saved = new Set<string>();
     let problem: Problem | null = null;
@@ -162,7 +162,7 @@ export const confirm: Effect.Effect<
   | Tabs.Tabs
   | Workspaces.Workspaces
   | Spaces.SpaceOf
-  | StashApiClient.StashApiClient
+  | SeeLaterApiClient.SeeLaterApiClient
 > = Effect.gen(function* () {
   const current = yield* pending;
   if (Option.isNone(current)) return Option.none();

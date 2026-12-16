@@ -1,10 +1,10 @@
-import * as Events from "@stash/contracts-api/events";
-import * as LinksGroup from "@stash/contracts-api/links";
-import type * as Link from "@stash/contracts-domain/link";
-import * as LinkEvent from "@stash/contracts-domain/link-event";
-import * as WebPlatform from "@stash/web-platform/live";
-import * as LiveSocket from "@stash/web-platform/live-socket";
-import * as Visibility from "@stash/web-platform/visibility";
+import * as Events from "@seelater/contracts-api/events";
+import * as LinksGroup from "@seelater/contracts-api/links";
+import type * as Link from "@seelater/contracts-domain/link";
+import * as LinkEvent from "@seelater/contracts-domain/link-event";
+import * as WebPlatform from "@seelater/web-platform/live";
+import * as LiveSocket from "@seelater/web-platform/live-socket";
+import * as Visibility from "@seelater/web-platform/visibility";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -17,7 +17,7 @@ import * as SubscriptionRef from "effect/SubscriptionRef";
 import * as ApiBaseUrl from "./api-base-url.ts";
 import * as LinkPatches from "./link-patches.ts";
 import * as TabPatches from "./tab-patches.ts";
-import { StashApiClient } from "./stash-api-client.ts";
+import { SeeLaterApiClient } from "./seelater-api-client.ts";
 
 export const keepAlive: LiveSocket.KeepAlive = {
   ping: LinkEvent.ping,
@@ -54,7 +54,9 @@ export const layer: Atom.Writable<Layer.Layer<LiveSocket.LiveSocket | Visibility
     Layer.mergeAll(WebPlatform.layerLiveSocket, WebPlatform.layerVisibility),
   ).pipe(Atom.keepAlive);
 
-const runtime = Atom.runtime((get) => Layer.merge(get(StashApiClient.runtime.layer), get(layer)));
+const runtime = Atom.runtime((get) =>
+  Layer.merge(get(SeeLaterApiClient.runtime.layer), get(layer)),
+);
 
 const decode = Schema.decodeUnknownOption(LinkEvent.LinkEventFromJson);
 
@@ -62,7 +64,7 @@ const next = (millis: number, { maxMillis }: Backoff) => Math.min(millis * 2, ma
 
 const run = (registry: AtomRegistry.AtomRegistry) =>
   Effect.gen(function* () {
-    const client = yield* StashApiClient;
+    const client = yield* SeeLaterApiClient;
     const socket = yield* LiveSocket.LiveSocket;
     const visibility = yield* Visibility.Visibility;
     const { reconnect, poll } = registry.get(timings);

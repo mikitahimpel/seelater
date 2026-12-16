@@ -3,12 +3,12 @@
 Root [CLAUDE.md](../../CLAUDE.md) first. Deployable: [apps/extension](../../apps/extension/CLAUDE.md).
 Prefix is `ext-`, not `extension-`.
 
-## Packages (`@stash/ext-<dir>`)
+## Packages (`@seelater/ext-<dir>`)
 
 | Dir | Contents |
 |---|---|
 | `capture/` | hotkey save, "Save all & close" and its page (`save-all-and-close-page.vue`, `-actions`) |
-| `popup/` | toolbar popup: logic (`popup-view`, `save-page`, `open-stash`, `popup-link`), `popup-page.vue`, `popup-actions`, `tokens.css`, logo SVGs; "Reconnect" when the api rejects the token |
+| `popup/` | toolbar popup: logic (`popup-view`, `save-page`, `open-seelater`, `popup-link`), `popup-page.vue`, `popup-actions`, `tokens.css`, logo SVGs; "Reconnect" when the api rejects the token |
 | `options/` | pairing (`pair-extension`), token by hand (`save-config`), `options-view`, `options-actions` |
 | `tab-sync/` | tab snapshots: debounced 1.5 s, sent when the hash changed, every 5 min, retry alarm; private windows left out |
 | `device-commands/` | poll and run remote commands (`close-tab`, `open-url` via `OpenInSpace`); `device-mode` (`view` refuses all, acked `failed`) |
@@ -19,7 +19,7 @@ Prefix is `ext-`, not `extension-`.
 
 - `contracts-*` (`HttpApiClient` built in `ext-platform`), `ext-*`, `config-*` (dev), catalog
   packages. Never `backend-*`, `mcp-*`, `web-*`.
-- tsconfig `@stash/config-tsconfig/extension.json` plus `@types/firefox-webext-browser`
+- tsconfig `@seelater/config-tsconfig/extension.json` plus `@types/firefox-webext-browser`
   (`catalog:`); `ext-build` uses `base.json`. Packages with `.vue` use `vue-tsc` and
   `"typescript": "catalog:vue"` (see `packages/config/oxlint/README.md`).
 
@@ -31,7 +31,7 @@ Prefix is `ext-`, not `extension-`.
   groups elsewhere.
 - Background work runs on alarms, not `setInterval` (event pages get suspended).
 - The API token comes from extension storage (options page; in Safari from the iPhone app). Never
-  hardcode it or commit a Stash address: the build reads it from env (`build-origin`).
+  hardcode it or commit a SeeLater address: the build reads it from env (`build-origin`).
 
 ## Safari on iPhone
 
@@ -52,8 +52,8 @@ Popup, options and "Save all & close" are `.vue` in their packages; app entrypoi
 runtime and mount them. A page shows state and calls its `actions` (effects on a `ManagedRuntime`).
 
 - Options: pairing via `pair-extension.ts` (one-time code, `/connect/extension?code=…`,
-  `pairings.claim`); one **Connect to Stash** button, another address behind "Use a different
-  Stash", token by hand behind that. Connected: a segmented control sets View only or Control
+  `pairings.claim`); one **Connect to SeeLater** button, another address behind "Use a different
+  SeeLater", token by hand behind that. Connected: a segmented control sets View only or Control
   browser through `PATCH /devices/:id`. Disconnect asks first. No default browser controls: use
   the tactile classes of `popup/src/tokens.css`.
 - The popup pairs nothing: "Connect this browser" / "Reconnect" opens options, which starts pairing.
@@ -63,13 +63,13 @@ runtime and mount them. A page shows state and calls its `actions` (effects on a
 - Removing a link is a hard delete. The popup never focuses Undo or Remove, offers one-click Undo
   only for a link its own Save created (`created: true`), and asks before removing any other.
 - `popup/src/tokens.css` copies the web tokens (`packages/web/ui/src/styles.css`) by hand; never
-  import `@stash/web-*`. Options imports `@stash/ext-popup/tokens.css`.
-- Logo is the Well mark ([docs/design.md](../../docs/design.md#logo)): `popup/src/stash-mark.svg`
-  and `stash-mark-sm.svg` copy the web kit's; `apps/extension/scripts/icons.ts` draws icons from them.
+  import `@seelater/web-*`. Options imports `@seelater/ext-popup/tokens.css`.
+- Logo is the Well mark ([docs/design.md](../../docs/design.md#logo)): `popup/src/seelater-mark.svg`
+  and `seelater-mark-sm.svg` copy the web kit's; `apps/extension/scripts/icons.ts` draws icons from them.
 
 ## Testing
 
-`@effect/vitest` with the feature layer plus `@stash/ext-platform/testing`; synthetic tabs and
+`@effect/vitest` with the feature layer plus `@seelater/ext-platform/testing`; synthetic tabs and
 URLs. One page test per page in happy-dom over fake `actions`: `popup/test/popup-page.test.ts`
 (focus, deliberate remove, post row), `options/test/options-page.test.ts` (one button, confirm
 before disconnect). `options/test/options-actions.test.ts` walks the pairing round trip.
