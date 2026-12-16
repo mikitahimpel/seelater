@@ -59,7 +59,6 @@ describe("Dialog", () => {
     const wrapper = mountDialog();
     await openDialog(wrapper);
 
-    // An unset boolean prop must not reach reka-ui as `modal: false`.
     expect(wrapper.element.closest("[data-v-app]")?.getAttribute("aria-hidden")).toBe("true");
   });
 
@@ -96,7 +95,6 @@ describe("Dialog", () => {
     const body = await openDialog(wrapper);
 
     expect(body.find("[role=dialog]").exists()).toBe(true);
-    // Only the Cancel button from the content is left.
     expect(body.findAll("[data-slot=dialog-close]").map((close) => close.text())).toEqual([
       "Cancel",
     ]);

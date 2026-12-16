@@ -4,7 +4,6 @@ import type { HTMLAttributes } from "vue";
 import { cn } from "../cn";
 
 interface Props extends PrimitiveProps {
-  /** The row the keyboard is on. It lifts out of the list and shows its `actions`. */
   selected?: boolean;
   class?: HTMLAttributes["class"];
 }
@@ -12,25 +11,13 @@ interface Props extends PrimitiveProps {
 const props = withDefaults(defineProps<Props>(), { as: "div", selected: false });
 
 defineSlots<{
-  /** Before the title, on the title line: a rank, an icon. */
   leading?: () => unknown;
-  /** The title, usually a `<ListRowTitle>` (a link, or plain text). */
   title?: () => unknown;
-  /** Metadata beside the title (under it on phones): 13px sans, muted. */
   meta?: () => unknown;
-  /** One action at the end of the title line, such as a `ghost` `sm` button. */
   trailing?: () => unknown;
-  /** Extra lines under the title line: a summary, tags. */
   default?: () => unknown;
-  /** The row action bar, shown while the row is selected. */
   actions?: () => unknown;
 }>();
-
-// The 1px border (transparent until selected) plus 11px padding make the 12px inset.
-// Every list uses this one layout: leading · title · meta · trailing on a 36px title line, then
-// extra lines. The row's box reaches 12px past the content edge on both sides, so its text starts
-// on the content edge and its hover, focus and selected background has room around it. The divider
-// (::before) stays within the content edges.
 </script>
 
 <template>

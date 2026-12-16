@@ -25,9 +25,7 @@ describe("isInsert", () => {
 });
 
 describe("measure and slide", () => {
-  // happy-dom lays nothing out, so each part's top is given.
   const list = (tops: Record<string, number>) => {
-    // A mounted element gives the test its document (the global is the platform's alone).
     const root = mount({ render: () => h("div") }).element as HTMLElement;
     const doc = root.ownerDocument;
     const place = new Map<Element, number>();
@@ -55,7 +53,6 @@ describe("measure and slide", () => {
     const before = KeepPlace.measure(root);
     expect([...before.values()]).toEqual([100, 190]);
 
-    // A new row on top: the others stand one row lower.
     const fresh = add("new");
     root.prepend(fresh);
     place.set(fresh, 100);
@@ -63,7 +60,6 @@ describe("measure and slide", () => {
     place.set(rows["b"]!, 280);
     KeepPlace.slide(root, before);
 
-    // Sliding to their own place, and the new row is left alone.
     expect([rows["a"]!.style.transform, rows["b"]!.style.transform]).toEqual(["", ""]);
     expect(rows["a"]!.style.transition).toContain("transform");
     expect(rows["b"]!.style.transition).toContain(`${KeepPlace.slideMillis}ms`);
@@ -77,7 +73,6 @@ describe("measure and slide", () => {
     const before = KeepPlace.measure(root);
     place.set(rows["a"]!, 190);
     place.set(rows["b"]!, 280);
-    // The position the browser reads before the slide begins.
     const starts: Array<string> = [];
     root.getBoundingClientRect = () => {
       starts.push(rows["a"]!.style.transform, rows["b"]!.style.transform);
@@ -107,7 +102,6 @@ describe("measure and slide", () => {
     place.set(day, 300);
     place.set(row, 340);
     const before = KeepPlace.measure(root);
-    // A new row above the group: the group and its row stand 90px lower.
     place.set(day, 390);
     place.set(row, 430);
     const starts: Array<string> = [];
@@ -116,7 +110,6 @@ describe("measure and slide", () => {
       return {} as DOMRect;
     };
     KeepPlace.slide(root, before);
-    // The group carries its row: the row is not moved a second time.
     expect(starts).toEqual(["translateY(-90px)", ""]);
   });
 });

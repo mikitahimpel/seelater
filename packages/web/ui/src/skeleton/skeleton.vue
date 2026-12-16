@@ -2,20 +2,6 @@
 import type { HTMLAttributes } from "vue";
 import { cn } from "../cn";
 
-/**
- * A placeholder block with the box of what it stands for, so the page doesn't move when the
- * content takes its place. Callers set only the width.
- *
- * - `line`: a line of 13 or 14px text (a 20px line box with a 12px bar in it), `title`: the page
- *   title's line (36px, a 24px bar), `badge`: a `<Badge>` (20px), `prose`: a line of reading
- *   text (16px at 1.6).
- * - `thumb`: the preview of a media row (`<MediaThumb>`), `hero`: a `<MediaHero>`.
- * - `control`: a 36px field or button, `chip`: a 32px chip or `sm` button, `tag`: a `<TagChip>`.
- * - `icon`: a 20px mark before a row's text (`<SiteIcon>`).
- *
- * Rows have their own: `<MediaRowSkeleton>` and `<ListRowSkeleton>`, the real rows with these
- * blocks in their slots.
- */
 const props = withDefaults(
   defineProps<{
     shape?:
@@ -34,7 +20,6 @@ const props = withDefaults(
   { shape: "line" },
 );
 
-// The box takes the layout's place; the bar inside is what shows.
 const shapes = {
   line: ["h-5 py-1", "rounded-sm"],
   title: ["h-9 py-1.5", "rounded-sm"],

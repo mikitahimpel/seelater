@@ -28,7 +28,6 @@ const emitsAsProps = useEmitAsProps(emits);
       )
     "
   >
-    <!-- One choice of a `menuitemradio` group: the checked one carries a check mark on the right. -->
     <slot />
     <DropdownMenuItemIndicator class="absolute right-2 flex items-center">
       <Check class="text-foreground" aria-hidden="true" />

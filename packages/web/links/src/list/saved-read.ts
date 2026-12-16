@@ -5,10 +5,8 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as LinkDays from "./link-days.ts";
 
-/** The counts cover this many days, today included. */
 export const days = 30;
 
-/** One day: the links saved that day. `read` are `seen` or `done`, `unread` still `new`. */
 export interface Day {
   readonly key: string;
   readonly saved: number;
@@ -17,7 +15,6 @@ export interface Day {
 }
 
 export interface History {
-  /** Oldest first, one per day, ending with today. */
   readonly days: ReadonlyArray<Day>;
   readonly saved: number;
   readonly read: number;
@@ -26,15 +23,12 @@ export interface History {
 
 const isRead = (status: Link.LinkStatus) => status === "seen" || status === "done";
 
-/** The history in one line, for the chart's label. */
 export const summary = (history: History): string =>
   `${history.saved} saved · ${history.read} read · ${history.unread} unread · last ${days} days`;
 
-/** The history in short, for the page subtitle. */
 export const headline = (history: History): string =>
   `${history.unread} unread · ${history.saved} saved in ${days} days`;
 
-/** Counts the links saved in the last `days` days, per day and in total. */
 export const history = (
   links: ReadonlyArray<Link.Link>,
   now: DateTime.Utc,
@@ -56,13 +50,8 @@ export const history = (
   return { days: all, saved: total("saved"), read: total("read"), unread: total("unread") };
 };
 
-/** Pages are capped, so a burst of saves can't turn the chart into hundreds of requests. */
 export const maxPages = 20;
 
-/**
- * The links saved since `since`, newest first: pages of `GET /links` until one reaches past
- * `since`, or `maxPages` of them.
- */
 export const savedSince = (client: ApiAtoms.Client, since: DateTime.Utc, pageSize: number) =>
   Effect.gen(function* () {
     const links: Array<Link.Link> = [];
@@ -83,14 +72,9 @@ export const savedSince = (client: ApiAtoms.Client, since: DateTime.Utc, pageSiz
     return links as ReadonlyArray<Link.Link>;
   });
 
-/**
- * The links of the chart and the time they were loaded at. It loads again whenever a links
- * mutation succeeds, so opening a link (it becomes seen) moves it to `read`.
- */
 export const recent = ApiAtoms.query(["links"], (client) =>
   Effect.gen(function* () {
     const now = yield* DateTime.now;
-    // One extra day covers time zones ahead of UTC; `history` keeps only the chart's days.
     const links = yield* savedSince(
       client,
       DateTime.subtract(now, { days: days + 1 }),

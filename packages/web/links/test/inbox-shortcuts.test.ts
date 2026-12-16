@@ -28,7 +28,6 @@ describe("command", () => {
     expect(InboxShortcuts.command(press("e", { typing: true }))).toBeUndefined();
     expect(InboxShortcuts.command(press("ArrowDown", { handled: true }))).toBeUndefined();
     expect(InboxShortcuts.command(press("d", { metaKey: true }))).toBeUndefined();
-    // The Delete confirmation is open: D and E wait.
     expect(InboxShortcuts.command(press("d", { modal: true }))).toBeUndefined();
     expect(InboxShortcuts.command(press("e", { modal: true }))).toBeUndefined();
     expect(InboxShortcuts.command(press("e", { ctrlKey: true }))).toBeUndefined();

@@ -7,7 +7,6 @@ interface Props extends PrimitiveProps {
   class?: HTMLAttributes["class"];
 }
 
-// `as-child` styles a `<RouterLink>` (or any other link) passed in the slot instead.
 const props = withDefaults(defineProps<Props>(), { as: "a" });
 </script>
 

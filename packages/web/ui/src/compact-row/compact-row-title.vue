@@ -7,8 +7,6 @@ interface Props extends PrimitiveProps {
   class?: HTMLAttributes["class"];
 }
 
-// The title of a `<CompactRow>`: 14/500 on one line with an ellipsis. `as-child` puts it on an
-// `<a>`: only the title opens its link, and a click elsewhere on the row is the row's own.
 const props = withDefaults(defineProps<Props>(), { as: "span" });
 </script>
 

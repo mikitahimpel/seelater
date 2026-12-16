@@ -12,11 +12,7 @@ import {
 import { computed } from "vue";
 import type * as PostMedia from "./post-media";
 
-// A post's photos, one at a time, over the whole screen: the photo as large as it fits, a counter,
-// and Previous / Next (also ← and →) when there is more than one. Esc, the Close button and a
-// click beside the photo close it. Photos load without a referrer.
 const props = defineProps<{ photos: ReadonlyArray<PostMedia.Photo> }>();
-/** The index of the photo shown, or `null` while closed. */
 const index = defineModel<number | null>("index", { required: true });
 
 const open = computed({

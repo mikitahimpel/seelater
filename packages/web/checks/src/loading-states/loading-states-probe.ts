@@ -1,8 +1,3 @@
-// Runs inside the page (Playwright serialises each function), so nothing here uses anything from
-// outside its own body. It records the page's layout shifts and measures boxes, reaching the
-// document through the element it is given.
-
-/** A box on the page, in CSS pixels from the top left of the document. */
 export interface Box {
   readonly x: number;
   readonly y: number;
@@ -10,11 +5,8 @@ export interface Box {
   readonly height: number;
 }
 
-/** The layout shifts of the page so far. */
 export interface Shifts {
-  /** Cumulative Layout Shift: the sum of the shifts that no input caused. */
   readonly cls: number;
-  /** What moved, for the report: the element and how far its top went. */
   readonly moved: ReadonlyArray<string>;
 }
 
@@ -23,7 +15,6 @@ interface Recorded {
   moved: Array<string>;
 }
 
-/** Starts to record layout shifts, with the ones the page already had. Run it before the app. */
 export const record = (): void => {
   const view = globalThis as unknown as { __shifts?: Recorded };
   const recorded: Recorded = { cls: 0, moved: [] };
@@ -62,7 +53,6 @@ export const shifts = (body: HTMLElement): Shifts => {
   return { cls: view.__shifts?.cls ?? 0, moved: [...(view.__shifts?.moved ?? [])] };
 };
 
-/** The boxes of the first element that matches each selector; `null` where there is none. */
 export const boxes = (
   body: HTMLElement,
   selectors: Readonly<Record<string, string>>,

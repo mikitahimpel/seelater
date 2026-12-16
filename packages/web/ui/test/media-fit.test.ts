@@ -7,7 +7,6 @@ import MediaThumb from "../src/media-row/media-thumb.vue";
 
 const src = "https://example.com/previews/shapes/portrait.svg";
 
-/** The picture finishes loading at this size. */
 const load = async (wrapper: ReturnType<typeof mount>, width: number, height: number) => {
   const image = wrapper.find("[data-slot=media-fit-image]");
   Object.defineProperty(image.element, "naturalWidth", { value: width, configurable: true });
@@ -86,10 +85,8 @@ describe("MediaFit", () => {
     await load(fit, 900, 1600);
     expect(fit.attributes("data-fit")).toBe("contain");
     expect(fit.find("[data-slot=media-fit-backdrop]").exists()).toBe(true);
-    // The picture is not asked for again.
     expect(fit.find("[data-slot=media-fit-image]").element).toBe(image);
 
-    // Another picture is measured anew.
     await fit.setProps({ src: "https://example.com/previews/shapes/wide.svg" });
     expect(fit.attributes("data-fit")).toBe("cover");
   });
@@ -99,7 +96,6 @@ describe("MediaFit", () => {
     expect(cell.attributes("data-fit")).toBe("cover");
     const capped = mount(MediaFit, { props: { src, aspect: 16 / 9, fit: "contain" } });
     expect(capped.attributes("data-fit")).toBe("contain");
-    // Without a shape there is nothing to frame yet.
     const unknown = mount(MediaFit, { props: { src, fit: "contain" } });
     expect(unknown.attributes("data-fit")).toBe("cover");
     await load(unknown, 1000, 1000);
@@ -114,7 +110,6 @@ describe("MediaFit", () => {
     expect(fit.find("[data-slot=media-fit-frame] [data-player]").exists()).toBe(true);
     await fit.find("[data-slot=media-fit-image]").trigger("error");
     expect(fit.emitted("error")).toHaveLength(1);
-    // With no picture the frame is still there, for the slot.
     const empty = mount(MediaFit, { props: { aspect: 9 / 16 }, slots: { default: "<i />" } });
     expect(empty.find("img").exists()).toBe(false);
     expect(empty.find("[data-slot=media-fit-frame] i").exists()).toBe(true);
@@ -154,7 +149,6 @@ describe("MediaHero shapes", () => {
     const style = hero.attributes("style");
     await load(hero, 900, 1600);
     expect(hero.find("[data-slot=media-fit]").attributes("data-fit")).toBe("contain");
-    // The box did not change: nothing on the page moves.
     expect(hero.attributes("style")).toBe(style);
   });
 

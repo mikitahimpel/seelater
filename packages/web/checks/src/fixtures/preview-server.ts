@@ -1,6 +1,3 @@
-// The built web app (`vite build` first) under `vite preview`, for the scripts that drive it in a
-// browser with a stubbed api: the layout audit and the Connect walk. Stop it with
-// `process.kill(-server.pid, "SIGTERM")`.
 import { type ChildProcess, spawn } from "node:child_process";
 import * as Http from "node:http";
 
@@ -14,10 +11,6 @@ export const status = (url: string): Promise<number> =>
     req.on("error", () => resolve(0));
   });
 
-/**
- * Serves the built app in `appDir` on `port` with `vite preview`, unless something already
- * answers there.
- */
 export const serve = async (appDir: string, port: number): Promise<ChildProcess | undefined> => {
   const baseUrl = `http://localhost:${port}`;
   if ((await status(`${baseUrl}/login`)) === 200) return undefined;

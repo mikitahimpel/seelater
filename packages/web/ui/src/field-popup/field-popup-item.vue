@@ -1,14 +1,7 @@
 <script setup lang="ts">
-// One row of a <FieldPopup>, an option of its listbox: a button that picks the suggestion (an
-// icon, the text, a muted note at the end) and, in `trailing`, a quiet action on it (a `ghost`
-// `sm` button). The pick button is the row's own target (`data-row`), as a list row's title is.
-// Neither takes the focus: the field keeps it and points at the active row by its `id`.
 defineProps<{
-  /** The row's id, for the field's `aria-activedescendant`. */
   id: string;
-  /** The row the arrow keys are on. */
   active?: boolean;
-  /** What a screen reader says for the row, when its text alone would not tell. */
   label?: string;
 }>();
 const emit = defineEmits<{ pick: [] }>();

@@ -20,13 +20,10 @@ import * as Fixtures from "./fixtures.ts";
 
 enableAutoUnmount(afterEach);
 
-// `closeDelay`: how long Close on device waits for an Undo. None unless the test is about it.
 const mountPage = async (routes: ApiTesting.Routes, closeDelay = Duration.zero) => {
-  // Built once, so the test presses keys on the same keyboard the page listens to.
   const keyboard = Layer.build(PlatformTesting.layerKeyboard).pipe(Effect.scoped, Effect.runSync);
   const clipboard = Layer.build(PlatformTesting.layerClipboard).pipe(Effect.scoped, Effect.runSync);
   const registry = ApiTesting.makeRegistry(
-    // No saved links unless the test says so.
     { "GET /links": () => ApiTesting.json(Fixtures.linksPage()), ...routes },
     {
       initialValues: [
@@ -37,9 +34,7 @@ const mountPage = async (routes: ApiTesting.Routes, closeDelay = Duration.zero) 
     },
   );
   const wrapper = mount(OpenTabsPage, {
-    // Toasts and dialogs teleport into <body>, so the page has to be attached to it.
     attachTo: "body",
-    // The page links to Settings and to saved links; it is mounted without a router.
     global: { provide: { [AtomVue.registryKey]: registry }, stubs: { RouterLink: RouterLinkStub } },
   });
   await flushPromises();
@@ -64,7 +59,6 @@ const mountPage = async (routes: ApiTesting.Routes, closeDelay = Duration.zero) 
   return { wrapper, press, copied, registry };
 };
 
-/** Retries `check` until it passes: the stub api answers asynchronously. */
 const eventually = (check: () => void) =>
   vi.waitFor(async () => {
     await flushPromises();
@@ -78,7 +72,6 @@ const body = (request: HttpClientRequest.HttpClientRequest): unknown =>
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
 
-// Ages count from the real clock, so the tabs open relative to now.
 const laptopAndPhone = () =>
   Fixtures.allTabs(
     Fixtures.deviceTabs("laptop", [
@@ -104,7 +97,6 @@ const row = (wrapper: Page, title: string) => {
   if (found === undefined) throw new Error(`no row "${title}"`);
   return found;
 };
-/** The rows whose actions are out (selected, or swiped). */
 const withActions = (wrapper: Page) =>
   wrapper
     .findAll("[data-tab]")
@@ -116,9 +108,7 @@ describe("open-tabs-page", () => {
     const { wrapper } = await mountPage({ "GET /tabs": () => ApiTesting.json(laptopAndPhone()) });
     expect(sectionTitles(wrapper, "laptop")).toEqual(["Example a", "Example c"]);
     expect(sectionTitles(wrapper, "stale")).toEqual(["Example d", "Example b"]);
-    // The phone has only a stale tab: no group of its own.
     expect(wrapper.find("[data-section=phone]").exists()).toBe(false);
-    // The fixture's snapshot is from a fixed day, so only the start of the remark is checked.
     expect(wrapper.find("[data-section=laptop] [data-slot=group-header]").text()).toMatch(
       /^Zen on Device laptop2 tabssynced \d+ d ago$/,
     );
@@ -148,15 +138,12 @@ describe("open-tabs-page", () => {
       href: "https://example.com/a",
       target: "_blank",
       rel: "noopener noreferrer",
-      // The whole address is the tooltip.
       title: "https://example.com/a",
     });
     expect(first.find("[data-slot=compact-row-meta]").text()).toBe("example.comopen 3 d");
     expect(first.text()).not.toContain("https://");
-    // The sync time is not the tab's: a tab the browser gave no time for says nothing of it.
     const second = row(wrapper, "https://example.com/b");
     expect(second.find("[data-slot=compact-row-meta]").text()).toBe("example.com");
-    // Among the tabs of one device a row does not repeat the device.
     expect(wrapper.text()).not.toContain("Device laptop ·");
 
     const icon = first.find("img[data-slot=site-icon]");
@@ -210,14 +197,12 @@ describe("open-tabs-page", () => {
       "https://example.com/previews/a.svg",
     );
     expect(saved.find("[data-action=save]").exists()).toBe(false);
-    // Saved without an image: the mark alone, in a row of the same kind.
     expect(row(wrapper, "Example c").find("[data-slot=compact-row-thumb]").exists()).toBe(false);
     expect(row(wrapper, "Example b").find("[data-slot=open-tab-saved]").exists()).toBe(false);
     expect(row(wrapper, "Example b").find("[data-action=save]").exists()).toBe(true);
   });
 
   it("applies a device's report from the stream in place: new rows, closed ones fade out", async () => {
-    // Opened a moment ago by the real clock, so not stale.
     const fresh = (...args: Parameters<typeof Fixtures.windowTab>) => ({
       ...Fixtures.windowTab(...args),
       openedAt: daysAgo(0),
@@ -250,16 +235,13 @@ describe("open-tabs-page", () => {
     );
     TabPatches.record(registry, event);
     await flushPromises();
-    // `b` closed: it stays at its place, fading; `new` is there at once, in its window.
     expect(titles(wrapper)).toEqual(["Example a", "Example b", "Example new"]);
     expect(row(wrapper, "Example b").attributes("data-leaving")).toBe("");
     expect(row(wrapper, "Example a").attributes("data-leaving")).toBeUndefined();
     expect(row(wrapper, "Example a").find("[data-slot=open-tab-active]").text()).toBe("active now");
-    // The second window is labelled; the first one's rows sit right under the header.
     expect(wrapper.findAll("[data-slot=compact-row-label]").map((label) => label.text())).toEqual([
       "Research1 tab",
     ]);
-    // The counts are the new ones at once.
     expect(wrapper.find("[data-slot=group-header-count]").text()).toBe("2 tabs");
     await new Promise((resolve) => setTimeout(resolve, CompactRowLeave.leaveMillis + 50));
     await flushPromises();
@@ -271,7 +253,6 @@ describe("open-tabs-page", () => {
     const { wrapper } = await mountPage({ "GET /tabs": () => ApiTesting.json(laptopAndPhone()) });
     await wrapper.find("input[type=search]").setValue("example b");
     expect(titles(wrapper)).toEqual(["Example b"]);
-    // The line under the title counts every tab, not the filtered ones.
     expect(wrapper.find("[data-slot=page-header-subtitle]").text()).toContain("4 tabs open");
     await wrapper.find("input[type=search]").setValue("nothing like it");
     expect(wrapper.find("[data-state=empty]").text()).toContain("No matching tabs");
@@ -288,7 +269,6 @@ describe("open-tabs-page", () => {
     await toggle().trigger("click");
     expect(toggle().attributes("aria-expanded")).toBe("false");
     expect(titles(wrapper)).toEqual(["Example d", "Example b"]);
-    // The header stays, with its count; the arrow keys skip the folded rows.
     expect(wrapper.find("[data-section=laptop] [data-slot=group-header]").text()).toContain(
       "2 tabs",
     );
@@ -299,7 +279,6 @@ describe("open-tabs-page", () => {
   });
 
   it("walks the rows with ↓ in the drawn parts' order, windows first, a space named", async () => {
-    // A tab strip x, [Learning: g1, g2], y: Window 1 holds x and y, Learning g1 and g2.
     const inWindow = (path: string) => ({
       ...Fixtures.windowTab(path, { id: "1" }),
       openedAt: daysAgo(1 / 24),
@@ -326,7 +305,6 @@ describe("open-tabs-page", () => {
       await press("ArrowDown");
       walked.push(selectedTitle(wrapper));
     }
-    // Not the strip's order x, g1, g2, y.
     expect(walked).toEqual(["Example x", "Example y", "Example g1", "Example g2"]);
   });
 
@@ -347,14 +325,11 @@ describe("open-tabs-page", () => {
     await press("ArrowUp");
     expect(selectedTitle(wrapper)).toBe("Example c");
     expect(wrapper.element.ownerDocument.activeElement?.textContent).toBe("Example c");
-    // The selected row has its actions out.
     expect(withActions(wrapper)).toEqual(["Example c"]);
 
-    // Typing in a field is not a shortcut.
     expect(await press("e", true)).toBe(false);
     expect(await press("e")).toBe(true);
     expect(titles(wrapper)).not.toContain("Example c");
-    // The next row takes the selection.
     expect(selectedTitle(wrapper)).toBe("Example d");
     await eventually(() =>
       expect(archived).toEqual([
@@ -397,7 +372,6 @@ describe("open-tabs-page", () => {
         return ApiTesting.json(Fixtures.link("link-a", "https://example.com/a"), 201);
       },
     });
-    // Row A is selected; the menu of another row is open (the platform reports it as `modal`).
     await press("ArrowDown");
     const selected = () =>
       wrapper.findAll("[data-tab]").map((item) => item.attributes("data-state") === "selected");
@@ -408,7 +382,6 @@ describe("open-tabs-page", () => {
     for (const key of ["w", "e", "s", "c", "x", "ArrowDown", "ArrowUp", "Enter"]) {
       expect(await press(key, false, { modal: true })).toBe(false);
     }
-    // A key the menu itself took is not the page's either.
     expect(await press("w", false, { handled: true })).toBe(false);
 
     expect(calls).toEqual([]);
@@ -463,7 +436,6 @@ describe("open-tabs-page", () => {
         );
       },
     });
-    // A click on the row (not on its link, which would open the tab) selects it.
     await row(wrapper, "Example c").find("[data-slot=compact-row-meta]").trigger("click");
     expect(selectedTitle(wrapper)).toBe("Example c");
     const actions = row(wrapper, "Example c");
@@ -522,7 +494,6 @@ describe("open-tabs-page", () => {
     expect(withActions(wrapper)).toEqual(["Example c"]);
     await swipe("Example c", 240, 300);
     expect(withActions(wrapper)).toEqual([]);
-    // A scroll is not a swipe.
     const item = row(wrapper, "Example a");
     await item.trigger("pointerdown", { pointerType: "touch", clientX: 300, clientY: 100 });
     await item.trigger("pointermove", { pointerType: "touch", clientX: 250, clientY: 200 });
@@ -549,7 +520,6 @@ describe("open-tabs-page", () => {
     expect(wrapper.find("[role=checkbox]").exists()).toBe(false);
     await wrapper.find("[data-action=pick]").trigger("click");
     expect(wrapper.findAll("[role=checkbox]")).toHaveLength(4);
-    // While picking, the rows have no actions of their own and a click anywhere picks.
     expect(wrapper.find("[data-action=save]").exists()).toBe(false);
     await row(wrapper, "Example a").find("[role=checkbox]").trigger("click");
     await row(wrapper, "Example d").find("[data-slot=compact-row-meta]").trigger("click");
@@ -568,10 +538,8 @@ describe("open-tabs-page", () => {
         ],
       },
     ]);
-    // Saving ends the picking.
     expect(wrapper.find("[role=checkbox]").exists()).toBe(false);
 
-    // X picks the keyboard's row; Done leaves without doing anything.
     await press("ArrowDown");
     await press("x");
     expect(wrapper.find("[data-slot=picked-count]").text()).toBe("1 selected");
@@ -626,7 +594,6 @@ describe("open-tabs-page", () => {
     expect(sent.map((batch) => batch.links.map((link) => link.url))).toEqual([
       ["https://example.com/d", "https://example.com/b"],
     ]);
-    // Nothing left to save: the action goes, the tabs stay open.
     expect(wrapper.find("[data-action=save-stale]").exists()).toBe(false);
     expect(titles(wrapper)).toHaveLength(4);
   });
@@ -645,7 +612,6 @@ describe("open-tabs-page", () => {
     await flushPromises();
     const page = wrapper.element.ownerDocument.body;
     expect(page.textContent).toContain("Mark 2 tabs done?");
-    // Shortcuts are off while the dialog is open.
     expect(await press("ArrowDown")).toBe(false);
     const confirm = page.querySelector(
       "[data-action=confirm-done-all]",
@@ -714,7 +680,6 @@ describe("open-tabs-page", () => {
         return ApiTesting.json(Fixtures.link("link-a", "https://example.com/a"), 201);
       },
     });
-    // Both tabs stay under the device: the old one is not counted stale.
     expect(sectionTitles(wrapper, "laptop")).toEqual(["Example a", "Example b"]);
     expect(wrapper.find("[data-section=stale]").exists()).toBe(false);
     expect(wrapper.find("[data-slot=page-header-subtitle]").text()).toBe("2 tabs open");
@@ -728,7 +693,6 @@ describe("open-tabs-page", () => {
       query: { guide: "extension" },
     });
 
-    // E and W do nothing; S still saves.
     await press("ArrowDown");
     await press("e");
     await press("w");
@@ -768,7 +732,6 @@ describe("open-tabs-page", () => {
     expect(titles(wrapper)).toHaveLength(3);
     respond();
     await eventually(() => expect(titles(wrapper)).toHaveLength(4));
-    // The toast is teleported to <body>, outside the wrapper.
     await eventually(() =>
       expect(wrapper.element.ownerDocument.body.textContent).toContain("Couldn't close the tab"),
     );
@@ -782,8 +745,6 @@ describe("open-tabs-page", () => {
       "Zen extension",
       "iPhone",
     ]);
-    // One action per kind of device. The header is the one the page had while loading: Add
-    // device stays, and the counts' line keeps its place, empty.
     expect(card.findAll("li").map((row) => row.find("a").text())).toEqual(["Add Zen", "Add Mac"]);
     expect(none.wrapper.find("[data-slot=page-header-actions]").text()).toBe("Add device");
     expect(none.wrapper.find("[data-slot=page-header-subtitle]").text()).toBe("");

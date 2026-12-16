@@ -32,7 +32,6 @@ const trigger = (wrapper: ReturnType<typeof mountTabs>, label: string) => {
   return found;
 };
 
-// Inactive panels stay in the DOM with an empty, `hidden` element.
 const visiblePanels = (wrapper: ReturnType<typeof mountTabs>) =>
   wrapper.findAll("[role=tabpanel]:not([hidden])").map((el) => el.text());
 

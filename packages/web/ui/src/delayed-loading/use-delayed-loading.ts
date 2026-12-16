@@ -1,18 +1,9 @@
 import { onScopeDispose, readonly, ref, watch, type Ref, type WatchSource } from "vue";
 
-/** How long a load may take before a page shows its skeleton. */
 export const defaultDelayMillis = 150;
 
-/** How long a skeleton stays once it is shown, so it never flashes. */
 export const defaultMinMillis = 300;
 
-/**
- * Whether to show a loading skeleton. It turns `true` only once `loading` has stayed true for
- * `delayMillis`: a load that finishes sooner never shows one. Once shown it stays for at least
- * `minMillis`, also when the load ends sooner, so a skeleton never flashes by. The minimum applies
- * only to a skeleton that is on screen: a load that never showed one holds nothing back. A page shows the
- * skeleton while this is true, and what it loaded after.
- */
 export const useDelayedLoading = (
   loading: WatchSource<boolean>,
   delayMillis = defaultDelayMillis,

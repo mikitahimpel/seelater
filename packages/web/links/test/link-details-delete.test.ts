@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import * as Fixtures from "./fixtures.ts";
 import { mountAt, settle } from "./mount-page.ts";
 
-// The in-memory history keeps no `state.back`, so the page is told it was opened from the Inbox.
 vi.mock("../src/details/link-back.ts", () => ({
   from: () => ({ label: "Inbox", history: true }),
 }));

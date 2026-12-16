@@ -23,10 +23,6 @@ const devices = [
 const hits = (...links: ReadonlyArray<ReturnType<typeof Fixtures.link>>) =>
   ApiTesting.json({ hits: links.map((link, i) => ({ link, score: 1 - i / 10 })) });
 
-/**
- * A stub api with a feed of two links and a `GET /search` that records each query and answers
- * with `answer(query)`.
- */
 const api = (
   answer: (query: Record<string, string>) => Response | Effect.Effect<Response> = () =>
     hits(Fixtures.link("r1"), Fixtures.link("r2")),
@@ -77,8 +73,6 @@ describe("inbox page, searching", () => {
     expect(searches).toEqual([{ q: "article", mode: "hybrid" }]);
     expect(titles(wrapper)).toEqual(["Example article r1", "Example article r2"]);
     expect(summary(wrapper).text()).toBe("2 results for “article”");
-    // The same page and rows: the heading stays, the feed switch gives way to the search line,
-    // and results are ranked, not grouped by day.
     expect(wrapper.find("h1").text()).toBe("Inbox");
     expect(wrapper.find("[role=radiogroup][aria-label=Feed]").exists()).toBe(false);
     expect(wrapper.findAll("[data-slot=link-day]")).toHaveLength(0);
@@ -123,7 +117,6 @@ describe("inbox page, searching", () => {
 
     await router.replace("/links?q=article");
     await settle();
-    // Nothing blanks or jumps: the old rows stay, and the line says it is busy.
     expect(titles(wrapper)).toEqual(["Example article r1"]);
     expect(wrapper.find("[data-slot=skeleton]").exists()).toBe(false);
     expect(wrapper.find("[data-slot=search-bar]").attributes("aria-busy")).toBe("true");

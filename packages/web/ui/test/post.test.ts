@@ -56,7 +56,6 @@ describe("MediaRow for a post", () => {
     const first = row.find("[data-slot=media-row-meta-line]");
     expect(first.classes()).toContain("row-start-1");
     expect(first.find("[data-slot=media-row-meta]").text()).toBe("Author");
-    // Read: no dot. Unread: the dot is on this first line, as on every row.
     expect(first.find("[data-slot=media-row-unread]").exists()).toBe(false);
     const unread = mount(MediaRow, {
       props: { metaFirst: true, unread: true },
@@ -72,7 +71,6 @@ describe("MediaRow for a post", () => {
     expect(title.classes()).toEqual(
       expect.arrayContaining(["row-start-2", "sm:row-span-2", "sm:h-10"]),
     );
-    // The title's two lines stand where the summary line would.
     expect(row.find("[data-slot=media-row-summary]").exists()).toBe(false);
   });
 
@@ -96,7 +94,6 @@ describe("MediaRow for a post", () => {
       "https://example.com/previews/avatar.svg",
     );
     expect(thumb.find("[data-slot=media-cover-icon]").exists()).toBe(false);
-    // With an image of its own the row shows that.
     const image = mount(MediaThumb, {
       props: { src: "https://example.com/og.png", avatar: { src: null, name: "E" } },
     });
@@ -110,7 +107,6 @@ describe("PostByline", () => {
       props: { name: "Example Writer", handle: "example_writer", verified: true, size: "row" },
     });
     expect(row.element.tagName).toBe("SPAN");
-    // No picture: the initial stands in, and the name and the handle follow on the same line.
     expect(row.text()).toBe("EExample Writer@example_writer");
     expect(row.find("[data-slot=post-verified]").attributes("aria-label")).toBe("Verified");
     expect(row.find("a").exists()).toBe(false);
@@ -141,7 +137,6 @@ describe("PostText", () => {
       PostTextParts.parts(text, [
         { start: 21, end: 28, url: "https://x.com/writer" },
         { start: 4, end: 17, url: "https://example.com/a" },
-        // Overlaps the first link, and one past the end: both stay plain text.
         { start: 10, end: 22, url: "https://example.com/overlap" },
         { start: 25, end: 99, url: "https://example.com/outside" },
       ]),
@@ -177,24 +172,19 @@ describe("PostMedia", () => {
     expect(PostMediaItems.ratio(photo(1, 1200, 800))).toBeCloseTo(1.5);
     expect(PostMediaItems.ratio({ ...photo(1), width: null })).toBeUndefined();
     expect(PostMediaItems.boxRatio(photo(1, 900, 1600))).toBeCloseTo(9 / 16);
-    // A strip of a panorama is no wider than 3:1; an unknown size reserves 16:9.
     expect(PostMediaItems.boxRatio(photo(1, 4000, 500))).toBe(3);
     expect(PostMediaItems.boxRatio({ ...photo(1), width: null })).toBeCloseTo(16 / 9);
 
-    // A portrait photo: a box of its shape, no taller than the cap, and the whole photo in it
-    // over the blurred copy.
     const one = mount(PostMedia, { props: { media: [photo(1, 900, 1600)] } });
     expect(one.attributes("data-count")).toBe("1");
     expect(one.attributes("style")).toContain("aspect-ratio: 0.5625");
     expect(one.attributes("style")).toContain("max-height: min(70vh, 640px)");
     expect(one.find("[data-slot=media-fit]").attributes("data-fit")).toBe("contain");
     expect(one.find("[data-slot=media-fit-backdrop]").exists()).toBe(true);
-    // A quoted post's media is never taller than 16:9: the photo is letterboxed inside.
     const compact = mount(PostMedia, { props: { media: [photo(1, 900, 1600)], compact: true } });
     expect(compact.attributes("style")).toContain("aspect-ratio: 1.77");
     expect(compact.find("[data-slot=media-fit]").attributes("data-fit")).toBe("contain");
 
-    // A grid's cells keep their shape and crop from the upper third, whatever the photos are.
     const three = mount(PostMedia, {
       props: { media: [photo(1, 900, 1600), photo(2), photo(3)] },
     });
@@ -215,7 +205,6 @@ describe("PostMedia", () => {
     const frame = () => media.find("[data-slot=media-fit-frame]");
     expect(frame().attributes("style")).toContain("aspect-ratio: 0.5625");
     await media.find("[data-slot=post-video-play]").trigger("click");
-    // The player takes the frame's place, and the backdrop stays behind it.
     expect(frame().find("[data-slot=post-video-player]").exists()).toBe(true);
     expect(media.find("[data-slot=media-fit-backdrop]").exists()).toBe(true);
   });
@@ -237,7 +226,6 @@ describe("PostMedia", () => {
     });
     const page = new DOMWrapper(media.element.ownerDocument.body);
     const photos = media.findAll("[data-slot=post-photo]");
-    // The video is not a photo: the lightbox counts two.
     expect(photos.map((item) => item.attributes("aria-label"))).toEqual([
       "Open photo 1 of 2",
       "Open photo 2 of 2",
@@ -267,12 +255,10 @@ describe("PostMedia", () => {
     );
     await media.find("[data-slot=post-video-play]").trigger("click");
     const frame = media.find("[data-slot=post-video-player]");
-    // An opaque origin: the frame's document cannot reach the app (no `allow-same-origin`).
     expect(frame.attributes("sandbox")).toBe("allow-scripts");
     expect(frame.attributes("allow")).toContain("fullscreen");
     const srcdoc = frame.attributes("srcdoc") ?? "";
     expect(srcdoc).toContain('<meta name="referrer" content="no-referrer">');
-    // The URL is an attribute value: its quotes and ampersands are escaped.
     expect(srcdoc).toContain('src="https://example.com/video.mp4?a=1&amp;b=&quot;2&quot;"');
     expect(srcdoc).toContain("controls autoplay playsinline>");
   });

@@ -53,18 +53,15 @@ describe("layout audit rules", () => {
       controls: [control({ height: 36 }), control({ height: 32, top: 102, label: "chip" })],
     });
     expect(rules(mixed)).toEqual(["row"]);
-    // Stacked controls, or controls in different blocks, aren't on one row.
     const stacked = page({ controls: [control({}), control({ height: 32, top: 140 })] });
     expect(rules(stacked)).toEqual([]);
     const apart = page({ controls: [control({}), control({ height: 32, block: 1 })] });
     expect(rules(apart)).toEqual([]);
-    // A row's title link is not compared with the actions beside it.
     const titled = page({ controls: [control({ row: true }), control({ height: 32 })] });
     expect(rules(titled)).toEqual([]);
   });
 
   it("asks a media row's title for a phone hit area, not for a control height", () => {
-    // The title's target is the whole row: 92px tall on a desktop, never 32 / 36 / 44.
     const title = control({
       label: "a[media-row-title]",
       height: 20,
@@ -89,7 +86,6 @@ describe("layout audit rules", () => {
   });
 
   it("measures a block of a SectionLayout column against that column's edges", () => {
-    // The section beside a 192px list: it starts 240px in from the content edge.
     const edges = { left: 504, right: 1176 };
     const block = { label: "row", right: 1176, rightIsBox: true, centered: false, edges } as const;
     expect(rules(page({ blocks: [{ ...block, left: 504 }] }))).toEqual([]);
@@ -102,7 +98,6 @@ describe("layout audit rules", () => {
     expect(rules(page({ blocks: [{ ...block, right: 1164, rightIsBox: true }] }))).toEqual([
       "right edge",
     ]);
-    // Text that wraps short of the edge is fine; a box far from it is a left-aligned control.
     expect(rules(page({ blocks: [{ ...block, right: 1164, rightIsBox: false }] }))).toEqual([]);
     expect(rules(page({ blocks: [{ ...block, right: 600, rightIsBox: true }] }))).toEqual([]);
     expect(rules(page({ blocks: [{ ...block, right: 1243, rightIsBox: false }] }))).toEqual([
@@ -168,7 +163,6 @@ describe("layout audit rules", () => {
     expect(rules(hero(432))).toEqual([]);
     expect(rules(hero(844))).toEqual([]);
     expect(rules(hero(845))).toEqual(["hero height"]);
-    // A phone's window is shorter, and so is what fits.
     const phone = page({
       viewport: { height: 844, header: 104 },
       heroes: [{ label: "div[post-media]", height: 760 }],

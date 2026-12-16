@@ -3,7 +3,6 @@ import { createMemoryHistory, createRouter } from "vue-router";
 import * as LinkBack from "../src/details/link-back.ts";
 import { routes } from "../src/routes.ts";
 
-// The router of a link's page whose history says `previous` is the page before it.
 const cameFrom = (previous: string | null) => {
   const history = createMemoryHistory();
   const settings = { path: "/settings", name: "settings", component: { render: () => null } };

@@ -15,7 +15,6 @@ const toasts: ReadonlyArray<ToastMessage> = [
 
 const mountToaster = async () => {
   const wrapper = mount(Toaster, { props: { toasts, duration: 3000 }, attachTo: "body" });
-  // The toasts render into the viewport once it has mounted.
   await flushPromises();
   return wrapper;
 };

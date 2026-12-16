@@ -10,9 +10,6 @@ import * as LinkStatusActions from "../link-status-actions.ts";
 import * as LinksAtoms from "../links-atoms.ts";
 import * as InboxShortcuts from "../list/inbox-shortcuts.ts";
 
-// The one status action of a link on its own page: Done (Not done on a done link) as a secondary
-// button, with the Inbox's keys (E, and D as an alias). Seen needs no button: opening the page
-// marks the link seen. On phones it is the bar at the bottom of the screen.
 const props = defineProps<{ link: Link.Link }>();
 
 const toggleDone = AtomVue.useAtomSet(() => LinksAtoms.toggleDone, { mode: "promiseExit" });
@@ -32,7 +29,6 @@ const toggle = async () => {
 };
 
 const listen = AtomVue.useAtomSet(() => InboxShortcuts.listen);
-// Runs until the component unmounts, which disposes the atom and stops listening.
 onMounted(() =>
   listen({
     run: (command) => {
@@ -43,7 +39,6 @@ onMounted(() =>
 </script>
 
 <template>
-  <!-- On phones the bar is fixed, so the wrapper steps aside and leaves no gap of its own. -->
   <div class="flex flex-col gap-2 max-sm:contents">
     <ActionBar label="Link actions">
       <Button as-child variant="secondary" size="sm">

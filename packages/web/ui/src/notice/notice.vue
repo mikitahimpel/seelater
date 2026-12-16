@@ -2,9 +2,6 @@
 import type { HTMLAttributes } from "vue";
 import { cn } from "../cn";
 
-// A quiet banner over the content it is about: an icon, one muted line that wraps when it must,
-// and at its end one action (a `ghost` `sm` button). It says something is off without alarm; a
-// failure that needs the user goes in a toast or an `ErrorState` instead.
 const props = defineProps<{ class?: HTMLAttributes["class"] }>();
 
 defineSlots<{

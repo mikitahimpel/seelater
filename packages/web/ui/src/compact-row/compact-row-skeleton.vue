@@ -2,8 +2,6 @@
 import Skeleton from "../skeleton/skeleton.vue";
 import CompactRow from "./compact-row.vue";
 
-// A compact row that is still loading: the real `<CompactRow>` with placeholder blocks in its
-// slots, so it has the row's exact box (48px) and nothing moves when the rows arrive.
 withDefaults(defineProps<{ as?: string }>(), { as: "div" });
 </script>
 

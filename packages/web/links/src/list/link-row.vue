@@ -20,33 +20,17 @@ import * as LinkDisplay from "../link-display.ts";
 import * as LinksAtoms from "../links-atoms.ts";
 import * as PostDisplay from "../post-display.ts";
 
-// One link as a media row, the same height for every link: preview · title (without the site's
-// name) · host · channel or author · age · device, then one line of summary (or who published it)
-// and one line of tags, led by the link's space (a Zen workspace, a tab group) when it has one. A
-// link still being enriched says `summarizing…` on the summary line, and
-// on phones, which have none, at the end of the meta line. The whole row opens the link's page. As a search result it is the same
-// row, with the query's terms marked in the title and the summary.
-//
-// A post on X is the same row in a post's order (#170): the author's picture, name and @handle
-// lead the meta line, on top, and the post's own words take the two lines under it, where other
-// rows have a title and a summary. Its preview is its first photo or its video's poster, else
-// the author's picture on the generated cover.
 const props = defineProps<{
   link: Link.Link;
   selected: boolean;
-  /** The name of the device the link was saved from, if known. */
   device: string | undefined;
   now: DateTime.Utc;
-  /** Where a tag on the row goes: the list, narrowed to that tag. */
   tagTo: (tag: Tag.TagName) => RouteLocationRaw;
-  /** Where the row's space goes: the list, narrowed to that space. */
   spaceTo: (space: Space.SpaceName) => RouteLocationRaw;
-  /** The query whose terms the title and summary mark, or `""` for none. */
   highlight?: string;
 }>();
 const emit = defineEmits<{ select: []; open: [] }>();
 
-// Opening the link's address from the row marks a new link seen, as its page does.
 const markOpened = AtomVue.useAtomSet(() => LinksAtoms.markOpened);
 
 const stop = (event: Event) => event.stopPropagation();
@@ -137,7 +121,6 @@ const summary = computed(() =>
         >{{ link.author }}</span
       >
       <span>{{ LinkDisplay.age(link.createdAt, now) }}</span>
-      <!-- Phones have no summary line, so the row says it here. -->
       <span v-if="link.enrichedAt === null" data-slot="link-summarizing-meta" class="sm:hidden"
         >summarizing…</span
       >

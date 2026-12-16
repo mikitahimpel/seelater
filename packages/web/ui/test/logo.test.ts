@@ -12,7 +12,6 @@ const refs = (svg: string) => [...svg.matchAll(/url\(#([^)]+)\)/g)].map((match) 
 describe("the logo SVGs", () => {
   it.each(Object.entries(marks))("%s: stands alone, with every reference inside it", (_, svg) => {
     expect(svg).toContain('viewBox="0 0 256 256"');
-    // No <use>, image, font or stylesheet from elsewhere.
     expect(svg).not.toMatch(/href=|@import|<image|<script/);
     expect(svg.match(/https?:\/\/[^"\s]+/g)).toEqual(["http://www.w3.org/2000/svg"]);
     expect(refs(svg).length).toBeGreaterThan(0);

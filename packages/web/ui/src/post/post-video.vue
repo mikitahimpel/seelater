@@ -4,22 +4,10 @@ import { computed, ref, watch } from "vue";
 import MediaFit from "../media-fit/media-fit.vue";
 import * as PostMedia from "./post-media";
 
-// A post's video or GIF in its box: the poster (lazy, no referrer) with a play button, and after a
-// press the player in its place. Nothing of the video loads before that press. The player is a
-// frame whose document loads everything without a referrer (see `PostMedia.playerDocument`). The
-// frame is sandboxed without `allow-same-origin`: a `srcdoc` document would otherwise have this
-// page's origin, and its markup is built from a post's URLs. With an opaque origin it cannot reach
-// the app whatever it contains. `allow-scripts` is there only because a sandbox without it also
-// blocks `autoplay`; the document has no script. A video with no playable file is its poster alone.
-//
-// The poster and the player share one frame (`<MediaFit>`, #176): a video of another shape than
-// its box (a portrait one, alone in a post) is a centred player of its own shape over the blurred
-// poster, with the play button in the middle. Fullscreen is the player's own, at the video's size.
 const props = withDefaults(
   defineProps<{
     video: PostMedia.Video;
     label?: string | undefined;
-    /** How the video sits in its box: see `<MediaFit>`. A cell of a grid is `cover`. */
     fit?: "auto" | "contain" | "cover";
   }>(),
   { label: undefined, fit: "auto" },

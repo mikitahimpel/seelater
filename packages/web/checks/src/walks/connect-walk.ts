@@ -1,9 +1,3 @@
-// `pnpm --filter @stash/web walk:connect` (after `vite build`; CI runs it after the layout audit):
-// walks every Connect guide (now the first section of Settings) in headless Chromium against the synthetic api of the layout audit
-// (`layout-fixtures.ts`, `connectable`), one page at a time in one browser. Each guide creates its
-// device or token, shows the prefilled values, and turns to "Connected ✓" once the fixture reports
-// the first save, check-in or use. Also the extension's approve page and `/save`. Exits 1 on the
-// first step that fails.
 import { chromium, type Page } from "playwright";
 import * as CheckClock from "../fixtures/check-clock.ts";
 import * as Fixtures from "../fixtures/layout-fixtures.ts";
@@ -11,14 +5,12 @@ import * as PreviewServer from "../fixtures/preview-server.ts";
 
 const port = Number(process.env["STASH_WALK_PORT"] ?? 4180);
 const baseUrl = `http://localhost:${port}`;
-/** A guide polls every 3 s; give it two polls and some slack. */
 const arrivalTimeout = 10_000;
 
 const check = (ok: boolean, what: string) => {
   if (!ok) throw new Error(what);
 };
 
-/** A page whose api is `api`, and whose extension download says `signed`. */
 const open = async (
   page: Page,
   api: ReturnType<typeof Fixtures.connectable>,
@@ -59,7 +51,6 @@ const walks: ReadonlyArray<{
   {
     name: "iPhone guide",
     run: async (page, api) => {
-      // The old address, which docs and the extension still link to, lands on the section.
       await page.goto(`${baseUrl}/connect?guide=iphone`);
       await page.waitForURL(`${baseUrl}/settings/devices?guide=iphone`);
       await page.locator("[data-guide=iphone] [data-action=create]").click();
@@ -183,10 +174,6 @@ const main = async (appDir: string) => {
   }
 };
 
-/**
- * Walks every Connect guide and sets the exit code on a failure. `appDir` is the web app's folder
- * (`apps/web`).
- */
 export const run = async (appDir: string): Promise<void> => {
   try {
     await main(appDir);

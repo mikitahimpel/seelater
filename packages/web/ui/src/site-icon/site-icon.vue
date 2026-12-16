@@ -2,11 +2,7 @@
 import { computed, ref, watch } from "vue";
 import * as SiteCover from "../media-row/site-cover";
 
-// A site's own icon, 20px: `/favicon.ico` on the page's origin, loaded lazily and without a
-// referrer, like a preview. Without one (it fails to load, or the url is not a web page) the
-// site's initial stands in its place, on the site's hue (the generated cover's, `.media-cover`).
 const props = defineProps<{
-  /** The link's or tab's URL: the icon, the initial and the hue come from it. */
   url: string;
 }>();
 

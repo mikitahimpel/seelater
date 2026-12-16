@@ -1,15 +1,10 @@
 <script setup lang="ts">
 import { Primitive, type PrimitiveProps } from "reka-ui";
 
-// A link's space (a Zen workspace, a tab group), as quiet as a tag: the same 24px chip with the
-// name, and a 6px dot in the space's color when it has one (`--space-<color>`). `as` makes it a
-// link (a `RouterLink` with its `to`) to the list narrowed to the space; it sits above the row's
-// own target.
 const props = withDefaults(
   defineProps<
     Pick<PrimitiveProps, "as"> & {
       name: string;
-      /** A tab group color (`grey`, `blue`, …); no dot without one. */
       color?: string | undefined;
     }
   >(),

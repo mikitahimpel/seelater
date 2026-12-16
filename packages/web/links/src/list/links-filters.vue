@@ -29,9 +29,6 @@ const types = Link.LinkType.literals.map((value) => ({
   label: LinkDisplay.typeLabels[value],
 }));
 
-// The user's spaces (Zen workspaces, tab groups) as the Space menu's choices. The menu appears
-// once there is one, at the end of the line, so nothing before it moves. A space in the address
-// that the answer lacks (its last link was just deleted, or another case) is still a choice.
 const spacesResult = AtomVue.useAtomValue(() => LinksAtoms.spaces);
 const spaces = computed(() => {
   const known = AsyncResult.isSuccess(spacesResult.value)
@@ -56,8 +53,6 @@ const spaceOptions = computed(() =>
       :model-value="filters.feed"
       @update:model-value="(feed) => update({ feed })"
     />
-    <!-- On phones the filters take their own line: beside the four feeds they fit or wrap by a
-         few pixels of text width, so they would jump when the font loads. -->
     <div class="flex flex-wrap items-center gap-2 max-sm:w-full" role="group" aria-label="Filters">
       <FilterMenu
         label="Type"

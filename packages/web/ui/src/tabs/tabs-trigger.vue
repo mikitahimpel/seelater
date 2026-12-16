@@ -24,7 +24,6 @@ const delegated = useForwardedProps(props, ["class"]);
       )
     "
   >
-    <!-- The same raised thumb as the active segment of a SegmentedControl. -->
     <span
       aria-hidden="true"
       :class="[segmentedControlThumb, 'hidden group-data-[state=active]:block']"

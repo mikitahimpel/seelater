@@ -1,21 +1,12 @@
 <script setup lang="ts">
 defineSlots<{
-  /** The `<SectionNav>`. */
   nav?: () => unknown;
-  /** The open section. */
   default?: () => unknown;
 }>();
 
 defineProps<{
-  /**
-   * Which column a phone shows: `nav` (the list, at the page's own address) or `section` (a
-   * section, which has the page to itself). From `sm` up both stand side by side.
-   */
   phone: "nav" | "section";
 }>();
-
-// The section list in a 192px column and the open section beside it, 48px apart. Each column
-// sits on its own edges (the layout audit measures them so).
 </script>
 
 <template>

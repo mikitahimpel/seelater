@@ -1,22 +1,3 @@
-// `pnpm --filter @stash/web check:live-updates` (after a build; CI job `layout-audit` runs it):
-// live link updates in the built app (docs/architecture.md, "Live updates"). It serves the build
-// with `vite preview`, answers the api from the layout fixtures with one link that enrichment has
-// not reached yet at the top of the Inbox, and plays the api's event stream (`/api/events`, a
-// WebSocket) itself, in headless Chromium at desktop and phone width, one page at a time.
-//
-// It fails when
-// - the app opens no stream, or more than one,
-// - the row does not say `summarizing…` before the event, or still does after it,
-// - the summary of the `link.updated` event does not show (desktop; a phone row has no summary
-//   line), or the Inbox was asked for again, or the page was loaded again,
-// - the row changes its height, or the Cumulative Layout Shift from the event on is over `maxCls`,
-// - a link saved on another device (a `link.updated` for a link the page does not hold) does not
-//   appear on top of the Inbox with its device's name, or it takes a request, or the rows under it
-//   do not end one row lower, or the page shifts by more than `maxCls` while they make room,
-// - on Open now (#182), a tab opened in a fake extension client (which reports its tabs as the
-//   extension does, and the fake api sends the `tabs.updated` the real one would) does not show
-//   within `tabWithinMillis`, or a tab closed there does not fade out and leave, or either asks
-//   the api for the tabs again, reloads the page, or shifts it by more than `maxCls`.
 import { type Browser, chromium, type Page, type WebSocketRoute } from "playwright";
 import * as CheckClock from "../fixtures/check-clock.ts";
 import * as Fixtures from "../fixtures/layout-fixtures.ts";
@@ -27,9 +8,7 @@ import * as PreviewServer from "../fixtures/preview-server.ts";
 const port = Number(process.env["STASH_AUDIT_PORT"] ?? 4179);
 const baseUrl = `http://localhost:${port}`;
 
-/** The most the page may shift while a link turns from pending into enriched. */
 export const maxCls = 0.01;
-/** How far the row's height may be from what it was, in px. */
 export const maxOff = 1;
 
 const viewports = [
@@ -44,12 +23,10 @@ const row = `[data-slot=link-row]:has(a[href="/links/${pendingId}"])`;
 const phoneId = "seed-link-phone";
 const phoneRow = `[data-slot=link-row]:has(a[href="/links/${phoneId}"])`;
 
-/** How soon a tab opened on a device must show in Open now. */
 export const tabWithinMillis = 3000;
 
 const sleep = (millis: number) => new Promise((resolve) => setTimeout(resolve, millis));
 
-/** The link as it was saved a moment ago, and as enrichment leaves it. */
 const pendingLink = (now: number) => ({
   id: pendingId,
   url: "https://example.com/live/pending",
@@ -80,7 +57,6 @@ const enrichedLink = (now: number) => ({
   enrichedAt: new Date(now).toISOString(),
 });
 
-/** A link saved on another device a moment after the page loaded. */
 const phoneLink = (now: number, deviceId: string) => ({
   ...pendingLink(now),
   id: phoneId,
@@ -92,11 +68,8 @@ const phoneLink = (now: number, deviceId: string) => ({
 });
 
 interface Api {
-  /** The streams the page opened. */
   readonly streams: Array<WebSocketRoute>;
-  /** How often the Inbox was asked for. */
   lists: number;
-  /** A device of the fixtures: its id and name. */
   readonly device: { readonly id: string; readonly name: string };
 }
 
@@ -126,7 +99,6 @@ const answer = async (page: Page, now: number): Promise<Api> => {
     const url = new URL(request.url());
     let body: unknown = fixtures.answer(request.method(), url);
     if (request.method() === "GET" && url.pathname === "/api/links") {
-      // The catch-up filters find nothing: this check is about the stream alone.
       if (url.searchParams.has("ids") || url.searchParams.has("updatedSince")) {
         body = { items: [], nextCursor: null };
       } else {
@@ -149,12 +121,6 @@ const answer = async (page: Page, now: number): Promise<Api> => {
   return api;
 };
 
-/**
- * A browser with the extension, as far as Open now can tell: it holds its tabs and reports the
- * whole set after each change, the way `@stash/ext-tab-sync` does. The fake api answers the
- * report as the real one: it stores the set (later `GET /tabs` answers it) and sends
- * `tabs.updated` to every open stream.
- */
 const fakeExtension = async (page: Page, now: number) => {
   const fixtures = Fixtures.seeded(now);
   const all = fixtures.answer("GET", new URL(`${baseUrl}/api/tabs`)) as {
@@ -200,7 +166,6 @@ const fakeExtension = async (page: Page, now: number) => {
     socket.send(JSON.stringify({ type: "stream.ready", at: new Date(now).toISOString() }));
   });
   let clock = now;
-  /** The browser reports its tabs (`PUT /devices/:id/tabs`); the api tells the streams. */
   const report = () => {
     clock += 2000;
     const at = new Date(clock).toISOString();
@@ -220,7 +185,6 @@ const fakeExtension = async (page: Page, now: number) => {
   return {
     streams,
     tabLists: () => tabLists,
-    /** Opens a tab at `index` of the first window. */
     open: (index: number, tab: { readonly url: string; readonly title: string }) => {
       const at = new Date(clock).toISOString();
       browser.snapshot.tabs.splice(index, 0, {
@@ -232,7 +196,6 @@ const fakeExtension = async (page: Page, now: number) => {
       });
       report();
     },
-    /** Closes the tab with this url. */
     close: (url: string) => {
       browser.snapshot.tabs = browser.snapshot.tabs.filter((tab) => tab["url"] !== url);
       report();
@@ -264,7 +227,6 @@ const openNow = async (browser: Browser, viewport: (typeof viewports)[number]) =
   const listsBefore = extension.tabLists();
   const clsBefore = (await page.locator("body").evaluate(shifts)).cls;
 
-  // A tab opened on the device, above the rows the reader sees.
   const opened = { url: "https://example.com/live/opened-tab", title: "A tab opened just now" };
   const openedRow = `[data-slot=compact-row]:has(a[href="${opened.url}"])`;
   const started = Date.now();
@@ -287,7 +249,6 @@ const openNow = async (browser: Browser, viewport: (typeof viewports)[number]) =
     );
   }
 
-  // A tab closed on the device: it fades out at its place, then leaves.
   const closedUrl = extension.url(3);
   const closedRow = `[data-slot=compact-row]:has(a[href="${closedUrl}"])`;
   extension.close(closedUrl);
@@ -383,7 +344,6 @@ const main = async (appDir: string) => {
           .catch(() => null);
         if (text?.trim() !== summary) found.push(`the summary did not show (${String(text)})`);
       }
-      // The preview image loads, and a frame for what comes after it.
       await page.waitForLoadState("networkidle");
       await sleep(500);
       const after = (await page.locator("body").evaluate(boxes, { row }))["row"];
@@ -398,7 +358,6 @@ const main = async (appDir: string) => {
       if (shift > maxCls) found.push(`CLS ${shift.toFixed(4)} > ${maxCls}: ${moved.join("; ")}`);
       if (api.lists !== listsBefore) found.push("the Inbox was asked for again");
 
-      // A link saved on another device: it appears on top, and the rows make room without a jump.
       for (const stream of api.streams) {
         stream.send(
           JSON.stringify({
@@ -416,7 +375,6 @@ const main = async (appDir: string) => {
           () => false,
         );
       if (!appeared) found.push("the link saved on another device did not appear");
-      // The rows slide to their place.
       await page.waitForLoadState("networkidle");
       await sleep(800);
       const placed = await page.locator("body").evaluate(boxes, { row, phone: phoneRow });
@@ -476,10 +434,6 @@ const main = async (appDir: string) => {
   }
 };
 
-/**
- * Runs the live updates check and sets the exit code on a problem. `appDir` is the web app's folder
- * (`apps/web`).
- */
 export const run = async (appDir: string): Promise<void> => {
   try {
     await main(appDir);

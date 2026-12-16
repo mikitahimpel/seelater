@@ -1,9 +1,5 @@
 import { controlBase, controlSurfaces } from "./control-variants";
 
-/**
- * A text field is a sunken control: the wrapper carries the box (and the phone hit area), the
- * `<input>` inside is bare. The focus ring moves to the wrapper, so it frames the whole field.
- */
 export const fieldWrapper = [
   controlBase,
   controlSurfaces.sunken,

@@ -15,15 +15,10 @@ import { ref } from "vue";
 import * as LinkDisplay from "./link-display.ts";
 import * as LinksAtoms from "./links-atoms.ts";
 
-// Delete, behind a dialog that asks first. `busy` and `failed` are shared with the actions beside
-// it: they are disabled while the delete runs, and whoever holds `failed` says so.
-// `afterRemove` is a prop, not an event: the delete refreshes the links queries, which can unmount
-// this component before the delete resolves, and Vue drops events of unmounted components.
 const props = withDefaults(
   defineProps<{
     link: Link.Link;
     afterRemove?: () => void;
-    /** `ghost` in a row's action bar, `destructive` on the link's own page. */
     variant?: "ghost" | "destructive";
   }>(),
   { variant: "ghost" },

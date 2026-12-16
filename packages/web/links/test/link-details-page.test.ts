@@ -17,7 +17,6 @@ const devices = [
   },
 ];
 
-// A synthetic video id: eleven characters, like a real one.
 const video = Fixtures.link("v", {
   url: "https://www.youtube.com/watch?v=synthetic01",
   title: "A synthetic talk",
@@ -89,11 +88,9 @@ describe("link details page", () => {
     "GET /links": () => Fixtures.page([]),
     "GET /devices": () => ApiTesting.json(devices),
     "DELETE /links/:id": () => new Response(null, { status: 204 }),
-    // Opening a new link marks it seen.
     "PATCH /links/:id": (_, { id = "" }) => ApiTesting.json(Fixtures.link(id, { status: "seen" })),
   };
 
-  /** Routes that record each PATCH body and answer the link in the status it asked for. */
   const recording = (
     bodies: Array<unknown>,
     answer: Record<string, unknown> = {},
@@ -117,7 +114,6 @@ describe("link details page", () => {
     const tags = wrapper.findAll("[data-slot=tag-chip]");
     expect(tags.map((tag) => tag.text())).toEqual(["#economics", "#video"]);
     expect(tags[0]!.attributes("href")).toBe("/links?tag=economics");
-    // The cover stands in for the missing image, and nothing offers to play an article.
     expect(wrapper.find("[data-slot=media-hero]").attributes("data-cover")).toBe("");
     expect(wrapper.find("[data-slot=media-hero-play]").exists()).toBe(false);
   });
@@ -179,7 +175,6 @@ describe("link details page", () => {
     expect(hero.find("[data-slot=media-fit-frame] [data-slot=media-hero-player]").exists()).toBe(
       true,
     );
-    // A video of the usual shape keeps the 16:9 box.
     const usual = await mountAt("/links/v", routes);
     expect(usual.wrapper.find("[data-slot=media-hero]").attributes("style")).toContain(
       "aspect-ratio: 1.77",
@@ -212,7 +207,6 @@ describe("link details page", () => {
 
   it("marks a new link seen when its page opens, once, with no button for it", async () => {
     const bodies: Array<unknown> = [];
-    // The answer still says `new`, as a refresh may before the change lands.
     const { wrapper } = await mountAt("/links/a", recording(bodies, { status: "new" }));
     await settle();
 
@@ -239,7 +233,6 @@ describe("link details page", () => {
     await settle();
     expect(bodies).toEqual([{ status: "done" }]);
 
-    // Toasts teleport to <body>, outside the wrapper.
     const toast = new DOMWrapper(wrapper.element.ownerDocument.body).find("[data-slot=toast]");
     expect(toast.text()).toContain("Marked done");
     await toast
@@ -272,7 +265,6 @@ describe("link details page", () => {
     await settle();
     const done = wrapper.find("[data-slot=action-bar] [data-action=done]");
     expect(done.text()).toContain("Not done");
-    // Done again brings it back as seen, with no toast for it.
     await press("e");
     await settle();
     expect(bodies).toEqual([{ status: "done" }, { status: "seen" }]);
@@ -302,7 +294,6 @@ describe("link details page", () => {
     await new DOMWrapper(wrapper.element.ownerDocument.body)
       .find("[data-action=confirm-delete]")
       .trigger("click");
-    // The feed page is a lazy route, so the navigation can outlast `settle`.
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe("links"));
   });
 
@@ -323,7 +314,6 @@ describe("link details page", () => {
       expect(picture.attributes("referrerpolicy")).toBe("no-referrer");
       expect(picture.attributes("loading")).toBe("lazy");
 
-      // The words keep their line break; links, mentions and hashtags open on their own.
       const words = card.find("[data-slot=post-text]");
       expect(words.text()).toBe(
         "An example post about tiny parsers,\nsee example.com/parsers by @example_reader #parsing",
@@ -342,11 +332,9 @@ describe("link details page", () => {
         /· Jan 2, 2026.*56 replies.*1\.2K likes$/,
       );
 
-      // The post stands in for the preview and the visible title; the kind says what it is.
       expect(wrapper.find("[data-slot=media-hero]").exists()).toBe(false);
       expect(wrapper.find("h1").classes()).toContain("sr-only");
       expect(wrapper.find("[data-slot=link-kind]").text()).toBe("Post · New");
-      // Its words are above already: no second copy as a summary.
       expect(wrapper.find("[data-slot=link-summary]").exists()).toBe(false);
     });
 
@@ -411,7 +399,6 @@ describe("link details page", () => {
 
       await video.find("[data-slot=post-video-play]").trigger("click");
       const player = video.find("[data-slot=post-video-player]");
-      // The player's own document loads the mp4 without a referrer.
       expect(player.attributes("srcdoc")).toContain('<meta name="referrer" content="no-referrer">');
       expect(player.attributes("srcdoc")).toContain(
         'src="https://video.twimg.com/ext_tw_video/1700000000000000002/pu/vid/1280x720/c.mp4?tag=12"',

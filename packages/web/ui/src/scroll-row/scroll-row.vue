@@ -2,10 +2,6 @@
 import type { HTMLAttributes } from "vue";
 import { cn } from "../cn";
 
-// A row of controls (filter menus, a mode switch) that never takes a second line on a phone:
-// there it is one line that scrolls sideways, running off both screen edges, with no scrollbar.
-// From `sm` up it is an ordinary wrapping row. The phone row is padded (and pulled back by the
-// same margins) so the controls' shadows, focus rings and 44px hit areas are not clipped.
 const props = defineProps<{ class?: HTMLAttributes["class"] }>();
 </script>
 

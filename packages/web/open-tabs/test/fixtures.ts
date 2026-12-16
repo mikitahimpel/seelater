@@ -1,5 +1,3 @@
-// Synthetic devices, tabs and commands in their wire (JSON) form.
-
 export const takenAt = "2026-01-10T12:00:00.000Z";
 
 export const tab = (path: string, openedAt: string | null = "2026-01-10T11:00:00.000Z") => ({
@@ -9,7 +7,6 @@ export const tab = (path: string, openedAt: string | null = "2026-01-10T11:00:00
   lastSeenAt: takenAt,
 });
 
-/** A tab in a window (or Zen space), last active at `lastActiveAt`. */
 export const windowTab = (
   path: string,
   window: { readonly id: string; readonly name?: string },
@@ -32,7 +29,6 @@ export const device = (
   createdAt: "2026-01-01T00:00:00.000Z",
 });
 
-/** The entry of a device whose user keeps Stash out of its browser (`mode: "view"`, #196). */
 export const viewOnly = <A extends { readonly device: ReturnType<typeof device> }>(
   entry: A,
 ): A => ({
@@ -40,10 +36,6 @@ export const viewOnly = <A extends { readonly device: ReturnType<typeof device> 
   device: { ...entry.device, mode: "view" },
 });
 
-/**
- * The entry of a device that stopped reporting (#224): the api calls it silent, last in touch at
- * `lastSeenAt`.
- */
 export const silent = <A extends { readonly device: ReturnType<typeof device> }>(
   entry: A,
   lastSeenAt = "2025-11-22T09:00:00.000Z",
@@ -68,7 +60,6 @@ export const deviceTabs = (
   saved,
 });
 
-/** A `tabs.updated` event of the live stream, as its JSON text. */
 export const tabsUpdated = (entry: ReturnType<typeof deviceTabs>, at = takenAt) =>
   JSON.stringify({
     type: "tabs.updated",
@@ -91,7 +82,6 @@ export const command = (deviceId: string, url: string) => ({
   completedAt: null,
 });
 
-/** A saved link in its wire form. */
 export const link = (
   id: string,
   url: string,

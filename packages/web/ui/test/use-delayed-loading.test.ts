@@ -26,7 +26,6 @@ describe("useDelayedLoading", () => {
 
   it("holds nothing back when the skeleton was never shown", async () => {
     const { scope, loading, shown } = setup(true);
-    // The answer comes just before the skeleton would show: the minimum doesn't apply.
     vi.advanceTimersByTime(140);
     loading.value = false;
     await nextTick();
@@ -42,7 +41,6 @@ describe("useDelayedLoading", () => {
     const { scope, loading, shown } = setup(true);
     vi.advanceTimersByTime(150);
     expect(shown.value).toBe(true);
-    // The answer comes 50 ms after the skeleton: it stays for the other 250.
     vi.advanceTimersByTime(50);
     loading.value = false;
     await nextTick();

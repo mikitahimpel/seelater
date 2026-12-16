@@ -11,21 +11,14 @@ import type { SegmentedControlOption } from "../segmented-control/segmented-cont
 
 const props = withDefaults(
   defineProps<{
-    /** What it filters, as shown on the trigger: `Type: Any`. */
     label: string;
-    /**
-     * A choice that is always made (a mode, not a filter): the trigger shows the choice alone
-     * (`Hybrid ▾`, named by `label` for assistive tech) and the menu has no `Any`.
-     */
     plain?: boolean;
     options: ReadonlyArray<SegmentedControlOption<T>>;
-    /** The trigger's control height: `sm` (32) in filter bars, the default. */
     size?: "sm" | "md";
     class?: HTMLAttributes["class"];
   }>(),
   { size: "sm", plain: false },
 );
-/** The chosen option, `""` for any. */
 const model = defineModel<T | "">({ required: true });
 
 const current = computed(
@@ -38,8 +31,6 @@ const pick = (value: unknown) => {
 
 <template>
   <DropdownMenu>
-    <!-- One compact control for a choice of filters, instead of a row of chips: a raised menu
-         trigger, `Type: Any ▾`. -->
     <DropdownMenuTrigger as-child>
       <Button as-child :size="size" :class="props.class">
         <button

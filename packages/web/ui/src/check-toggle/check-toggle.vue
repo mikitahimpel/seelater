@@ -3,10 +3,7 @@ import { Check } from "@lucide/vue";
 import type { HTMLAttributes } from "vue";
 import { cn } from "../cn";
 
-// A checkbox for picking a row: a 16px box in a 32px target (44px on phones), so it sits in a
-// row's 20px mark place without moving the text beside it.
 const props = defineProps<{
-  /** Names what it picks for screen readers, for example `Select Example article`. */
   label: string;
   class?: HTMLAttributes["class"];
 }>();

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// An 8px dot in front of a status: `signal` when it needs attention, `muted` otherwise.
 const props = withDefaults(defineProps<{ tone?: "signal" | "muted" }>(), { tone: "muted" });
 </script>
 

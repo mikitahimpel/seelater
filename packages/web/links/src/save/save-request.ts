@@ -2,15 +2,6 @@ import * as Device from "@stash/contracts-domain/device";
 import * as Link from "@stash/contracts-domain/link";
 import * as Schema from "effect/Schema";
 
-// The `/save` route: `/save?device=<id>&title=<title>&url=<url>`. An Apple Shortcut, a bookmarklet
-// or any other app opens it with the link to save, and the signed-in session saves it.
-//
-// `url` comes last and takes the rest of the address, `#` included. A Shortcut pastes the shared
-// URL raw (`…&url=https://example.com/a?b=1&c=2#top`), and only the rest of the address keeps such
-// a URL whole. A percent-encoded `url` (the bookmarklet's) is decoded. Parameters before `url` are
-// ordinary query parameters.
-
-/** What `/save` was asked to save. */
 export interface SaveRequest {
   readonly url: Link.Url;
   readonly title?: string;
@@ -29,7 +20,6 @@ const decode = (value: string): string => {
   }
 };
 
-/** The URL from the raw rest of the address: as given when it reads as one, else decoded. */
 const readUrl = (raw: string): Link.Url | undefined => {
   const trimmed = raw.trim();
   if (/^https?:\/\//i.test(trimmed) && isUrl(trimmed)) return trimmed;
@@ -41,10 +31,6 @@ const readUrl = (raw: string): Link.Url | undefined => {
   }
 };
 
-/**
- * Reads a `/save` address (a route's `fullPath`, `/save?…`). `undefined` when it names no http(s)
- * URL. A title or device that doesn't validate is left out rather than failing the save.
- */
 export const parse = (fullPath: string): SaveRequest | undefined => {
   const queryStart = fullPath.indexOf("?");
   if (queryStart === -1) return undefined;
@@ -67,10 +53,6 @@ export const parse = (fullPath: string): SaveRequest | undefined => {
   };
 };
 
-/**
- * The `/save` address for `origin`, for guides and the bookmarklet. With `url` left out it ends in
- * `url=`, ready for the link to be appended.
- */
 export const address = (
   origin: string,
   fields: { readonly deviceId?: string; readonly title?: string; readonly url?: string } = {},

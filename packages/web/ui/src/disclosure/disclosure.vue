@@ -4,14 +4,12 @@ import type { HTMLAttributes } from "vue";
 import { cn } from "../cn";
 
 const props = defineProps<{
-  /** The line that opens it, for example `Advanced`. */
   summary: string;
   class?: HTMLAttributes["class"];
 }>();
 </script>
 
 <template>
-  <!-- A native <details>: a quiet 32px summary line with a chevron, its contents 8px below. -->
   <details data-slot="disclosure" :class="cn('group flex flex-col', props.class)">
     <summary
       data-slot="disclosure-summary"

@@ -14,10 +14,8 @@ describe("TagFit.count", () => {
   });
 
   it("keeps room for +N whenever a tag is left out", () => {
-    // Three chips fit alone, but two more tags need the +N chip (30 wide) after them.
     expect(fit(200, [60, 60, 60], 5, 30)).toBe(2);
     expect(fit(222, [60, 60, 60], 5, 30)).toBe(3);
-    // The chip that would fit alone gives way to +N.
     expect(fit(130, [60, 60, 60], 3, 30)).toBe(1);
     expect(fit(50, [60, 60], 2, 30)).toBe(0);
   });

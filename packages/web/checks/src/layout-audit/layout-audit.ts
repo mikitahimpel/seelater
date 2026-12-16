@@ -1,10 +1,3 @@
-// `pnpm --filter @stash/web audit:layout`: the layout audit (docs/design.md, "Layout audit").
-// It serves the built app with `vite preview`, answers the api from synthetic fixtures in the
-// browser (`layout-fixtures.ts`, seeded and first-run), and checks every page in the light theme at
-// desktop (1440) and phone (390) width against the rules in `layout-audit-rules.ts`: control
-// heights, phone hit areas, controls on one row, content edges, cards, row heights, gaps and mono
-// text. It prints a table of violations and exits 1 if there is any. One browser, one page at a
-// time.
 import { chromium, type Page } from "playwright";
 import * as CheckClock from "../fixtures/check-clock.ts";
 import { probe } from "./layout-audit-probe.ts";
@@ -26,9 +19,7 @@ interface View {
   readonly path: string;
   readonly data: "seeded" | "empty" | "none";
   readonly prepare: (page: Page) => Promise<unknown>;
-  /** A returning user: the browser already holds recent searches. */
   readonly recentSearches?: boolean;
-  /** What Open now shows, when not the seeded account's tabs. */
   readonly tabs?: Fixtures.TabsScene;
 }
 
@@ -46,7 +37,6 @@ const views: ReadonlyArray<View> = [
     prepare: (page) => page.locator("[data-section]").first().waitFor(),
   },
   {
-    // Searching: the header's field filters the Inbox in place.
     name: "inbox-search",
     path: "/links",
     data: "seeded",
@@ -56,7 +46,6 @@ const views: ReadonlyArray<View> = [
     },
   },
   {
-    // The focused, empty field of a returning user: recent searches hang under it.
     name: "inbox-search-recent",
     path: "/links",
     data: "seeded",
@@ -68,7 +57,6 @@ const views: ReadonlyArray<View> = [
     },
   },
   {
-    // One link in the field, not saved yet: the field offers to save it.
     name: "inbox-link-new",
     path: "/links",
     data: "seeded",
@@ -80,7 +68,6 @@ const views: ReadonlyArray<View> = [
     },
   },
   {
-    // One link in the field, already saved: the Inbox shows it alone.
     name: "inbox-link-saved",
     path: "/links",
     data: "seeded",
@@ -92,7 +79,6 @@ const views: ReadonlyArray<View> = [
     },
   },
   {
-    // A selected row, with its action bar.
     name: "inbox-selected",
     path: "/links",
     data: "seeded",
@@ -115,7 +101,6 @@ const views: ReadonlyArray<View> = [
     },
   },
   {
-    // Picking tabs for a bulk action: checkboxes in the rows and the bar that acts on them.
     name: "open-now-picking",
     path: "/open-now",
     data: "seeded",
@@ -125,8 +110,6 @@ const views: ReadonlyArray<View> = [
       await page.locator("[data-action=save-picked]").waitFor();
     },
   },
-  // One browser with a long list, two devices with nothing stale, and a device that stopped
-  // reporting (#224).
   ...(["many", "two", "silent"] as const).map((scene) => ({
     name: `open-now-${scene}`,
     path: "/open-now",
@@ -134,7 +117,6 @@ const views: ReadonlyArray<View> = [
     tabs: scene,
     prepare: (page: Page) => page.locator("[data-section]").first().waitFor(),
   })),
-  // Settings: the list of sections (beside Account from `sm` up), then each section.
   {
     name: "settings",
     path: "/settings",
@@ -157,7 +139,6 @@ const views: ReadonlyArray<View> = [
     },
   },
   {
-    // A device that stopped reporting: since when, Reconnect and Remove (#224).
     name: "settings-devices-silent",
     path: "/settings/devices",
     data: "seeded",
@@ -194,14 +175,11 @@ const views: ReadonlyArray<View> = [
     data: "seeded",
     prepare: (page) => page.locator("[data-action=back]").waitFor(),
   },
-  // A link's page: a YouTube video with its thumbnail and play button, an article with an
-  // og:image, and a link with no image (the generated cover).
   ...(
     [
       ["link-youtube", Fixtures.youtubeLinkId],
       ["link-article", Fixtures.articleLinkId],
       ["link-cover", Fixtures.coverLinkId],
-      // Not 16:9 (#176): a YouTube Short, and an article whose og:image is a portrait.
       ["link-short", Fixtures.shapeLinkIds.short],
       ["link-tall-image", Fixtures.shapeLinkIds.tall],
     ] as const
@@ -211,14 +189,11 @@ const views: ReadonlyArray<View> = [
     data: "seeded" as const,
     prepare: async (page: Page) => {
       await page.locator("[data-slot=link-details] h1").waitFor();
-      // The preview is in (and its shape measured) before the page is measured or captured.
       await page.waitForFunction(
         "[...document.querySelectorAll('[data-slot=link-details] img')].every((img) => img.complete)",
       );
     },
   })),
-  // A post on X as a card (#170): words only, one photo, four photos, a video, a reply that
-  // quotes a post, and a post that could not be read.
   ...(Object.entries(Fixtures.postLinkIds) as ReadonlyArray<[string, string]>).map(
     ([kind, id]) => ({
       name: `post-${kind}`,
@@ -226,7 +201,6 @@ const views: ReadonlyArray<View> = [
       data: "seeded" as const,
       prepare: async (page: Page) => {
         await page.locator("[data-slot=post], [data-slot=post-unavailable]").waitFor();
-        // Every picture of the post is in before the page is measured or captured.
         await page.waitForFunction(
           "[...document.querySelectorAll('[data-slot=link-details] img')].every((img) => img.complete)",
         );
@@ -273,14 +247,12 @@ const answer = async (page: Page, { data, tabs }: View) => {
     data === "seeded"
       ? Fixtures.seeded(CheckClock.now(), tabs === undefined ? {} : { tabs })
       : Fixtures.empty(CheckClock.now());
-  // The seeded links' preview images are drawn here; nothing is fetched from the network.
   await page.route(`${PreviewImages.origin}**`, (route) =>
     route.fulfill({
       contentType: "image/svg+xml",
       body: PreviewImages.forUrl(route.request().url()),
     }),
   );
-  // So are the favicons of the seeded tabs' sites (see `PreviewImages.faviconShim`).
   await page.addInitScript(PreviewImages.faviconShim);
   await page.route(PreviewImages.isFavicon, (route) =>
     route.fulfill({
@@ -298,7 +270,6 @@ const answer = async (page: Page, { data, tabs }: View) => {
   });
 };
 
-/** A page that never reached the state the audit measures. */
 interface LoadFailure {
   readonly rule: "load";
   readonly element: string;
@@ -332,9 +303,7 @@ const main = async (appDir: string) => {
           if (message.type() === "error") errors.push(message.text());
         });
         await answer(page, view);
-        // Recent searches live in the browser: a returning user has some, everyone else none.
         const [key, value] = Fixtures.recentSearches(CheckClock.now());
-        // As a string, so the script itself never names the DOM globals.
         await page.addInitScript(
           view.recentSearches
             ? `localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(value)})`
@@ -363,7 +332,6 @@ const main = async (appDir: string) => {
         const snapshot = await page.locator("body").evaluate(probe);
         const violations = audit(snapshot, { phone: viewport.phone });
         for (const violation of violations) found.push([name, violation]);
-        // The media rows the page has and how tall they are, so a pass shows what was compared.
         const heights = [...new Set(snapshot.rows.map((row) => Math.round(row.height)))];
         const rows =
           snapshot.rows.length === 0
@@ -393,10 +361,6 @@ const main = async (appDir: string) => {
   }
 };
 
-/**
- * Runs the layout audit and sets the exit code on a violation. `appDir` is the web app's folder
- * (`apps/web`).
- */
 export const run = async (appDir: string): Promise<void> => {
   try {
     await main(appDir);

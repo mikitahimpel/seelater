@@ -4,13 +4,11 @@ import { cn } from "../cn";
 import { type ControlSize, controlSizes } from "../control/control-variants";
 import { fieldInput, fieldWrapper } from "../control/field-classes";
 
-// Attributes (type, placeholder, aria-label, name, readonly, …) go to the input, not the wrapper.
 defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(
   defineProps<{
     size?: ControlSize;
-    /** Mono text, for a code or token to copy. Nothing else is mono. */
     mono?: boolean;
     class?: HTMLAttributes["class"];
   }>(),
@@ -19,7 +17,6 @@ const props = withDefaults(
 const model = defineModel<string | number>();
 
 const input = ref<HTMLInputElement>();
-// The wrapper is the field's box and, on phones, its 44px hit area: a tap on it focuses the input.
 const focus = (event: PointerEvent) => {
   if (event.target !== event.currentTarget) return;
   event.preventDefault();

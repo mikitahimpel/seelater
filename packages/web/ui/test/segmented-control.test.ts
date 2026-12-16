@@ -19,7 +19,6 @@ const mountControl = (initial = "light") =>
       }),
       template: `<SegmentedControl v-model="theme" :options="options" label="Theme" />`,
     }),
-    // Attached, so focus moves for real.
     { attachTo: "body" },
   );
 

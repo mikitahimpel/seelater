@@ -9,9 +9,6 @@ import LinkDeleteButton from "./link-delete-button.vue";
 import * as LinkStatusActions from "./link-status-actions.ts";
 import * as LinksAtoms from "./links-atoms.ts";
 
-// A row's action bar: Done (Not done on a done link), then Delete.
-// `afterRemove` is a prop, not an event (see `link-delete-button.vue`).
-// `shortcuts` shows Done's key, where the Inbox keys apply.
 const props = defineProps<{ link: Link.Link; afterRemove?: () => void; shortcuts?: boolean }>();
 
 const toggleDone = AtomVue.useAtomSet(() => LinksAtoms.toggleDone, { mode: "promiseExit" });

@@ -2,10 +2,6 @@
 import type { HTMLAttributes } from "vue";
 import { cn } from "../cn";
 
-// One line of metadata outside a row (a link's page: host · author · age · device): muted 13,
-// its items separated by a middle dot, never wrapping. As in a `<MediaRow>`'s meta line, only an
-// item marked `data-shrink` (a channel, an author) gives way on a narrow screen; the first item
-// (the host) stays whole, and truncates only when nothing is left of the author.
 const props = defineProps<{ class?: HTMLAttributes["class"] }>();
 </script>
 

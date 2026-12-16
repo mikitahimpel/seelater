@@ -9,8 +9,6 @@ const more = () => {
   if (!props.loading) emit("more");
 };
 
-// Loads the next page as soon as the button scrolls into view. The button stays as a fallback
-// where `IntersectionObserver` is missing.
 const sentinel = useTemplateRef<HTMLElement>("sentinel");
 let observer: IntersectionObserver | undefined;
 onMounted(() => {

@@ -1,7 +1,4 @@
 <script setup lang="ts">
-// A matched term. `surface` (the default) is for muted text: full contrast on a faint surface.
-// `signal` tints it with the accent, for text that is already at full contrast (a row title) and
-// for rows whose hover background is the surface.
 const props = withDefaults(defineProps<{ tone?: "surface" | "signal" }>(), { tone: "surface" });
 </script>
 

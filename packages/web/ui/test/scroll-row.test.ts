@@ -10,11 +10,9 @@ describe("ScrollRow", () => {
     expect(row.attributes("data-slot")).toBe("scroll-row");
     expect(row.findAll("button")).toHaveLength(2);
     const classes = row.classes();
-    // Phones: no wrap (the flex default), horizontal scroll, children keep their width.
     expect(classes).toContain("max-sm:overflow-x-auto");
     expect(classes).toContain("max-sm:[&>*]:shrink-0");
     expect(classes).not.toContain("flex-wrap");
-    // Wider screens wrap as before.
     expect(classes).toContain("sm:flex-wrap");
   });
 });

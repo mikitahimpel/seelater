@@ -1,29 +1,12 @@
-/*
- * Tailwind preset for the web app: the "Stash tactile" design system (docs/design.md).
- * apps/web imports it once:
- *   @import "@stash/web-ui/styles.css";
- * Mobile-first: unprefixed utilities target phones, `sm:` / `md:` / `lg:` widen the layout.
- * Dark mode: add the `dark` class to <html> (`@stash/web-platform/theme` does); `dark:` utilities
- * and the tokens below follow it. `:root` holds the light theme.
- */
 @import "tailwindcss";
 @import "tw-animate-css";
-/* Self-hosted Geist (UI text) and Geist Mono (metadata), bundled by the app build. */
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 
-/* The package lives in node_modules from the app's point of view, so scan its sources explicitly. */
 @source "./";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/*
- * Every color is a hex value so test/contrast.test.ts can check text / background pairs.
- * Spec tokens: background, surface, foreground, muted-foreground, hairline, hairline-row, signal
- * (the spec's "accent": stale / unread / match, never decoration). The shadcn names (card, popover,
- * primary, secondary, muted, accent, border, input, ring, destructive) stay as aliases so existing
- * components keep working; `accent` is shadcn's neutral hover surface, not the spec's accent.
- */
 :root {
   --radius: 10px;
 
@@ -37,7 +20,6 @@
   --destructive: #c42b2b;
   --destructive-foreground: #ffffff;
 
-  /* Tactile surfaces (docs/design.md). `-from` / `-to` are gradient stops. */
   --raised-from: #ffffff;
   --raised-to: #f3f3f4;
   --raised-hover-from: #fbfbfb;
@@ -84,7 +66,6 @@
   --overlay: rgba(0, 0, 0, 0.3);
   --popover-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.1);
 
-  /* The tab group colors a space may have (#195), muted to sit beside muted text. */
   --space-grey: #8a8a90;
   --space-blue: #4a78c2;
   --space-red: #c2504a;
@@ -164,7 +145,6 @@
   --space-orange: #e6a05c;
 }
 
-/* shadcn aliases, on both selectors so a nested `.dark` resolves them against its own tokens. */
 :root,
 .dark {
   --card: var(--surface);
@@ -211,11 +191,6 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  /*
-   * Control tokens (docs/design.md, "Tokens"). Every control is built from these, so a page can't
-   * drift: heights `h-control-sm|md|lg` (32 / 36 / 44), radii `rounded-control` (8, every control)
-   * and `rounded-surface` (12, cards, menus, dialogs, toasts), and the text roles below.
-   */
   --spacing-control-sm: 32px;
   --spacing-control-md: 36px;
   --spacing-control-lg: 44px;
@@ -225,7 +200,6 @@
   --radius-md: var(--radius-control);
   --radius-lg: var(--radius-control);
   --radius-xl: var(--radius-surface);
-  /* Text roles. All sans; mono is only for keys, the device code and chart axis labels. */
   --text-title: 28px;
   --text-title--line-height: 36px;
   --text-title--letter-spacing: -0.02em;
@@ -238,7 +212,6 @@
   --text-row-title--font-weight: 600;
   --text-body: 14px;
   --text-body--line-height: 20px;
-  /* Reading text: a link's summary on its own page. */
   --text-prose: 16px;
   --text-prose--line-height: 1.6;
   --text-meta: 13px;
@@ -249,7 +222,6 @@
   --text-chart--line-height: 16px;
 }
 
-/* Tactile surfaces. Components compose these; see docs/design.md for the approved values. */
 @utility tactile-raised {
   background: linear-gradient(180deg, var(--raised-from) 0%, var(--raised-to) 100%);
   border: 1px solid var(--raised-border);
@@ -304,12 +276,6 @@
   box-shadow: var(--key-shadow);
 }
 
-/*
- * The generated cover of a link or tab without a preview image (`MediaThumb`): a soft gradient in
- * the site's own hue (`--cover-hue`, set from a hash of the host), light in the light theme and
- * deep in the dark one. The text on it (the host, the initial) keeps the hue and reads at more
- * than 4.5:1 on both ends of the gradient.
- */
 .media-cover {
   background-image: linear-gradient(
     135deg,
@@ -327,21 +293,11 @@
   color: oklch(0.9 0.045 var(--cover-hue));
 }
 
-/*
- * The backdrop of media shown whole in a box of another shape (`<MediaFit>`, #176): the same
- * picture filling the box, blurred and darkened. The blur follows the box's width (a row's thumb
- * and a link page's preview look alike), and the copy is scaled up so its soft edges are outside.
- */
 .media-backdrop {
   filter: blur(max(8px, 5cqw)) brightness(0.55) saturate(1.15);
   transform: scale(1.3);
 }
 
-/*
- * How far the sticky `<AppBar>` reaches down the screen: its 56px row and hairline, plus, on
- * phones, the search field's line under the row (32px and 12px below it). What sticks under the
- * header (`<GroupHeader sticky>`) stops there.
- */
 :root {
   --app-bar-height: calc(57px + env(safe-area-inset-top));
 }
@@ -351,10 +307,6 @@
   }
 }
 
-/*
- * Phones: a page with an `<ActionBar>` (fixed above the nav bar, 56px) ends that much lower, so
- * its last line clears the bar. `<AppMain>` adds `--action-bar-space` to its bottom padding.
- */
 @media (width < 40rem) {
   [data-slot="app-main"]:has([data-slot="action-bar"]) {
     --action-bar-space: 56px;
@@ -368,10 +320,6 @@
   box-shadow: var(--row-selected-shadow);
 }
 
-/*
- * Phones: every tappable control gets a hit area at least 44px tall without looking different.
- * The control must be positioned (the kit's controls are `relative`).
- */
 @utility hit-area {
   @media (width < 40rem) {
     &::after {
@@ -385,13 +333,11 @@
   }
 }
 
-/* Data graphics: the one place for mono text besides keys and the device code. */
 @utility chart-text {
   font-family: var(--font-mono);
   font-size: var(--text-chart);
 }
 
-/* Links: a faint underline that brightens on hover. */
 @utility link-underline {
   text-decoration-line: underline;
   text-decoration-color: var(--link-underline);
@@ -405,7 +351,6 @@
   * {
     @apply border-border;
   }
-  /* Focus: a 2px ring in the foreground at 40%, never removed. */
   :focus-visible {
     outline: 2px solid color-mix(in srgb, var(--ring) 40%, transparent);
     outline-offset: 2px;

@@ -2,10 +2,6 @@
 import markUrl from "./stash-mark.svg";
 import smallMarkUrl from "./stash-mark-sm.svg";
 
-// The Well mark: a dark tactile squircle whose steps turn down to a glowing orange core. `sm`
-// (28px) and `md` (44px) draw the small version, made to read from 16px up; `lg` (96px) draws the
-// full one with its three steps. It is an <img>, so the gradient and filter ids of the SVG never meet the page's own.
-// Next to the wordmark it is decoration; alone, give it a `label`.
 const props = withDefaults(defineProps<{ size?: "sm" | "md" | "lg"; label?: string }>(), {
   size: "sm",
   label: "",

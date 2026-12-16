@@ -34,7 +34,6 @@ describe("groupByDay", () => {
 
   it("splits days in the given time zone", () => {
     const tokyo = DateTime.zoneMakeNamedUnsafe("Asia/Tokyo");
-    // 23:30 UTC on the 26th is already the 27th in Tokyo.
     const groups = LinkDays.groupByDay([at("a", "2026-10-26T23:30:00.000Z")], now, tokyo);
     expect(groups.map((group) => group.label)).toEqual(["Today"]);
   });
