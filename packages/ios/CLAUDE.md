@@ -90,6 +90,9 @@ the live versions.
   avatar (`LinkDisplay.thumbnailURL`); when that is missing (a 404) the row falls back to the
   link's own picture (`LinkCover(fallbackImage:)`). `-demo -cover-gallery` (debug) shows every sample picture in
   every frame; `-cover-gallery-folder <path>` adds real pictures from a folder kept out of git.
+  The `-demo` sample links carry bundled photos (`Resources/DemoPictures` in `links/`, loaded as
+  file URLs through `DemoPictures`, all CC0, credits in its `CREDITS.md`); a few samples keep none
+  on purpose, to show the well. New demo pictures must be CC0 or public domain.
 - Swift 6.2 language mode with strict concurrency. Types that cross actors are `Sendable`; UI
   state is `@MainActor @Observable`.
 - Typed throws (`throws(SomeError)`) for the errors a caller handles, as the generated client does.
