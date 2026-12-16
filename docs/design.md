@@ -1,631 +1,415 @@
-# Stash tactile — design system
+# Stash tactile: design system
 
-The source of truth for the web app's look. The spec below is committed verbatim from issue #101.
-The light-mode values derived from it and the mapping to code follow it. The implementation lives
-in `packages/web/ui` (`@stash/web-ui`: `src/styles.css` and the components), and the theme switch
-in `packages/web/platform` (`@stash/web-platform/theme`). In dev, `/_ui` shows every primitive in
-every size and state, in a grid, with a theme switch.
+The web app's look. Code: `packages/web/ui` (`@stash/web-ui`: `src/styles.css`, components), theme
+switch in `@stash/web-platform/theme`. In dev, `/_ui` shows every primitive in every size and state.
 
-## Tokens (#137)
+Keyboard-first, quiet chrome, data over decoration. Hierarchy from spacing and hairline dividers,
+not cards or badges. No glow, glass, gradient washes, emoji or explainer copy: UI text is labels
+and data. Fonts: Geist (UI) and Geist Mono (keys, device code, chart axis labels), self-hosted via
+`@fontsource-variable/*`, no CDN.
 
-One control language for every interactive element, so a page can't read as two design systems.
-**These win over every section below.** They live in `packages/web/ui/src/styles.css` and
-`src/control/control-variants.ts`, and the layout audit (below) fails CI when a page drifts.
+## Tokens
+
+One control language for every interactive element. These win over everything below. They live in
+`packages/web/ui/src/styles.css` and `src/control/control-variants.ts`; the layout audit fails CI
+on drift.
 
 | Token | Value | Tailwind |
 |---|---|---|
 | Control height | **sm 32 · md 36 · lg 44** | `h-control-sm` · `h-control-md` · `h-control-lg` |
-| Phone hit area | every tappable control at least 44 tall, without looking different | `hit-area` (an invisible `::after` below `sm`) |
-| Radius | **8** every control · **12** surfaces (cards, menus, dialogs, toasts) · full for the avatar only | `rounded-control` · `rounded-surface` |
+| Phone hit area | every tappable control at least 44 tall, without looking different | `hit-area` (invisible `::after` below `sm`) |
+| Radius | **8** controls · **12** surfaces (cards, menus, dialogs, toasts) · full for the avatar only | `rounded-control` · `rounded-surface` |
 | Surface | `raised` (button, segmented thumb, menu trigger, chip on) · `primary` (one per screen) · `sunken` (input, search, segmented track, chip off) · `ghost` (row and toolbar actions); one 1px border, one focus ring | `controlSurfaces` |
-| Text | title 28/600 · **label 14/500** (controls, row titles, section headers) · **body 14/400** · **meta 13/400**, muted, **sans** | `text-title` · `text-label` · `text-body` · `text-meta`; reading text (a link's summary on its page) is 16/1.6, `text-prose` |
-| Mono | only keys (`⌘K`, `Kbd`), the device code, chart axis labels and values to copy (read-only `<Input mono>`, such as the Connect guides' commands) | `font-mono` in `Kbd` / `DeviceCode` / `Input mono`, `chart-text` |
-| Guides | numbered steps (`StepList`, `Step`: a sunken number, a label title, its content under it) and a quiet `Disclosure` for advanced options | `@stash/web-ui/step-list`, `/step`, `/disclosure` |
+| Text | title 28/600 · **label 14/500** · **body 14/400** · **meta 13/400** muted, sans; reading text 16/1.6 | `text-title` · `text-label` · `text-body` · `text-meta` · `text-prose` |
+| Mono | only keys (`Kbd`), device code, chart axis labels, read-only copyable values (`<Input mono>`) | `font-mono` |
+| Guides | numbered steps (`StepList`, `Step`) and a quiet `Disclosure` for advanced options | `@stash/web-ui/step-list`, `/step`, `/disclosure` |
 | Spacing | only 4 · 8 · 12 · 16 · 24 · 32 · 48 | `1 · 2 · 3 · 4 · 6 · 8 · 12` |
-| Content edge | everything on a page (header, section headers, rows, cards, empty states) starts at the same left x and ends at the same right x; rows inside a card share the card's content edge | `ListRow` reaches 12px past the edges for its background only; a `MediaRow`'s box sits on the edges and its content is 12px inside |
+| Content edge | header, section headers, rows, cards, empty states share one left and right x; `ListRow` reaches 12px past the edges for its background only; a `MediaRow`'s box sits on the edges, content 12px inside | |
 
-- **Titles are not underlined.** A row's title is its target (`ListRowTitle`, `data-row`), and the
-  row's background shows hover and focus. `TextLink` is for links inside prose.
-- **Row actions** are `ghost` (or `secondary`) at `sm`. A section header's action too. One
-  `primary` per screen. The buttons of one group use the same verb style (`Done`, `Delete`;
-  `Set up` on every row of a card).
-- **Sizes by place:** a page's primary field and button are `md`; filter bars (segmented control,
-  `Type` menu, chips), row and section actions are `sm`; Search's main field and the login
-  actions are `lg`.
-- **Feature code doesn't style controls or rows.** `packages/web/{links,search,open-tabs,settings,auth}`
-  and `apps/web` use layout utilities only (flex, grid, gap on the scale, widths, overflow,
-  visibility at a breakpoint) plus the text roles and colors above. `apps/web/smoke/feature-classes.test.ts`
-  scans every template and fails on heights, padding, margins, radii, borders, backgrounds,
-  fonts or text sizes. What a page needs beyond that becomes a kit component.
+- Row titles are not underlined: the title is the row's target (`ListRowTitle`, `data-row`).
+  `TextLink` is for links in prose.
+- Row and section actions are `ghost` or `secondary` at `sm`. One `primary` per screen. One group
+  uses one verb style.
+- Sizes by place: a page's primary field and button `md`; filter bars, row and section actions
+  `sm`; Search's main field and the login actions `lg`.
+- Feature code (`packages/web/{links,search,open-tabs,settings,auth}`, `apps/web`) uses layout
+  utilities only (flex, grid, gap on the scale, widths, overflow, breakpoint visibility) plus
+  text roles and colors. `apps/web/smoke/feature-classes.test.ts` fails on heights, padding,
+  margins, radii, borders, backgrounds, fonts or text sizes. Anything more becomes a kit component.
+- The extension's `packages/extension/popup/src/tokens.css` is a hand-kept copy of the color and
+  surface tokens (dark under `prefers-color-scheme`). Change a value here, change it there.
 
-The extension's pages use the same values: `packages/extension/popup/src/tokens.css` is a hand-kept
-copy of the color and surface tokens (contexts share no code), with the dark theme under
-`prefers-color-scheme` instead of the `dark` class. Change a value here, change it there.
-
-## Design spec: "Stash tactile" (shared by the UI polish issues)
-
-Keyboard-first, quiet chrome, data over decoration. Hierarchy comes from spacing and hairline dividers, not cards or badges. No glow, glass, gradient washes, emoji or explainer copy: UI text is labels and data only.
-
-**Type:** Geist (UI text) + Geist Mono (keys, the device code, chart axis labels; see "Tokens"). Self-host via `@fontsource-variable/geist` / `@fontsource-variable/geist-mono` (or equivalent npm packages), not a CDN. Sizes: see "Tokens" (sections are labelled, not shouted).
-
-**Tokens (dark default; light mirrors it):**
+## Colors
 
 | token | dark | light |
 |---|---|---|
 | background | `#0c0c0d` | `#f7f7f8` |
-| surface (selected row, inputs' base) | `#18181a` | `#ffffff` |
+| surface | `#18181a` | `#ffffff` |
 | foreground | `#ededed` | `#111113` |
-| muted-foreground (≥4.5:1) | `#8f8f8f` | `#6b6b70` |
-| hairline / divider | `#1f1f21` (row: `#161618`) | `#e4e4e7` (row: `#ededf0`) |
-| accent: stale / unread / match, never decoration | `#ff8a3d` | `#c2570c` |
+| muted-foreground | `#8f8f8f` | `#6b6b70` |
+| hairline (row) | `#1f1f21` (`#161618`) | `#e4e4e7` (`#ededf0`) |
+| accent (stale, unread, match; never decoration) | `#ff8a3d` | `#c2570c` |
+| destructive | `#ff6b6b` | `#c42b2b` |
 
-**Tactile primitives.** Moderate depth. These are the approved values (dark); derive light equivalents with the same structure (white→`#f3f3f4` gradient raised buttons, `#d4d4d8` borders, soft `rgba(0,0,0,.06–.1)` shadows; in light mode the primary button is a dark key: `#2a2a2d→#161618`, white text):
+Tactile primitives (`raised`, `primary`, `sunken`, `pressed`, `key`, `row-selected`, `link`) are
+defined per theme in `styles.css` (`:root` light, `.dark` dark); in light the primary button is a
+dark key. Overlays: dialog and menu `rgba(0,0,0,.3)` light, `.6` dark. Focus: 2px ring in the
+foreground at 40%, never removed.
 
-```css
-.raised{background:linear-gradient(180deg,#262629 0%,#1d1d1f 100%);border:1px solid #080809;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(0,0,0,.3),0 1px 1px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.2);color:#ededed}
-.raised:hover{background:linear-gradient(180deg,#2b2b2e 0%,#202023 100%)}
-.raised:active{background:#19191b;box-shadow:inset 0 1px 3px rgba(0,0,0,.6);transform:translateY(.5px)}
-.primary{background:linear-gradient(180deg,#f6f6f6 0%,#dbdbdb 100%);border:1px solid #808080;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 #c2c2c2,0 1px 1px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.25);color:#111}
-.primary:hover{background:linear-gradient(180deg,#fbfbfb 0%,#e2e2e2 100%)}
-.primary:active{background:#d6d6d6;box-shadow:inset 0 1px 3px rgba(0,0,0,.25);transform:translateY(.5px)}
-.sunken{background:#09090a;border:1px solid #1c1c1e;box-shadow:inset 0 1px 3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.03)}
-.pressed{background:#141416;border:1px solid #080809;box-shadow:inset 0 1px 3px rgba(0,0,0,.65),0 1px 0 rgba(255,255,255,.03)}
-.key{min-width:20px;height:20px;padding:0 5px;border-radius:5px;background:linear-gradient(180deg,#2a2a2d,#1f1f22);border:1px solid #080809;border-bottom-width:2.5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);font:500 11px 'Geist Mono'}
-/* selected list row */
-.row-selected{background:linear-gradient(180deg,#1a1a1c,#171719);border:1px solid #0b0b0c;border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 1px 3px rgba(0,0,0,.35)}
-/* links: faint underline that brightens on hover */
-.link{text-decoration:underline;text-decoration-color:#3a3a3c;text-underline-offset:4px}
-.link:hover{text-decoration-color:currentColor}
-```
+`packages/web/ui/test/contrast.test.ts` requires ≥4.5:1 for every text/background token pair in
+both themes and ≥3:1 for the accent as a mark. The light accent is 4.2:1, so it marks (ticks, dots,
+bars) and is not body text. Keep color tokens as `#rrggbb` so the test can read them.
 
-Radii and heights: see "Tokens" (keys stay 4px). Focus: 2px visible ring in foreground at 40% alpha, never removed.
+## Layout
 
-**Components** (names indicative): Button (`raised` default, `primary`, `ghost`), SegmentedControl (sunken tray, active segment raised), ToggleChip (sunken; on = raised with `aria-pressed`), Input/SearchField (sunken, optional trailing `Kbd`), Kbd (keycap), ListRow (hairline divider; selected = `row-selected`, can reveal a row action bar), SectionHeader (14px/500 label + muted count + right-aligned actions), Link.
-
-**Layout:** max-width 1040px, 24px side padding (16px on phones), top nav = wordmark `stash` + SegmentedControl (Inbox · Open now · Search · Settings) + right side (mono sync status, Search ⌘K, theme toggle). Lists are rows, not cards: links and tabs are media rows (preview, title, one muted 13px meta line: host · author · age · device), see "Media rows". Footer shortcut hints use Kbd. Everything must work at 390px width (columns collapse; metadata wraps under the title).
-
-**Data graphics** (inline SVG Vue components, driven by real data, `role="img"` + an `aria-label` summarising the data; mono 12px labels; neutral marks, accent only for the highlighted category):
-- Open now has no graphic either (#181 dropped its age chart: one tick per tab said nothing): its counts are the page's subtitle, see "Open now" under Layout rules.
-- Inbox and Search have no graphic (#148): links are media rows, see "Media rows" and "Search" under Layout rules.
-
-## Light mode (derived)
-
-Light mirrors dark with the same structure: raised keys are a white→`#f3f3f4` gradient with
-`#d4d4d8` borders and soft shadows, and the primary button flips to a dark key. These are the final
-values (tokens in `:root` of `packages/web/ui/src/styles.css`; `.dark` holds the dark ones above).
-
-```css
-.raised{background:linear-gradient(180deg,#ffffff 0%,#f3f3f4 100%);border:1px solid #d4d4d8;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(0,0,0,.04),0 1px 1px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.06);color:#111113}
-.raised:hover{background:linear-gradient(180deg,#fbfbfb 0%,#ededef 100%)}
-.raised:active{background:#ebebed;box-shadow:inset 0 1px 3px rgba(0,0,0,.12);transform:translateY(.5px)}
-.primary{background:linear-gradient(180deg,#2a2a2d 0%,#161618 100%);border:1px solid #0b0b0c;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.4),0 1px 1px rgba(0,0,0,.1),0 2px 6px rgba(0,0,0,.1);color:#fff}
-.primary:hover{background:linear-gradient(180deg,#333337 0%,#1c1c1f 100%)}
-.primary:active{background:#161618;box-shadow:inset 0 1px 3px rgba(0,0,0,.5);transform:translateY(.5px)}
-.sunken{background:#efeff1;border:1px solid #d4d4d8;box-shadow:inset 0 1px 2px rgba(0,0,0,.06),0 1px 0 rgba(255,255,255,.8)}
-.pressed{background:#e9e9ec;border:1px solid #d4d4d8;box-shadow:inset 0 1px 3px rgba(0,0,0,.1),0 1px 0 rgba(255,255,255,.8)}
-.key{background:linear-gradient(180deg,#ffffff,#f3f3f4);border:1px solid #d4d4d8;border-bottom-width:2.5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
-.row-selected{background:linear-gradient(180deg,#ffffff,#fcfcfd);border:1px solid #e4e4e7;border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 3px rgba(0,0,0,.06)}
-.link{text-decoration-color:#c4c4c8}
-```
-
-Other light values: dialog and menu overlay `rgba(0,0,0,.3)` (dark `.6`); popover shadow
-`0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.1)` (dark `.5` / `.45`); destructive `#c42b2b`
-(dark `#ff6b6b`).
-
-### Contrast
-
-`packages/web/ui/test/contrast.test.ts` computes the WCAG ratio of every text / background token
-pair in both themes and requires ≥4.5:1, and ≥3:1 for the accent as a non-text mark. The light
-accent `#c2570c` is 4.2:1 on the light background, so it marks things (ticks, dots, bars) and is
-not a text color for body copy. Keep color tokens as `#rrggbb` so the test can read them.
-
-## Layout rules (visual polish, #125)
-
-These refine the spec above and include the hierarchy pass of #135. Where they differ (the page
-heading size, the header, the width, the row height, chips and control heights), they win.
-
-### Spacing scale
-
-Every gap, padding and margin is one of **4 · 8 · 12 · 16 · 24 · 32 · 48 px** (Tailwind `1 · 2 · 3
-· 4 · 6 · 8 · 12`). Typical uses:
+### Spacing and page
 
 | px | use |
 |---|---|
-| 4 | title and its subtitle, icon and label inside a control |
-| 8 | chips and buttons in a row, cluster items in the header |
-| 12 | row padding (`px-3`), a section header and its first row |
+| 4 | title and subtitle, icon and label in a control |
+| 8 | chips and buttons in a row |
+| 12 | row padding, section header to first row |
 | 16 | side padding on phones |
-| 24 | blocks and sections on a page (`gap-6`), side padding from `sm` up |
-| 32 | top of the content under the header (`sm:pt-8`) |
-| 48 | between the page header and the content, empty and error states (`py-12`) |
+| 24 | between sections (`gap-6`), side padding from `sm` |
+| 32 | top of content under the header |
+| 48 | page header to content, empty and error states |
 
-### Page content
-
-Page content is at most **960px** wide, centred, with the header on the same width. **48px** lies
-between the page header and the content, and **24px** between sections (Settings included). Mono is
-only for keys, the device code and chart axis labels (see "Tokens").
+Page content is at most **960px**, centred, same width as the header. Mono only where "Tokens" says.
 
 ### Page header
 
-Each page starts with `<PageHeader>` (`@stash/web-ui/page-header`): the title as the page's only
-`h1`, **28px/600**, tight tracking, and under it one regular-sans muted line
-(`6 unread · 30 saved in 30 days`). The line keeps its place while there is nothing to count
-(loading, or a first-run page: `subtitle=""`), so the header is one height in every state (see
-"Loading states"). The page's **primary action** sits on the right, in the
-`#actions` slot: Open now has Add device (also over its onboarding card, which offers the same per
-device); Inbox and Settings have none. The Inbox saves a link from the app header's one field
-(see "Search"), where its results also start, showing under the Inbox's header. Sections inside a page keep `<SectionHeader>`
-(14px/500). `PageHeader` carries its own 24px bottom margin, which adds to the page's `gap-6`.
+`<PageHeader>` (`@stash/web-ui/page-header`): the page's only `h1` (28/600) and one muted line
+(`6 unread · 30 saved in 30 days`). The line keeps its place while empty (`subtitle=""`), so the
+header is one height in every state. The page's primary action goes in `#actions` (Open now: Add
+device; Inbox, Settings: none). Sections use `<SectionHeader>` (14/500). `PageHeader` has its own
+24px bottom margin.
 
 ### Control hierarchy
-
-Weight follows importance, so filters never look like navigation:
 
 | Control | Look |
 |---|---|
 | Navigation | plain text tabs |
-| Primary action | `primary` key, **at most one per screen** |
-| Real actions | `raised` keys |
-| Row and section actions | `ghost` (or `secondary`) keys, `sm` |
-| View switch | `SegmentedControl`, `sm` in filter bars and rows |
-| One-of-many filter | one compact `FilterMenu` (`Type: Any ▾`), a raised menu trigger, `sm` |
-| Toggle filters (tags, devices) | `ToggleChip`, `sm`: sunken while off, raised while on |
+| Primary action | `primary`, at most one per screen |
+| Real actions | `raised` |
+| Row and section actions | `ghost` or `secondary`, `sm` |
+| View switch | `SegmentedControl`, `sm` in filter bars |
+| One-of-many filter | `FilterMenu` (`Type: Any ▾`), `sm` |
+| Toggle filters | `ToggleChip`, `sm` |
 
-A filter bar is one row of `sm` controls, all 32px on one centre line.
+A filter bar is one row of `sm` controls on one centre line.
 
-### Media rows (#148)
+### Media rows
 
-Links (Inbox, Search, the `/save` result) are `MediaRow`s, so a list reads as content, not as a
-table of text. Open tabs are not reading material and have a denser row of their own, see
-"Open now (#181)":
+Links (Inbox, Search, `/save` result) are `MediaRow`s.
 
-- **Every row of a list is one height** (#161), whatever it holds: 114px from `sm` up, 120px on
-  phones (88px for a list without a tags line). Nothing wraps or grows; a line with nothing
-  in it stays empty and keeps its place. Only the selected row is taller, by its action bar. A
-  list without a tags line keeps the height from `sm` up and centres its three lines
-  in it, 13px from the preview's top and bottom (#164).
-- **Preview** on the left, 16:9: 160×90 from `sm` up, 110×62 on phones, radius 8. From `sm` up it
-  sets the row's height and the text column fills it exactly, so the two end on one line top and
-  bottom. It is the link's `imageUrl` (an `og:image`, a video thumbnail), loaded lazily and with
-  `referrerpolicy="no-referrer"`. A video carries a small play mark. A YouTube link without an
-  `imageUrl` shows the video's own thumbnail (`i.ytimg.com/vi/<id>/hqdefault.jpg`, from the URL).
-- **The preview's box is always 16:9; the picture in it keeps its shape** (#176, `MediaFit`). A
-  picture close to 16:9 (a ratio from 1.3 to 2.1) fills the box, and what is cropped comes off
-  the bottom first: it is anchored to its upper third (`object-position: 50% 30%`), where faces
-  usually are. A portrait, a square or a panorama is shown whole in the middle of the box, over
-  a blurred, darkened copy of itself that fills the rest (a second `<img>` of the same address
-  with a CSS blur, no canvas). The shape comes from the post's media when the link is a post
-  (their width and height), and is otherwise measured when the picture has loaded; the box does
-  not change either way.
-- **A link with no image gets a generated cover** (#155), also when its image fails to
-  load: a soft gradient in a hue of the site's own (a stable hash of the host; `.media-cover` in
-  the kit's styles tones it light or deep per theme), the site's favicon in the centre (28px, 20px
-  on phones; `/favicon.ico` on the page's origin, loaded like a preview: lazily, no referrer) and
-  the host in small type under it. When the favicon fails the site's initial takes its place.
-  `MediaThumb` builds it from `url`; a
-  URL that is not a web page keeps the neutral tile with an initial.
-- **Title** 15/600 (`text-row-title`), one line with an ellipsis (two lines at most on phones),
-  with an accent dot before it while the link is new (not opened yet). The whole title is in its `title`
-  attribute. A row shows it without the site's own name before or after it (`GitHub - … · GitHub`,
-  `… | Example`: `@stash/web-ui/site-title`, when the name equals the host's); the stored title and
-  the link's page keep it whole. It is the row's target: its hit area covers the whole row, and
-  other links in the row (the host, a tag) sit above it.
-- **One meta line**, muted 13: host · channel or author · age · device (the device is left out on
-  phones). Only the author gives way when the line is too long: the host stays whole. A link
-  still being enriched ends the line with `summarizing…` on phones, which have no summary line.
-- **Summary**, one line with an ellipsis, from `sm` up only. A link with no summary shows who
-  published it there, or nothing.
-- **Tags** as 24px chips on one line (`TagLine`): as many as fit, three at most, then `+n`. On
-  phones the line runs under the preview and the text, across the row.
-- **A post on X is the same row in a post's order** (#170, `MediaRow meta-first`): the meta line
-  comes first and starts with the author (`PostByline`: a 16px round picture, the name, a mark
-  for a verified account, the @handle, which gives way first on a narrow row), then the age and the device; the unread dot
-  is on this first line, as on every row; under it the post's own
-  words take two lines (`MediaRowTitle :lines="2"`, 14/20 in the foreground colour, never a
-  summary of them), where other rows have a title and a summary. They are the row's target. The
-  preview is the post's first photo or its video's poster (with the play mark); a post without
-  media shows the author's picture, 48px and round (36px on phones), on the generated cover in
-  the favicon's place. The row is as tall as every other. A post that could not be read is an
-  ordinary row that says `Post unavailable`.
-- The row's box sits **exactly on the content edges** and its content is inset by 12px, so the
-  hover, focus and selected background ends on the edge and the preview sits 12px inside it. On
-  phones there is no hover and the content uses the full width.
+- Every row of a list is one height: 114px from `sm` up, 120px on phones (88px without a tags
+  line). Nothing wraps or grows; an empty line keeps its place. Only the selected row is taller,
+  by its action bar.
+- Preview: 16:9, 160×90 (110×62 on phones), radius 8, the link's `imageUrl`, lazy,
+  `referrerpolicy="no-referrer"`. Video: a play mark. A YouTube link without `imageUrl` uses
+  `i.ytimg.com/vi/<id>/hqdefault.jpg`.
+- `MediaFit`: a picture with ratio 1.3 to 2.1 fills the box, anchored to its upper third
+  (`object-position: 50% 30%`). Any other shape is shown whole over a blurred, darkened copy
+  (a second `<img>`, CSS blur). The shape comes from the post's media size, else is measured on
+  load; the box never changes.
+- No image, or it fails: a generated cover (`MediaThumb`, `.media-cover`): gradient in a hue from
+  a hash of the host, the site's favicon (28px, 20px on phones; `/favicon.ico` of the page's
+  origin, lazy, no referrer), the host below; the site's initial if the favicon fails. A non-web
+  URL keeps the neutral tile with an initial.
+- Title 15/600 (`text-row-title`), one line with ellipsis (two on phones), accent dot while new,
+  full title in `title`. Shown without the site's own name (`@stash/web-ui/site-title`); the stored
+  title keeps it. It is the row's target (hit area is the whole row; other links sit above it).
+- One meta line, muted 13: host · channel or author · age · device (device hidden on phones). Only
+  the author shortens. A link being enriched ends the line with `summarizing…` on phones.
+- Summary: one line, from `sm` up. Tags: 24px chips on one line (`TagLine`), three at most, then
+  `+n`; on phones under the preview, across the row.
+- A post on X (`MediaRow meta-first`): meta line first, starting with `PostByline` (16px round
+  picture, name, verified mark, @handle which shortens first), then age and device, unread dot on
+  this line; then the post's own words in two lines (`MediaRowTitle :lines="2"`, 14/20). Preview
+  is the first photo or the video poster; without media the author's picture (48px round, 36 on
+  phones) on the generated cover. Unreadable post: an ordinary row saying `Post unavailable`.
+- The row's box sits on the content edges; content is inset 12px. No hover on phones.
 
-**Levels:** page title 28/600 > `GroupHeader` (a day in the Inbox, `Results`, a device on Open now:
-13/600 uppercase, a muted count, a hairline rule to the edge, optional `ghost` `sm` actions) > row
-title 15/600 > meta 13. Groups sit **32px** apart, a group header **8px** above its rows, and the
-lines of a media row **2px** apart (20 + 20 + 20 + 24 and three gaps make the preview's 90).
+Levels: page title 28/600 > `GroupHeader` (13/600 uppercase, muted count, hairline rule, optional
+`ghost` `sm` actions) > row title 15/600 > meta 13. Groups 32px apart, a group header 8px above its
+rows, lines of a media row 2px apart.
 
-### Open now (#181)
+### Open now
 
-Open tabs are scanned, not read, so the page is a compact list:
+A compact list (`CompactRow`, 48px at every width): `SiteIcon` (20px favicon, initial fallback),
+title (14/500, one line, without the site's name), muted line `host · open 3 d`. The full address
+is the title's tooltip and what Copy copies.
 
-- **`CompactRow`, 48px at every width.** The site's real favicon (`SiteIcon`, 20px, from
-  `/favicon.ico` on the page's origin, lazily and with no referrer; the site's initial on its hue
-  when there is none), the title on one line (14/500, without the site's own name), and under it
-  one muted line: `host · open 3 d`. No cover and no address line: the whole address is the
-  title's tooltip and what Copy copies. Every row is the same height, selected or not.
-- **A tab that is already saved** is the same row with more at its end: the link's preview
-  (`CompactRowThumb`, 64×36, from `sm` up) and a `Saved` mark that opens the link's page. The api
-  says which tabs are saved (by canonical url, however old the link), and the page adds the links
-  it saved and those the live stream brings, and drops the ones the stream says were deleted.
-- **Time is the tab's own**: how long it has been open (`open 12 min`, `open 5 h`, `open 3 d`),
-  from the browser's `openedAt`, then when it was last the active tab (`active 5 min ago`, from
-  Firefox's `lastAccessed`). A tab without them says nothing; the time of the last sync is not
-  shown on rows. The times count on by themselves, once a minute.
-- **Groups**: one per device (`Zen on Work laptop · 11 tabs · synced just now`, the sync time once
-  per device), its tabs in the browser's own order, then **Stale**: the tabs of every device open
-  longer than 7 days, oldest first, each naming its device. A device with several windows (or Zen
-  spaces) shows them in the device's order and labels each one after the first with a
-  `CompactRowLabel` (`Window 2 · 4 tabs`, or the space's name). The first window has none, so its
-  rows start under the header where the skeleton's rows were. The headers are `GroupHeader`s that
-  stick under the app header while their group scrolls by (`sticky`, at `--app-bar-height`) and
-  fold their group (`collapsible`: the title is a 32px button with a chevron). Stale has the bulk
-  actions `Save all` and `Done all n` (save as done links and close; after a confirm).
-- **Live (#182).** Devices report on every tab change and the stream brings it (`tabs.updated`):
-  a new tab appears, a closed one fades out at its place (`CompactRow leaving`, 300 ms), titles
-  and counts change, with no request. When rows come or go, the rows, labels and headers under
-  them slide from where they were to their place (a transform), so nothing jumps (CLS ≤ 0.01,
-  `check:live-updates`). A tab closed or marked done from this page goes at once.
-- **No chart.** The line under the title sums the page up: `23 tabs open · 6 older than a week`.
-- **Actions per row**, `ghost` `sm` at the row's end: Save (to Stash; the tab stays open), Copy
-  link, Open here, and a menu with Done (save as a done link and close) and Close on the device. They show
-  under the pointer, with keyboard focus in the row and on the selected row (a click on the row,
-  or ↑/↓); the text gives way to them, the row keeps its height. On a phone a swipe to the left
-  brings them out (icons only, in the place of the Saved mark) and a swipe back hides them.
-- **Bulk**: `Select` (or X on the selected row, or a finger held on a row) turns the icons into
-  checkboxes (`CheckToggle`); the picked tabs are saved in one request from an `ActionBar` (at the
-  filter's end; a bar above the nav on phones).
-- **Filter**: a compact field (`sm`, 288px; the row's width on phones) over the list filters by
-  title, address and device. The header's search stays the Inbox's.
-- Keys: ↑/↓ select, ↵ open, S save, C copy link, X pick, E done, W close on device.
-  While a row's menu (or a dialog) is open the page takes no keys: the platform reports an open
-  `[role=menu]` as `modal`, and opening a row's menu selects that row, so the key hints in the
-  menu and the selection always mean the same tab.
-- **A silent device (#224)**, one the api says stopped reporting, keeps its tabs under its header
-  with a quiet `Notice` between the header and the rows: a `CloudOff` icon, "Zen on Home desktop
-  hasn't reported since 9 Jun. Its tabs may be out of date." and `Reconnect` (`ghost` `sm`, to the
-  extension's guide in Settings). Its tabs are never in Stale, and their menu has Done and Close
-  on device off; Save works.
-- Close on device is undoable: the tab leaves the list at once and a toast ("Closing on Work
-  laptop", `Undo`) waits 5 s before the command is sent. A sent command can't be taken back.
-  A toast's one action is `ToastMessage.action`; the `<Toaster>` emits `action` with its id.
+- A saved tab adds `CompactRowThumb` (64×36, from `sm` up) and a `Saved` mark linking to the
+  link's page. The api says which tabs are saved (by canonical url).
+- Time: `open 12 min` from the browser's `openedAt`, else `active 5 min ago` from `lastAccessed`,
+  else nothing. Counts up once a minute.
+- Groups: one per device (`Zen on Work laptop · 11 tabs · synced just now`), tabs in browser
+  order, then **Stale** (all devices' tabs open over 7 days, oldest first, each naming its device).
+  Extra windows or spaces get a `CompactRowLabel` (`Window 2 · 4 tabs`); the first has none.
+  Headers are sticky `GroupHeader`s at `--app-bar-height` and `collapsible`. Stale has `Save all`
+  and `Done all n` (save as done and close, after a confirm).
+- Live: devices report on every tab change and the stream brings `tabs.updated`: new tabs appear,
+  closed ones fade out in place (`CompactRow leaving`, 300 ms), later rows slide (transform), so
+  CLS ≤ 0.01 (`check:live-updates`). A tab closed or done from this page goes at once.
+- The line under the title is the summary: `23 tabs open · 6 older than a week`. No chart.
+- Row actions (`ghost` `sm`, at the end): Save (tab stays open), Copy link, Open here, a menu with
+  Done and Close on the device. Shown under the pointer, with keyboard focus, on the selected row;
+  the row keeps its height. On phones a left swipe reveals them (icons only).
+- Bulk: `Select` (or X, or a held finger) turns icons into checkboxes (`CheckToggle`); picked tabs
+  are saved in one request from an `ActionBar`.
+- Filter: compact field (`sm`, 288px) over the list by title, address, device.
+- Keys: ↑/↓ select, ↵ open, S save, C copy link, X pick, E done, W close on device. While a menu or
+  dialog is open the page takes no keys (the platform reports an open `[role=menu]` as `modal`).
+- Silent device (api says it stopped reporting): keeps its tabs under its header with a `Notice`
+  (`CloudOff`, "Zen on Home desktop hasn't reported since 9 Jun. Its tabs may be out of date.",
+  `Reconnect` to the extension guide). Its tabs are never Stale; Done and Close on device are off.
+- Close on device is undoable: the tab leaves at once, a toast (`Undo`, `ToastMessage.action`)
+  waits 5 s before the command is sent.
+- The api reports no windows or workspaces yet, so groups stop at the device.
 
-The api reports no windows or workspaces and no last-active time for a tab yet, so the groups
-stop at the device and the row's time is the time since it was opened.
+### Link page (`/links/<id>`)
 
-### Link page (#159)
+Column at most 768px.
 
-`/links/<id>` is one link at reading size, in a column at most 768px wide:
+- **Back** (`secondary` `sm`): steps back in history (`Inbox` or `Results`), so filters, search
+  and scroll return; opened directly, it links to the Inbox.
+- **Hero** (`MediaHero`): preview image (radius 12) or the generated cover, 16:9, at most
+  `min(70vh, 640px)` tall. Other shapes show whole over the blurred copy. A video of known shape
+  (a Short is 9:16) reserves it and plays in a centred frame. A YouTube link has a 44px play
+  button; pressing it or the preview swaps in `youtube-nocookie.com/embed/<id>`. The `<iframe>`
+  does not exist before the press. The app sets no CSP.
+- One quiet outline badge above the title (`Video · New`).
+- Title: `h1` 28/600, three lines at most. Under it `MetaLine` (host · channel · `saved 3d ago` ·
+  device) and the page's one `primary`, **Open** (new tab).
+- Summary: `text-prose`, at most 65ch. Tags: chips opening the Inbox filtered by the tag.
+- Seen is automatic: opening the page, pressing Open, or opening from an Inbox row marks a new
+  link seen. No button. (Extension popup and MCP `get_link` do not.)
+- `Done` (`secondary` `sm`, key `E`, alias `D`): takes the link out of the Inbox, toast with Undo;
+  on a done link it is `Not done` (back as seen). **Delete**: `destructive`, at the end, asks first.
+- `Details`: closed `Disclosure`: saved date, language, URL, canonical URL if different, each one
+  line with a copy button.
+- Phone: hero edge to edge without radius, Open full width, Done a fixed bottom `ActionBar` (56px,
+  `AppMain` pads for it).
 
-- **Back** (`secondary` `sm`): to the Inbox the page was opened from (`Inbox`, or `Results` while
-  it was searching), by stepping back in the history, so its filters or search (they are in its
-  URL) and its scroll position return (the router restores the scroll on the way back). Opened
-  directly, it links to the Inbox.
-- **Hero** (`MediaHero`): the preview image, radius 12, or the generated cover of "Media
-  rows" at full size. Its box is 16:9 and never taller than `min(70vh, 640px)` (#176), so with
-  the header it always fits the window. A picture of another shape (a portrait `og:image`) is
-  shown whole in the middle over its blurred copy, as in a row. A video whose shape the URL
-  tells (a YouTube Short is 9:16) reserves that shape: the box is as wide as the column and as
-  tall as the cap allows, and the player is a centred 9:16 frame at that height on the blurred
-  poster, with the play button in the middle. Fullscreen is the player's own. A YouTube link carries a play button (44px tall); pressing it, or the
-  preview, swaps in the player from `youtube-nocookie.com/embed/<id>`. The `<iframe>` does not
-  exist before that press, so opening the page tells YouTube nothing. The app sets no
-  Content-Security-Policy, so there is nothing to allow.
-- **Type and status** as one quiet outline badge above the title (`Video · New`), apart from the
-  tags.
-- **Title**: the page's `h1`, 28/600, three lines at most. Under it **one meta line** (`MetaLine`:
-  host · channel or author · `saved 3d ago` · device) and the page's one `primary`, **Open**, which
-  opens the URL in a new tab.
-- **Summary** as reading text: 16/1.6 (`text-prose`), at most 65ch wide. **Tags** as chips; a tag
-  opens the Inbox filtered by it.
-- **Seen is automatic** (#193): opening the page, pressing Open, or opening the address from an
-  Inbox row marks a new link seen. There is no button for it. (The extension popup and MCP's
-  `get_link` do not.)
-- **Actions**: one `Done` as a `secondary` `sm` button with its key (`E`, and `D` as an alias, as
-  in the Inbox). It takes the link out of the Inbox (it stays in search and in the Done filter)
-  and shows a toast with Undo; on a done link the button is `Not done` and brings it back as seen.
-  **Delete** stands apart at the end of the page, `destructive`, and asks first.
-- **Details**, a closed `Disclosure` near the end: saved date, language, the URL and, when it
-  differs, the canonical URL, each truncated to one line with a copy button.
-- **Phone**: the hero runs from one screen edge to the other without the radius, Open takes the
-  full width, and Done is a bar fixed to the bottom of the screen above the nav
-  (`ActionBar`, 56px; `AppMain` pads the page's end for it).
+### Post page
 
-### Post page (#170)
+A post on X shows `PostCard` (at most 576px, radius 12, hairline border) in the hero's place.
 
-The page of a link to a post on X shows the post in the hero's place, the way X shows it
-(`PostCard`, at most 576px wide, radius 12, a hairline border):
-
-- **Header** (`PostByline`): a 40px round picture, the name (15/600) with the verified mark, and
-  under it the @handle · the day. The name opens the author's profile.
-- `Replying to @handle` for a reply, muted 13.
-- **The words** (`PostText`) as reading text, 16/1.6, with their line breaks. Links (shown in
-  their short form, opening the expanded address), mentions, hashtags and cashtags are accent
-  links that open in a new tab. A long post says that this is its beginning.
-- **Media** (`PostMedia`) in one box with radius 12: one photo or video, two side by side, three
-  as one tall and two small, four as a 2×2 grid, 2px apart in a 16:9 box. **A single photo or
-  video is shown whole** (#176): its box has its shape (16:9 when X gave no size, 3:1 at the
-  widest) and is never taller than `min(70vh, 640px)`, so a portrait stands in the middle of the
-  card's width over a blurred, darkened copy of itself, and a portrait video plays in that same
-  centred frame. In a grid the cells keep their shape and a photo is cropped from its upper
-  third. A photo opens the **lightbox** (`PostLightbox`): the photo as large as the
-  screen allows on a 90% black backdrop, a counter, Previous / Next (36px, also ← →), and Close,
-  Esc or a click beside the photo to leave. A **video** shows its poster and a play button (44px
-  tall); the press puts the player in its place (an mp4 with the browser's controls; a GIF loops
-  silently).
-- **The quoted post** as a nested card inside: a 24px picture, name and @handle on one line, the
-  words at 14, its media never taller than 16:9. Its name opens the quoted post on X.
-- **A quiet last line** (`MetaLine`): time · day · replies · likes, as far as X gave them.
-- Under the card, the link's own lines as on any link page: the `Post · New` badge, the meta line
-  (`x.com` · saved · device), then **Open on X** as the page's `primary` with **Copy text**
-  (`secondary`) beside it; on phones the two share the width. The link's title only repeats the
-  post, so it is the page's `h1` for screen readers alone. A summary shows only when it is not the
-  post's own words (a long post gets a written one). Tags, actions, Details and Delete follow.
-- **Privacy**: every picture loads lazily with `referrerpolicy="no-referrer"`. A `<video>` has no
-  such attribute, so the player is a frame whose own document sets `no-referrer` for everything
-  it loads (`PostMediaItems.playerDocument`); it does not exist before the press. The frame is
-  sandboxed (`sandbox="allow-scripts"`, never `allow-same-origin`), so its document has an opaque
-  origin and cannot reach the app. X's video host
-  refuses requests that name another site, so this is also what makes the video play.
-- **A post that could not be read** (deleted, protected, or X gave no answer): the card says
-  `Post unavailable` and that the link is kept; the URL, Open on X and every action stay.
+- Header `PostByline`: 40px round picture, name 15/600 with verified mark, @handle · day (the name
+  opens the profile). `Replying to @handle` for a reply, muted 13.
+- `PostText`: 16/1.6 with line breaks; links (short form, opening the expanded address), mentions,
+  hashtags and cashtags are accent links in a new tab. A long post says it is the beginning.
+- `PostMedia` in one box, radius 12: 1 photo/video, 2 side by side, 3 as one tall and two small, 4
+  as 2×2, 2px apart in 16:9. A single item is shown whole (shape from X, 16:9 if no size, 3:1 at
+  the widest, at most `min(70vh, 640px)`) over the blurred copy. Grid cells crop from the upper
+  third. A photo opens `PostLightbox` (90% black backdrop, counter, Previous/Next also ← →, Close,
+  Esc or click outside). A video shows poster and 44px play button; the press swaps in the player
+  (mp4 with controls; GIF loops silently).
+- Quoted post: nested card (24px picture, name and @handle on one line, words at 14, media at most
+  16:9; its name opens the quoted post on X).
+- Last line (`MetaLine`): time · day · replies · likes, as far as X gave them.
+- Below: the link's usual lines: `Post · New` badge, meta line, **Open on X** (`primary`) and
+  **Copy text** (`secondary`; both share the width on phones). The link's title is the `h1` for
+  screen readers only. A summary shows only if it is not the post's own words. Then tags, actions,
+  Details, Delete.
+- Privacy: images lazy with `no-referrer`. `<video>` has no such attribute, so the player is a
+  frame whose document sets `no-referrer` (`PostMediaItems.playerDocument`), created on press,
+  sandboxed `allow-scripts` (never `allow-same-origin`): opaque origin, cannot reach the app. X's
+  video host refuses requests naming another site, so this also makes the video play.
+- Unreadable post (deleted, protected, no answer): `Post unavailable`, says the link is kept; URL,
+  Open on X and every action stay.
 
 ### Rows
 
-Every other list (Settings devices and tokens, Start saving, recent searches) is built
-from `ListRow`: `leading` · `title` · `meta` · `trailing` on a 36px title line, then extra lines
-(summary, tags) and, while selected, the action bar. A single-line row is 52px. On phones the meta
-wraps under the title. Row text, section headers and the page title all start on the content edge,
-and trailing controls end on it; the row's box reaches 12px past both edges so its hover, focus
-and selected background has room.
+Other lists (Settings devices and tokens, Start saving, recent searches) use `ListRow`: `leading` ·
+`title` · `meta` · `trailing` on a 36px title line, then extra lines and, while selected, the
+action bar. A single-line row is 52px. On phones meta wraps under the title. Text starts and
+trailing controls end on the content edge; the box reaches 12px past both.
 
 ### Data graphics
 
-No page has a chart: #148 dropped the Inbox's 30-day bars and the Search timeline, which read as
-decoration, and #181 the Open now age chart, whose one tick per tab said nothing. Counts are in
-the page subtitle (`6 unread · 30 saved in 30 days`, `23 tabs open · 6 older than a week`). A data
-graphic, if one comes back, renders only with data and real spread, with its legend directly
-under or beside it.
+No page has a chart. Counts are in the page subtitle. A future graphic renders only with real data
+and spread, legend beside it, `role="img"` with an `aria-label`, mono 12px labels, neutral marks.
 
 ### Search
 
-Search is an input, not a page (#156): one field in the app header, on every page. `⌘K` / `Ctrl+K`
-and `/` focus it; `esc` clears it and leaves it. The same field saves a link (#204): it is the
-only place to type one, "Search or paste a link".
+An input, not a page: one field in the app header on every page. `⌘K` / `Ctrl+K` and `/` focus it;
+`esc` clears and leaves. The same field saves a link: "Search or paste a link".
 
-- **One URL alone is a link** (`@stash/web-search/link-query`: a scheme, or a dotted name that ends
-  in letters, or a port; no spaces). Words, several URLs or a URL among words search. Once typing
-  pauses, the field and the Inbox look the link up with the same request (`GET /links?url=`).
-  Until it answers nothing new shows: no suggestion, and the list keeps its skeleton.
-  - **Saved:** the Inbox shows that link alone, under a quiet `Saved Mar 4, 2026` line in place of
-    the results line, and the field offers it as "<title> · Already saved"; `↵` opens its page.
-  - **Not saved:** the field offers one row, "+ Save example.com/post" with `↵` as its key, and the
-    Inbox searches for the text as usual. `↵` (or the row) saves it: the field clears, the pending
-    row shows at once, and the link is selected when it arrives; a failure takes the row back,
-    puts the link back in the field and says so under it (`role="alert"`). `↵` before the lookup
-    answers waits for it, and a second `↵` meanwhile does nothing (the api keeps one link per
-    page anyway).
-  - The field is a `combobox` and its rows the `option`s of a listbox (`aria-activedescendant`),
-    so a screen reader says "Save link example.com/post" or "Already saved: <title>".
-
-- **Typing filters in place.** The query goes to the URL of the Inbox (`/links?q=…`) once typing
-  pauses (300 ms), and the Inbox's list becomes the results: the same media rows with the same
-  actions and keys, ranked instead of grouped by day, with the query's terms marked in the accent
-  (`MatchMark` `tone="signal"`) in titles and summaries (not in `Meaning` mode, which matches no
-  words). From any other page the first query opens the Inbox. Clearing the field brings the feed
-  back.
-- **One line over the results**, where the Inbox has its feed switch: `12 results for “query” ·
-  Hybrid ▾` (the mode as a `plain` `FilterMenu`: `Hybrid` · `Meaning` · `Keywords`) and the
-  `Type`, `Device` and `Date` menus inline. A tag clicked on a row narrows the search and shows as
-  one chip that clears it. On a phone the menus are a `ScrollRow` under the summary: one line
-  that scrolls sideways and never wraps.
-- **The URL holds the search**: `q`, `mode`, `device` and `range` next to the Inbox's own `type`
-  and `tag`, so back, forward and a shared link work. A search is one history entry (starting it
-  adds the entry, refining or clearing replaces it). `/search?q=…` (the extension popup, old
-  links) redirects to `/links?q=…`.
-- **No jump between queries.** The page header and the line stay; the last results stay on screen
-  (the line is `aria-busy`) until the next answer arrives. A skeleton shows only for a first
-  answer that takes over 150 ms (see "Loading states").
-- **Recent searches** (the last 6 of the 8 kept) hang under the focused, empty field
-  (`FieldPopup`); each can be run again (click, or `↑`/`↓` and `↵`) or removed. They stay in the
-  browser (`localStorage` through `@stash/web-platform/recent-searches`) and are never sent to the
-  api. A search is remembered when the user acts on it: `↵` in the field, or opening a result.
-- `↵` or `↓` in the field hands the keys to the results: `↑`/`↓` select, `↵` opens, `S` / `D` /
-  `E` as in the Inbox.
+- One URL alone is a link (`@stash/web-search/link-query`: a scheme, or a dotted name ending in
+  letters, or a port; no spaces). Words, several URLs, or a URL among words search. After typing
+  pauses, the field and Inbox look it up (`GET /links?url=`); until it answers nothing new shows.
+  - Saved: the Inbox shows that link alone under a `Saved Mar 4, 2026` line; the field offers
+    "<title> · Already saved"; `↵` opens its page.
+  - Not saved: the field offers "+ Save example.com/post" (`↵`); the Inbox searches the text.
+    `↵` saves: the field clears, the pending row shows, the link is selected on arrival. A failure
+    removes the row, restores the field and says so under it (`role="alert"`). `↵` before the lookup
+    answers waits for it; a second `↵` does nothing.
+  - The field is a `combobox` with an `option` listbox (`aria-activedescendant`).
+- Typing filters in place: the query goes to `/links?q=…` after 300 ms and the Inbox list becomes
+  ranked results (same rows, actions, keys), terms marked in accent (`MatchMark` `tone="signal"`,
+  not in `Meaning` mode). From another page the first query opens the Inbox; clearing restores the
+  feed.
+- One line over the results: `12 results for “query” · Hybrid ▾` (`plain` `FilterMenu`: Hybrid ·
+  Meaning · Keywords) and `Type`, `Device`, `Date` menus inline. A clicked tag becomes one chip
+  that clears it. On phones the menus are a `ScrollRow`.
+- URL holds `q`, `mode`, `device`, `range` next to the Inbox's `type` and `tag`. A search is one
+  history entry (starting adds, refining or clearing replaces). `/search?q=…` redirects to
+  `/links?q=…`.
+- No jump between queries: header and line stay, last results stay (`aria-busy`) until the next
+  answer; a skeleton shows only for a first answer over 150 ms.
+- Recent searches (last 6 of 8 kept) under the focused empty field (`FieldPopup`), run with click
+  or `↑`/`↓` + `↵`, removable. In `localStorage` through `@stash/web-platform/recent-searches`,
+  never sent to the api. Remembered on `↵` or opening a result.
+- `↵` or `↓` hands the keys to the results: `↑`/`↓` select, `↵` opens, `S` / `D` / `E` as in the
+  Inbox.
 
 ### Settings
 
-Settings opens from the account menu, not from a header tab (#200). It has one address per
-section, `/settings/<section>`, in this order:
+Opens from the account menu. One address per section, `/settings/<section>`:
 
-1. **Account** (`/settings/account`): the name and role, today's AI summaries for a user with a
-   daily cap (a quiet line), then **Sign-in methods** (passkeys, linked Google accounts).
-2. **Devices & connections** (`/settings/devices`): one row per source (iPhone / iPad, Zen, Mac,
-   Claude) with its status and a guide that opens in place (`/settings/devices?guide=iphone`), then
-   the devices they registered, each with New token; a silent one (#224) says `Not reporting
-   since 9 Jun` in the signal color, with Reconnect and Remove (after a confirm) instead. `/connect/extension?code=…` is still the page
-   the extension opens to be approved.
-3. **Members** (`/settings/members`), owner only: people and invite links. A member has no such
-   item, and the address leads them to `/settings`.
-4. **Developer** (`/settings/developer`): every API token, with Revoke.
+1. **Account**: name, role, today's AI summaries (for a user with a daily cap), **Sign-in methods**
+   (passkeys, linked Google accounts).
+2. **Devices & connections** (`?guide=iphone` opens a guide in place): one row per source (iPhone /
+   iPad, Zen, Mac, Claude) with status, then registered devices with New token. A silent device
+   says `Not reporting since 9 Jun` in the signal color, with Reconnect and Remove (after a confirm).
+   `/connect/extension?code=…` is the extension's approve page.
+3. **Members** (owner only): people and invite links. A member's address leads to `/settings`.
+4. **Developer**: every API token, with Revoke.
 
-From `sm` up the page header sits over a quiet column of sections (`<SectionNav>`, 192px) with the
-open section beside it; `/settings` shows the first section. On a phone `/settings` is the list
-alone, rows with a chevron, and a section has the page to itself with an **All settings** button
-(`secondary` `sm`, like a link page's back button) over the header, whose title there is the
-section's name (`PageHeader`'s `phoneTitle`). So that name isn't repeated under it, a section's
-own headers name what they hold: Profile and Sign-in methods, Connections and Devices, People,
-API tokens. An owner-only item keeps its
-place, unseen, until the role is known, so the items under it don't move.
+From `sm` up: header over `<SectionNav>` (192px) with the open section beside it; `/settings` shows
+the first. On phones `/settings` is the list alone (rows with a chevron); a section has an **All
+settings** button (`secondary` `sm`) and `PageHeader`'s `phoneTitle`. A section's own headers name
+what they hold (Profile and Sign-in methods, Connections and Devices, People, API tokens). An
+owner-only item keeps its place until the role is known.
 
-Old addresses lead to their section: `/connect`, `/connect?guide=…`, `/settings?guide=…` and
-`/settings#connections` to Devices & connections; `/settings#security` and `/settings?signin=…`
-(the Google callback) to Account. The theme lives in the account menu only.
+Old addresses redirect: `/connect`, `/connect?guide=…`, `/settings?guide=…`, `/settings#connections`
+to Devices & connections; `/settings#security`, `/settings?signin=…` (Google callback) to Account.
+The theme lives in the account menu only.
 
 ### App header
 
-One quiet row, with the same max width (960px) and side padding as `<main>`, 56px tall, sticky,
-hairline below.
+One row, 960px max and same side padding as `<main>`, 56px, sticky, hairline below.
 
-- Left: the logo (`<Wordmark>`: the 28px Well mark and `stash`, see "Logo"), then the nav as plain text tabs (Inbox, Open now) with a 2px
-  underline on the active one, no tray and no borders.
-- Right, before the account button: **the search field** (`<AppBarSearch>`, a `sm` `SearchField`
-  with a `⌘K` keycap), compact: 300px wide. While it has the focus it is 480px (or what the row
-  has left), growing to the left into the free space of its own place, so the nav and the account
-  button never move. It is the only Search entry point; see "Search".
-- **The tabs answer at once** (#167). The code and the first data of every tab load when the app
-  is idle (one read per tab; a phone has no hover), and the pointer, a finger or the focus on a tab
-  asks for its data again when the answer is older than 1.5 s (`ApiAtoms.prefetch`; the page that
-  opens right after doesn't ask twice, and a change made on another device shows on the way back) (`preload` / `prefetch` of the
-  feature's `./routes`, through `src/app-prefetch.ts`). A tab that was open paints from its cached
-  data in the first frame and refreshes behind it, without a skeleton; the tab is marked from the
-  click on, also while a page still loads its code; and each tab opens where it was left (its
-  scroll position), unless it opens at another address (a filter, a search).
-  `pnpm --filter @stash/web check:tab-switch` holds the built app to it: under 100 ms from the
-  click to the painted rows, no skeleton, a refresh behind, the scroll kept.
-- Right: **one account menu button** (the login's initial, else the name's, on a round avatar)
-  holding, in this order: who is signed in (their name, a quiet label), **Settings**, the theme
-  switch (System / Light / Dark as radio items), the sync status and Sign out. It is the same menu
-  on a phone, where Settings has no tab. An 8px accent dot on
-  the button appears only when offline; otherwise the status stays in the menu.
-- Every icon-only control has an accessible name (`aria-label`) and a tooltip (`title`).
+- Left: `<Wordmark>` (28px Well mark and `stash`), then plain text tabs (Inbox, Open now), 2px
+  underline on the active one.
+- Right, before the account button: `<AppBarSearch>` (`sm` `SearchField`, `⌘K` keycap), 300px, 480px
+  (or what is left) while focused, growing left so nav and account never move. The only Search entry.
+- Tabs answer at once: code and first data load when idle (one read per tab); pointer, finger or
+  focus on a tab re-requests data older than 1.5 s (`ApiAtoms.prefetch`, `preload`/`prefetch` of the
+  feature's `./routes` through `src/app-prefetch.ts`). A visited tab paints from cache in the first
+  frame and refreshes behind it, with no skeleton; the tab is marked from the click; each tab keeps
+  its scroll position unless opened at another address.
+  `pnpm --filter @stash/web check:tab-switch` requires under 100 ms from click to painted rows, no
+  skeleton, a refresh behind, scroll kept.
+- Right: one account menu button (initial on a round avatar): who is signed in, **Settings**, theme
+  (System / Light / Dark radio items), sync status, Sign out. Same on phones, where Settings has no
+  tab. An 8px accent dot appears only when offline.
+- Every icon-only control has an `aria-label` and a `title`.
 
-### Loading states (#167)
+### Loading states
 
 Nothing moves when data arrives.
 
-- **A skeleton is the real layout with placeholder blocks**, not a drawing of it: rows are
-  `<MediaRowSkeleton>` (the real `<MediaRow>`: 114px from `sm` up, 120px on phones with a tags
-  line, 88px without), `<CompactRowSkeleton>` (the real `<CompactRow>`, 48px: open tabs) and
-  `<ListRowSkeleton>` (the real `<ListRow>`), a group is
-  `<GroupHeader placeholder>` (with `collapsible` where the group's header is), and `<Skeleton>` has a shape with the box of everything else (a
-  line of text, the page title, a badge, a 16:9 hero, a field, a chip, a row's icon). They sit in the
-  same containers and gaps as the loaded page.
-- **It shows after 150 ms and then stays at least 300 ms** (`useDelayedLoading`), so a fast answer
-  never shows one and a slow one never flashes it. Cached data shows at once.
-- **The frame of a page is the same in every state**: loading, loaded, empty and failed. The page
-  header keeps the line of its counts (`subtitle=""` until they are there) and its action; the
-  Inbox keeps its filters over the first-run card; empty and error states stand where the list
-  does. In Settings each section's list holds its rows' place before the skeleton shows, and the
-  section list keeps an owner-only item's place until the role is known.
-- **Images are sized before they load**: a row's preview is 160×90 (110×62), a hero is 16:9 (or
-  the shape its link tells) with its height capped. A picture whose shape is only known once it
-  has loaded changes how it sits inside that box, never the box.
-- What the skeleton can't know is the data: how many tabs the first device has (the next group
-  starts after them), how many lines a link's title takes.
-  There the content replaces the skeleton in one frame; nothing that was on screen moves.
+- A skeleton is the real layout with placeholder blocks: `<MediaRowSkeleton>`,
+  `<CompactRowSkeleton>`, `<ListRowSkeleton>` (the real rows), `<GroupHeader placeholder>` (with
+  `collapsible` where the real one has it), `<Skeleton>` shaped like anything else. Same containers
+  and gaps as the loaded page.
+- Shows after 150 ms, then stays at least 300 ms (`useDelayedLoading`). Cached data shows at once.
+- A page's frame is the same in every state (loading, loaded, empty, failed): the header keeps its
+  counts line and action; the Inbox keeps its filters over the first-run card; empty and error
+  states stand where the list does; Settings sections hold their rows' place; an owner-only item
+  keeps its place.
+- Images are sized before they load; a picture whose shape is known only after loading changes how
+  it sits in the box, never the box.
+- The content replaces the skeleton in one frame where the skeleton can't know the data (tab
+  count, title lines).
 
 `pnpm --filter @stash/web check:loading` (after a build; CI job `layout-audit`) opens the Inbox,
-Open now, a link's page and the sections of Settings on the built app with an api that takes 800 ms, at 1440 and
-390 wide, and fails when a part of a skeleton is more than 1px off the box of what replaces it
-(the first rows and their previews, the page header, the filters, the hero) or when the page's
-Cumulative Layout Shift is over 0.01; the first-run pages are held to the same limit. With
-`--screenshots` it writes each page while loading and once loaded to
+Open now, a link page and the Settings sections with an api answering in 800 ms, at 1440 and 390
+wide, and fails when a skeleton part is over 1px off the box of what replaces it or the page's
+CLS is over 0.01 (first-run pages too). `--screenshots` writes
 `docs/screenshots/loading-<page>-<width>-skeleton.png` and `-loaded.png`.
 
 ### Phone (< 640px)
 
-- No horizontal scroll at 390px on any page.
-- The nav moves to a **bottom bar**: the same text tabs, full width, fixed above the home indicator
-  (`env(safe-area-inset-bottom)`). `<main>` pads its bottom so content clears it.
-- The header keeps the wordmark and the account button, and the search field takes a full-width
-  line under them (without the `⌘K` keycap).
-- Keyboard shortcut footers are hidden.
-- A row of chips stays on one line and scrolls on its own, out to the edge of the screen.
+- No horizontal scroll at 390px.
+- Nav is a bottom bar of the same text tabs, fixed above the home indicator
+  (`env(safe-area-inset-bottom)`); `<main>` pads for it.
+- Header keeps wordmark and account button; the search field takes a full-width line under them,
+  without the `⌘K` keycap.
+- Keyboard shortcut footers are hidden. A row of chips stays one line and scrolls to the screen
+  edge.
 
 ### Screenshots
 
 `pnpm --filter @stash/web screenshots` boots the api under `alchemy dev` (stage `screenshots`, no
 credentials), seeds synthetic data and a session through the dev-only `/_smoke/seed` and
-`/_smoke/session` routes, runs Vite against it and captures every page (Inbox with a selected row, Inbox while searching
-(`inbox-search-*`), the focused empty search field with recent searches (`inbox-search-recent-*`),
-a link in the field, not saved and saved (`inbox-link-new-*`, `inbox-link-saved-*`),
-the app header alone with the search field at rest and focused (`header-*`, `header-focused-*`),
-Open now five times, with its tabs from the audit's fixtures (`open-now`: three devices, a stale group
-and saved tabs; `open-now-many`: one browser with a long list; `open-now-two-devices`;
-`open-now-selected`: a row with its actions; `open-now-picking`: tabs picked for a bulk save), the `/save` result, a link's page three times (`link-youtube`, `link-article`,
-`link-cover`, answered in the browser from the audit's fixtures), a post on X of each kind
-(`post-text`, `post-photo`, `post-photos`, `post-video`, `post-quote`, `post-unavailable`), a photo opened
-large (`post-lightbox`) and the Inbox with posts among its links (`inbox-posts`), from the same fixtures, the account menu open (`account-menu-*`), Settings (`settings-*`: the
-list, then `settings-account`, `settings-devices`, `settings-members`, `settings-developer`),
-Settings with each guide open (`settings-iphone-*` and so on), the extension's approve page, Login, `/_ui`) in dark and light at 1440×900 and 390×844 into
-[`docs/screenshots/`](screenshots/). Inbox, Open now and Settings are also captured as a
-first-run user with no data (`inbox-empty-light-desktop.png` and so on), with the browser answering
-the data requests with empty results. Before each capture the viewport grows to the page's height,
-so the phone's bottom nav sits at the bottom of the picture as on a screen. Pages are cut at
-2000px, except `/_ui`, which is captured whole. It fails when a page
-scrolls sideways or a button has no accessible name. Chromium needs its system libraries
+`/_smoke/session` routes, runs Vite against it and captures every page in dark and light at
+1440×900 and 390×844 into [`docs/screenshots/`](screenshots/): Inbox (selected row, searching,
+recent searches, a link typed in the field saved and not saved), the app header (rest, focused),
+Open now (default, many tabs, two devices, selected, picking), `/save`, link pages
+(`link-youtube`, `link-article`, `link-cover`), posts (`post-text`, `-photo`, `-photos`, `-video`,
+`-quote`, `-unavailable`, `post-lightbox`, `inbox-posts`), the account menu, Settings (list and each
+section, each guide open), the extension approve page, Login, `/_ui`. Inbox, Open now and Settings
+are also captured as a first-run user (`inbox-empty-light-desktop.png` and so on). The viewport
+grows to the page's height before capture; pages are cut at 2000px except `/_ui`. It fails when
+a page scrolls sideways or a button has no accessible name. Chromium needs its system libraries
 (`pnpm --filter @stash/web exec playwright install-deps chromium` once per machine).
 
 ### Logo
 
-The logo is the **Well**: a dark tactile squircle with three steps sinking toward a glowing orange
-core, each step turned 7° further clockwise than the one above it (time passes, the light waits),
-next to the wordmark `stash` in Geist 600 with letter-spacing -0.05em. The mark is dark in both
-themes.
+The **Well**: a dark tactile squircle with three steps sinking toward a glowing orange core, each
+turned 7° further clockwise, next to the wordmark `stash` (Geist 600, letter-spacing -0.05em). The
+mark is dark in both themes.
 
-- **Sources:** two SVGs in the kit, `packages/web/ui/src/logo/stash-mark.svg` (full, three steps)
-  and `stash-mark-sm.svg` (two steps turned 12° apart and the core, with thick rims, drawn for 32
-  and 16 px). Each stands alone (no
-  external references), and their ids carry different prefixes (`stash-well-…`,
-  `stash-well-sm-…`), so both can be inlined in one page.
-- **In the web app:** `<LogoMark>` (an `<img>`; `sm` 28 and `md` 44 use the small mark, `lg` 96 the
-  full one) and `<Wordmark>` (mark + word: `md` in the app bar, `xl` on the login screen).
-- **Rasters are drawn, never exported by hand.** `pnpm --filter @stash/web icons`
-  (`apps/web/scripts/brand-icons.ts`) writes `favicon.svg`, the 32/16 favicons, the 180 px
-  `apple-touch-icon` and the 192/512 manifest icons (the full mark on an opaque square of its body
-  colour, plus a maskable 512 with the mark inside the safe zone), and
-  `docs/screenshots/brand-icons.png` to check the small sizes by eye. It also writes the iPhone
-  app's icon (`AppIcon`, 1024 px) and the mark its screens draw (`AppMark` in `StashUI`, 512 px).
-  `pnpm --filter @stash/extension icons` writes the extension's 16/32 (small mark) and 48/96/128
-  (full mark).
-- **Copies:** contexts share no code, so the extension keeps copies of both SVGs
-  (`packages/extension/popup/src/`) and the MCP sign-in pages an inline copy of the small one
-  (`packages/mcp/auth/src/stash-mark.ts`), and the landing page has the small one as its favicon
-  and inline in its header (`apps/landing`). After changing a mark, update the copies and run
-  both scripts.
+- Sources: `packages/web/ui/src/logo/stash-mark.svg` (full) and `stash-mark-sm.svg` (two steps 12°
+  apart and the core, thick rims, for 32 and 16 px). Each stands alone; ids use different prefixes
+  (`stash-well-…`, `stash-well-sm-…`) so both inline in one page.
+- Web: `<LogoMark>` (`<img>`; `sm` 28 and `md` 44 use the small mark, `lg` 96 the full one),
+  `<Wordmark>` (`md` in the app bar, `xl` on login).
+- Rasters are drawn, never exported by hand. `pnpm --filter @stash/web icons`
+  (`apps/web/scripts/brand-icons.ts`) writes `favicon.svg`, the 32/16 favicons, the 180px
+  `apple-touch-icon`, the 192/512 manifest icons (full mark on an opaque square; plus a maskable
+  512), `docs/screenshots/brand-icons.png`, the iPhone `AppIcon` (1024px) and `AppMark` in
+  `StashUI` (512px). `pnpm --filter @stash/extension icons` writes the extension's icons (small
+  mark 16/32, full 48/96/128).
+- Copies (contexts share no code): the extension (`packages/extension/popup/src/`), the MCP sign-in
+  pages (inline small mark, `packages/mcp/auth/src/stash-mark.ts`), the landing page
+  (`apps/landing`: favicon and header). After changing a mark, update the copies and run both
+  scripts.
 
 ## Layout audit
 
 `pnpm --filter @stash/web audit:layout` (CI job `layout-audit`) builds the app, serves it with
-`vite preview` and opens every page in headless Chromium, one at a time: Inbox, Open now and
-Settings → Devices & connections, each seeded and as a first-run user, the Settings list and each
-of its sections (Developer also with no tokens), Inbox and Open now with a selected row, Open now
-with tabs picked, with one long list, with two devices and with a silent device, Settings →
-Devices with a silent device, the Inbox
-while searching, the search field's recent searches, Settings with each guide open, the
-extension's approve page, `/save`, a link's page (a YouTube video, an article with an image, a
-link with none, a YouTube Short, an article with a portrait image), a post of each kind (among
-them a portrait video, a portrait photo, a square and a panorama), plus Login, in the light theme at 1440 and 390 wide. The api is answered in the browser from synthetic fixtures
-(`packages/web/checks/src/fixtures/layout-fixtures.ts`), and the fixtures' preview images are
-drawn in `fixtures/preview-images.ts` beside it, so nothing is fetched from the network. On each page it checks:
+`vite preview` and opens each page in headless Chromium in the light theme at 1440 and 390 wide:
+Inbox, Open now and Settings → Devices (seeded and first-run), the Settings list and sections,
+selected-row, picking, long-list, two-device and silent-device states, Inbox searching, recent
+searches, each guide, the extension approve page, `/save`, link pages (YouTube video, article with
+image, no image, Short, portrait image), every post kind (portrait video, portrait photo, square,
+panorama), Login. The api is answered in the browser from synthetic fixtures
+(`packages/web/checks/src/fixtures/layout-fixtures.ts`, preview images in `preview-images.ts`), so
+nothing is fetched. Checks per page:
 
-- every visible `button`, `input` (by its field box), `[role=tab]`, `[role=menuitem]`,
-  `[role=radio]` and `a[data-row]` is 32, 36 or 44 tall, and on phones has a hit area of at least 44;
-  a media row's title is checked for the hit area only (its target is the whole row), and a tag
-  chip on a row is not a control;
-- controls on one row share their height and vertical centre;
-- every page-level block starts on the content edge (± 0.5px), trailing controls end on it, rows
-  inside a card share one edge, and every line of a row starts where its title does (on a phone a media row's tags
-  and action bar run under the preview too and are not such lines); a media row
-  is measured by its box, which must sit on both content edges (or, where its background reaches
-  past them, as for a selected row on a phone, by its content); a `ScrollRow`, which on a phone
-  runs off both screen edges, is measured by its content box a `MediaHero` that spans the
-  whole screen on a phone counts as on the edges;
-- every media row on a page is the same height (± 1px), except the selected one, which adds its
-  action bar; so is every compact row (open tabs: 48px, selected, saved or neither); the seeded Inbox mixes a video with no summary, an article with one, a title too
-  long for its line and links with no image or no tags;
-- a link page's preview (`MediaHero`) and a post's media (`PostMedia`) are never taller than the
-  window minus the header (#176);
+- every visible `button`, `input` (field box), `[role=tab]`, `[role=menuitem]`, `[role=radio]` and
+  `a[data-row]` is 32, 36 or 44 tall, with a hit area of at least 44 on phones (a media row's title
+  is checked for hit area only; a tag chip on a row is not a control);
+- controls on one row share height and vertical centre;
+- every page-level block starts on the content edge (±0.5px), trailing controls end on it, rows in
+  a card share one edge, every line of a row starts where its title does (on phones a media row's
+  tags and action bar run under the preview and are exempt); a media row is measured by its box
+  (or its content where the background reaches past the edges); a `ScrollRow` by its content box;
+  a full-screen `MediaHero` counts as on the edges;
+- every media row is the same height (±1px) except the selected one; so is every compact row (48px);
+- `MediaHero` and `PostMedia` are never taller than the window minus the header;
 - every vertical gap between page-level blocks is on the spacing scale;
-- text renders in mono only inside keys and the device code.
+- text is mono only in keys and the device code.
 
-It prints a table of violations and exits 1 on any. The rules are plain functions in
-`@stash/web-checks` (`src/layout-audit/layout-audit-rules.ts`, tested in
-`test/layout-audit-rules.test.ts`), measured by `src/layout-audit/layout-audit-probe.ts` in the page. Chromium needs its system libraries
-(`pnpm --filter @stash/web exec playwright install --with-deps chromium`, or the libraries
-extracted locally and put on `LD_LIBRARY_PATH`).
+It prints a table of violations and exits 1 on any. Rules are plain functions in `@stash/web-checks`
+(`src/layout-audit/layout-audit-rules.ts`, tests in `test/layout-audit-rules.test.ts`), measured by
+`src/layout-audit/layout-audit-probe.ts`. Chromium needs its system libraries
+(`pnpm --filter @stash/web exec playwright install --with-deps chromium`).
 
 ## In code
 
@@ -639,47 +423,44 @@ extracted locally and put on `LD_LIBRARY_PATH`).
 | accent | `--signal` | `text-signal`, `bg-signal`, `fill-signal` |
 | raised, primary, sunken, pressed, key, row-selected | `--raised-*`, `--key-primary-*`, `--sunken*`, `--pressed*`, `--key-*`, `--row-selected-*` | `tactile-raised`, `tactile-primary`, `tactile-sunken`, `tactile-pressed`, `tactile-key`, `tactile-row-selected` |
 | link | `--link-underline` | `link-underline` |
-| Geist / Geist Mono | `--font-sans` / `--font-mono` | `font-sans` (body default), `font-mono` |
+| Geist / Geist Mono | `--font-sans` / `--font-mono` | `font-sans` (default), `font-mono` |
 
-- The spec's **accent** is `signal` in code, because shadcn's `accent` (kept so existing
-  components don't break) is the neutral hover surface.
-- The other shadcn names (`primary`, `secondary`, `muted`, `border`, `input`, `ring` and so on)
-  stay as aliases of the tokens above.
-- **Focus**: the base layer gives every `:focus-visible` element a 2px outline in the foreground
-  at 40%. Components don't remove it.
-- **Radii and heights**: see "Tokens". `rounded-md` and `rounded-lg` are aliases of
-  `rounded-control`, `rounded-xl` of `rounded-surface`.
-- **Theme**: `@stash/web-platform/theme` keeps the preference (`system` | `light` | `dark`,
-  default `system`) in the platform `KeyValueStore` and toggles the `dark` class on `<html>`,
-  following `prefers-color-scheme` while the preference is `system`.
+- The spec's accent is `signal` in code (shadcn's `accent` is the neutral hover surface). Other
+  shadcn names (`primary`, `secondary`, `muted`, `border`, `input`, `ring`) alias the tokens above.
+- `:focus-visible` gets a 2px outline at 40% foreground from the base layer. Components don't
+  remove it.
+- `rounded-md` and `rounded-lg` alias `rounded-control`; `rounded-xl` aliases `rounded-surface`.
+- Theme: `@stash/web-platform/theme` keeps `system` | `light` | `dark` (default `system`) in the
+  platform `KeyValueStore` and toggles the `dark` class on `<html>`, following
+  `prefers-color-scheme` while `system`.
 
 ### Components
 
 | Spec | `@stash/web-ui` export |
 |---|---|
 | Button (`raised`, `primary`, `ghost`) | `button`, `button-variants` |
-| SegmentedControl | `segmented-control` (radio group; arrow keys, Home and End move the selection) |
+| SegmentedControl | `segmented-control` (radio group; arrows, Home, End) |
 | ToggleChip | `toggle-chip` (`v-model:pressed`, `aria-pressed`, `size`) |
-| FilterMenu | `filter-menu` (`label`, `options`, `v-model`, `""` for Any, `size`): the compact `Type: Any ▾` |
+| FilterMenu | `filter-menu` (`label`, `options`, `v-model`, `""` for Any, `size`) |
 | Input / SearchField | `input`, `search-field` (`size`; `shortcut` adds a trailing `Kbd`) |
 | Kbd | `kbd` |
-| SectionNav | `section-nav` (`label`), `section-nav-item` (`href`, `active`, `placeholder`): a page's sections, a quiet column from `sm` up (36px items, the open one on `surface`) and 44px rows with a chevron on phones |
+| SectionNav | `section-nav` (`label`), `section-nav-item` (`href`, `active`, `placeholder`): quiet column from `sm` up (36px items), 44px chevron rows on phones |
 | ListRow | `list-row` (slots `leading`, `title`, `meta`, `trailing`, extra lines, `#actions` while `selected`), `list-row-title` |
-| CompactRow | `compact-row` (48px at every width; slots `leading`, `title`, `meta`, `trailing`, `actions`: out under the pointer, with keyboard focus, while `selected` or `revealed`; emits `update:revealed` on a touch swipe and `hold` on a held finger), `compact-row-title` (14/500, one line), `compact-row-thumb` (64×36 preview at the row's end), `compact-row-skeleton`, `site-icon` (a site's favicon at 20px, its initial without one), `check-toggle` (a 16px checkbox in a 32px target, `v-model:checked`, `label`) |
-| MediaRow | `media-row` (one fixed height; slots `thumb`, `title`, `meta`, `summary`, `tags`, `#actions` while `selected`; `unread`), `media-row-title` (15/600, one line, two on phones, the whole row's target unless `:stretch="false"`), `site-title` (a title without the site's own name), `tag-line` (the tags on one line: as many chips as fit, then `+n`), `media-thumb` (16:9, 160×90, 110×62 on phones; a generated cover from `url` without an image or when it fails to load: host-hued gradient, favicon, host; `video`), `site-cover` (the cover's host, favicon URL and hue), `tag-chip` (24px); text role `text-row-title` |
-| MediaHero | `media-hero` (`src`, `url`, `embed`, `title`, `aspect`): a link's preview on its own page, at most `min(70vh, 640px)` tall, with a play button that loads the player on demand |
-| MediaFit | `media-fit` (`src`, `aspect`, `box`, `fit`: a remote picture in a box of any shape, filling it from the upper third or whole over its blurred copy; the default slot is drawn in the picture's frame), `media-shape` (ratios, the 1.3–2.1 limits, the height cap); used by `media-thumb`, `media-hero` and `post-media`, never an `<img>` with `object-fit` of its own |
-| Post | `post-card` (the surface; `nested` for a quoted post), `post-byline` (`row` / `card` / `quote`: picture, name, verified mark, @handle, a `meta` slot; `href`), `post-text` (words with their links; `prose` / `body`; `post-text-parts` cuts them), `post-media` (1–4 photos and videos in one box, a lightbox for photos, a video that plays in a `no-referrer` frame; `compact`; `post-media-items` has the types and the player's document), `avatar` (a round picture, 16 / 24 / 40 / 48, the initial without one); `media-row` `meta-first` and `media-row-title` `:lines="2"` for a post's row, `media-thumb` `avatar` for its cover |
-| MetaLine | `meta-line`: the dot-separated meta line outside a row |
-| Notice | `notice` (slots `icon`, default, `action`): a quiet banner over the content it is about, on `card` with a hairline, muted text, one `ghost` `sm` action at its end |
-| ActionBar | `action-bar` (`label`): an item's actions, a bottom bar on phones |
-| ScrollRow | `scroll-row`: a row of controls that wraps from `sm` up and is one sideways-scrolling line on phones, running off both screen edges |
-| GroupHeader | `group-header` (`title`, `count`, `meta`, `#actions`): 13/600 uppercase with a rule, above a group of rows; `collapsible` with `v-model:open` folds the group from its title, `sticky` keeps it under the app header |
+| CompactRow | `compact-row` (48px; slots `leading`, `title`, `meta`, `trailing`, `actions`: shown under the pointer, with keyboard focus, `selected` or `revealed`; emits `update:revealed` on swipe, `hold` on a held finger), `compact-row-title`, `compact-row-thumb`, `compact-row-skeleton`, `site-icon`, `check-toggle` (16px checkbox in a 32px target, `v-model:checked`, `label`) |
+| MediaRow | `media-row` (fixed height; slots `thumb`, `title`, `meta`, `summary`, `tags`, `#actions` while `selected`; `unread`), `media-row-title` (15/600; whole row is the target unless `:stretch="false"`), `site-title`, `tag-line`, `media-thumb` (16:9; generated cover from `url`; `video`), `site-cover`, `tag-chip` (24px); text role `text-row-title` |
+| MediaHero | `media-hero` (`src`, `url`, `embed`, `title`, `aspect`): at most `min(70vh, 640px)` tall, play button loads the player on demand |
+| MediaFit | `media-fit` (`src`, `aspect`, `box`, `fit`; the default slot is drawn in the picture's frame), `media-shape` (ratios, the 1.3–2.1 limits, height cap); used by `media-thumb`, `media-hero`, `post-media`; never an `<img>` with its own `object-fit` |
+| Post | `post-card` (`nested` for a quote), `post-byline` (`row` / `card` / `quote`; `meta` slot; `href`), `post-text` (`prose` / `body`; `post-text-parts`), `post-media` (`compact`; `post-media-items` has types and the player document), `avatar` (16 / 24 / 40 / 48); `media-row` `meta-first`, `media-row-title` `:lines="2"`, `media-thumb` `avatar` for a post's row |
+| MetaLine | `meta-line`: dot-separated meta line outside a row |
+| Notice | `notice` (slots `icon`, default, `action`): quiet banner, `card` with a hairline, one `ghost` `sm` action |
+| ActionBar | `action-bar` (`label`): an item's actions; a bottom bar on phones |
+| ScrollRow | `scroll-row`: wraps from `sm` up, one sideways-scrolling line on phones, running off both screen edges |
+| GroupHeader | `group-header` (`title`, `count`, `meta`, `#actions`; `collapsible` with `v-model:open`; `sticky`) |
 | MatchMark | `match-mark` (`tone`: `surface` on muted text, `signal` on full-contrast text) |
 | Card | `card`, `card-header`, `card-title`, … |
 | Avatar | `avatar-button` |
-| App shell | `app-frame`, `app-bar`, `app-bar-search`, `app-main`, `nav-bar`, `nav-tab`, `wordmark` (the logo: mark and word; `size` `md`, `xl`), `logo-mark` (`size` `sm` 28, `md` 44, `lg` 96), `centered-screen` |
-| PageHeader | `page-header` (`title`, `subtitle`, `#actions`): the page's `h1` |
+| App shell | `app-frame`, `app-bar`, `app-bar-search`, `app-main`, `nav-bar`, `nav-tab`, `wordmark` (`size` `md`, `xl`), `logo-mark` (`size` `sm` 28, `md` 44, `lg` 96), `centered-screen` |
+| PageHeader | `page-header` (`title`, `subtitle`, `#actions`) |
 | SectionHeader | `section-header` (`title`, `count`, `#actions`) |
 | Link | `text-link` |
-| Menu | `dropdown-menu*`, with `dropdown-menu-radio-group` / `dropdown-menu-radio-item` for a choice (the theme switch in the account menu, `filter-menu`) |
+| Menu | `dropdown-menu*`, with `dropdown-menu-radio-group` / `-radio-item` for a choice |

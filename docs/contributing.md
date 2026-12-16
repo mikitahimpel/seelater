@@ -3,7 +3,7 @@
 Read [architecture.md](architecture.md) and the root [CLAUDE.md](../CLAUDE.md) first. Each context
 has its own `CLAUDE.md` in `packages/<context>/` and `apps/<x>/`.
 
-Before every commit, run, inside the dev shell (`nix develop`, see the root `flake.nix`):
+Before every commit, inside `nix develop`:
 
 ```sh
 pnpm install
@@ -12,9 +12,9 @@ pnpm turbo run lint format:check typecheck test --filter=...[origin/main]
 
 ## Creating a new package
 
-A package lives at `packages/<context>/<name>` (the workspace glob is `packages/*/*`). Never nest it
-inside another package. Its name is `@stash/<prefix>-<name>`, where the prefix is `contracts`,
-`backend`, `mcp`, `web`, `ext` (extension), `migrate`, `mac-agent` or `config`. Folder and file names are kebab-case.
+`packages/<context>/<name>` (glob `packages/*/*`, never nested in another package). Name
+`@stash/<prefix>-<name>`, prefix one of `contracts`, `backend`, `mcp`, `web`, `ext` (extension),
+`migrate`, `mac-agent`, `config`. Folders and files are kebab-case.
 
 ### 1. `package.json`
 
@@ -27,7 +27,6 @@ inside another package. Its name is `@stash/<prefix>-<name>`, where the prefix i
   "type": "module",
   "sideEffects": false,
   "exports": {
-    // one entry per public module, pointing at source; no wildcards, no index.ts barrel
     "./save-link": "./src/save-link.ts",
     "./links-repo": "./src/links-repo.ts"
   },
@@ -54,20 +53,18 @@ inside another package. Its name is `@stash/<prefix>-<name>`, where the prefix i
 }
 ```
 
-- Only depend on packages your context may use (see the table in `CLAUDE.md`). oxlint enforces it.
-- Third-party versions always come from the catalog (`"catalog:"`). Add a new dependency to
-  `pnpm-workspace.yaml` first.
-- There is no `build` script. Consumers bundle the source (just-in-time packages).
+- `exports`: one entry per public module, pointing at source; no wildcards, no barrel.
+- Depend only on packages your context may use (table in `CLAUDE.md`); oxlint enforces it.
+- Third-party versions are `"catalog:"`; add a new dependency to `pnpm-workspace.yaml` first.
+- No `build` script (just-in-time packages).
 
 ### 2. `tsconfig.json`
 
-Extend the base for your context and add the type package it needs to devDependencies:
-
 | Context | Base | Types package |
 |---|---|---|
-| contracts | `@stash/config-tsconfig/base.json` | — |
+| contracts | `@stash/config-tsconfig/base.json` | none |
 | backend, mcp, `apps/api`, `apps/mcp` | `@stash/config-tsconfig/workers.json` | `@cloudflare/workers-types` |
-| web, `apps/web` | `@stash/config-tsconfig/web.json` | — |
+| web, `apps/web` | `@stash/config-tsconfig/web.json` | none |
 | extension, `apps/extension` | `@stash/config-tsconfig/extension.json` | `@types/firefox-webext-browser` |
 | migrate, mac-agent, `apps/mac-agent`, `apps/migrate` | `@stash/config-tsconfig/node.json` | `@types/node` |
 
@@ -79,14 +76,14 @@ Extend the base for your context and add the type package it needs to devDepende
 }
 ```
 
-A package with `.vue` files typechecks with `vue-tsc --noEmit -p tsconfig.json` and uses
-`"typescript": "catalog:vue"`. See [packages/config/oxlint/README.md](../packages/config/oxlint/README.md).
+A package with `.vue` files typechecks with `vue-tsc --noEmit -p tsconfig.json` and
+`"typescript": "catalog:vue"` ([packages/config/oxlint/README.md](../packages/config/oxlint/README.md)).
 
 ### 3. `vitest.config.ts`
 
-The root `vitest.config.ts` picks up every `packages/*/*/vitest.config.ts` as a project. Merge the
-shared base from `@stash/config-vitest`, which caps the test workers (see "Resource limits" in the
-root `CLAUDE.md`), and never set `maxWorkers` yourself.
+The root `vitest.config.ts` picks up every `packages/*/*/vitest.config.ts`. Merge the base from
+`@stash/config-vitest`, which caps workers (root `CLAUDE.md` → Resource limits); never set
+`maxWorkers`.
 
 ```ts
 // packages/backend/links/vitest.config.ts
@@ -108,22 +105,15 @@ export default mergeConfig(
 
 ```
 packages/backend/links/
-  package.json
-  tsconfig.json
-  vitest.config.ts
-  src/
-    save-link.ts
-    links-repo.ts
-  test/
-    save-link.test.ts
+  package.json  tsconfig.json  vitest.config.ts
+  src/    save-link.ts  links-repo.ts
+  test/   save-link.test.ts
 ```
 
-- Name files `<concept>-<role>`. Keep the package flat until it has more than about 5–7 files, then
-  add one folder per use case.
+- Files are `<concept>-<role>`; flat until more than about 5-7 files, then a folder per use case.
 - Tests use synthetic data only.
-- Unit tests live in packages. An app (`apps/*`) keeps only smoke tests in `smoke/` and
-  end-to-end tests in `e2e/`, and its `vitest.config.ts` includes those two folders only;
-  `pnpm check:app-tests` fails otherwise (see
-  [architecture.md](architecture.md#tests-in-apps)).
+- Unit tests live in packages. An app keeps only `smoke/` and `e2e/` tests and its
+  `vitest.config.ts` includes only those; `pnpm check:app-tests` fails otherwise
+  ([architecture.md](architecture.md#tests-in-apps)).
 
-Then run `pnpm install` so the workspace links the package, and run the checks above.
+Then run `pnpm install` to link the package, and the checks above.

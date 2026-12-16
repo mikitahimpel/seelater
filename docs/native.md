@@ -1,45 +1,31 @@
 # Native apps (plan)
 
-This is a plan, not a description of what exists. [architecture.md](architecture.md) describes the
-system as it is. When a step below lands, its part moves into architecture.md and leaves this file.
+A plan, not what exists: [architecture.md](architecture.md) describes the system. When a step
+lands, its part moves there and leaves this file.
 
 ## Why
 
-On iPhone, Stash has no client of its own today:
-
-- Saving needs an Apple Shortcut that the user builds by hand ([ios-shortcut.md](ios-shortcut.md)).
-- The home-screen web app and Safari keep separate cookies, so the user signs in twice.
-- iPhone tabs reach Open now only through `mac-agent`, so only while a Mac is on.
-
-The goal is a native iPhone app that feels like a system app: one sign-in, Stash in the share
-sheet of every app, and iPhone tabs reported by the phone itself.
+On iPhone, saving needs a hand-built Shortcut ([ios-shortcut.md](ios-shortcut.md)), the home-screen
+web app and Safari keep separate cookies (two sign-ins), and iPhone tabs reach Open now only through
+`mac-agent` while a Mac is on. Goal: a native iPhone app with one sign-in, Stash in every share
+sheet, and iPhone tabs reported by the phone.
 
 ## Decision: SwiftUI, not Effect UI
 
-Decided 2026-11-29. The iOS app is written in Swift with SwiftUI.
+Written in Swift with SwiftUI. [Effect UI](https://ui.effect.website/) (`@effect/ui-native`) was
+rejected: public preview, experimental, not on npm; renders React Native views through Fabric, not
+system controls (nothing on Liquid Glass or iOS 26); its iOS swipe-back runs on the JS thread; docs
+exercise Android most; share extension, Safari Web Extension, App Intents and widgets are native
+targets anyway and have little memory for a React Native runtime. The Swift stays small: the server
+keeps the logic and the API client is generated from the contracts. Re-check Effect UI once stable,
+more likely for the web app.
 
-[Effect UI](https://ui.effect.website/) (`@effect/ui-native`) was considered and rejected for now:
+## Contracts for non-TypeScript clients
 
-- It is a public preview, described by its authors as experimental, and not published to npm.
-- It renders React Native views through Fabric. The result is React Native components, not
-  system controls, and its docs say nothing about Liquid Glass or iOS 26 controls.
-- Its iOS swipe-back runs on the JS thread, and its docs warn that a busy thread makes the screen
-  lag the finger. A native feel is the point of the app.
-- Its docs exercise Android most. They don't say how complete iOS support is.
-- The share extension, the Safari Web Extension, App Intents and widgets are native targets in
-  any case, and an extension has little memory for a React Native runtime.
-
-The cost is Swift code beside the TypeScript. It stays small: the server keeps all the logic, and
-the Swift API client is generated from the contracts (see below). Effect UI is worth another look
-once it is stable, more likely for the web app than for iOS.
-
-## Contracts for clients that are not TypeScript
-
-Done (#206, #214): `packages/contracts/api/openapi.json` is the language-neutral description of
-the API, and `packages/contracts/swift-gen` (run by `apps/codegen`) generates the Swift client in
-`packages/ios/api` from it. [architecture.md](architecture.md#swift-client) describes both.
-Apple's `swift-openapi-generator` was considered. Its call sites are verbose
-(`Operations.listLinks.Output.ok(.init(body: .json(…)))`) and it does not know the event stream.
+`packages/contracts/api/openapi.json` is the language-neutral API description;
+`packages/contracts/swift-gen` (run by `apps/codegen`) generates `packages/ios/api` from it
+([architecture.md](architecture.md#swift-client)). Apple's `swift-openapi-generator` was rejected:
+verbose call sites (`Operations.listLinks.Output.ok(.init(body: .json(…)))`) and no event stream.
 
 ## The iOS app
 
@@ -60,50 +46,44 @@ packages/ios/             lib: Swift packages, one job each
   platform/               the only package that touches UIKit and runtime services
 ```
 
-The rules are those of every context: `packages/ios/*` depend on `packages/ios/api` and on each
-other, features never know `apps/ios`, and only `platform` touches runtime services. Unit tests
-live in each package's `Tests/`; `apps/ios` keeps only UI tests in `e2e/`, as
-[architecture.md](architecture.md#tests-in-apps) requires. pnpm and turbo
-skip these folders (no `package.json`). They are checked with `swift test` and `xcodebuild` on a
-Mac (no macOS CI job for now). Both run `pnpm codegen` first: a pre-build script in `project.yml`
-for Xcode, a command before `swift test`. So a Swift build needs Node and `pnpm install`.
+Rules as in every context: `packages/ios/*` depend on `packages/ios/api` and each other, features
+never know `apps/ios`, only `platform` touches runtime services. Unit tests live in each package's
+`Tests/`; `apps/ios` keeps only UI tests in `e2e/` ([architecture.md](architecture.md#tests-in-apps)).
+pnpm and turbo skip these folders (no `package.json`); `swift test` and `xcodebuild` run on a Mac
+(no macOS CI job). Both run `pnpm codegen` first (pre-build script in `project.yml`, or a command
+before `swift test`), so a Swift build needs Node and `pnpm install`.
 
 - **Sign-in.** Native passkeys (`ASAuthorization`) with the web app's RP id, which needs an
-  `apple-app-site-association` file on the web origin. The Team ID in it comes from env (public
-  repo hygiene). After sign-in the app registers an `ios` device and keeps its token in the
-  shared Keychain, where the extensions read it. Sign in with Google runs the web's Google flow in
-  `ASWebAuthenticationSession` with `app=ios` and a PKCE challenge; its callback leaves no web
-  session but redirects to `seelater://auth/google` with a one-time code, which the app trades
-  with its verifier for the device and its token (`POST /auth/google/exchange`).
-- **Saving.** The share extension puts the link into a queue in the App Group and uploads it with
-  a background `URLSession`, so nothing is lost offline. The App Intent reuses `capture` and shows
-  up in Shortcuts, Spotlight and on the Action button. It replaces the hand-built Shortcut.
-- **iPhone tabs.** The Safari Web Extension reports the phone's tabs itself, so `mac-agent` is
-  needed only for Safari on the Mac. iOS runs the extension only while Safari runs, so the phone's
-  tabs update while it is in use. This is to be confirmed by the prototype.
-- **Live updates.** The same WebSocket `GET /events` while the app is in the foreground.
-- **UI.** System font, controls and Liquid Glass. Inbox, search, Open now and settings.
+  `apple-app-site-association` file on the web origin (Team ID from env). The app registers an `ios`
+  device and keeps its token in the shared Keychain for the extensions. Google runs the web flow in
+  `ASWebAuthenticationSession` with `app=ios` and a PKCE challenge; the callback leaves no web
+  session but redirects to `seelater://auth/google` with a one-time code the app trades with its
+  verifier for the device and token (`POST /auth/google/exchange`).
+- **Saving.** The share extension queues the link in the App Group and uploads with a background
+  `URLSession`, so nothing is lost offline. The App Intent reuses `capture` (Shortcuts, Spotlight,
+  Action button) and replaces the hand-built Shortcut.
+- **iPhone tabs.** The Safari Web Extension reports the phone's tabs, so `mac-agent` is needed only
+  for Safari on the Mac. iOS runs the extension only while Safari runs; to be confirmed on a device.
+- **Live updates.** `GET /events` while in the foreground.
+- **UI.** System font, controls and Liquid Glass: Inbox, search, Open now, settings.
 
 ## Steps
 
-1. Done (#206): contracts publish `openapi.json` ([architecture.md](architecture.md#openapi-spec)).
-2. Done (#207–#213): library code moved out of `apps/`, and `pnpm check:app-tests` keeps unit
-   tests out of it ([architecture.md](architecture.md#tests-in-apps)).
-3. Done (#214): `packages/contracts/swift-gen`, `apps/codegen`, `packages/ios/api` (generated
-   sources gitignored) and the conformance fixtures.
-4. Written, not compiled yet (#215): `apps/ios` (XcodeGen) and `packages/ios/{platform,auth,capture,ui}`
-   with passkey sign-in, the `ios` device token (the existing `POST /devices` and `POST /tokens`
-   under the passkey's session, no api change), the share extension and the App Intent; the web
-   Worker serves apple-app-site-association from `APPLE_TEAM_ID`. Next: a Mac builds, tests, signs
-   and uploads it to TestFlight ([apps/ios/README.md](../apps/ios/README.md)).
-5. Written, not compiled yet (#216): the Safari build of `apps/extension` (`build:safari`, tab
-   sync only) embedded in `apps/ios` as the `StashSafari` Safari Web Extension. It reports the
-   phone's tabs as its `ios` device with the app's token, asked of the app over native messaging,
-   so no api change. Next: a Mac builds it, and a device shows how often iOS runs it
+1. Done: contracts publish `openapi.json` ([architecture.md](architecture.md#openapi-spec)).
+2. Done: library code moved out of `apps/`; `pnpm check:app-tests` keeps unit tests out
+   ([architecture.md](architecture.md#tests-in-apps)).
+3. Done: `packages/contracts/swift-gen`, `apps/codegen`, `packages/ios/api`, conformance fixtures.
+4. Written, not compiled: `apps/ios` (XcodeGen) and `packages/ios/{platform,auth,capture,ui}`:
+   passkey sign-in, `ios` device token (existing `POST /devices` and `POST /tokens`), share
+   extension, App Intent; the web Worker serves apple-app-site-association from `APPLE_TEAM_ID`.
+   Next: a Mac builds, tests, signs and uploads to TestFlight ([apps/ios/README.md](../apps/ios/README.md)).
+5. Written, not compiled: the Safari build of `apps/extension` (`build:safari`, tab sync only)
+   embedded as `StashSafari`; reports the phone's tabs as its `ios` device with the app's token over
+   native messaging. Next: a Mac builds it; a device shows how often iOS runs it
    ([apps/ios/README.md](../apps/ios/README.md#on-a-device-how-often-ios-runs-the-extension)).
-6. Written, not compiled yet (#217): `packages/ios/links` (Inbox with New and Done, search, the
-   live stream with the web's catch-up rule) and `packages/ios/open-tabs` (Open now with Done and
-   Save), tabs in the app, and a `-demo` launch on invented data whose UI tests keep light and
-   dark screenshots. Next: a Mac builds and tests it ([apps/ios/README.md](../apps/ios/README.md)).
+6. Written, not compiled: `packages/ios/links` (Inbox with New and Done, search, live stream with the
+   web's catch-up rule) and `packages/ios/open-tabs` (Done, Save), tabs in the app, and a `-demo`
+   launch on invented data whose UI tests keep light and dark screenshots. Next: a Mac builds and
+   tests it.
 
-Steps 1–3 run on any machine. Steps 4–6 need Xcode, an Apple Developer account and TestFlight.
+Steps 1-3 run anywhere; 4-6 need Xcode, an Apple Developer account and TestFlight.
