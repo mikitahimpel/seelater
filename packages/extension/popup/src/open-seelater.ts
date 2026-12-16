@@ -27,6 +27,9 @@ export const openSeeLater = (webOrigin: string) =>
     }),
   );
 
+export const openToday = (webOrigin: string) =>
+  thenClose(Effect.flatMap(Tabs.Tabs, (tabs) => tabs.open(`${webOrigin}/today`)));
+
 export const searchUrl = (webOrigin: string, query: string): string =>
   `${webOrigin}/search?q=${encodeURIComponent(query.trim())}`;
 
