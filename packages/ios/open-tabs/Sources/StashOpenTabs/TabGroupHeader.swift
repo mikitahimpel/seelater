@@ -2,7 +2,6 @@ import StashAPI
 import StashUI
 import SwiftUI
 
-/// The heading of a group's section: its name, how many tabs, and a menu for the whole group.
 struct TabGroupHeader: View {
     let group: TabGroup
     let model: OpenTabsModel
@@ -53,7 +52,6 @@ struct TabGroupHeader: View {
     }
 }
 
-/// The row that opens a long group in place, and the one that folds it back.
 struct TabGroupMoreRow: View {
     let group: TabGroup
     let hiddenCount: Int

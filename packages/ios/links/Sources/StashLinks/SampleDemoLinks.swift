@@ -1,17 +1,11 @@
 import Foundation
 import StashAPI
 
-/// The demo launch's links: the samples, a few more that share their tags (for More like this),
-/// a couple that arrive with the next refreshes, and on request a long list for scrolling.
-/// Every value is invented.
 public enum SampleDemoLinks {
-    /// The samples and their neighbours.
     public static let links: [Link] = SampleLinksService.links + related
 
-    /// What Search remembers in the demo, newest first.
     public static let recentSearches = ["garden cities", "sourdough", "offline"]
 
-    /// Saves that come in with the first refreshes.
     public static let arrivals: [Link] = [
         SampleLinksService.sample(
             40, "https://example.org/notes/quiet-interfaces",
@@ -29,8 +23,6 @@ public enum SampleDemoLinks {
         ),
     ]
 
-    /// The link the demo's "+" sheet and copied-link banner save: the address, with a title made
-    /// of its host.
     public static func saved(url: URL) -> Link {
         let host = url.host() ?? url.absoluteString
         return SampleLinksService.sample(
@@ -41,7 +33,6 @@ public enum SampleDemoLinks {
         )
     }
 
-    /// `count` links for scrolling: the demo links, then invented ones across a handful of sites.
     public static func many(_ count: Int) -> [Link] {
         let extra = max(0, count - links.count)
         return links + (0..<extra).map(filler)

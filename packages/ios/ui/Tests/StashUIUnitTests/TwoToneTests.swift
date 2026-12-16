@@ -14,7 +14,6 @@ import Testing
         return context.makeImage()!
     }
 
-    /// A big black X-like wordmark reaching every side of a white picture: no flat edge.
     private func wordmark(ink: CGFloat, paper: CGFloat) -> CGImage {
         picture(width: 600, height: 600) { context in
             context.setFillColor(CGColor(gray: paper, alpha: 1))

@@ -2,14 +2,9 @@ import StashAPI
 import StashUI
 import SwiftUI
 
-/// What the Inbox shows while something is typed in its search field: links found by meaning and
-/// by words (`GET /search`), done ones too. The plain-words reading of the phrase shows as
-/// removable chips.
 struct SearchResults: View {
     @Bindable var model: LinksModel
-    /// Runs a term as if it was typed (from a chip or a tag).
     let search: (String) -> Void
-    /// A chip was removed: a tick.
     let chipRemoved: () -> Void
 
     private var trimmedQuery: String {
@@ -33,7 +28,6 @@ struct SearchResults: View {
             }
             ForEach(Array((model.searchResults ?? []).enumerated()), id: \.element.id) {
                 order, link in
-                // Search shows done links too: Done changes the row, it does not leave.
                 LinkListRow(link: link, model: model, doneLeaves: false)
                     .wellDropIn(order: order)
                     .listRowSeparator(.hidden, edges: order == 0 ? .top : [])
@@ -60,7 +54,6 @@ struct SearchResults: View {
     }
 }
 
-/// Nothing matched: a line to try fewer words, and the tags to start from instead.
 struct SearchNoResults: View {
     let query: String
     let tags: [String]

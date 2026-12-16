@@ -1,19 +1,14 @@
 import StashUI
 import SwiftUI
 
-/// What the share sheet shows while it saves and after.
 public enum SharePhase: Equatable, Sendable {
     case saving
     case saved(CaptureReceipt)
     case failed(String)
 }
 
-/// The share extension's sheet: the mark, one status, and Done. A save lights the mark's core
-/// and ticks, then the sheet closes itself.
 public struct ShareView: View {
-    /// The mark's side: large enough to read as the brand, small enough to leave room for text.
     private static let markSize: CGFloat = 72
-    /// The core's light takes this long to fill the sheet.
     private static let bloomDuration: TimeInterval = 0.9
 
     let phase: SharePhase
@@ -117,7 +112,6 @@ public struct ShareView: View {
 }
 
 extension View {
-    /// The inline title on iOS; macOS (where the package's tests build) has no such mode.
     @ViewBuilder
     func navigationBarTitleDisplayModeInline() -> some View {
         #if os(iOS)

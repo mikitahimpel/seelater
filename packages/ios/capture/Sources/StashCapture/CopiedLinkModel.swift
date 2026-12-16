@@ -2,9 +2,6 @@ import Foundation
 import Observation
 import StashPlatform
 
-/// "Save the link you copied": whether the clipboard holds a link the person has not been
-/// offered yet. It asks the clipboard what it holds without reading it, so iOS shows no alert,
-/// and remembers the change count it answered, so one copy is offered once.
 @MainActor
 @Observable
 public final class CopiedLinkModel {
@@ -17,7 +14,6 @@ public final class CopiedLinkModel {
     }
 
     public private(set) var isOffered = false
-    /// The latest save or dismissal, for a haptic.
     public private(set) var outcome: Outcome?
 
     @ObservationIgnored public let pasteboard: any PasteboardLinkDetecting
@@ -35,7 +31,6 @@ public final class CopiedLinkModel {
         self.defaults = defaults
     }
 
-    /// Looks at the clipboard: the app came to the front.
     public func check() async {
         let count = pasteboard.changeCount()
         guard count != handledCount else {
@@ -43,7 +38,6 @@ public final class CopiedLinkModel {
             return
         }
         let holdsLink = await pasteboard.hasLink()
-        // The clipboard may have changed while asking; the next check settles it.
         guard pasteboard.changeCount() == count else {
             return
         }
@@ -51,7 +45,6 @@ public final class CopiedLinkModel {
         isOffered = holdsLink
     }
 
-    /// The paste button gave the copied text: save its link. Answers whether one was found.
     @discardableResult
     public func save(pasted text: String) async -> Bool {
         guard let url = LinkText.firstWebURL(in: text) else {

@@ -1,6 +1,5 @@
 import Foundation
 
-/// What the on-device model sees of one tab: no url path, no account, only enough to name a topic.
 public struct TabDescription: Sendable, Hashable {
     public let id: String
     public let title: String
@@ -13,7 +12,6 @@ public struct TabDescription: Sendable, Hashable {
     }
 }
 
-/// One group the model made: a short name and the tabs that belong under it.
 public struct TabGroupSuggestion: Sendable, Hashable {
     public let name: String
     public let tabIDs: [String]
@@ -24,24 +22,15 @@ public struct TabGroupSuggestion: Sendable, Hashable {
     }
 }
 
-/// Names topics for a set of tabs. `OnDeviceTabGrouping` asks Apple's on-device model; tests and
-/// previews use `FakeTabGrouping`. A device without the model reports `isAvailable == false`, and
-/// the screen groups by site instead.
 public protocol TabGrouping: Sendable {
-    /// Whether the model can run now: Apple Intelligence on, the model downloaded, and a language
-    /// it supports.
     var isAvailable: Bool { get async }
 
-    /// Groups `tabs` by topic. `existingNames` are the groups already on screen: a tab that fits
-    /// one takes its name, so a later batch does not invent a twin ("Parcels" and "Deliveries").
-    /// Every tab id appears in at most one suggestion.
     func group(
         _ tabs: [TabDescription],
         existingNames: [String]
     ) async throws -> [TabGroupSuggestion]
 }
 
-/// A device that can't group: the screen's fallback by site runs instead.
 public struct UnavailableTabGrouping: TabGrouping {
     public init() {}
 
@@ -55,7 +44,6 @@ public struct UnavailableTabGrouping: TabGrouping {
     }
 }
 
-/// A `TabGrouping` that answers from a script, for tests, previews and the demo launch.
 public actor FakeTabGrouping: TabGrouping {
     public typealias Script = @Sendable ([TabDescription]) -> [TabGroupSuggestion]
 

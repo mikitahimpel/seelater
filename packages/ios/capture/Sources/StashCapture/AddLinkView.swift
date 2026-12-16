@@ -1,11 +1,8 @@
 import StashUI
 import SwiftUI
 
-/// The sheet behind the Inbox's "+": a field for the address, a Paste button (the system's, so
-/// iOS asks nothing), and Save at the bottom. It closes itself once the link is queued.
 public struct AddLinkView: View {
     let model: AddLinkModel
-    /// Whether the clipboard holds a link, so Paste can say it is worth a tap.
     let clipboardHasLink: Bool
     let close: () -> Void
 
@@ -101,7 +98,6 @@ public struct AddLinkView: View {
 }
 
 extension View {
-    /// A web address field: the URL keyboard, no capitals, no corrections.
     @ViewBuilder
     fileprivate func stashTextEntryTraits() -> some View {
         #if os(iOS)

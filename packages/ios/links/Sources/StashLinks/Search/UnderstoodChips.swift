@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// How the on-device model read the phrase: one Liquid Glass chip for each part, and a tap on a
-/// chip takes that part off the search.
 struct UnderstoodChips: View {
     let chips: [UnderstoodSearch.Chip]
     let remove: (UnderstoodSearch.Part) -> Void

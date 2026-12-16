@@ -2,10 +2,6 @@ import CoreGraphics
 import Foundation
 import ImageIO
 
-/// Finds a site's own icon: its `/apple-touch-icon.png`, then its `/favicon.ico`, then the icon
-/// the browser reported for the tab. Only the site itself is asked, never a favicon service, so
-/// no third party learns which sites are open. An icon is cached in memory and on disk, and a
-/// site without one is remembered for a day so a long list does not ask again on every show.
 public actor SiteIconLoader {
     public typealias Fetch = @Sendable (URL) async -> FetchedFile?
 
@@ -19,11 +15,8 @@ public actor SiteIconLoader {
         }
     }
 
-    /// The icons are drawn at about 28 pt on a 3x screen; twice that is sharp in a card's stack.
     static let maxPixelSize = 128
-    /// How long "this site has no icon" holds before the site is asked again.
     static let missLifetime: TimeInterval = 86_400
-    /// Requests in flight at once, so 80 tabs do not open 80 connections.
     static let maxConcurrentFetches = 6
     private static let timeout: TimeInterval = 8
 
@@ -51,8 +44,6 @@ public actor SiteIconLoader {
         self.now = now
     }
 
-    /// The icon of the site at `pageURL`, or `nil` when the site has none we can read.
-    /// `reportedIcon` is the favicon the browser saw on the tab, tried last.
     public func icon(forPage pageURL: String, reportedIcon: String? = nil) async -> CGImage? {
         guard let origin = Self.origin(of: pageURL) else {
             return nil
@@ -74,8 +65,6 @@ public actor SiteIconLoader {
         inFlight[key] = nil
         return image
     }
-
-    // MARK: - Resolving
 
     private func resolve(key: String, candidates: [URL]) async -> CGImage? {
         if let cached = readDisk(key) {
@@ -124,8 +113,6 @@ public actor SiteIconLoader {
         }
     }
 
-    // MARK: - Where to ask
-
     struct Origin {
         let scheme: String
         let host: String
@@ -153,9 +140,6 @@ public actor SiteIconLoader {
         return own + [reported]
     }
 
-    // MARK: - Pictures
-
-    /// The image in `data` no larger than `maxPixelSize`, `nil` when it isn't a picture.
     static func decode(_ data: Data) -> CGImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else {
             return nil
@@ -167,8 +151,6 @@ public actor SiteIconLoader {
         ]
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
-
-    // MARK: - Disk
 
     private func file(_ key: String, ext: String) -> URL? {
         cacheDirectory?.appending(path: "\(key).\(ext)")
@@ -216,8 +198,6 @@ public actor SiteIconLoader {
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try? Data().write(to: url, options: .atomic)
     }
-
-    // MARK: - Network
 
     public static let liveFetch: Fetch = { url in
         var request = URLRequest(url: url)

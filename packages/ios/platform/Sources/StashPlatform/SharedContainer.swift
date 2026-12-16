@@ -1,8 +1,6 @@
 import Foundation
 
-/// Folders in the App Group container, which the app and its extensions share.
 public enum SharedContainer {
-    /// The folder `name` in the App Group's container, created if missing.
     public static func directory(appGroupID: String, named name: String)
         throws(SharedContainerError) -> URL
     {
@@ -22,7 +20,6 @@ public enum SharedContainer {
 }
 
 public enum SharedContainerError: Error, Equatable, Sendable {
-    /// The build is not signed with this App Group.
     case unavailable(String)
     case cannotCreate(String)
 }

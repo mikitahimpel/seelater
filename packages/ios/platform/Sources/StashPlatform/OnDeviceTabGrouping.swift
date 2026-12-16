@@ -2,14 +2,9 @@ import Foundation
 #if canImport(FoundationModels)
 import FoundationModels
 
-/// Groups tabs by topic with Apple's on-device language model (guided generation): nothing leaves
-/// the phone. Titles go in batches that fit the model's context window.
 public struct OnDeviceTabGrouping: TabGrouping {
-    /// Tabs per request. The model's window is a few thousand tokens and a title in Russian costs
-    /// about twice an English one; 30 titles cut to `maxTitleLength` leave room for the answer.
     static let batchSize = 30
     static let maxTitleLength = 70
-    /// What one request may name, so a batch of 30 becomes a few topics, not 30 groups.
     static let maxGroupsPerBatch = 6
 
     public init() {}
@@ -48,7 +43,6 @@ public struct OnDeviceTabGrouping: TabGrouping {
         }
     }
 
-    /// Two batches that chose the same name become one group.
     static func combine(_ suggestions: [TabGroupSuggestion]) -> [TabGroupSuggestion] {
         var order: [String] = []
         var byName: [String: [String]] = [:]
@@ -108,8 +102,6 @@ public struct OnDeviceTabGrouping: TabGrouping {
         }.joined(separator: "\n")
     }
 
-    /// The model's answer as suggestions: numbers outside the batch and a tab named twice are
-    /// dropped, so a slip of the model never puts a tab in two groups or none that exists.
     static func suggestions(from content: TabTopics, batch: [TabDescription]) -> [TabGroupSuggestion] {
         var placed: Set<Int> = []
         var result: [TabGroupSuggestion] = []

@@ -2,11 +2,8 @@ import Foundation
 import Observation
 import StashAPI
 
-/// Who is signed in and where: what Account shows about the person.
 public struct AccountProfile: Sendable, Equatable {
-    /// The name the person goes by; `nil` when the api could not say.
     public var name: String?
-    /// Every device of the person: this iPhone, Macs and browsers.
     public var devices: [Device]
 
     public init(name: String?, devices: [Device]) {
@@ -14,7 +11,6 @@ public struct AccountProfile: Sendable, Equatable {
         self.devices = devices
     }
 
-    /// The letters of the avatar: the first of the first and of the last word of the name.
     public var initials: String? {
         let words = (name ?? "").split(whereSeparator: \.isWhitespace)
         let letters = [words.first, words.count > 1 ? words.last : nil]
@@ -24,7 +20,6 @@ public struct AccountProfile: Sendable, Equatable {
 }
 
 extension Device {
-    /// An SF Symbol for the kind of device.
     public var accountSymbol: String {
         switch kind {
         case .ios:
@@ -36,7 +31,6 @@ extension Device {
         }
     }
 
-    /// What the device is, as a short line under its name.
     public func accountDetail(isThisDevice: Bool) -> String {
         if isThisDevice {
             return "This iPhone"
@@ -52,13 +46,10 @@ extension Device {
     }
 }
 
-/// Where Account gets its profile: `StashAccountProfileLoader` from the api, a sample in the demo.
 public protocol AccountProfileLoading: Sendable {
-    /// `nil` when nothing could be loaded (offline).
     func load() async -> AccountProfile?
 }
 
-/// The profile over the generated client: `GET /members/me` and `GET /devices`.
 public struct StashAccountProfileLoader: AccountProfileLoading {
     let client: StashClient
 
@@ -77,7 +68,6 @@ public struct StashAccountProfileLoader: AccountProfileLoading {
     }
 }
 
-/// An invented profile, for previews and the demo launch.
 public struct SampleAccountProfileLoader: AccountProfileLoading {
     public static let profile = AccountProfile(
         name: "Alex Example",
@@ -108,7 +98,6 @@ public struct SampleAccountProfileLoader: AccountProfileLoading {
     }
 }
 
-/// The profile Account shows, loaded when it opens and kept for the next time.
 @MainActor
 @Observable
 public final class AccountProfileModel {
@@ -120,7 +109,6 @@ public final class AccountProfileModel {
         self.loader = loader
     }
 
-    /// Keeps what it had when the request fails.
     public func load() async {
         if let fresh = await loader.load() {
             profile = fresh

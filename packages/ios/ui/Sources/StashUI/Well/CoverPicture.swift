@@ -4,15 +4,10 @@ import ImageIO
 import SwiftUI
 import Vision
 
-/// Which pictures may be a cover.
 public enum CoverPictureRules {
-    /// Narrower pictures are favicons or logos, which blur when drawn across a card.
     public static let minimumPixelWidth = 200
-    /// The longest side over the shortest: beyond it a banner or a strip would show only its
-    /// middle slice once filled into a card.
     public static let maximumAspect = 3.0
 
-    /// Whether a picture of this size may be a cover. Otherwise the well is drawn.
     public static func accepts(pixelWidth: Int, pixelHeight: Int) -> Bool {
         guard pixelWidth >= minimumPixelWidth, pixelHeight > 0 else {
             return false
@@ -23,32 +18,22 @@ public enum CoverPictureRules {
     }
 }
 
-/// A decoded cover picture, classified once: its kind, the colour of its flat edge and where its
-/// subject is. `CoverLayout` decides from these how it is drawn in a frame.
 struct CoverPicture: Equatable, @unchecked Sendable {
     let image: CGImage
     let kind: CoverKind
-    /// The picture's background: the colour all round its edge when that is one flat colour (a
-    /// GitHub card's white, a logo's background), or the commoner of a two-colour logo's colours.
-    /// `nil` for a photo, whose edge varies.
     var flatEdge: CGColor?
-    /// Where the eye goes first, 0…1 from the top left (`Subject`); the middle when unknown.
     var focus = CGPoint(x: 0.5, y: 0.5)
 
     var aspect: CGFloat {
         CGFloat(image.width) / CGFloat(image.height)
     }
 
-    /// How a download ended.
     enum Fetched {
         case picture(CoverPicture)
-        /// The server answered, but there is no usable cover (a 404, a favicon, a banner).
         case rejected
-        /// No answer (offline, timed out): worth asking again later.
         case unreachable
     }
 
-    /// Downloads and decodes `url`.
     static func fetch(_ url: URL) async -> Fetched {
         guard let (data, response) = try? await URLSession.shared.data(from: url) else {
             return .unreachable
@@ -71,7 +56,6 @@ struct CoverPicture: Equatable, @unchecked Sendable {
             return nil
         }
         let edge = FlatEdge.colour(of: image)
-        // A wordmark whose letters touch the edge has no flat edge, but is two colours.
         let twoTone = edge == nil ? TwoTone.colours(of: image) : nil
         let background = edge ?? twoTone?.background
         let content = background.map { ContentExtent.box(of: image, against: $0) } ?? .zero
@@ -82,13 +66,10 @@ struct CoverPicture: Equatable, @unchecked Sendable {
                 contentExtent: content.size
             )
         if kind == .logo {
-            // A logo is drawn at a share of the frame, so its own empty margin must not count.
             let mark = ContentExtent.crop(image, to: content) ?? image
             return CoverPicture(image: mark, kind: kind, flatEdge: background)
         }
         if kind == .card {
-            // A card's own wide margins (GitHub's) are cut, so the layout's one inset is the
-            // only margin and the content sits at the same size whatever the picture.
             let trimmed = ContentExtent.crop(image, to: content) ?? image
             return CoverPicture(image: trimmed, kind: kind, flatEdge: edge)
         }
@@ -99,25 +80,17 @@ struct CoverPicture: Equatable, @unchecked Sendable {
     }
 }
 
-/// A picture that is nearly all two flat colours: a logo or a wordmark, which no crop suits.
 enum TwoTone {
     struct Colours {
-        /// The commoner colour along the picture's edge.
         let background: CGColor
         let ink: CGColor
     }
 
     private static let side = 64
-    /// 16 levels a channel: colours closer than this fall into one bucket.
     private static let bucketShift = 4
-    /// How far (0–255, per channel) a pixel may be from one of the two colours: anti-aliasing
-    /// and JPEG noise stay under it, a photo's gradients do not.
     private static let tolerance = 48.0
-    /// The two colours must differ by at least this in some channel.
     private static let separation = 96.0
-    /// The share of pixels that must be one of the two colours.
     private static let minimumCoverage = 0.9
-    /// A second colour with less than this share is a speck, not a second colour.
     private static let minimumShare = 0.04
 
     static func colours(of image: CGImage) -> Colours? {
@@ -171,7 +144,6 @@ enum TwoTone {
         CGColor(srgbRed: rgb[0] / 255, green: rgb[1] / 255, blue: rgb[2] / 255, alpha: 1)
     }
 
-    /// The pixels of a sample counted into coarse colour buckets.
     private struct Buckets {
         var counts: [Int]
         var sums: [[Double]]
@@ -190,7 +162,6 @@ enum TwoTone {
             }
         }
 
-        /// The mean colour of the fullest bucket that is at least `separation` from `other`.
         func commonest(apart other: [Double]?, by separation: Double)
             -> (mean: [Double], count: Int)?
         {
@@ -209,16 +180,11 @@ enum TwoTone {
     }
 }
 
-/// Where the subject of a photo is, so a crop keeps it.
 enum Subject {
-    /// The longest side the picture is shrunk to for Vision: the saliency map is coarse anyway.
     private static let analysisSide = 256
 
-    /// Saliency values below this share of the strongest are not part of the subject.
     private static let subjectThreshold: Float = 0.5
 
-    /// The centre of mass of the strongest part of Vision's attention-based saliency map, 0…1
-    /// from the top left, or `nil` when Vision finds none.
     static func focus(in image: CGImage) -> CGPoint? {
         let request = VNGenerateAttentionBasedSaliencyImageRequest()
         let handler = VNImageRequestHandler(cgImage: shrunk(image), options: [:])
@@ -265,7 +231,6 @@ enum Subject {
                 sumY += Double(value) * (Double(y) + 0.5)
             }
         }
-        // The map's rows run from the top left, as the picture's do.
         return CGPoint(x: sumX / total / Double(width), y: sumY / total / Double(height))
     }
 
@@ -289,18 +254,12 @@ enum Subject {
     }
 }
 
-/// How much of a flat-edged picture is something other than its edge colour.
 enum ContentExtent {
     private static let side = 64
-    /// How far (0–255, per channel) a pixel may be from the edge colour and still be background.
     private static let tolerance = 24.0
 
-    /// Room kept round the content when a picture is trimmed to it, as a share of the picture:
-    /// its soft edge and the sample's coarseness.
     private static let markMargin = 0.03
 
-    /// `image` cut to `box` (shares of the picture, top left origin) plus a margin, or `nil`
-    /// when the box is empty.
     static func crop(_ image: CGImage, to box: CGRect) -> CGImage? {
         guard !box.isEmpty else {
             return nil
@@ -314,8 +273,6 @@ enum ContentExtent {
         return image.cropping(to: pixels)
     }
 
-    /// The box, as shares of the picture from its top left, round everything that is not the edge
-    /// colour; `.zero` when nothing is.
     static func box(of image: CGImage, against edge: CGColor) -> CGRect {
         guard let bytes = FlatEdge.rgbaSample(of: image, side: side),
             let components = edge.components, components.count >= 3
@@ -341,7 +298,6 @@ enum ContentExtent {
         guard maxX >= minX, maxY >= minY else {
             return .zero
         }
-        // The sample's rows run from the bottom, as CoreGraphics draws them.
         let top = side - 1 - maxY
         return CGRect(
             x: Double(minX) / Double(side), y: Double(top) / Double(side),
@@ -351,14 +307,9 @@ enum ContentExtent {
     }
 }
 
-/// Whether a picture's edge is one flat colour, and which.
 enum FlatEdge {
-    /// The side of the sample the edge is read on.
     private static let sampleSide = 32
-    /// How far (0–255, per channel) an edge pixel may be from the edge's mean and still count as
-    /// the same flat colour: JPEG noise and a soft shadow stay under it, a photo does not.
     private static let tolerance = 14.0
-    /// The share of a side's pixels that must be within the tolerance.
     private static let flatShare = 0.92
 
     static func colour(of image: CGImage) -> CGColor? {
@@ -366,8 +317,6 @@ enum FlatEdge {
         guard let bytes = rgbaSample(of: image, side: side) else {
             return nil
         }
-        // Three flat sides of the same colour are enough: a GitHub card has a strip of language
-        // colours along its bottom edge.
         let flatSides = sides(bytes, side: side).compactMap(flatColour)
         guard flatSides.count >= minimumFlatSides,
             let first = flatSides.first,
@@ -383,7 +332,6 @@ enum FlatEdge {
         )
     }
 
-    /// The picture drawn into a `side`×`side` RGBA buffer.
     static func rgbaSample(of image: CGImage, side: Int) -> [UInt8]? {
         var bytes = [UInt8](repeating: 0, count: side * side * 4)
         let drawn = bytes.withUnsafeMutableBytes { buffer -> Bool in
@@ -400,10 +348,8 @@ enum FlatEdge {
         return drawn ? bytes : nil
     }
 
-    /// How many of the four sides must be one flat colour.
     private static let minimumFlatSides = 3
 
-    /// A side's colour when nearly all its pixels are close to their mean, else `nil`.
     private static func flatColour(_ pixels: [[Double]]) -> [Double]? {
         let count = Double(pixels.count)
         let mean = (0..<3).map { channel in pixels.reduce(0.0) { $0 + $1[channel] } / count }
@@ -411,8 +357,6 @@ enum FlatEdge {
         guard Double(close.count) / count >= flatShare else {
             return nil
         }
-        // Only the pixels of the flat colour: a strip along one end of the side (a GitHub card's
-        // language bar) would tint the mean.
         return (0..<3).map { channel in close.reduce(0.0) { $0 + $1[channel] } / Double(close.count) }
     }
 
@@ -420,7 +364,6 @@ enum FlatEdge {
         (0..<3).allSatisfy { abs(a[$0] - b[$0]) <= tolerance }
     }
 
-    /// The four sides of the sample (top, bottom, left, right), as RGB triples.
     private static func sides(_ bytes: [UInt8], side: Int) -> [[[Double]]] {
         let pixel = { (x: Int, y: Int) -> [Double] in
             let index = (y * side + x) * 4
@@ -436,17 +379,11 @@ enum FlatEdge {
     }
 }
 
-/// Black bars baked into a picture: YouTube's `hqdefault.jpg` is a 4:3 frame around a 16:9
-/// video, and filled into a card the bars would show as black rectangles.
 enum Letterbox {
-    /// The side of the sample the bars are measured on: enough to find a bar, cheap to scan.
     private static let sampleSide = 64
-    /// A row or column this dark (0–255, every channel) counts as part of a bar.
     private static let darkLimit: UInt8 = 24
-    /// Bars thinner than this share of the picture are left: a dark edge is not a letterbox.
     private static let minimumBarShare = 0.04
 
-    /// The picture without its black bars, or the picture itself when it has none.
     static func trimmed(_ image: CGImage) -> CGImage {
         guard let pixels = sample(image) else {
             return image
@@ -468,7 +405,6 @@ enum Letterbox {
         }
         let scaleX = Double(image.width) / Double(side)
         let scaleY = Double(image.height) / Double(side)
-        // One sample pixel in, so a soft edge of the bar does not stay as a dark line.
         let inset = 1
         let crop = CGRect(
             x: Double(columns.0 + (columns.0 > 0 ? inset : 0)) * scaleX,
@@ -481,7 +417,6 @@ enum Letterbox {
         return image.cropping(to: crop) ?? image
     }
 
-    /// The picture drawn into a small RGBA buffer.
     private static func sample(_ image: CGImage) -> Sample? {
         let side = sampleSide
         var bytes = [UInt8](repeating: 0, count: side * side * 4)
@@ -498,7 +433,6 @@ enum Letterbox {
                 return false
             }
             context.interpolationQuality = .low
-            // Flipped so row 0 is the picture's top, as in `cropping(to:)`.
             context.translateBy(x: 0, y: CGFloat(side))
             context.scaleBy(x: 1, y: -1)
             context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))

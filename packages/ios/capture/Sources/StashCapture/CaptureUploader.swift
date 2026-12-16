@@ -1,13 +1,9 @@
 import Foundation
 import StashPlatform
 
-/// What to do with a queued link once its upload ended.
 public enum UploadDecision: Equatable, Sendable {
-    /// Saved (or saved before: saving is idempotent per canonical URL). Drop the file.
     case done
-    /// The api will never take it (`400`, not a link it accepts). Drop the file.
     case rejected
-    /// Offline, rate limited, signed out, a server error: keep it for the next flush.
     case retry
 
     public static func decide(statusCode: Int?) -> UploadDecision {
@@ -25,18 +21,11 @@ public enum UploadDecision: Equatable, Sendable {
     }
 }
 
-/// Whether a flush handed the queue to the system.
 public enum FlushResult: Equatable, Sendable {
     case started(Int)
-    /// No device token yet: the links wait for sign-in.
     case waitingForSignIn
 }
 
-/// Uploads the queue with a background session and drops each file once the api took it.
-///
-/// A link uploaded by the share extension's session can be uploaded again by the app's (the app
-/// does not see the other session's tasks). That is harmless: saving the same link again returns
-/// the stored one.
 public final class CaptureUploader: Sendable {
     public let queue: CaptureQueue
     let saveURL: URL
@@ -66,7 +55,6 @@ public final class CaptureUploader: Sendable {
         transfer.identifier
     }
 
-    /// Starts an upload for every waiting link that this session is not uploading already.
     @discardableResult
     public func flush() async -> FlushResult {
         guard let token = token() else {
@@ -81,7 +69,6 @@ public final class CaptureUploader: Sendable {
         return .started(waiting.count)
     }
 
-    /// Gives the session the handler the system passed when it woke the app for its events.
     public func handleBackgroundEvents(completion: @escaping @MainActor @Sendable () -> Void) {
         transfer.setFinishedEventsHandler(completion)
     }

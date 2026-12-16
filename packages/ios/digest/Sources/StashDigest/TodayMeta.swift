@@ -1,9 +1,6 @@
 import StashUI
 import SwiftUI
 
-/// "New · example.com · 4 min": the app's one meta line, in the meta style and the secondary
-/// colour. "New" leads only for a link saved since yesterday; links that are merely unopened carry
-/// no mark, which would be noise when most of them are.
 struct TodayMeta: View {
     let pick: TodayPick
     var isNewSinceYesterday = false
@@ -14,7 +11,6 @@ struct TodayMeta: View {
             .textStyle(style)
             .foregroundStyle(.secondary)
             .lineLimit(1)
-            // A narrow place (the small widget) shrinks the line a little before it cuts it.
             .minimumScaleFactor(0.85)
             .truncationMode(.middle)
             .accessibilityLabel(accessibilityText)

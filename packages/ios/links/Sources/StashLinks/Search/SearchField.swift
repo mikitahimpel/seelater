@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// Search's field, a Liquid Glass capsule under the title. Clear empties it; Cancel appears
-/// while it has focus and empties it and puts the keyboard away, as the system's field does.
 struct SearchField: View {
     @Binding var text: String
     var isFocused: FocusState<Bool>.Binding
@@ -54,7 +52,6 @@ struct SearchField: View {
         .glassEffect(.regular.interactive(), in: .capsule)
     }
 
-    /// As tall as a large glass button, so the field and Cancel share one height.
     private static let height: CGFloat = 48
 
     private func cancel() {

@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// The model's notice as a glass capsule at the bottom of the screen, with Undo after Delete.
-/// It slides up from the edge and goes the same way. It floats over the content, so nothing under
-/// it moves; `clearance` keeps it above controls that float at the bottom too.
 struct LinkNoticeOverlay: ViewModifier {
     let model: LinksModel
     let clearance: CGFloat
@@ -28,7 +25,6 @@ struct LinkNoticeOverlay: ViewModifier {
         reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity)
     }
 
-    /// Quick and without bounce: a notice reports, it doesn't celebrate.
     private var animation: Animation {
         reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.35, bounce: 0)
     }
@@ -42,7 +38,6 @@ struct LinkNoticeOverlay: ViewModifier {
                 Button("Undo") {
                     model.undoDelete()
                 }
-                // Not `.glassProminent`: tinted `.primary` it draws white on white in dark mode.
                 .buttonStyle(.bordered)
                 .buttonBorderShape(.capsule)
                 .accessibilityIdentifier("undo-delete")
@@ -60,14 +55,10 @@ struct LinkNoticeOverlay: ViewModifier {
 }
 
 extension View {
-    /// Shows the model's notices over this screen.
     func linkNotices(_ model: LinksModel, clearance: CGFloat = 0) -> some View {
         modifier(LinkNoticeOverlay(model: model, clearance: clearance))
     }
 
-    /// A haptic for each action on a link: a tap for Done and a sent link, a heavier one for
-    /// Delete, a light one for Undo, an error for a failure. Apply it once, over every screen
-    /// that shares the model (a tab view keeps hidden tabs alive, so twice would play twice).
     public func linkHaptics(_ model: LinksModel) -> some View {
         sensoryFeedback(trigger: model.feedback) { _, feedback in
             switch feedback?.kind {

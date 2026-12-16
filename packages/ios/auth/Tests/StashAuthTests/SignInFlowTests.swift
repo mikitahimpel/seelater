@@ -5,7 +5,6 @@ import Synchronization
 import Testing
 @testable import StashAuth
 
-/// Answers every request of a test session from `StubAPI.routes` and records what was asked.
 final class StubProtocol: URLProtocol {
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -68,7 +67,6 @@ final class FakeAuthenticator: PasskeyAuthenticating {
     }
 }
 
-// The stub's routes are shared, so these tests run one at a time.
 @Suite(.serialized)
 @MainActor
 struct SignInFlowTests {

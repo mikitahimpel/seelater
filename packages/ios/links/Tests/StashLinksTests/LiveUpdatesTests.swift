@@ -4,8 +4,6 @@ import Synchronization
 import Testing
 @testable import StashLinks
 
-/// Hands out one scripted stream per connection: each script is the events of one connection,
-/// which then drops. Past the scripts, a connection stays open and says so through `parked`.
 final class ScriptedEvents: Sendable {
     private let scripts: Mutex<[[LinkEvent]]>
     let parked: AsyncStream<Void>
@@ -35,7 +33,6 @@ final class ScriptedEvents: Sendable {
     }
 }
 
-/// What a run delivered, in order.
 @MainActor
 final class Deliveries {
     var changes: [String] = []

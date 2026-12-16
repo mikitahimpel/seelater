@@ -1,8 +1,6 @@
 import Foundation
 import StashAPI
 
-/// An `OpenTabsService` that keeps its tabs in memory: for tests, SwiftUI previews and the app's
-/// demo launch (screenshots without an account). Every value in it is invented.
 public actor SampleOpenTabsService: OpenTabsService {
     private var tabs: AllTabs
     private var failure: OpenTabsFailure?
@@ -49,10 +47,8 @@ public actor SampleOpenTabsService: OpenTabsService {
 }
 
 extension SampleOpenTabsService {
-    /// The tabs' times count back from the first use, so a screenshot reads the same on any day.
     public static let now = Date()
 
-    /// Two invented devices: a browser Stash may control, and an iPhone.
     public static let tabs = AllTabs(
         devices: [
             device(

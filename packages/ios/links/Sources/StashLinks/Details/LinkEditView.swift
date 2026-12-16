@@ -1,7 +1,6 @@
 import StashAPI
 import SwiftUI
 
-/// Edits a link's title and tags (`PATCH /links/:id`), in a sheet with Cancel and Save.
 struct LinkEditView: View {
     let link: StashAPI.Link
     let model: LinksModel
@@ -74,7 +73,6 @@ struct LinkEditView: View {
     }
 
     private func save() {
-        // A tag typed but not yet added counts: Save means "keep what I see".
         let allTags = tags + [newTag]
         isSaving = true
         Task {
@@ -88,7 +86,6 @@ struct LinkEditView: View {
 }
 
 extension View {
-    /// No automatic capital: tags are lower case. macOS has no such setting.
     @ViewBuilder func lowercaseInput() -> some View {
         #if os(iOS)
         textInputAutocapitalization(.never)

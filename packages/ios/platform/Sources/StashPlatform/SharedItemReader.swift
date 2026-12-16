@@ -3,7 +3,6 @@ import Foundation
 import UIKit
 import UniformTypeIdentifiers
 
-/// A link someone shared to the extension.
 public struct SharedLink: Sendable, Equatable {
     public let url: URL
     public let title: String?
@@ -14,8 +13,6 @@ public struct SharedLink: Sendable, Equatable {
     }
 }
 
-/// Reads the first web link out of what the share sheet hands an extension: a URL attachment
-/// (Safari and most apps), else the first link in shared text.
 public enum SharedItemReader {
     @MainActor
     public static func firstLink(in items: [NSExtensionItem]) async -> SharedLink? {
@@ -26,7 +23,6 @@ public enum SharedItemReader {
                     return SharedLink(url: url, title: title == url.absoluteString ? nil : title)
                 }
             }
-            // Some apps put the link only in the item's text.
             if let url = title.flatMap(LinkText.firstWebURL(in:)) {
                 return SharedLink(url: url, title: nil)
             }
@@ -55,9 +51,6 @@ public enum SharedItemReader {
         return nil
     }
 
-    // On the main actor like their caller, so the non-Sendable provider never crosses an
-    // isolation boundary. The completion closures are `@Sendable` so they are not inferred to be
-    // main-actor isolated: NSItemProvider calls them on a background queue.
     @MainActor
     private static func loadURL(_ provider: NSItemProvider) async -> URL? {
         await withCheckedContinuation { continuation in

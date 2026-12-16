@@ -1,10 +1,7 @@
 import Foundation
 import StashAPI
 
-/// A `DevicesService` in memory: for tests, SwiftUI previews and the app's demo launch. Every
-/// value in it is invented. It remembers what it was asked to open.
 public actor SampleDevicesService: DevicesService {
-    /// A link sent to a device.
     public struct Opened: Sendable, Equatable {
         public let url: Url
         public let space: Space?
@@ -46,12 +43,10 @@ public actor SampleDevicesService: DevicesService {
 }
 
 extension SampleDevicesService {
-    /// The ids the sample links name as where they were saved; the same as Open now's samples.
     public static let laptopID = DeviceID("device-laptop")
     public static let phoneID = DeviceID("device-phone")
     public static let homeID = DeviceID("device-home")
 
-    /// A laptop that takes commands, a view-only browser at home and this iPhone.
     public static let devices: [Device] = [
         Device(
             id: laptopID,

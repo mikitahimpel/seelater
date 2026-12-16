@@ -3,7 +3,6 @@ import Testing
 
 @testable import StashUI
 
-/// Every cell of the rule table (`CoverLayout`).
 @Suite struct CoverLayoutTests {
     private func layout(_ kind: CoverKind?, _ aspect: CGFloat = 1.5, _ frame: CoverFrame)
         -> CoverLayout
@@ -98,8 +97,6 @@ import Testing
     private let frame = CGSize(width: 100, height: 100)
 
     @Test func aSubjectOnTheLeftOfAWidePictureStaysIn() {
-        // 2:1 scaled to 200×100: the subject at 20% is at x=40, and must be brought to the middle
-        // as far as the picture allows (not past its left edge).
         let origin = CoverCrop.origin(
             pictureAspect: 2, frame: frame, focus: CGPoint(x: 0.2, y: 0.5)
         )
@@ -129,7 +126,6 @@ import Testing
     }
 
     @Test func aSubjectOffCentreMovesTheCropItsWay() {
-        // 3:1 → 300×100; subject at 0.6 → x=180, brought to 50: origin -130.
         let origin = CoverCrop.origin(
             pictureAspect: 3, frame: frame, focus: CGPoint(x: 0.6, y: 0.5)
         )
@@ -138,7 +134,6 @@ import Testing
 }
 
 @Suite struct SubjectTests {
-    /// A dark picture with one bright block on the left: attention goes to the block.
     @Test func attentionFindsABrightBlockOnTheLeft() {
         let side = 256
         let context = CGContext(

@@ -78,7 +78,6 @@ struct SearchSuggestionsTests {
         #expect(suggestions.recentlySaved.first?.id.rawValue == "link-1")
     }
 
-    /// Eight fresh saves fill Recently saved; what is older can be rediscovered.
     private let fresh = (1...8).map { tagged(100 + $0, .seen, daysAgo: Double($0) / 100) }
 
     @Test func rediscoverPicksTheOldestLinksNeverOpened() {

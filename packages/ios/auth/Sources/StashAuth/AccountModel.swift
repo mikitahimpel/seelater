@@ -3,16 +3,12 @@ import Observation
 import StashAPI
 import StashPlatform
 
-/// Whether this iPhone is signed in, for the app's screens.
 @MainActor
 @Observable
 public final class AccountModel {
     public private(set) var credentials: DeviceCredentials?
-    /// A passkey sign-in is running. The sign-in screen shows a Google sign-in's progress on
-    /// its own button, so this stays false for one.
     public private(set) var isSigningIn = false
     public private(set) var lastError: SignInError?
-    /// Either sign-in is running: one at a time.
     @ObservationIgnored private var isBusy = false
 
     @ObservationIgnored private let flow: SignInFlow
@@ -20,7 +16,6 @@ public final class AccountModel {
     @ObservationIgnored private let store: CredentialStore
     @ObservationIgnored private let apiBaseURL: URL
 
-    /// `googleFlow` is `nil` where Sign in with Google is not offered (`canSignInWithGoogle`).
     public init(
         flow: SignInFlow,
         googleFlow: GoogleSignInFlow? = nil,
@@ -48,7 +43,6 @@ public final class AccountModel {
         }
     }
 
-    /// Signs in with Google in a system web sheet. Does nothing where Google is not offered.
     public func signInWithGoogle(
         deviceName: String,
         using authenticator: some WebAuthenticating
@@ -61,7 +55,6 @@ public final class AccountModel {
         }
     }
 
-    /// Runs one sign-in at a time and keeps its outcome. A cancel shows no error.
     private func signingIn(
         showsProgress: Bool,
         _ attempt: () async throws(SignInError) -> DeviceCredentials
@@ -83,8 +76,6 @@ public final class AccountModel {
         }
     }
 
-    /// Asks the api whether the token still works. A revoked token, or a device removed in
-    /// Settings → Devices, signs this iPhone out; being offline changes nothing.
     public func verify() async {
         guard let current = credentials else {
             return
@@ -99,8 +90,6 @@ public final class AccountModel {
         }
     }
 
-    /// Revokes this iPhone's token and forgets it. The device stays in Settings → Devices, where
-    /// it can be removed.
     public func signOut() async {
         guard let current = credentials else {
             return

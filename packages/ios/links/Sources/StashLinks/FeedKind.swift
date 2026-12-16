@@ -1,7 +1,5 @@
 import StashAPI
 
-/// Which links the list shows, as on the web: the Inbox is every link that is not done (`new`
-/// and `seen`), `new` only the unopened ones, `done` the finished ones. Each is newest first.
 public enum FeedKind: String, CaseIterable, Identifiable, Sendable {
     case inbox
     case new
@@ -31,8 +29,6 @@ public enum FeedKind: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Whether a link with `status` belongs in this feed. A link that changes status while the
-    /// list is open (marked done here or elsewhere, opened on another device) leaves it at once.
     public func shows(_ status: LinkStatus) -> Bool {
         switch self {
         case .inbox:
@@ -44,7 +40,6 @@ public enum FeedKind: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// The `status` filter of `GET /links` for this feed; the Inbox filters on `done` instead.
     var statusFilter: LinkStatusInput? {
         switch self {
         case .inbox:
@@ -56,7 +51,6 @@ public enum FeedKind: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// The `done` filter of `GET /links`: only the Inbox uses it.
     var doneFilter: Bool? {
         self == .inbox ? false : nil
     }

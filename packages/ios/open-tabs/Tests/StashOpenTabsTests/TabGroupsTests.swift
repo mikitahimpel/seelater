@@ -4,7 +4,6 @@ import StashPlatform
 import Testing
 @testable import StashOpenTabs
 
-/// A throwaway store with the grouping already chosen, so a test never touches the app's own.
 func ephemeralDefaults(_ groupBy: TabGroupBy? = nil) -> UserDefaults {
     let defaults = UserDefaults(suiteName: "open-tabs-tests-\(UUID().uuidString)") ?? .standard
     if let groupBy {
@@ -318,7 +317,6 @@ struct OpenTabsBulkTests {
         await model.closeAll(model.visibleRows)
 
         #expect(model.visibleRows.count == 4)
-        // One haptic for the whole action, not one per tab.
         #expect(model.failedActions == 1)
     }
 

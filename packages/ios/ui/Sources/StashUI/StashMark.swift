@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The app's name with a line under it, at the top of a screen.
 public struct StashMark: View {
     let subtitle: String
 

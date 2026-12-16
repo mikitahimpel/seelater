@@ -2,10 +2,7 @@ import StashAPI
 import StashUI
 import SwiftUI
 
-/// A space's name, after a small dot in the colour of its tab group in the browser. A space
-/// without a colour gets no dot: a grey stand-in would look like a colour it doesn't have.
 struct SpaceLabel: View {
-    /// The side of the colour dot, in points.
     private static var dotSide: CGFloat { 7 }
 
     let name: String
@@ -23,9 +20,6 @@ struct SpaceLabel: View {
         }
     }
 
-    /// The tab group's colour, softened into the app's calm palette for light and dark. The app
-    /// draws no blue anywhere, so the cool colours become slate, sage and plum: still told
-    /// apart, never read as a link or a system tint.
     static func tone(_ color: SpaceColor) -> Color {
         switch color {
         case .blue:

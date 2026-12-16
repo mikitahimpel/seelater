@@ -1,21 +1,11 @@
 import SwiftUI
 
-/// The light of the mark's core opening over the whole screen, for the moment a screen hands
-/// over to the next one: from `startedAt`, after `delay`, the warm light spreads from the core
-/// until it fills the screen, brightest at the core. It is only ever shown in passing, never at
-/// rest.
 public struct CoreBloom: View {
-    /// At full progress the light reaches this far past the farthest corner, so its soft edge is
-    /// off screen.
     private static let reachBeyondCorner: CGFloat = 1.15
-    /// How opaque the light is at the core, and a little under halfway out, at full progress.
-    /// It thins toward the edges, so it reads as the core's light, not a coloured screen.
     private static let coreOpacity = 0.95
     private static let midOpacity = 0.4
 
-    /// The core's centre in global coordinates.
     let center: CGPoint?
-    /// When the hand-over started; `nil` while there is none.
     let startedAt: Date?
     let delay: TimeInterval
     let duration: TimeInterval
@@ -48,7 +38,6 @@ public struct CoreBloom: View {
         .accessibilityHidden(true)
     }
 
-    /// 0 until the delay has passed, then rising to 1 with an ease-out.
     private func progress(at date: Date) -> Double {
         guard let startedAt else {
             return 0

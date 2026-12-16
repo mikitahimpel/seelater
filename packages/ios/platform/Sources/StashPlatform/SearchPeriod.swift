@@ -1,7 +1,5 @@
 import Foundation
 
-/// A period of time a search phrase names. The model picks one from this list and the dates are
-/// worked out here: a small on-device model is poor at calendar arithmetic.
 public enum SearchPeriod: String, Sendable, Equatable, CaseIterable {
     case today
     case yesterday
@@ -14,7 +12,6 @@ public enum SearchPeriod: String, Sendable, Equatable, CaseIterable {
     case thisYear
     case lastYear
 
-    /// How the period reads on its chip.
     public var title: String {
         switch self {
         case .today: String(localized: "today")
@@ -30,7 +27,6 @@ public enum SearchPeriod: String, Sendable, Equatable, CaseIterable {
         }
     }
 
-    /// The period around `now`: its first moment, and its end (exclusive).
     public func interval(now: Date, calendar: Calendar) -> (from: Date, until: Date) {
         let today = calendar.startOfDay(for: now)
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) ?? now

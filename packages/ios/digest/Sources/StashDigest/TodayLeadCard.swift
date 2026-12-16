@@ -1,12 +1,9 @@
 import StashUI
 import SwiftUI
 
-/// The first pick: a large cover on top, then the meta line, the title in the card style and the
-/// summary, all on the cover's left edge.
 struct TodayLeadCard: View {
     let pick: TodayPick
     let isNewSinceYesterday: Bool
-    /// Where a link's screen zooms out of: this card, so its title grows into the screen's.
     var zoom: Namespace.ID?
 
     var body: some View {

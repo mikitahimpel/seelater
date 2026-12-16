@@ -6,7 +6,6 @@ import Synchronization
 import Testing
 @testable import StashAuth
 
-/// A web sheet that answers with a callback URL made from the start URL it was opened on.
 final class FakeWebAuthenticator: WebAuthenticating {
     let opened = Mutex<[(URL, String)]>([])
     let answer: @Sendable (URL) -> Result<URL, WebAuthenticationError>
@@ -23,7 +22,6 @@ final class FakeWebAuthenticator: WebAuthenticating {
         return try answer(url).get()
     }
 
-    /// The challenge the flow put on the start URL.
     var challenge: String? {
         let url = opened.withLock { $0.first?.0 }
         let items = url.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false) }
@@ -35,7 +33,6 @@ final class FakeWebAuthenticator: WebAuthenticating {
     .success(URL(string: "seelater://auth/google?\(query)")!)
 }
 
-// These share `StubAPI` with the passkey flow's tests, so they run in that serialized suite.
 extension SignInFlowTests {
     func makeGoogleFlow(store: CredentialStore) -> GoogleSignInFlow {
         GoogleSignInFlow(
@@ -70,7 +67,6 @@ extension SignInFlowTests {
         #expect(verifier.count == 43)
         #expect(verifier.allSatisfy { $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" })
         #expect(GoogleSignInFlow.makeVerifier() != verifier)
-        // RFC 7636, appendix B.
         let rfcVerifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
         #expect(
             GoogleSignInFlow.challenge(of: rfcVerifier)
@@ -152,8 +148,6 @@ extension SignInFlowTests {
         #expect(!passkeyOnly.canSignInWithGoogle)
     }
 
-    /// The sign-in screen shows a Google sign-in's progress on the Google button; the passkey
-    /// button keeps its words.
     @Test func accountModelShowsNoPasskeyProgressDuringGoogle() async {
         let store = CredentialStore(secrets: InMemorySecretStore())
         let account = AccountModel(

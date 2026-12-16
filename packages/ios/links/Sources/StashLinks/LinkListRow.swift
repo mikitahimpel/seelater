@@ -3,24 +3,17 @@ import StashPlatform
 import StashUI
 import SwiftUI
 
-/// The way to a link's screen in a navigation stack.
 struct LinkRoute: Hashable {
     let id: LinkID
 }
 
-/// A link in a list, with what can be done to it: tap for its screen (the cover zooms open);
-/// swipe right for Done (and Open on the first device that takes it), left for Delete and
-/// Share; touch and hold for all of them, Open and Copy link. A row that leaves the list sinks
-/// into the well first; one that Undo brings back rises out of it.
 struct LinkListRow: View {
     let link: StashAPI.Link
     let model: LinksModel
-    /// Whether Done takes this row out of its list (the Inbox) or leaves it (search).
     let doneLeaves: Bool
 
     @Environment(\.openLink) private var openLink
     @State private var isShown: Bool
-    /// What runs once the row is at the bottom of the well.
     @State private var afterSinking: (@MainActor () async -> Void)?
 
     init(link: StashAPI.Link, model: LinksModel, doneLeaves: Bool = true) {
@@ -37,7 +30,6 @@ struct LinkListRow: View {
         .buttonStyle(.coverPress)
         .sinkIntoWell(isPresented: isShown, onSunk: sunk)
         .task {
-            // Back with Undo: the row arrived at the bottom of the well; now it rises.
             if !isShown {
                 model.restoredRowShown()
                 isShown = true
@@ -52,8 +44,6 @@ struct LinkListRow: View {
             }
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-            // Without the destructive role: with it the list takes the row away itself, and
-            // the row would not sink into the well first.
             LinkDeleteButton(isRoleDestructive: false, action: delete)
                 .tint(.red)
             if let url = LinkDisplay.url(link) {
@@ -117,8 +107,6 @@ struct LinkListRow: View {
         isShown = false
     }
 
-    /// At the bottom: the action takes the row away. If it is still here (the api said no and
-    /// the row came back), it rises again.
     private func sunk() {
         guard let action = afterSinking else {
             return
@@ -131,7 +119,6 @@ struct LinkListRow: View {
     }
 }
 
-/// Done, or Back to Inbox on a done link.
 struct LinkDoneButton: View {
     let link: StashAPI.Link
     let action: () -> Void
@@ -147,7 +134,6 @@ struct LinkDoneButton: View {
     }
 }
 
-/// Delete, which offers Undo for a moment.
 struct LinkDeleteButton: View {
     var isRoleDestructive = true
     let action: () -> Void
@@ -159,7 +145,6 @@ struct LinkDeleteButton: View {
     }
 }
 
-/// "Open on <device>": the link opens in a new tab there, in its space.
 struct OpenOnDeviceButton: View {
     let link: StashAPI.Link
     let device: Device

@@ -2,79 +2,42 @@ import StashPlatform
 import StashUI
 import SwiftUI
 
-/// The first screen, the brand's moment: the mark with its turned steps carried out over the
-/// screen as rings, the promise under it as one block above the buttons, and the ways in:
-/// Google, the passkey made on the web, and the web app for someone without an account. It is
-/// dark in light and dark mode alike.
-///
-/// The mark is a toy: a tap sends a ripple of light out through the rings, and a finger dragged
-/// around it turns them like a dial, with a tick every 7°. When the sign-in succeeds (`isLeaving`)
-/// the rings sink into the core and the core's light opens over the screen; `SignInGate` then
-/// brings the app up out of it.
 public struct SignInView: View {
-    /// Starts the Google sign-in. Without one (an app that offers none) the button says it is
-    /// coming soon.
     public typealias GoogleSignIn = @MainActor () async -> Void
 
-    /// The side of the mark on this screen.
     private static let markSize: CGFloat = 128
-    /// The mark and the words sit this far below the centre of the space over the buttons. The
-    /// mark is the block's heaviest part and the rings fill the space above it, so centred
-    /// exactly, the block looks high and the gap above the buttons empty.
     private static let opticalDrop: CGFloat = 24
-    /// The buttons stay at the bottom of the screen; past this size they and the link would fill
-    /// it, so their words stop growing here while the words above keep growing and scroll.
     private static let largestActionTextSize: DynamicTypeSize = .accessibility2
-    /// The gap between the headline and the lead under it: closer than the headline's own
-    /// lines are apart would merge them, wider would split the block.
     private static let headlineToLead: CGFloat = 12
-    /// At the largest text sizes the words scroll; their top and bottom fade over this height
-    /// instead of being cut. It matches the padding around the words, so nothing fades while
-    /// they fit.
     private static let scrollFadeHeight: CGFloat = 24
-    /// The finger turns the dial once it has moved this far; less is a tap.
     private static let dialStartDistance: CGFloat = 8
-    /// Room around the mark that still catches the finger, so the dial is easy to take hold of.
     private static let markTouchMargin: CGFloat = 32
-    /// While pressed, the mark sinks this much into the screen.
     private static let markPressedScale: CGFloat = 0.97
-    /// The departure: the rings sink into the core, and as they reach it the core's light opens.
     private static let lightDelay: TimeInterval = 0.3
     private static let lightDuration: TimeInterval = 0.4
-    /// How long the departure takes, until the screen is full of the core's light.
     public static let departureDuration: TimeInterval = lightDelay + lightDuration
 
     @Environment(\.authorizationController) private var authorizationController
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    /// The widest the words get: about 34 ems of body text, so on a wide screen they never run
-    /// edge to edge. It grows with the text size.
     @ScaledMetric(relativeTo: .body) private var readingMeasure: CGFloat = 34 * 17
 
     let account: AccountModel
     let deviceName: String
     let webURL: URL
     let signInWithGoogle: GoogleSignIn?
-    /// Whether the rings behind the mark drift. The app turns it off for UI automation.
     let animatesBackground: Bool
-    /// The sign-in has succeeded and the screen plays its departure.
     let isLeaving: Bool
 
-    /// Drives the entrance: the mark, the words and the buttons arrive in turn.
     @State private var appeared = false
-    /// The mark's centre on screen, where the rings of the background turn around.
     @State private var markCenter: CGPoint?
     @State private var isSigningInWithGoogle = false
     @State private var showsGoogleComingSoon = false
-    /// Counts the taps that start a sign-in, for their haptic.
     @State private var signInTaps = 0
     @State private var dial = MarkDial()
     @State private var isTouchingMark = false
-    /// When the last tap on the mark sent its ripple; `nil` once the ripple has crossed.
     @State private var touchRippleStartedAt: Date?
-    /// Counts the taps on the mark, for their haptic.
     @State private var markTaps = 0
-    /// When the departure started; `nil` until the sign-in succeeds.
     @State private var departedAt: Date?
 
     public init(
@@ -102,7 +65,6 @@ public struct SignInView: View {
                     .padding(.top, 24 + Self.opticalDrop)
                     .padding(.bottom, 24)
             }
-            // Centres the block while it is shorter than the space; it scrolls once it is not.
             .defaultScrollAnchor(.center, for: .alignment)
             .scrollBounceBehavior(.basedOnSize)
             .scrollIndicators(.hidden)
@@ -152,7 +114,6 @@ public struct SignInView: View {
         .onAppear(perform: playEntrance)
     }
 
-    /// Opaque in the middle, fading to clear at the scroll area's top and bottom edges.
     private var scrollEdgeFade: some View {
         VStack(spacing: 0) {
             LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
@@ -182,7 +143,6 @@ public struct SignInView: View {
                 .scaleEffect(appeared || reduceMotion ? 1 : 0.92)
                 .entrance(appeared, step: 0, reduceMotion: reduceMotion)
             VStack(spacing: Self.headlineToLead) {
-                // Both broken by hand into two even lines; at large text sizes each wraps again.
                 Text("Save it now.\nSee it later.")
                     .stashText(.display)
                     .foregroundStyle(.white)
@@ -252,10 +212,8 @@ public struct SignInView: View {
         .accessibilityIdentifier("sign-in")
     }
 
-    /// For someone without an account: accounts are made on the web, by the owner's invite.
     private var webLink: some View {
         Link(destination: webURL) {
-            // One paragraph, so it wraps as a sentence at large text sizes.
             Text("No account yet? \(webLinkAction)")
                 .foregroundStyle(.white.opacity(0.5))
                 .multilineTextAlignment(.center)
@@ -274,7 +232,6 @@ public struct SignInView: View {
             .foregroundStyle(BrandPalette.copper)
     }
 
-    /// One line at the usual sizes; at the accessibility sizes the sentence may wrap.
     private var isAccessibilitySize: Bool {
         dynamicTypeSize.isAccessibilitySize
     }
@@ -283,7 +240,6 @@ public struct SignInView: View {
         account.isSigningIn || isSigningInWithGoogle
     }
 
-    /// A finger on the mark: a tap ripples the rings, a drag around it turns them.
     private var markGesture: some Gesture {
         DragGesture(minimumDistance: 0, coordinateSpace: .global)
             .onChanged(touchMark)
@@ -310,8 +266,6 @@ public struct SignInView: View {
         hypot(value.translation.width, value.translation.height)
     }
 
-    /// Starts a ripple and clears it once it has crossed the rings, so a still screen goes idle
-    /// again.
     private func rippleThroughRings() {
         markTaps += 1
         let start = Date.now
@@ -324,8 +278,6 @@ public struct SignInView: View {
         }
     }
 
-    /// The rings sink into the core, and the core's light opens over the screen. With Reduce
-    /// Motion nothing moves; the gate crossfades to the app.
     private func playDeparture() {
         guard !reduceMotion else {
             return
@@ -361,14 +313,12 @@ public struct SignInView: View {
 }
 
 private extension View {
-    /// Fades out quickly when the screen leaves, so only the mark and its light remain.
     func leaving(_ isLeaving: Bool) -> some View {
         self
             .opacity(isLeaving ? 0 : 1)
             .animation(.easeOut(duration: 0.2), value: isLeaving)
     }
 
-    /// Rises and fades in after the steps before it. With Reduce Motion it only fades.
     func entrance(_ appeared: Bool, step: Int, reduceMotion: Bool) -> some View {
         let stagger = 0.12
         let rise: CGFloat = reduceMotion ? 0 : 16

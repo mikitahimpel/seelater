@@ -3,8 +3,6 @@ import Foundation
 #if canImport(FoundationModels)
 import FoundationModels
 
-/// `SearchIntentParsing` over Apple's on-device model (Foundation Models, iOS 26). Each phrase
-/// gets its own session: a search has no memory of the one before.
 public struct OnDeviceSearchIntentParser: SearchIntentParsing {
     public init() {}
 
@@ -29,9 +27,6 @@ public struct OnDeviceSearchIntentParser: SearchIntentParsing {
             )
             return response.content.intent
         } catch {
-            // A phrase in a language the model does not read (Russian on a Russian iPhone) lands
-            // here too. The error type changed in iOS 27 (`GenerationError` became
-            // `LanguageModelError`), and the feature treats every failure alike.
             throw .failed
         }
     }
@@ -107,7 +102,6 @@ private struct GeneratedSearchIntent {
         )
     }
 
-    /// Empty text, and the words a model uses for "nothing", are nothing.
     private static func clean(_ text: String?) -> String? {
         let trimmed = text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let nothing = ["", "none", "null", "n/a"]
@@ -143,6 +137,5 @@ extension GeneratedPeriod {
     }
 }
 #else
-/// Where there is no Foundation Models, the on-device parser is the one that is never ready.
 public typealias OnDeviceSearchIntentParser = NoSearchIntentParser
 #endif

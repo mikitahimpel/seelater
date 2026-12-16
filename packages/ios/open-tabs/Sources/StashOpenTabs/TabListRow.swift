@@ -3,18 +3,14 @@ import StashAPI
 import StashUI
 import SwiftUI
 
-/// A tab in Open now: tap to open it on this iPhone, swipe or touch and hold for Done and Save.
 struct TabListRow: View {
-    /// The side of the favicon, in points.
     private static var iconSide: CGFloat { 28 }
 
     let row: TabRow
     let model: OpenTabsModel
-    /// The device's name, shown when more than one device reports tabs.
     let deviceName: String?
 
     @Environment(\.openURL) private var openURL
-    /// Counts opens, for their haptic.
     @State private var opens = 0
 
     init(row: TabRow, model: OpenTabsModel, deviceName: String? = nil) {
@@ -106,7 +102,6 @@ struct TabListRow: View {
         return title.isEmpty ? Self.host(row.tab.url) : title
     }
 
-    /// The url's host without `www.`, or the whole url when it has none.
     static func host(_ url: String) -> String {
         guard let host = URL(string: url)?.host() else {
             return url

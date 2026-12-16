@@ -2,9 +2,6 @@ import Foundation
 import StashAPI
 import StashPlatform
 
-/// A phrase in plain words as the model understood it, with each part tied to something real:
-/// a device, a space or a tag the person has. The chips show these parts and each can be
-/// removed.
 public struct UnderstoodSearch: Sendable, Equatable {
     public enum Part: Sendable, Hashable {
         case topic
@@ -15,14 +12,12 @@ public struct UnderstoodSearch: Sendable, Equatable {
         case status
     }
 
-    /// One removable chip.
     public struct Chip: Sendable, Hashable, Identifiable {
         public let part: Part
         public let title: String
         public var id: Part { part }
     }
 
-    /// What the person typed.
     public let phrase: String
     private(set) var topic: String?
     private(set) var period: Period?
@@ -42,7 +37,6 @@ public struct UnderstoodSearch: Sendable, Equatable {
         case done
     }
 
-    /// What the model's answer is matched with: the person's own things, and when it is.
     public struct Context: Sendable {
         public var devices: [Device]
         public var spaces: [SpaceSummary]
@@ -61,10 +55,6 @@ public struct UnderstoodSearch: Sendable, Equatable {
         }
     }
 
-    /// `nil` when the model found nothing but a topic: then the phrase is searched unchanged,
-    /// which serves better than the model's rewording. A device, space or tag counts only when
-    /// the phrase names it (a small model invents them), and a period only when it has a word
-    /// for a time.
     public init?(intent: SearchIntent, phrase: String, context: Context) {
         self.phrase = phrase
         topic = intent.topic
@@ -85,12 +75,10 @@ public struct UnderstoodSearch: Sendable, Equatable {
         }
     }
 
-    /// Every part but the topic.
     private var hasFilters: Bool {
         period != nil || device != nil || space != nil || !tags.isEmpty || status != nil
     }
 
-    /// The chips, topic first.
     public var chips: [Chip] {
         var chips: [Chip] = []
         if let topic {
@@ -114,7 +102,6 @@ public struct UnderstoodSearch: Sendable, Equatable {
         return chips
     }
 
-    /// What to ask the api (and check on what it answers).
     public var filters: SearchFilters {
         SearchFilters(
             text: topic,
@@ -127,7 +114,6 @@ public struct UnderstoodSearch: Sendable, Equatable {
         )
     }
 
-    /// Without `part`; `nil` when no chip is left, and the phrase is searched unchanged.
     public func removing(_ part: Part) -> UnderstoodSearch? {
         var rest = self
         switch part {
@@ -141,8 +127,6 @@ public struct UnderstoodSearch: Sendable, Equatable {
         return rest.chips.isEmpty ? nil : rest
     }
 
-    // MARK: Matching
-
     private static func period(_ period: SearchPeriod?, phrase: String, context: Context)
         -> Period?
     {
@@ -153,7 +137,6 @@ public struct UnderstoodSearch: Sendable, Equatable {
         return Period(from: interval.from, until: interval.until, title: period.title)
     }
 
-    /// The device the model named, or the only one of the kind a word in the phrase names.
     private static func device(_ name: String?, phrase: String, in devices: [Device]) -> Device? {
         if let name, let match = best(name, in: devices, by: \.name) {
             let named = SearchPhrase.mentions(phrase, name) || SearchPhrase.mentions(phrase, match.name)
@@ -199,8 +182,6 @@ public struct UnderstoodSearch: Sendable, Equatable {
         return found
     }
 
-    /// The item whose name is `wanted`, ignoring case and accents, or else the first that
-    /// contains it or is contained in it.
     private static func best<Item>(
         _ wanted: String, in items: [Item], by name: (Item) -> String
     ) -> Item? {

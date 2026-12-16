@@ -2,7 +2,6 @@ import Foundation
 import Security
 import Synchronization
 
-/// Small secrets by name, such as the device token.
 public protocol SecretStore: Sendable {
     func read(_ account: String) throws(KeychainError) -> Data?
     func write(_ value: Data, for account: String) throws(KeychainError)
@@ -10,13 +9,9 @@ public protocol SecretStore: Sendable {
 }
 
 public enum KeychainError: Error, Equatable, Sendable {
-    /// What `SecItem…` answered. `-34018` (`errSecMissingEntitlement`) means the build is not
-    /// signed with the Keychain access group.
     case status(OSStatus)
 }
 
-/// Generic passwords in a shared Keychain access group, so the app writes the device token and
-/// the share extension reads it.
 public struct KeychainStore: SecretStore {
     public static let defaultService = "app.stash.device"
 
@@ -55,8 +50,6 @@ public struct KeychainStore: SecretStore {
         }
         var item = query
         item[kSecValueData as String] = value
-        // After the first unlock, so a background upload and the share extension can read it on
-        // a locked phone; this device only, so a backup restored elsewhere signs in again.
         item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         let added = SecItemAdd(item as CFDictionary, nil)
         guard added == errSecSuccess else {
@@ -82,7 +75,6 @@ public struct KeychainStore: SecretStore {
     }
 }
 
-/// A `SecretStore` in memory, for tests and SwiftUI previews.
 public final class InMemorySecretStore: SecretStore {
     private let values = Mutex<[String: Data]>([:])
 

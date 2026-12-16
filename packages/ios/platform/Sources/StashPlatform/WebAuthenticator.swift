@@ -6,27 +6,18 @@ import Foundation
 #endif
 
 public enum WebAuthenticationError: Error, Equatable, Sendable {
-    /// The person closed the sheet.
     case cancelled
-    /// The sheet could not open, or ended without a callback URL.
     case failed(String)
 }
 
-/// Opens a sign-in page in a system web sheet and waits until the page sends the browser to a
-/// URL of `callbackScheme`, which ends the sheet.
 public protocol WebAuthenticating: Sendable {
     @MainActor
     func authenticate(url: URL, callbackScheme: String) async throws(WebAuthenticationError)
         -> URL
 }
 
-/// The system web sheet, `ASWebAuthenticationSession`. It shares Safari's cookies, so an account
-/// already signed in there (Google) needs only a tap; the system first asks whether the app may
-/// use the site to sign in. The callback scheme needs no entry in the Info.plist: the session
-/// catches the URL itself, and no other app can receive it.
 @MainActor
 public final class SystemWebAuthenticator: NSObject, WebAuthenticating {
-    /// The running session: it must stay alive until it calls back.
     private var session: ASWebAuthenticationSession?
 
     override public init() {
@@ -68,7 +59,6 @@ public final class SystemWebAuthenticator: NSObject, WebAuthenticating {
 }
 
 extension SystemWebAuthenticator: ASWebAuthenticationPresentationContextProviding {
-    /// The key window of the foreground scene, which the sheet covers.
     nonisolated public func presentationAnchor(for session: ASWebAuthenticationSession)
         -> ASPresentationAnchor
     {

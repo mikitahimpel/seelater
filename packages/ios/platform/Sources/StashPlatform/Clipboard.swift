@@ -6,9 +6,7 @@ import UIKit
 import AppKit
 #endif
 
-/// The system clipboard.
 public enum Clipboard {
-    /// Puts `url` on the clipboard, as a URL and as its text.
     @MainActor
     public static func copy(_ url: URL) {
         #if os(iOS)
@@ -19,8 +17,6 @@ public enum Clipboard {
         #endif
     }
 
-    /// The web link the clipboard holds, for an App Intent that was given none. This reads the
-    /// clipboard, so iOS may ask once; the app's own screens use `PasteButton` instead.
     @MainActor
     public static func copiedLink() -> URL? {
         #if os(iOS)

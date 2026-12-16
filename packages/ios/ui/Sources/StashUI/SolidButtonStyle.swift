@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// The one solid button on a screen: a capsule in the text colour with the label in the
-/// background colour, so it reads in light and dark. `.glassProminent` tinted `.primary` draws
-/// its label in white on a white fill in dark mode.
 public struct SolidButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 

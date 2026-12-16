@@ -1,20 +1,14 @@
 import Foundation
 import StashPlatform
 
-/// The demo's 66 invented tabs, in Russian, Polish and English, on invented `.example` sites that
-/// group by topic (parcels, a shop's order, jobs, a renovation) and by site, some left untouched
-/// for weeks.
 public enum SampleTabs {
     struct Entry {
         let url: String
         let title: String
-        /// 0 is the laptop, 1 the iPhone.
         let device: Int
         let ageDays: Double
     }
 
-    /// The topic a stand-in model gives each site, so previews and UI tests show the groups as the
-    /// on-device model would name them.
     public static let topics: [String: String] = [
         "cosstore.example": "COS order",
         "dpdtrack.example": "Parcel tracking",
@@ -34,8 +28,6 @@ public enum SampleTabs {
         "stays.example": "Trip to Lisbon",
     ]
 
-    /// A model that names tabs from `topics` by their site and leaves the rest out, as the real
-    /// one does when a tab fits no topic.
     public static func groupingModel(delay: Duration = .zero) -> FakeTabGrouping {
         FakeTabGrouping(delay: delay) { tabs in
             var byTopic: [String: [String]] = [:]

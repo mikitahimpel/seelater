@@ -2,13 +2,9 @@ import StashAPI
 import StashUI
 import SwiftUI
 
-/// More like this: links from the person's own Stash that share this one's tags (or title), as a
-/// row of cards that slides to the screen's edges. A card zooms open into its link's screen.
-/// Nothing shows until there is something to show.
 struct MoreLikeThis: View {
     let link: StashAPI.Link
     let model: LinksModel
-    /// The page's text margin, so the first card lines up with the text above it.
     let margin: CGFloat
 
     @State private var related: [StashAPI.Link] = []
@@ -37,8 +33,6 @@ struct MoreLikeThis: View {
             }
         }
         .animation(.spring(duration: 0.35, bounce: 0), value: related.map(\.id))
-        // Keyed on the tags too: a link opened from Today arrives without them, and the search
-        // by its title alone finds nothing; it runs again once the stored link brings them.
         .task(id: "\(link.id.rawValue) \(link.tags)") {
             let found = await model.related(to: link)
             arrivedAt = Date()

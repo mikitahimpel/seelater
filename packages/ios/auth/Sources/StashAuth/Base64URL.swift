@@ -1,6 +1,5 @@
 import Foundation
 
-/// Base64url without padding, the encoding WebAuthn's JSON uses for bytes.
 enum Base64URL {
     static func encode(_ data: Data) -> String {
         data.base64EncodedString()

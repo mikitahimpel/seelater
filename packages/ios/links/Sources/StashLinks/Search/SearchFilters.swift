@@ -1,15 +1,9 @@
 import Foundation
 import StashAPI
 
-/// What a search asks for: words and filters. The api takes the words, the device, `since`, the
-/// space, one tag and the status; the rest (`until`, more tags) is applied here to what it sends
-/// back, so `accepts` checks every filter, whoever applied it first.
 public struct SearchFilters: Sendable, Equatable {
-    /// The words for the search by meaning. Without them the links are browsed, newest first.
     public var text: String?
-    /// Links saved at or after this moment.
     public var since: Date?
-    /// Links saved before this moment.
     public var until: Date?
     public var deviceID: DeviceID?
     public var space: SpaceName?
@@ -34,7 +28,6 @@ public struct SearchFilters: Sendable, Equatable {
         self.status = status
     }
 
-    /// Whether `link` passes every filter (the words are the api's to judge).
     public func accepts(_ link: Link) -> Bool {
         if let since, link.createdAt < since {
             return false
@@ -58,7 +51,6 @@ public struct SearchFilters: Sendable, Equatable {
         return true
     }
 
-    /// The api calls a finished link `done` or, for an old client, `archived`.
     private static func matches(_ status: LinkStatus, _ wanted: LinkStatusInput) -> Bool {
         switch wanted {
         case .new: status == .new

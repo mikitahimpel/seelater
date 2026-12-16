@@ -1,18 +1,14 @@
 import Foundation
 import StashAPI
 
-/// A `LinksService` that keeps its links in memory: for tests, SwiftUI previews and the app's
-/// demo launch (screenshots without an account). Every value in it is invented.
 public actor SampleLinksService: LinksService {
     private var links: [Link]
     private let pageSize: Int
-    /// What a test wants the next calls to fail with, if anything.
     private var failure: LinksFailure?
     public private(set) var statusChanges: [(LinkID, LinkStatusInput)] = []
     public private(set) var changedSinceAsked: [Date] = []
     public private(set) var edits: [(LinkID, LinkTitle?, [TagName]?)] = []
 
-    /// Links that arrive one per refresh after the first load, as new saves would.
     private var arrivals: [Link]
     private var firstPagesServed = 0
 
@@ -69,11 +65,9 @@ public actor SampleLinksService: LinksService {
         return links[index]
     }
 
-    /// The spaces of the links held, the most links first, then by name, as the api orders them.
     public func spaces() async throws(LinksFailure) -> [SpaceSummary] {
         try check()
         var counts: [String: SpaceSummary] = [:]
-        // Newest first, so a space keeps the name and colour of its latest link, as on the api.
         for space in links.compactMap(\.space) {
             let key = space.name.lowercased()
             let latest = counts[key].map { Space(name: $0.name, color: $0.color) } ?? space
@@ -105,7 +99,6 @@ public actor SampleLinksService: LinksService {
             throw .notFound
         }
         statusChanges.append((id, status))
-        // The api maps an old client's `archived` to `done`.
         links[index].status = LinkStatus(rawValue: status.rawValue) ?? .done
         links[index].updatedAt = Date()
         return links[index]
@@ -134,7 +127,6 @@ public actor SampleLinksService: LinksService {
         }
     }
 
-    /// From the second first page on, one waiting arrival joins the links, saved just now.
     private func deliverArrival() {
         firstPagesServed += 1
         guard firstPagesServed > 1, !arrivals.isEmpty else {
@@ -152,7 +144,6 @@ public actor SampleLinksService: LinksService {
         }
     }
 
-    /// A page of `matching` after `cursor`, where a cursor is the index of the page's first link.
     private func page(of matching: [Link], after cursor: String?) -> LinksPage {
         let start = cursor.flatMap(Int.init) ?? 0
         let end = min(start + pageSize, matching.count)
@@ -163,11 +154,8 @@ public actor SampleLinksService: LinksService {
 }
 
 extension SampleLinksService {
-    /// The links' times count back from the first use, so a screenshot reads "12 min ago" on any
-    /// day.
     public static let now = Date()
 
-    /// Invented links of every type and status.
     public static let links: [Link] = [
         sample(
             1, "https://example.com/essays/slow-software",

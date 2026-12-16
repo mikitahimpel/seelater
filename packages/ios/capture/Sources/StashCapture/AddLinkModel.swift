@@ -2,7 +2,6 @@ import Foundation
 import Observation
 import StashPlatform
 
-/// The "+" sheet: a field with a web address in it, and Save.
 @MainActor
 @Observable
 public final class AddLinkModel {
@@ -22,7 +21,6 @@ public final class AddLinkModel {
         self.saver = saver
     }
 
-    /// The link the field stands for, `nil` until it holds a web address.
     public var link: URL? {
         LinkText.webURL(typed: text)
     }
@@ -31,13 +29,11 @@ public final class AddLinkModel {
         link != nil && phase != .saving
     }
 
-    /// What the paste button handed over: the first link in it, else the text as it came.
     public func paste(_ pasted: String) {
         text = LinkText.firstWebURL(in: pasted)?.absoluteString ?? pasted
         phase = .editing
     }
 
-    /// Saves the link. Answers whether it was kept; the sheet closes then.
     @discardableResult
     public func save() async -> Bool {
         guard let link, phase != .saving else {

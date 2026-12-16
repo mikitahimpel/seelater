@@ -12,7 +12,6 @@ private func saved(_ number: Int, _ title: String, daysAgo: Double, device: Devi
     )
 }
 
-/// Saved on Sunday the 13th, last week (2026-12-07 to 2026-12-13), and on Tuesday the 8th.
 private let links = [
     saved(1, "Design systems, last week, on the Mac", daysAgo: 2, device: macbook),
     saved(2, "Design tokens, last week, on the laptop", daysAgo: 3, device: laptop),

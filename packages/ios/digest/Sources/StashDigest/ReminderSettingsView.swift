@@ -1,9 +1,6 @@
 import StashPlatform
 import SwiftUI
 
-/// The evening reminder's section of the Account screen: a switch, and the time once it is on. Turning it
-/// on asks for notification permission; when notifications are off in Settings it says so and
-/// offers the way there.
 public struct ReminderSettingsView: View {
     let model: ReminderModel
 

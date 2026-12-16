@@ -1,15 +1,11 @@
 import SwiftUI
 
-/// A picture drawn as `CoverLayout` says, in a frame of `frame` points. It only draws: the frame's
-/// size, corners and rim are the caller's (`LinkCover`).
 struct PictureInFrame: View {
-    /// The corner radius of a site's icon as a share of its side, close to an app icon's.
     private static let iconCornerShare: CGFloat = 0.22
 
     let picture: CoverPicture
     let layout: CoverLayout
     let frame: CGSize
-    /// The site's own icon, for `siteIcon` once it has loaded.
     var siteIcon: CGImage?
 
     var body: some View {
@@ -42,7 +38,6 @@ struct PictureInFrame: View {
         }
     }
 
-    /// The picture scaled to cover the frame, its subject kept in.
     private var fill: some View {
         let size = CoverCrop.coveredSize(pictureAspect: picture.aspect, frame: frame)
         let origin = CoverCrop.origin(
@@ -56,7 +51,6 @@ struct PictureInFrame: View {
             .frame(width: frame.width, height: frame.height, alignment: .topLeading)
     }
 
-    /// The picture whole, inside a `maxWidth` by `maxHeight` box.
     private func whole(_ image: CGImage, maxWidth: CGFloat, maxHeight: CGFloat) -> some View {
         Image(decorative: image, scale: 1)
             .resizable()

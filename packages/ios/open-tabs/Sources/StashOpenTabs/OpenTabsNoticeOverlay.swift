@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// The model's notice as a glass capsule at the bottom of the screen, with Undo after a bulk
-/// action. It slides up from the edge and goes the same way, floating over the content.
 struct OpenTabsNoticeOverlay: ViewModifier {
     let model: OpenTabsModel
 
@@ -25,7 +23,6 @@ struct OpenTabsNoticeOverlay: ViewModifier {
         reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity)
     }
 
-    /// Quick and without bounce: a notice reports, it doesn't celebrate.
     private var animation: Animation {
         reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.35, bounce: 0)
     }
@@ -39,7 +36,6 @@ struct OpenTabsNoticeOverlay: ViewModifier {
                 Button("Undo") {
                     model.undoBulk()
                 }
-                // Not `.glassProminent`: tinted `.primary` it draws white on white in dark mode.
                 .buttonStyle(.bordered)
                 .buttonBorderShape(.capsule)
                 .accessibilityIdentifier("undo-bulk")
@@ -57,7 +53,6 @@ struct OpenTabsNoticeOverlay: ViewModifier {
 }
 
 extension View {
-    /// Shows the model's notices over this screen.
     func openTabsNotice(_ model: OpenTabsModel) -> some View {
         modifier(OpenTabsNoticeOverlay(model: model))
     }
