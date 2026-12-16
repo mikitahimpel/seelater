@@ -9,9 +9,6 @@ import * as HttpApiMiddleware from "effect/http-api/HttpApiMiddleware";
 import * as Layer from "effect/Layer";
 import * as ExtensionConfig from "./extension-config.ts";
 
-// Every request reads the config, so a token saved on the options page applies without a restart.
-// That is why the bearer token is set by the HTTP client and not by the `Authorization` client
-// middleware: a client middleware can't fail with `ConfigError`.
 const make = Effect.gen(function* () {
   const config = yield* ExtensionConfig.ExtensionConfig;
   const httpClient = (yield* HttpClient.HttpClient).pipe(
@@ -31,26 +28,16 @@ const make = Effect.gen(function* () {
   );
 });
 
-/**
- * The typed Stash API client (`HttpApiClient` from `@stash/contracts-api`), authenticated with
- * the device token from `ExtensionConfig`. Every method can also fail with `ConfigError` (no
- * token saved yet) or `BrowserError` (storage failed).
- */
 export class StashApiClient extends Context.Service<StashApiClient, Effect.Success<typeof make>>()(
   "@stash/ext-platform/StashApiClient",
 ) {}
 
-/** Needs an `HttpClient`: `fetch` in `./live`, a handler in `./testing`. */
 export const layer: Layer.Layer<
   StashApiClient,
   never,
   ExtensionConfig.ExtensionConfig | HttpClient.HttpClient
 > = Layer.effect(StashApiClient)(make);
 
-/**
- * A Stash API client at `apiBaseUrl` that sends no credential, for the one open endpoint a device
- * calls before it has a token: `pairings.claim`. Guarded endpoints answer `Unauthorized`.
- */
 export const anonymous = (apiBaseUrl: string) =>
   Effect.gen(function* () {
     const httpClient = (yield* HttpClient.HttpClient).pipe(

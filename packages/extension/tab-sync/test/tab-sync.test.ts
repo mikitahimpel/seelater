@@ -9,10 +9,8 @@ import * as Option from "effect/Option";
 import * as TestClock from "effect/testing/TestClock";
 import * as TabSync from "../src/tab-sync.ts";
 
-// Lets the forked sync loop subscribe and process what it was sent.
 const settle = Effect.repeat(Effect.yieldNow, { times: 50 });
 
-// Synthetic config: an invented origin and a placeholder token.
 const config = { apiBaseUrl: "https://api.example.com", deviceToken: "synthetic-token" };
 
 interface Report {
@@ -20,7 +18,6 @@ interface Report {
   readonly body: { readonly takenAt: string; readonly tabs: ReadonlyArray<{ url: string }> };
 }
 
-/** A fake API: `/auth/me` answers a device, `PUT /devices/:id/tabs` is recorded. */
 const fakeApi = (options: { readonly status?: () => number } = {}) => {
   const reports: Array<Report> = [];
   const handler: Testing.Options["handler"] = (request) =>
@@ -51,7 +48,6 @@ const tabs = [
 
 const urls = (report: Report | undefined) => report?.body.tabs.map((tab) => tab.url);
 
-// Builds the feature on the platform services the test provides, so both share one state.
 const run = (options: TabSync.Options = {}) =>
   Effect.andThen(Layer.build(TabSync.layer(options)), settle);
 
@@ -63,7 +59,6 @@ describe("tab sync", () => {
       yield* run();
       expect(api.reports).toHaveLength(1);
       expect(urls(api.reports[0])).toEqual(["https://example.com/a", "https://example.com/b"]);
-      // First seen now (the test clock starts at 0), in window 1.
       expect(api.reports[0]?.body.tabs[0]).toMatchObject({
         title: "A",
         openedAt: "1970-01-01T00:00:00.000Z",
@@ -84,7 +79,6 @@ describe("tab sync", () => {
       expect(yield* TabSync.sync).toBe("posted");
       expect(yield* TabSync.lastSync).toEqual(Option.some({ at: 0, tabs: 2 }));
 
-      // Unchanged tabs are not sent again, but they are still in step, as of now.
       yield* TestClock.adjust("1 minute");
       expect(yield* TabSync.sync).toBe("skipped");
       expect(yield* TabSync.lastSync).toEqual(Option.some({ at: 60_000, tabs: 2 }));
@@ -122,7 +116,6 @@ describe("tab sync", () => {
       expect(api.reports).toHaveLength(2);
       expect(urls(api.reports[1])).toEqual(["https://example.com/c"]);
 
-      // Other alarms are not ours.
       yield* (yield* Alarms.Alarms).create("other", { periodInMinutes: 1 });
       yield* (yield* Testing.TestTabs).set([]);
       yield* alarms.fire("other");
@@ -160,7 +153,6 @@ describe("tab sync", () => {
         yield* run();
         const testTabs = yield* Testing.TestTabs;
         const opened = [...tabs, Testing.tab({ id: 9, url: "https://example.com/opened" })];
-        // Opened, its title arrives, it loads: three events, one snapshot.
         for (let i = 0; i < 3; i++) yield* testTabs.set(opened);
         yield* settle;
         yield* TestClock.adjust("1499 millis");
@@ -171,7 +163,6 @@ describe("tab sync", () => {
         expect(api.reports).toHaveLength(2);
         expect(urls(api.reports[1])).toContain("https://example.com/opened");
 
-        // An event that changes nothing a snapshot holds sends nothing.
         yield* testTabs.set(opened);
         yield* settle;
         yield* TestClock.adjust("2 seconds");
@@ -207,7 +198,6 @@ describe("tab sync", () => {
     return Effect.gen(function* () {
       yield* TabSync.sync;
       yield* TestClock.adjust("10 minutes");
-      // After a restart Firefox numbers its tabs again: id 1 is now another page.
       yield* (yield* Testing.TestTabs).set([
         Testing.tab({ id: 1, url: "https://example.com/reused" }),
         tabs[3]!,
@@ -254,7 +244,6 @@ describe("tab sync", () => {
       );
       expect(first.reports).toHaveLength(1);
 
-      // The event page woke up again with the same tabs.
       const secondPlatform = Testing.make({
         tabs,
         config,
@@ -275,7 +264,6 @@ describe("tab sync", () => {
       yield* (yield* Storage.Storage).set(ExtensionConfig.storageKey, config);
       yield* settle;
       expect(api.reports).toHaveLength(1);
-      // Saving the config again resends, as the new token may belong to another device.
       yield* (yield* Storage.Storage).set(ExtensionConfig.storageKey, config);
       yield* settle;
       expect(api.reports).toHaveLength(2);
@@ -290,7 +278,6 @@ describe("tab sync", () => {
       yield* run();
       expect(api.reports).toHaveLength(0);
       expect(yield* (yield* Storage.Storage).get(TabSync.lastHashKey)).toEqual(Option.none());
-      // The failure set a one-shot retry, which takes the tabs as they are then.
       expect(yield* (yield* Alarms.Alarms).list).toContainEqual(
         expect.objectContaining({ name: TabSync.retryAlarmName }),
       );

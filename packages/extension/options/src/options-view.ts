@@ -7,22 +7,11 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 
-/** The latest link this browser saved, as Stash has it (`GET /devices/activity`). */
 export interface LastSave {
-  /** The link's title, or its URL when it has none. */
   readonly title: string;
-  /** Epoch milliseconds. */
   readonly at: number;
 }
 
-/**
- * What the options page shows:
- * - `NotPaired`: no device token, or the api rejected it. `webOrigin` is the Stash to connect to:
- *   the one the rejected token was for, else the one built into the extension, else `""`.
- * - `Paired`: the api answered. `deviceName` and `mode` (what Stash may do in this browser, #196)
- *   are `null` for a token that belongs to no device, or a device the list does not have.
- * - `Unreachable`: there is a token, but the api did not answer.
- */
 export type View =
   | { readonly _tag: "NotPaired"; readonly webOrigin: string }
   | {
@@ -35,7 +24,6 @@ export type View =
     }
   | { readonly _tag: "Unreachable"; readonly webOrigin: string };
 
-// The device's name and its last save. Neither is worth an error: what is missing is left out.
 const device = Effect.fnUntraced(function* (deviceId: string) {
   const client = yield* StashApiClient.StashApiClient;
   const [devices, activity] = yield* Effect.all(
@@ -57,10 +45,6 @@ const device = Effect.fnUntraced(function* (deviceId: string) {
   };
 });
 
-/**
- * The state of the connection, checked with `GET /auth/me`. Never fails. `builtInOrigin` is the
- * Stash this build belongs to (`@stash/ext-build/build-origin`), `""` when it has none.
- */
 export const load = (
   builtInOrigin: string,
 ): Effect.Effect<
@@ -70,7 +54,6 @@ export const load = (
 > =>
   Effect.gen(function* () {
     const config = yield* (yield* ExtensionConfig.ExtensionConfig).get;
-    // The api is served under `/api` of the web app, so the web origin is the api's origin.
     const webOrigin = config.apiBaseUrl.origin;
     const client = yield* StashApiClient.StashApiClient;
     return yield* Effect.gen(function* () {

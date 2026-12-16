@@ -3,16 +3,11 @@ import type * as PopupLink from "@stash/ext-popup/popup-link";
 import type * as PopupView from "@stash/ext-popup/popup-view";
 import type * as PopupActions from "@stash/ext-popup/popup-actions";
 
-// Made-up states of the popup for `scripts/popup-screenshots.ts`: no api, no browser. Every page,
-// link and device is invented, and the previews are small SVG pictures drawn here, so no real
-// thumbnail enters the repo.
-
 const svg = (body: string, viewBox = "0 0 320 180"): string =>
   `data:image/svg+xml,${encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" preserveAspectRatio="xMidYMid slice">${body}</svg>`,
   )}`;
 
-/** A chart on a dark board. */
 const chart = (background: string, accent: string) =>
   svg(
     `<rect width="320" height="180" fill="${background}"/>` +
@@ -25,7 +20,6 @@ const chart = (background: string, accent: string) =>
       `<polyline points="28,120 68,104 108,112 148,76 188,84 228,48 292,28" fill="none" stroke="${accent}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`,
   );
 
-/** An editor window with lines of code. */
 const code = (background: string, accent: string) =>
   svg(
     `<rect width="320" height="180" fill="${background}"/>` +
@@ -44,7 +38,6 @@ const code = (background: string, accent: string) =>
         .join(""),
   );
 
-/** A landscape: hills under a sun. */
 const hills = (sky: string, hill: string) =>
   svg(
     `<rect width="320" height="180" fill="${sky}"/>` +
@@ -81,7 +74,6 @@ const link = (
   space: null,
 });
 
-/** A round picture for a made-up author: a coloured disc with an initial. */
 const avatar = (fill: string, letter: string) =>
   svg(
     `<rect width="48" height="48" fill="${fill}"/><text x="24" y="31" font-family="sans-serif" font-size="22" font-weight="600" fill="#ffffff" text-anchor="middle">${letter}</text>`,
@@ -178,7 +170,6 @@ const connected: PopupView.Connection = {
 
 const views = {
   "not-paired": { connection: { _tag: "NotPaired", rejected: false }, saved: null, recent: [] },
-  // The token was revoked or the device removed in Stash (#224).
   rejected: { connection: { _tag: "NotPaired", rejected: true }, saved: null, recent: [] },
   paired: { connection: connected, saved: null, recent },
   saved: { connection: connected, saved: savedPage, recent: [savedPage, ...recent.slice(0, 4)] },
@@ -188,7 +179,6 @@ export type State = keyof typeof views;
 
 export const states = Object.keys(views) as ReadonlyArray<State>;
 
-/** The popup's actions for one made-up state. Nothing leaves the page. */
 export const actions = (state: State): PopupActions.Actions => ({
   page: async () => page,
   load: async () => views[state],

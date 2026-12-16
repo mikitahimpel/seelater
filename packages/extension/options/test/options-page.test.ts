@@ -5,9 +5,6 @@ import type * as OptionsActions from "../src/options-actions.ts";
 import OptionsPage from "../src/options-page.vue";
 import type * as OptionsView from "../src/options-view.ts";
 
-// What only the page decides: that the normal path has one button and nothing to type, and that
-// disconnecting takes a second, deliberate click. The address is invented.
-
 enableAutoUnmount(afterEach);
 
 const webOrigin = "https://stash.example.com";
@@ -77,7 +74,6 @@ describe("options page", () => {
     await flushPromises();
     expect(actions.connect).toHaveBeenCalledOnce();
     expect(actions.connect.mock.calls[0]?.[0]).toBe(webOrigin);
-    // Waiting: the check code the Stash tab shows too, and no way to start a second pairing.
     expect(wrapper.find(".code").text()).toBe("k3Xf");
     expect(wrapper.find("button[name=connect]").exists()).toBe(false);
     expect(wrapper.find("button[name=other]").exists()).toBe(false);
@@ -129,7 +125,6 @@ describe("options page", () => {
     const { wrapper, actions } = await mountPage(paired);
     await wrapper.find("button[name=disconnect]").trigger("click");
     expect(actions.disconnect).not.toHaveBeenCalled();
-    // The focus is on Keep, so Enter keeps the connection.
     expect(wrapper.element.ownerDocument.activeElement?.textContent?.trim()).toBe("Keep");
     await wrapper.find("button[name=confirm-disconnect]").trigger("click");
     await flushPromises();
@@ -143,7 +138,6 @@ describe("options page", () => {
     const checked = () => group.find("[aria-checked=true]").text();
     expect(checked()).toBe("View only");
     expect(wrapper.text()).toContain("changes nothing in it");
-    // Nothing to type: two buttons, no field.
     expect(wrapper.findAll("input")).toHaveLength(0);
 
     await group.find("[name=mode-control]").trigger("click");
@@ -152,7 +146,6 @@ describe("options page", () => {
     expect(checked()).toBe("Control browser");
     expect(wrapper.text()).toContain("open saved links in their spaces");
 
-    // The arrow keys move the choice, like any radio group.
     await group.find("[name=mode-control]").trigger("keydown", { key: "ArrowRight" });
     await flushPromises();
     expect(actions.setMode).toHaveBeenLastCalledWith("view");
@@ -174,12 +167,10 @@ describe("options page", () => {
     await wrapper.find("[name=mode-control]").trigger("click");
     await flushPromises();
     expect(wrapper.find("[name=mode-view]").attributes("aria-disabled")).toBe("true");
-    // A second change while the first runs is not sent.
     await wrapper.find("[name=mode-view]").trigger("click");
     await flushPromises();
     expect(actions.setMode).toHaveBeenCalledOnce();
 
-    // Stash answers with the mode it keeps, which is what shows.
     answer({ _tag: "Set", mode: "view" });
     await flushPromises();
     expect(wrapper.find("[aria-checked=true]").text()).toBe("View only");

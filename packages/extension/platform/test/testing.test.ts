@@ -13,7 +13,6 @@ import * as Workspaces from "../src/browser-workspaces.ts";
 import * as ExtensionPages from "../src/extension-pages.ts";
 import * as Testing from "../src/testing.ts";
 
-// Lets a forked stream subscribe before the test changes state.
 const settle = Effect.repeat(Effect.yieldNow, { times: 10 });
 
 const tabs = [

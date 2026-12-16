@@ -13,7 +13,6 @@ import * as Background from "../entrypoints/background.ts";
 import type { UserManifest } from "wxt";
 import config from "../wxt.config.ts";
 
-/** The manifest `wxt.config.ts` gives a production build for `browser`. */
 const manifestFor = (browser: "firefox" | "safari"): UserManifest => {
   const manifest = config.manifest;
   if (typeof manifest !== "function") throw new Error("Expected a manifest per browser");
@@ -53,7 +52,6 @@ describe("background", () => {
   it.effect("polls device commands on an alarm", () => {
     const requests: Array<string> = [];
     const platform = Testing.make({
-      // Synthetic placeholders, not real tokens.
       config: { apiBaseUrl: "https://api.example.com", deviceToken: "synthetic-token" },
       handler: (request) =>
         Effect.sync(() => {
@@ -68,7 +66,6 @@ describe("background", () => {
       yield* Effect.repeat(Effect.yieldNow, { times: 20 });
       const alarms = yield* (yield* Alarms.Alarms).list;
       expect(alarms.map((alarm) => alarm.name)).toContain(CommandsPoller.alarmName);
-      // Tab sync runs too; only the poller's request is checked here.
       expect(requests).toContain("GET /devices/device-1/commands");
     }).pipe(Effect.scoped, Effect.provide(platform));
   });
@@ -76,7 +73,6 @@ describe("background", () => {
   it.effect("runs tab sync: reports the open tabs on start", () =>
     Effect.gen(function* () {
       const reported: Array<string> = [];
-      // Synthetic config, tabs and API.
       const platform = Testing.make({
         tabs: [Testing.tab({ id: 1, url: "https://example.com/a" })],
         config: { apiBaseUrl: "https://api.example.com", deviceToken: "synthetic-token" },
@@ -101,7 +97,6 @@ describe("background", () => {
     const manifest = manifestFor("firefox");
     expect(Object.keys(manifest.commands ?? {})).toContain(SaveCurrentTab.commandName);
     expect(Object.keys(manifest.commands ?? {})).toContain(SaveAllAndClose.commandName);
-    // The browser's own command opens the toolbar popup, which WXT builds from this entrypoint.
     expect(manifest.commands?.["_execute_browser_action"]?.suggested_key).toEqual({
       default: "Alt+Shift+A",
     });
@@ -109,7 +104,6 @@ describe("background", () => {
       default_title: "Stash",
       default_icon: { 16: "icon/16.png", 32: "icon/32.png" },
     });
-    // Every icon the manifest names is a file `scripts/icons.ts` drew into `public/`.
     expect(Object.keys(manifest.icons ?? {})).toEqual(["16", "32", "48", "96", "128"]);
     for (const file of Object.values(manifest.icons ?? {})) {
       expect(existsSync(new URL(`../public/${file}`, import.meta.url)), file).toBe(true);
@@ -121,7 +115,6 @@ describe("background", () => {
     const sent: Array<string> = [];
     const handler = (request: HttpClientRequest.HttpClientRequest) =>
       Effect.sync(() => {
-        // Tab sync and the commands poller call the API too; only the save is checked here.
         if (request.method === "POST") sent.push(`${request.method} ${request.url}`);
         return new Response(null, { status: 503 });
       });
@@ -139,7 +132,6 @@ describe("background", () => {
       Effect.provide(
         Testing.make({
           tabs: [Testing.tab({ id: 1, active: true })],
-          // Synthetic placeholders, not real values.
           config: { apiBaseUrl: "https://api.example.com", deviceToken: "synthetic-token" },
           handler,
         }),
@@ -170,7 +162,6 @@ describe("background", () => {
   it.effect("in Safari, reports the open tabs and does nothing else", () =>
     Effect.gen(function* () {
       const requests: Array<string> = [];
-      // Synthetic config, tabs and API.
       const platform = Testing.make({
         tabs: [Testing.tab({ id: 1, url: "https://example.com/a" })],
         config: { apiBaseUrl: "https://api.example.com", deviceToken: "synthetic-token" },

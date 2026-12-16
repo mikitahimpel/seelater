@@ -8,51 +8,30 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as PopupLink from "./popup-link.ts";
 
-/** How many of the latest saved links the popup lists. */
 export const recentCount = 5;
 
-/** The first wait before the recent links that are still being enriched are asked for again. */
 export const catchUpFirst = Duration.seconds(3);
 
-/** The longest wait between two such asks: each one is twice the one before. */
 export const catchUpMax = Duration.seconds(30);
 
-/** How many times they are asked for at most (about three minutes), while the popup stays open. */
 export const catchUpAttempts = 8;
 
-/** The tab the popup was opened on. */
 export interface Page {
-  /** `null` when the browser withholds it (privileged pages). */
   readonly url: string | null;
-  /** The tab's title, or its host, or a placeholder. */
   readonly title: string;
-  /** Empty when there is no URL. */
   readonly host: string;
   readonly favIconUrl: string | null;
-  /** Only http(s) pages can be saved. */
   readonly savable: boolean;
 }
 
-/**
- * How the extension stands with Stash:
- * - `NotPaired`: no device token yet, or the api rejected it (`rejected`: the token was revoked,
- *   or its device removed in Stash). The popup says it is not connected and offers to connect,
- *   in one click.
- * - `Connected`: the api answered. `deviceName` is the device this browser acts as, or `null`
- *   for a token that belongs to no device (one entered by hand).
- * - `Unreachable`: there is a token, but the api did not answer.
- */
 export type Connection =
   | { readonly _tag: "NotPaired"; readonly rejected: boolean }
   | { readonly _tag: "Connected"; readonly deviceName: string | null; readonly webOrigin: string }
   | { readonly _tag: "Unreachable"; readonly webOrigin: string };
 
-/** Everything the popup shows besides the page itself. */
 export interface View {
   readonly connection: Connection;
-  /** The stored link of the current page, if it is in Stash already. */
   readonly saved: PopupLink.PopupLink | null;
-  /** The latest saved links, newest first. */
   readonly recent: ReadonlyArray<PopupLink.PopupLink>;
 }
 
@@ -69,7 +48,6 @@ const toPage = (tab: Tabs.Tab): Page => {
   };
 };
 
-/** The active tab of the current window. Local, so the popup can show it at once. */
 export const currentPage: Effect.Effect<Page | null, never, Tabs.Tabs> = Effect.flatMap(
   Tabs.Tabs,
   (tabs) => tabs.current,
@@ -78,10 +56,6 @@ export const currentPage: Effect.Effect<Page | null, never, Tabs.Tabs> = Effect.
   Effect.orElseSucceed(() => null),
 );
 
-/**
- * The web app's origin. The api is served under `/api` of the web app, so it is the origin of the
- * api base URL. The options page keeps its own copy of this rule.
- */
 export const webOrigin = (apiBaseUrl: URL): string => apiBaseUrl.origin;
 
 const notPaired = (rejected: boolean): View => ({
@@ -90,8 +64,6 @@ const notPaired = (rejected: boolean): View => ({
   recent: [],
 });
 
-// The device this token belongs to, by name. Only a rejected token fails: anything else that goes
-// wrong here just leaves the name out.
 const deviceName = Effect.gen(function* () {
   const client = yield* StashApiClient.StashApiClient;
   const principal = yield* client.auth.me();
@@ -122,11 +94,6 @@ const recentLinks = Effect.gen(function* () {
   return page.items.map(PopupLink.fromLink);
 });
 
-/**
- * The popup's view of Stash: who this browser is connected as, whether the current page is saved
- * (`GET /links?url=…`) and the latest saved links. Never fails: without a working token the view
- * is `NotPaired`, and when the api does not answer it is `Unreachable`.
- */
 export const load: Effect.Effect<
   View,
   never,
@@ -150,13 +117,6 @@ export const load: Effect.Effect<
   );
 }).pipe(Effect.orElseSucceed(() => notPaired(false)));
 
-/**
- * Brings the listed links that enrichment had not reached up to date while the popup is open: the
- * same catch-up call the web app makes without its live stream (`GET /links?ids=…`, only the
- * pending ones). It asks after `catchUpFirst`, then after twice as long each time up to
- * `catchUpMax`, and hands each link that changed to `onUpdate`. It stops when none is pending,
- * after `catchUpAttempts`, or when the api fails. With nothing pending it asks nothing.
- */
 export const catchUp = (
   links: ReadonlyArray<PopupLink.PopupLink>,
   onUpdate: (link: PopupLink.PopupLink) => void,

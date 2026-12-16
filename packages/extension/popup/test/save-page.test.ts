@@ -98,7 +98,6 @@ describe("watch", () => {
   it.effect("hands over each answer until the link is enriched", () => {
     const api = PopupApi.make({ links: [PopupApi.link("a")] });
     let asked = 0;
-    // The third answer carries the tags.
     api.beforeGet((link) =>
       ++asked < 3
         ? link

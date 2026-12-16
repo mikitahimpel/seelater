@@ -42,7 +42,6 @@ describe("openStash", () => {
         Testing.make({
           tabs: [
             Testing.tab({ id: 1, active: true }),
-            // Another site whose host only starts like Stash's.
             Testing.tab({
               id: 2,
               windowId: 2,

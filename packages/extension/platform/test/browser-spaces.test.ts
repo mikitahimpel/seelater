@@ -4,9 +4,6 @@ import * as Option from "effect/Option";
 import * as Spaces from "../src/browser-spaces.ts";
 import * as Testing from "../src/testing.ts";
 
-// The space of a tab (#195): a Zen workspace, else a tab group (a Zen folder), else its container
-// (a Zen workspace's default container, #201), else none. Synthetic tabs only.
-
 const learningGroup: Spaces.TabGroup = { id: 7, title: " Learning ", color: "green" };
 const untitledGroup: Spaces.TabGroup = { id: 8, title: "", color: "blue" };
 const oddColorGroup: Spaces.TabGroup = { id: 9, title: "Work", color: "teal" };
@@ -30,7 +27,6 @@ describe("SpaceOf", () => {
     const elsewhere = Testing.tab({ id: 2 });
     return Effect.gen(function* () {
       const byTab = yield* spacesOf([inZen, elsewhere]);
-      // The workspace wins over a group the tab may also be in; workspaces have no color.
       expect(byTab.get(1)).toEqual({ name: "Learning (Zen)" });
       expect(byTab.has(2)).toBe(false);
     }).pipe(
@@ -50,7 +46,6 @@ describe("SpaceOf", () => {
       expect(yield* spaceOf.of(Testing.tab({ id: 1, groupId: 7 }))).toEqual(
         Option.some({ name: "Learning", color: "green" }),
       );
-      // A color outside the palette is no color, the name stays.
       expect(yield* spaceOf.of(Testing.tab({ id: 3, groupId: 9 }))).toEqual(
         Option.some({ name: "Work" }),
       );
@@ -78,12 +73,9 @@ describe("SpaceOf", () => {
         Testing.tab({ id: 3, containerId: toolbarContainer.id }),
         Testing.tab({ id: 4, containerId: "firefox-container-42" }),
       ]);
-      // Turquoise is the groups' cyan; the toolbar's color has no match.
       expect(byTab.get(1)).toEqual({ name: "Work", color: "cyan" });
-      // A folder wins over the container.
       expect(byTab.get(2)).toEqual({ name: "Learning", color: "green" });
       expect(byTab.get(3)).toEqual({ name: "Errands" });
-      // A container that is gone is no space.
       expect(byTab.has(4)).toBe(false);
     }).pipe(
       Effect.provide(

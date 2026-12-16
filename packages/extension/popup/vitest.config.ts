@@ -5,7 +5,6 @@ import { defineProject, mergeConfig } from "vitest/config";
 export default mergeConfig(
   VitestBase.base,
   defineProject({
-    // For `test/popup-page.test.ts`, which mounts the popup page.
     plugins: [vue()],
     test: {
       name: "ext-popup",

@@ -8,8 +8,6 @@ import * as Redacted from "effect/Redacted";
 import * as TestClock from "effect/testing/TestClock";
 import * as PairExtension from "../src/pair-extension.ts";
 
-// A fake api that answers `pairings.claim` with 404 until `approve()`, then once with a synthetic
-// token (not a real one), then 404 again.
 const fakeApi = () => {
   const requests: Array<HttpClientRequest.HttpClientRequest> = [];
   let approved = false;
@@ -75,7 +73,6 @@ describe("options page: pair with the web app", () => {
       const opened = (yield* (yield* Testing.TestTabs).all).at(-1)?.url ?? "";
       expect(opened).toMatch(/^https:\/\/stash\.example\.com\/connect\/extension\?code=[\w-]{43}$/);
       const code = new URL(opened).searchParams.get("code");
-      // The options page shows the same check value as the approve page.
       expect(checks).toEqual([code?.slice(0, 4)]);
 
       yield* TestClock.adjust("4 seconds");

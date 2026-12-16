@@ -1,9 +1,3 @@
-// `pnpm --filter @stash/extension screenshots:options`: renders the options page (the real
-// `options-page.vue` over the made-up states in `preview/options/`, so no browser extension, no
-// api and no session) and captures it with headless Chromium in both themes into
-// `docs/screenshots/` as `extension-options-<state>-<theme>.png`, and the connected page also at
-// a narrow width (`-narrow`). It exits 1 if the page scrolls sideways, at the desktop width or at a
-// narrow one.
 import * as Fs from "node:fs";
 import * as Path from "node:path";
 import vue from "@vitejs/plugin-vue";
@@ -43,7 +37,6 @@ try {
       const page = await context.newPage();
       await page.goto(`http://127.0.0.1:${port}/#${state}`);
       await page.locator(".card h2").first().waitFor();
-      // The pairing state is the unpaired page after its one button was clicked.
       if (state === "pairing") {
         await page.locator("button[name=connect]").click();
         await page.locator(".code").waitFor();
@@ -56,7 +49,6 @@ try {
         const scrollWidth = (await page.evaluate("document.documentElement.scrollWidth")) as number;
         if (scrollWidth > width) problems.push(`${file}: scrollWidth ${scrollWidth} > ${width}`);
       }
-      // The connected page holds the most (the device's mode, #196): it is shown narrow too.
       if (state === "paired") {
         const narrowFile = `extension-options-${state}-${theme}-narrow.png`;
         await page.setViewportSize({ width: narrow, height: viewport.height + 160 });

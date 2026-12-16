@@ -18,10 +18,8 @@ import * as HostApp from "../src/host-app.ts";
 import * as Live from "../src/live.ts";
 import * as StashApiClient from "../src/stash-api-client.ts";
 
-// Lets a forked stream subscribe before the test fires an event.
 const settle = Effect.repeat(Effect.yieldNow, { times: 10 });
 
-/** A minimal `browser.events.Event` stand-in. */
 const event = <Args extends ReadonlyArray<unknown>>() => {
   const listeners = new Set<(...args: Args) => void>();
   return {
@@ -34,7 +32,6 @@ const event = <Args extends ReadonlyArray<unknown>>() => {
   };
 };
 
-// Synthetic stand-in for the parts of `browser.*` the live layers call.
 const fakeBrowser = () => {
   const local = new Map<string, unknown>();
   const onChanged = event<[Record<string, { oldValue?: unknown; newValue?: unknown }>, string]>();
@@ -223,10 +220,8 @@ describe("live layer", () => {
           containerId: null,
         },
       ]);
-      // The tab group is the space; a group that is gone is none.
       const grouped = yield* tabs.query({ currentWindow: true });
       const byTab = yield* (yield* Spaces.SpaceOf).spaces(grouped);
-      // Tab 1 is in no group, so its container names its space.
       expect([...byTab]).toEqual([
         [1, { name: "Shopping", color: "orange" }],
         [2, { name: "Learning", color: "pink" }],
@@ -329,12 +324,10 @@ describe("live layer", () => {
       onMoved.emit(1, {});
       onAttached.emit(1, {});
       onReplaced.emit(2, 1);
-      // Loading progress and audio changes don't change a snapshot.
       onUpdated.emit(1, { status: "loading" }, {});
       onUpdated.emit(1, { audible: true }, {});
       onUpdated.emit(1, { url: "https://example.com/b" }, {});
       onUpdated.emit(1, { title: "B" }, {});
-      // A finished load, a new icon, a switch of tabs and a closed window do.
       onUpdated.emit(1, { status: "complete" }, {});
       onUpdated.emit(1, { favIconUrl: "https://example.com/favicon.ico" }, {});
       onActivated.emit({ tabId: 1, windowId: 1 });
@@ -436,7 +429,6 @@ describe("live layer", () => {
 
   it.effect("calls the API with fetch and the stored config", () => {
     const fake = fakeBrowser();
-    // Synthetic placeholder, not a real token.
     fake.local.set(ExtensionConfig.storageKey, {
       apiBaseUrl: "https://api.example.com",
       deviceToken: "synthetic-token",
@@ -466,7 +458,6 @@ describe("live layer", () => {
         ...fake.api.runtime,
         sendNativeMessage: async (application: string, message: unknown) => {
           messages.push({ application, message });
-          // Synthetic placeholder, not a real token.
           return {
             state: "signed-in",
             apiBaseUrl: "https://stash.example.com/api",
@@ -476,7 +467,6 @@ describe("live layer", () => {
       },
     });
     const seen: Array<{ url: string; authorization: string | null }> = [];
-    // Through the `Fetch` reference: its default reads `globalThis.fetch` once per process.
     const fetch = async (input: Request | URL | string, init?: RequestInit) => {
       const request = new Request(input, init);
       seen.push({ url: request.url, authorization: request.headers.get("authorization") });
@@ -503,7 +493,6 @@ describe("live layer", () => {
 
   it.effect("emits Tabs.changed in a browser without some tab and window events", () => {
     const fake = fakeBrowser();
-    // Like Safari on iPhone: no window events, no tab groups or containers, fewer tab events.
     const { onAttached: _attached, onReplaced: _replaced, ...safariTabs } = fake.api.tabs;
     const { windows: _windows, tabGroups: _groups, contextualIdentities: _ids, ...rest } = fake.api;
     vi.stubGlobal("browser", { ...rest, tabs: safariTabs });

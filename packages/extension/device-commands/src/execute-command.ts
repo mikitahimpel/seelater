@@ -3,11 +3,8 @@ import * as Spaces from "@stash/ext-platform/browser-spaces";
 import * as Tabs from "@stash/ext-platform/browser-tabs";
 import * as Effect from "effect/Effect";
 
-/** What a device reports back for a command. */
 export type Outcome = "done" | "failed";
 
-// Compares URLs the way the browser prints them, so `https://example.com` matches the tab URL
-// `https://example.com/`. A URL that doesn't parse is compared as is.
 const normalize = (url: string): string => {
   try {
     return new URL(url).href;
@@ -16,10 +13,6 @@ const normalize = (url: string): string => {
   }
 };
 
-/**
- * Closes every open tab whose URL matches. No matching tab is still `done`: the tab is already
- * gone, which is what the command asked for. `failed` when the browser refuses to close a tab.
- */
 export const closeTab = (
   payload: Command.CloseTabPayload,
 ): Effect.Effect<Outcome, never, Tabs.Tabs> =>
@@ -36,10 +29,6 @@ export const closeTab = (
     ),
   );
 
-/**
- * Opens the URL in a new tab: in its space when the command names one (as the popup opens a
- * saved link), else in the current window. `failed` when the browser refuses to open it.
- */
 export const openUrl = (
   payload: Command.OpenUrlPayload,
 ): Effect.Effect<Outcome, never, Spaces.OpenInSpace> =>
@@ -53,7 +42,6 @@ export const openUrl = (
     ),
   );
 
-/** Runs a command on this device. Never fails: every problem becomes `failed`. */
 export const execute = (
   payload: Command.CommandPayload,
 ): Effect.Effect<Outcome, never, Tabs.Tabs | Spaces.OpenInSpace> => {

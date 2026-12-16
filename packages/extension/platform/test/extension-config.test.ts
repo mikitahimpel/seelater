@@ -7,7 +7,6 @@ import * as Storage from "../src/browser-storage.ts";
 import * as ExtensionConfig from "../src/extension-config.ts";
 import * as Testing from "../src/testing.ts";
 
-// Synthetic placeholder, not a real token.
 const deviceToken = "synthetic-device-token";
 
 const run = <A, E>(

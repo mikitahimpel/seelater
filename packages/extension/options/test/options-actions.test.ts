@@ -5,10 +5,6 @@ import type * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 import * as OptionsActions from "../src/options-actions.ts";
 
-// The pairing round trip of the options page, on the in-memory platform and a fake api: from a
-// build that knows its Stash, through the approval, to the connected page and back out. The
-// address, the device and the token are synthetic.
-
 const builtIn = "https://stash.example.com";
 const token = "stash_synthetic-paired-token";
 
@@ -92,7 +88,6 @@ describe("options page: actions", () => {
     );
     const actions = OptionsActions.make(runtime, builtIn);
 
-    // Not paired: the page offers the Stash the build came from.
     expect(await actions.load()).toEqual({ _tag: "NotPaired", webOrigin: builtIn });
 
     const checks: Array<string> = [];
@@ -113,7 +108,6 @@ describe("options page: actions", () => {
     expect(opened?.active).toBe(true);
     expect(checks).toEqual([new URL(opened?.url ?? "").searchParams.get("code")?.slice(0, 4)]);
 
-    // The owner approves in the Stash tab; the next poll gets the token.
     api.state.approved = true;
     expect(await connecting).toEqual({ _tag: "Connected", webOrigin: builtIn });
     const active = await runtime.runPromise(
@@ -122,7 +116,6 @@ describe("options page: actions", () => {
         return (yield* tabs.all).filter((tab) => tab.active).map((tab) => tab.id);
       }),
     );
-    // Back on the options page.
     expect(active).toEqual([optionsTab.id]);
 
     expect(await actions.load()).toEqual({
@@ -137,11 +130,9 @@ describe("options page: actions", () => {
     expect(await actions.syncTabs()).toEqual({ _tag: "Synced" });
     expect(api.state.reports).toBe(1);
     expect(await actions.load()).toMatchObject({ _tag: "Paired", tabSync: { tabs: 2 } });
-    // Asked for by hand, so unchanged tabs are sent again.
     expect(await actions.syncTabs()).toEqual({ _tag: "Synced" });
     expect(api.state.reports).toBe(2);
 
-    // Every request went to the api under the built-in origin.
     expect(api.seen.every((it) => it.includes(` ${builtIn}/api/`))).toBe(true);
 
     api.state.online = false;

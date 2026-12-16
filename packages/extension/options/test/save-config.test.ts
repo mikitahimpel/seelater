@@ -6,7 +6,6 @@ import type * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as Redacted from "effect/Redacted";
 import * as SaveConfig from "../src/save-config.ts";
 
-// Synthetic placeholders, not real tokens.
 const saved = { apiBaseUrl: "https://old.example.com", deviceToken: "synthetic-old" };
 const input = { apiBaseUrl: "https://api.example.com", deviceToken: "synthetic-new" };
 
