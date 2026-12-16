@@ -11,14 +11,14 @@ public enum SampleDemoLinks {
             40, "https://example.org/notes/quiet-interfaces",
             "Quiet interfaces",
             "Software that waits until it is asked, and why that feels kind.",
-            .article, .new, minutesAgo: 0, tags: ["software"],
+            .article, .new, minutesAgo: 0, tags: ["software"], picture: "quiet-desk",
             space: SampleLinksService.reading, from: SampleDevicesService.phoneID
         ),
         SampleLinksService.sample(
             41, "https://video.example.org/watch/tram-lines",
             "Tram lines that came back",
             "Three cities that tore their trams out and laid them again.",
-            .video, .new, minutesAgo: 0, tags: ["cities"],
+            .video, .new, minutesAgo: 0, tags: ["cities"], picture: "tram",
             space: SampleLinksService.reading, from: SampleDevicesService.laptopID
         ),
     ]
@@ -43,28 +43,28 @@ public enum SampleDemoLinks {
             30, "https://example.org/field-notes/moss-and-stone",
             "Moss and stone: a slow field guide",
             "How to read an old wall by what grows on it.",
-            .article, .new, minutesAgo: 60 * 24 * 21, tags: ["nature"],
+            .article, .new, minutesAgo: 60 * 24 * 21, tags: ["nature"], picture: "moss",
             space: SampleLinksService.reading
         ),
         SampleLinksService.sample(
             31, "https://example.net/essays/map-without-a-phone",
             "Finding your way without a phone",
             "Paper maps, landmarks and the pleasure of being briefly lost.",
-            .article, .new, minutesAgo: 60 * 24 * 12, tags: ["travel", "essays"],
+            .article, .new, minutesAgo: 60 * 24 * 12, tags: ["travel", "essays"], picture: "paper-maps",
             space: SampleLinksService.home
         ),
         SampleLinksService.sample(
             20, "https://example.net/essays/tools-that-last",
             "Tools that last",
             "What a hammer and a text editor have in common.",
-            .article, .seen, minutesAgo: 60 * 30, tags: ["software", "essays"],
+            .article, .seen, minutesAgo: 60 * 30, tags: ["software", "essays"], picture: "tools",
             space: SampleLinksService.reading
         ),
         SampleLinksService.sample(
             21, "https://docs.example.com/guides/offline-first",
             "Offline first, in practice",
             "A field guide to apps that keep working on the train.",
-            .article, .seen, minutesAgo: 60 * 72, tags: ["software"],
+            .article, .seen, minutesAgo: 60 * 72, tags: ["software"], picture: "train-window",
             space: SampleLinksService.work
         ),
         SampleLinksService.sample(

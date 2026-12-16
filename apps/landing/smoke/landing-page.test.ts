@@ -74,8 +74,8 @@ describe("landing page", () => {
   });
 
   it("has every image it names", () => {
-    const images = [...attributes("src"), ...attributes("srcset")].filter((path) =>
-      path.startsWith("/screens/"),
+    const images = [...attributes("src"), ...attributes("srcset")].filter(
+      (path) => path.startsWith("/screens/") || path.startsWith("/covers/"),
     );
     expect(images.length).toBeGreaterThan(0);
     for (const path of images) expect(existsSync(new URL(`public${path}`, appRoot))).toBe(true);
@@ -83,7 +83,11 @@ describe("landing page", () => {
 
   it("describes every image", () => {
     const imgs = [...html.matchAll(/<img[^>]*>/g)].map(([tag]) => tag);
-    for (const img of imgs) expect(img).toMatch(/\salt="[^"]+"/);
+    for (const img of imgs) {
+      // A link's cover is decoration beside its title: empty alt and hidden from readers.
+      if (img.includes("/covers/")) expect(img).toMatch(/\salt=""[^>]*aria-hidden="true"/);
+      else expect(img).toMatch(/\salt="[^"]+"/);
+    }
   });
 
   it("draws light only from the well: no gradient wallpaper, no glowing borders", () => {

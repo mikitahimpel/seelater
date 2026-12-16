@@ -19,7 +19,8 @@ let package = Package(
                 .product(name: "StashAPI", package: "api"),
                 .product(name: "StashPlatform", package: "platform"),
                 .product(name: "StashUI", package: "ui"),
-            ]
+            ],
+            resources: [.copy("Resources/DemoPictures")]
         ),
         .testTarget(name: "StashLinksTests", dependencies: ["StashLinks"]),
     ]

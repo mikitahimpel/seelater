@@ -161,14 +161,14 @@ extension SampleLinksService {
             1, "https://example.com/essays/slow-software",
             "In praise of slow software",
             "Why tools that take a moment to think often age better than the ones that rush.",
-            .article, .new, minutesAgo: 12, tags: ["software", "essays"],
+            .article, .new, minutesAgo: 12, tags: ["software", "essays"], picture: "slow-software",
             space: reading, from: SampleDevicesService.laptopID
         ),
         sample(
             2, "https://video.example.org/watch/garden-cities",
             "Garden cities, a hundred years on",
             "A walk through three planned towns and what their streets got right.",
-            .video, .new, minutesAgo: 95, tags: ["cities"],
+            .video, .new, minutesAgo: 95, tags: ["cities"], picture: "garden-cities",
             space: reading, from: SampleDevicesService.phoneID
         ),
         sample(
@@ -182,21 +182,21 @@ extension SampleLinksService {
             4, "https://example.com/notes/sourdough-schedule",
             "A sourdough schedule for people with jobs",
             "Feed at night, shape in the morning, bake after work.",
-            .article, .seen, minutesAgo: 60 * 26, tags: ["cooking"],
+            .article, .seen, minutesAgo: 60 * 26, tags: ["cooking"], picture: "sourdough",
             space: home, from: SampleDevicesService.homeID
         ),
         sample(
             5, "https://app.example.org/",
             "Plain Calendar",
             "A calendar that shows the week as text.",
-            .tool, .new, minutesAgo: 60 * 50, tags: [],
+            .tool, .new, minutesAgo: 60 * 50, tags: [], picture: "notebook",
             space: work, from: SampleDevicesService.laptopID
         ),
         sample(
             6, "https://example.net/longreads/lighthouse-keepers",
             "The last lighthouse keepers",
             "Letters from the people who kept the lights on before automation.",
-            .article, .done, minutesAgo: 60 * 24 * 4, tags: ["history"]
+            .article, .done, minutesAgo: 60 * 24 * 4, tags: ["history"], picture: "lighthouse"
         ),
     ]
 
@@ -213,6 +213,7 @@ extension SampleLinksService {
         _ status: LinkStatus,
         minutesAgo: Int,
         tags: [String],
+        picture: String? = nil,
         space: Space? = nil,
         from device: DeviceID? = nil
     ) -> Link {
@@ -224,6 +225,7 @@ extension SampleLinksService {
             status: status,
             type: type,
             summary: summary,
+            imageUrl: picture.flatMap(DemoPictures.url),
             tags: tags,
             sourceDeviceId: device,
             createdAt: created,
