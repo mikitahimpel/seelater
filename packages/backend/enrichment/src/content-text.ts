@@ -6,6 +6,7 @@ export interface ContentText {
   readonly description: Option.Option<string>;
   readonly author: Option.Option<string>;
   readonly imageUrl: Option.Option<string>;
+  readonly imageSize?: Option.Option<{ readonly width: number; readonly height: number }>;
   readonly language: Option.Option<string>;
   readonly text: string;
   readonly source: "page" | "transcript" | "description" | "post" | "metadata";

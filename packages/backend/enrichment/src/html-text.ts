@@ -5,6 +5,7 @@ export interface HtmlText {
   readonly description: Option.Option<string>;
   readonly lang: Option.Option<string>;
   readonly image: Option.Option<string>;
+  readonly imageSize: Option.Option<{ readonly width: number; readonly height: number }>;
   readonly author: Option.Option<string>;
   readonly text: string;
 }
@@ -132,6 +133,17 @@ export const toText = (html: string): string => {
     .join("\n");
 };
 
+const dimension = (value: string | undefined): Option.Option<number> => {
+  const parsed = Number.parseInt(value ?? "", 10);
+  return Number.isInteger(parsed) && parsed > 0 ? Option.some(parsed) : Option.none();
+};
+
+const imageSize = (meta: ReadonlyMap<string, string>) =>
+  Option.all({
+    width: dimension(meta.get("og:image:width")),
+    height: dimension(meta.get("og:image:height")),
+  });
+
 export const parse = (html: string): HtmlText => {
   const withoutComments = html.replace(/<!--[\s\S]*?-->/g, " ");
   const meta = metaContent(withoutComments);
@@ -155,6 +167,7 @@ export const parse = (html: string): HtmlText => {
       Option.orElse(() => nonEmpty(meta.get("twitter:image"))),
       Option.orElse(() => nonEmpty(meta.get("twitter:image:src"))),
     ),
+    imageSize: imageSize(meta),
     author: authorName(meta.get("author")).pipe(
       Option.orElse(() => authorName(meta.get("article:author"))),
       Option.orElse(() => authorName(meta.get("og:article:author"))),

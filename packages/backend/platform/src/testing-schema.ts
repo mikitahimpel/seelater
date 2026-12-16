@@ -21,7 +21,7 @@ CREATE TABLE links (
   source_device_id TEXT REFERENCES devices (id) ON DELETE SET NULL,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   enriched_at TEXT
-, enrichment_error TEXT, image_url TEXT, enrichment_attempts INTEGER NOT NULL DEFAULT 0, author TEXT, metadata_version INTEGER NOT NULL DEFAULT 0, post TEXT, updated_at TEXT, user_id TEXT REFERENCES users (id) ON DELETE CASCADE, vector_version INTEGER NOT NULL DEFAULT 0, space TEXT, space_key TEXT, space_color TEXT);
+, enrichment_error TEXT, image_url TEXT, enrichment_attempts INTEGER NOT NULL DEFAULT 0, author TEXT, metadata_version INTEGER NOT NULL DEFAULT 0, post TEXT, updated_at TEXT, user_id TEXT REFERENCES users (id) ON DELETE CASCADE, vector_version INTEGER NOT NULL DEFAULT 0, space TEXT, space_key TEXT, space_color TEXT, cover_width INTEGER, cover_height INTEGER);
 
 CREATE INDEX links_source_device_id_idx ON links (source_device_id);
 

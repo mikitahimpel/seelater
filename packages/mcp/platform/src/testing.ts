@@ -246,6 +246,7 @@ const groups = (state: State) => {
           })),
         })),
       )
+      .handle("topics", () => Effect.succeed({ topics: [] }))
       .handle("archive", ({ payload }) =>
         Effect.map(findIn(state.devices, "device", payload.deviceId), (device) => {
           const saved = save(

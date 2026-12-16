@@ -12,6 +12,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as SchemaTransformation from "effect/SchemaTransformation";
+import * as Cover from "./cover.ts";
 import * as SpaceColumns from "./space-columns.ts";
 
 export interface NewLink {
@@ -105,6 +106,8 @@ const LinkRow = Schema.Struct({
   updatedAt: Schema.DateTimeUtcFromString,
   spaceName: Schema.NullOr(Schema.String),
   spaceColor: Schema.NullOr(Schema.String),
+  coverWidth: Schema.NullOr(Schema.Int),
+  coverHeight: Schema.NullOr(Schema.Int),
 });
 
 type LinkRow = typeof LinkRow.Type;
@@ -113,9 +116,16 @@ const toLink = <R extends LinkRow>({
   post,
   spaceName,
   spaceColor,
+  coverWidth,
+  coverHeight,
   ...row
-}: R): Omit<R, "post" | "spaceName" | "spaceColor"> & Link.Link => {
-  const link = { ...row, space: SpaceColumns.fromColumns(spaceName, spaceColor) };
+}: R): Omit<R, "post" | "spaceName" | "spaceColor" | "coverWidth" | "coverHeight"> & Link.Link => {
+  const cover = Cover.fromColumns(row.imageUrl, coverWidth, coverHeight);
+  const link = {
+    ...row,
+    ...(cover === null ? {} : { cover }),
+    space: SpaceColumns.fromColumns(spaceName, spaceColor),
+  };
   return post === null ? link : { ...link, post };
 };
 
@@ -139,7 +149,7 @@ const linkColumns = `l.id, l.url, l.canonical_url AS canonicalUrl, l.title, l.st
   )) AS tags,
   l.source_device_id AS sourceDeviceId, l.created_at AS createdAt, l.enriched_at AS enrichedAt,
   COALESCE(l.updated_at, l.created_at) AS updatedAt, l.space AS spaceName,
-  l.space_color AS spaceColor`;
+  l.space_color AS spaceColor, l.cover_width AS coverWidth, l.cover_height AS coverHeight`;
 
 const tagStatements = (userId: User.UserId, json: string): ReadonlyArray<D1Database.Statement> => [
   D1Database.statement(

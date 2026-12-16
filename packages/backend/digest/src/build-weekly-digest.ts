@@ -78,6 +78,7 @@ export const summarize = (
         url: link.url,
         title: link.title,
         summary: link.summary,
+        cover: link.cover ?? null,
       })),
   };
 };

@@ -18,6 +18,7 @@
     "./devices-activity": "./src/devices/devices-activity.ts",
     "./open-tabs-repo": "./src/snapshots/open-tabs-repo.ts",
     "./replace-tabs-snapshot": "./src/snapshots/replace-tabs-snapshot.ts",
+    "./tab-topics": "./src/snapshots/tab-topics.ts",
     "./list-open-tabs": "./src/snapshots/list-open-tabs.ts",
     "./commands-repo": "./src/commands/commands-repo.ts",
     "./enqueue-command": "./src/commands/enqueue-command.ts",

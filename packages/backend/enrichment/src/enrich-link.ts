@@ -162,6 +162,7 @@ const enrichReserved = (
     });
 
     const now = yield* DateTime.now;
+    const imageSize = content.pipe(Option.flatMap((c) => c.imageSize ?? Option.none()));
     yield* repo.save(id, {
       title: Option.getOrNull(title),
       staleTitle: Option.getOrNull(staleTitle),
@@ -174,6 +175,14 @@ const enrichReserved = (
       imageUrl: content.pipe(
         Option.flatMap((c) => c.imageUrl),
         Option.flatMap(decodeUrl),
+        Option.getOrNull,
+      ),
+      coverWidth: imageSize.pipe(
+        Option.map((size) => size.width),
+        Option.getOrNull,
+      ),
+      coverHeight: imageSize.pipe(
+        Option.map((size) => size.height),
         Option.getOrNull,
       ),
       author: content.pipe(

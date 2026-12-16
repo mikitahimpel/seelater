@@ -12,6 +12,11 @@ export const TabWindow = Schema.Struct({
 }).annotate({ identifier: "TabWindow" });
 export type TabWindow = typeof TabWindow.Type;
 
+export const TabTopic = Schema.String.pipe(
+  Schema.check(Schema.isNonEmpty(), Schema.isMaxLength(64)),
+).annotate({ identifier: "TabTopic" });
+export type TabTopic = typeof TabTopic.Type;
+
 export const OpenTab = Schema.Struct({
   url: Link.Url,
   title: Schema.NullOr(Schema.String),
@@ -21,6 +26,7 @@ export const OpenTab = Schema.Struct({
   window: Schema.optionalKey(TabWindow),
   space: Schema.optionalKey(Space.Space),
   faviconUrl: Schema.optionalKey(Link.Url),
+  topic: Schema.optionalKey(TabTopic),
 }).annotate({ identifier: "OpenTab" });
 export type OpenTab = typeof OpenTab.Type;
 
