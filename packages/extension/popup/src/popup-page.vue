@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type * as OpenNow from "./open-now.ts";
 import type * as Space from "@seelater/contracts-domain/space";
 import * as PopupLink from "./popup-link.ts";
 import type * as PopupView from "./popup-view.ts";
@@ -20,6 +21,10 @@ const query = ref("");
 const spaces = ref<ReadonlyArray<Space.Space>>([]);
 const chosenSpace = ref("");
 const tabCount = ref(0);
+const groups = ref<ReadonlyArray<OpenNow.Group>>([]);
+const showingTabs = ref(false);
+const closing = ref<string | null>(null);
+const groupBusy = ref<string | null>(null);
 const picks = ref(0);
 const savingAll = ref(false);
 const savedAll = ref<{ total: number; ids: ReadonlyArray<PopupLink.PopupLink["id"]> } | null>(null);
@@ -94,6 +99,7 @@ onMounted(async () => {
   spaces.value = loaded.spaces;
   chosenSpace.value = loaded.pageSpace?.name ?? "";
   tabCount.value = loaded.tabCount;
+  groups.value = await props.actions.openNow();
   picks.value = loaded.picks;
   void focusNext();
   if (loaded.saved !== null) void follow(loaded.saved);
@@ -223,6 +229,39 @@ const shown = computed(() => hits.value ?? recent.value);
 const showingHits = computed(() => hits.value !== null);
 const openToday = () => {
   if (webOrigin.value !== null) void props.actions.openToday(webOrigin.value);
+};
+
+const openCount = computed(() => groups.value.reduce((sum, group) => sum + group.tabs.length, 0));
+
+const refreshGroups = async () => {
+  const next = await props.actions.openNow();
+  groups.value = next;
+  tabCount.value = next.reduce((sum, group) => sum + group.tabs.length, 0);
+};
+
+const closeGroup = async (group: OpenNow.Group) => {
+  groupBusy.value = group.key;
+  try {
+    await props.actions.closeGroup(group.tabs.map((tab) => tab.id));
+    await refreshGroups();
+  } finally {
+    groupBusy.value = null;
+    closing.value = null;
+  }
+};
+
+const saveGroup = async (group: OpenNow.Group) => {
+  groupBusy.value = group.key;
+  error.value = null;
+  try {
+    const result = await props.actions.saveGroup(group.tabs.map((tab) => tab.id));
+    if (result.problem !== null && result.urls.length === 0) {
+      error.value = "Could not save these tabs. Try again.";
+    }
+    await refreshGroups();
+  } finally {
+    groupBusy.value = null;
+  }
 };
 
 const ignoreRepeat = (event: KeyboardEvent) => {
@@ -442,10 +481,90 @@ const openSeeLater = () => {
       </button>
     </form>
 
-    <section v-if="shown.length > 0" class="recent-section" aria-labelledby="recent-title">
+    <section
+      v-if="showingTabs && groups.length > 0"
+      class="recent-section"
+      aria-labelledby="tabs-title"
+    >
+      <div class="group-header">
+        <h2 id="tabs-title">Open now</h2>
+        <span class="rule" aria-hidden="true" />
+        <button class="switch" type="button" name="show-recent" @click="showingTabs = false">
+          Recent
+        </button>
+      </div>
+      <ul class="recent">
+        <li v-for="group in groups" :key="group.key" class="group row">
+          <span class="stack" aria-hidden="true">
+            <span v-for="tab in group.tabs.slice(0, 3)" :key="tab.id" class="stack-icon">
+              <img
+                v-if="usable(tab.favIconUrl)"
+                :src="usable(tab.favIconUrl) ?? undefined"
+                alt=""
+                width="16"
+                height="16"
+                referrerpolicy="no-referrer"
+                @error="broken.add(tab.favIconUrl ?? '')"
+              />
+            </span>
+          </span>
+          <span class="row-text">
+            <span class="row-title one-line">{{ group.label }}</span>
+            <span class="meta">{{
+              group.tabs.length === 1 ? "1 tab" : `${group.tabs.length} tabs`
+            }}</span>
+          </span>
+          <span v-if="closing === group.key" class="choices" role="group">
+            <button class="button small tactile-raised" type="button" @click="closing = null">
+              Keep
+            </button>
+            <button
+              class="button small tactile-raised danger"
+              type="button"
+              name="confirm-close-group"
+              :disabled="groupBusy === group.key"
+              @click="closeGroup(group)"
+            >
+              Close {{ group.tabs.length }}
+            </button>
+          </span>
+          <span v-else class="choices">
+            <button
+              class="button small tactile-raised"
+              type="button"
+              name="save-group"
+              :disabled="groupBusy === group.key"
+              @click="saveGroup(group)"
+            >
+              Save
+            </button>
+            <button
+              class="button small tactile-raised"
+              type="button"
+              name="close-group"
+              :disabled="groupBusy === group.key"
+              @click="closing = group.key"
+            >
+              Close
+            </button>
+          </span>
+        </li>
+      </ul>
+    </section>
+
+    <section v-else-if="shown.length > 0" class="recent-section" aria-labelledby="recent-title">
       <div class="group-header">
         <h2 id="recent-title">{{ showingHits ? "Results" : "Recent" }}</h2>
         <span class="rule" aria-hidden="true" />
+        <button
+          v-if="!showingHits && groups.length > 0"
+          class="switch"
+          type="button"
+          name="show-open"
+          @click="showingTabs = true"
+        >
+          Open now ({{ openCount }})
+        </button>
       </div>
       <ul class="recent">
         <li v-for="link in shown" :key="link.id">
@@ -951,6 +1070,47 @@ const openSeeLater = () => {
   height: 1px;
   flex: 1;
   background: var(--hairline);
+}
+.switch {
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--signal);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.button.small {
+  height: var(--control-sm);
+  padding-inline: 10px;
+  font-size: 13px;
+}
+.stack {
+  display: flex;
+  width: 64px;
+  flex-shrink: 0;
+  align-items: center;
+  padding-left: 6px;
+}
+.stack-icon {
+  display: flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  margin-left: -6px;
+  border: 1px solid var(--hairline);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.stack-icon img {
+  width: 14px;
+  height: 14px;
+}
+.group {
+  align-items: center;
+  padding: 6px 4px;
 }
 .recent-section {
   display: flex;

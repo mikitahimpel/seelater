@@ -5,6 +5,7 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./open-now": "./src/open-now.ts",
     "./open-seelater": "./src/open-seelater.ts",
     "./popup-actions": "./src/popup-actions.ts",
     "./popup-link": "./src/popup-link.ts",

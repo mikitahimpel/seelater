@@ -1,4 +1,5 @@
 import * as Link from "@seelater/contracts-domain/link";
+import type * as OpenNow from "@seelater/ext-popup/open-now";
 import type * as PopupLink from "@seelater/ext-popup/popup-link";
 import type * as PopupView from "@seelater/ext-popup/popup-view";
 import type * as PopupActions from "@seelater/ext-popup/popup-actions";
@@ -155,6 +156,39 @@ const base = { spaces: [], pageSpace: null, tabCount: 0, picks: 0 };
 
 const browsing = { spaces, tabCount: 7, picks: 2 };
 
+const tabIcon = (fill: string) =>
+  svg(`<rect width="32" height="32" rx="7" fill="${fill}"/>`, "0 0 32 32");
+
+const openTab = (id: number, host: string, fill: string) => ({
+  id,
+  title: `Page ${id}`,
+  host,
+  favIconUrl: tabIcon(fill),
+});
+
+const openNowGroups: ReadonlyArray<OpenNow.Group> = [
+  {
+    key: "example.org",
+    label: "example.org",
+    tabs: [
+      openTab(1, "docs.example.org", "#3b5bdb"),
+      openTab(2, "www.example.org", "#0f766e"),
+      openTab(3, "news.example.org", "#9333ea"),
+      openTab(4, "example.org", "#b8612a"),
+    ],
+  },
+  {
+    key: "example.net",
+    label: "example.net",
+    tabs: [openTab(5, "example.net", "#0ea5e9"), openTab(6, "blog.example.net", "#64748b")],
+  },
+  {
+    key: "other",
+    label: "Other",
+    tabs: [openTab(7, "example.com", "#14532d"), openTab(8, "example.io", "#c42b2b")],
+  },
+];
+
 const savedView: PopupView.View = {
   connection: connected,
   saved: savedPage,
@@ -174,6 +208,7 @@ const views = {
   paired: { connection: connected, saved: null, recent, ...browsing, pageSpace: spaces[1] },
   saved: savedView,
   "saved-all": savedView,
+  "open-now": savedView,
   search: savedView,
   done: {
     connection: connected,
@@ -202,9 +237,13 @@ export const actions = (state: State): PopupActions.Actions => ({
   }),
   saveAllTabs: async () => ({
     total: 7,
+    urls: [],
     created: [Link.LinkId.make("a"), Link.LinkId.make("b")],
     problem: null,
   }),
+  openNow: async () => openNowGroups,
+  closeGroup: async () => {},
+  saveGroup: async () => ({ total: 0, urls: [], created: [], problem: null }),
   undoSaveAll: async () => true,
   searchStore: async () => recent.slice(0, 3),
   openToday: async () => {},
