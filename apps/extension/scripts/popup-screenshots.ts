@@ -18,6 +18,7 @@ const states = [
   "done",
   "saved-all",
   "search",
+  "open-now",
 ] as const;
 const themes = ["dark", "light"] as const;
 const width = 380;
@@ -47,8 +48,10 @@ try {
       await page.goto(`http://127.0.0.1:${port}/#${state}`);
       await page.locator(".status").waitFor();
       if (state === "saved-all") await page.locator("button[name=save-all]").click();
+      if (state === "open-now") await page.locator("button[name=show-open]").click();
       if (state === "search") await page.locator("input[type=search]").fill("tools");
-      if (state === "saved-all" || state === "search") await page.waitForTimeout(500);
+      if (state === "saved-all" || state === "search" || state === "open-now")
+        await page.waitForTimeout(500);
       await page.evaluate("document.fonts.ready");
       const file = `extension-popup-${state}-${theme}.png`;
       const scrollWidth = (await page.evaluate("document.documentElement.scrollWidth")) as number;
