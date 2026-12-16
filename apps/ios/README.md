@@ -85,3 +85,10 @@ and an App Store Connect record.
   space filter, Account, in light and dark, with screenshots.
 - By hand, on a device: passkey and Google sign-in, share extension and App Intent saves (offline
   too), Safari tab reporting, live updates, evening reminder and widget.
+
+## On a device: how often iOS runs the extension
+
+Not measured yet. Watch `lastSeenAt` of the iPhone in `GET /api/tabs` while: using Safari (a new
+tab reaches Open now in seconds?), leaving it in the background 10 minutes (does the 5-minute
+alarm fire?), force-quitting and rebooting (last snapshot stays, not silent), reopening after an
+hour. Record results in `docs/architecture.md` (Product surface, iPhone).
