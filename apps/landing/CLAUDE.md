@@ -56,7 +56,7 @@ copy. The rules:
   week"), the status bar set to 9:41, scaled to 640 px wide. Each `<picture>` picks the dark one
   under `prefers-color-scheme: dark`. Refresh them when those screens change.
 - **Covers.** `public/covers/*.webp` are 120 px squares of the demo photos the iPhone app's `-demo`
-  links carry (`packages/ios/links/Sources/StashLinks/Resources/DemoPictures`, all CC0, credits in
+  links carry (`apps/ios/DemoPictures`, all CC0, credits in
   its `CREDITS.md`), so the rebuilt rows match the screenshots. A cover is decoration: empty `alt`
   and `aria-hidden`. A row with no picture keeps the well cover, as in the app.
 - **App Store.** Until the app is in the store, the "Coming to the App Store" control is an inert,
