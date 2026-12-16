@@ -20,7 +20,7 @@ describe("save", () => {
   it.effect("saves the active tab and says it was created", () => {
     const api = PopupApi.make();
     return Effect.gen(function* () {
-      const result = yield* SavePage.save;
+      const result = yield* SavePage.save(null);
       expect(result).toMatchObject({
         _tag: "Saved",
         created: true,
@@ -35,7 +35,7 @@ describe("save", () => {
       links: [PopupApi.link("old", { url: "https://example.com/new" })],
     });
     return Effect.gen(function* () {
-      expect(yield* SavePage.save).toMatchObject({
+      expect(yield* SavePage.save(null)).toMatchObject({
         _tag: "Saved",
         created: false,
         link: { id: "old" },
@@ -46,7 +46,7 @@ describe("save", () => {
   it.effect("refuses a page that is not http(s) without calling the api", () => {
     const api = PopupApi.make();
     return Effect.gen(function* () {
-      expect(yield* SavePage.save).toEqual({
+      expect(yield* SavePage.save(null)).toEqual({
         _tag: "Failed",
         message: "Only http(s) pages can be saved to SeeLater.",
       });
@@ -61,7 +61,7 @@ describe("save", () => {
   it.effect("turns a rejected token and a failing api into messages", () =>
     Effect.gen(function* () {
       const failed = (status: number) =>
-        SavePage.save.pipe(Effect.provide(layer(PopupApi.make({ status }))));
+        SavePage.save(null).pipe(Effect.provide(layer(PopupApi.make({ status }))));
       expect(yield* failed(401)).toEqual({
         _tag: "Failed",
         message: "This browser is not connected to SeeLater.",

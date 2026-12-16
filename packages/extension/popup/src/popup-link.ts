@@ -11,6 +11,7 @@ export interface PopupLink {
   readonly tags: ReadonlyArray<string>;
   readonly savedAt: number;
   readonly enriched: boolean;
+  readonly status: Link.LinkStatus;
   readonly post: PopupPost | null;
   readonly space: Space.Space | null;
 }
@@ -74,6 +75,7 @@ export const fromLink = (link: Link.Link): PopupLink => ({
   tags: link.tags,
   savedAt: DateTime.toEpochMillis(link.createdAt),
   enriched: link.enrichedAt !== null,
+  status: link.status,
   post: link.post === undefined ? null : fromPost(link.post),
   space: link.space ?? null,
 });

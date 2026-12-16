@@ -20,24 +20,6 @@ const chart = (background: string, accent: string) =>
       `<polyline points="28,120 68,104 108,112 148,76 188,84 228,48 292,28" fill="none" stroke="${accent}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`,
   );
 
-const code = (background: string, accent: string) =>
-  svg(
-    `<rect width="320" height="180" fill="${background}"/>` +
-      `<rect x="24" y="22" width="272" height="136" rx="10" fill="#0d1017"/>` +
-      [
-        [40, 120, accent],
-        [56, 168, "#8b949e"],
-        [56, 96, "#7ee787"],
-        [72, 140, "#8b949e"],
-        [56, 110, accent],
-      ]
-        .map(
-          ([x, width, fill], index) =>
-            `<rect x="${x}" y="${48 + index * 20}" width="${width}" height="8" rx="4" fill="${fill}"/>`,
-        )
-        .join(""),
-  );
-
 const hills = (sky: string, hill: string) =>
   svg(
     `<rect width="320" height="180" fill="${sky}"/>` +
@@ -70,6 +52,7 @@ const link = (
   tags,
   savedAt: now - minutesAgo * minute,
   enriched: true,
+  status: "new",
   post,
   space: null,
 });
@@ -107,13 +90,7 @@ const page: PopupView.Page = {
 };
 
 const recent = [
-  link(
-    "layers",
-    "Composing services with layers, step by step",
-    "docs.example.org",
-    42,
-    code("#1f2937", "#60a5fa"),
-  ),
+  link("layers", "Composing services with layers, step by step", "docs.example.org", 42, null),
   link(
     "post-words",
     "Rowan Example: Shipped the smallest possible version today.",
@@ -156,7 +133,7 @@ const recent = [
   }),
 ];
 
-const savedPage = link("small-tools", page.title, page.host, 0, hills("#3b5bdb", "#1e2a78"), [
+const savedPage = link("small-tools", page.title, page.host, 0, null, [
   "tools",
   "browser",
   "design",
@@ -168,11 +145,37 @@ const connected: PopupView.Connection = {
   webOrigin: "https://seelater.example.com",
 };
 
+const spaces = [
+  { name: "Work", color: "blue" },
+  { name: "Reading", color: "orange" },
+  { name: "Home" },
+] as const;
+
+const base = { spaces: [], pageSpace: null };
+
 const views = {
-  "not-paired": { connection: { _tag: "NotPaired", rejected: false }, saved: null, recent: [] },
-  rejected: { connection: { _tag: "NotPaired", rejected: true }, saved: null, recent: [] },
-  paired: { connection: connected, saved: null, recent },
-  saved: { connection: connected, saved: savedPage, recent: [savedPage, ...recent.slice(0, 4)] },
+  "not-paired": {
+    ...base,
+    connection: { _tag: "NotPaired", rejected: false },
+    saved: null,
+    recent: [],
+  },
+  rejected: { ...base, connection: { _tag: "NotPaired", rejected: true }, saved: null, recent: [] },
+  paired: { connection: connected, saved: null, recent, spaces, pageSpace: spaces[1] },
+  saved: {
+    connection: connected,
+    saved: savedPage,
+    recent: [savedPage, ...recent.slice(0, 4)],
+    spaces,
+    pageSpace: spaces[1],
+  },
+  done: {
+    connection: connected,
+    saved: { ...savedPage, status: "done", tags: ["tools"], savedAt: now - 3 * 24 * 60 * minute },
+    recent: recent.slice(0, 4),
+    spaces,
+    pageSpace: null,
+  },
 } satisfies Record<string, PopupView.View>;
 
 export type State = keyof typeof views;
@@ -186,6 +189,10 @@ export const actions = (state: State): PopupActions.Actions => ({
     _tag: "Saved",
     link: { ...savedPage, tags: [], imageUrl: null },
     created: true,
+  }),
+  setStatus: async (_id, status) => ({
+    _tag: "Changed",
+    link: { ...savedPage, status },
   }),
   undo: async () => ({ _tag: "Removed" }),
   watch: async () => {},

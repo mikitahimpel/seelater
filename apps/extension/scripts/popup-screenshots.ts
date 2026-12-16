@@ -5,10 +5,12 @@ import { chromium } from "playwright";
 import { createServer } from "vite";
 
 const appDir = Path.resolve(import.meta.dirname, "..");
-const outDir = Path.resolve(appDir, "../../docs/screenshots");
+const outDir = Path.resolve(
+  process.env["SEELATER_SCREENSHOT_DIR"] ?? Path.join(appDir, "../../docs/screenshots"),
+);
 const port = Number(process.env["SEELATER_POPUP_PREVIEW_PORT"] ?? 5191);
 
-const states = ["not-paired", "rejected", "paired", "saved"] as const;
+const states = ["not-paired", "rejected", "paired", "saved", "done"] as const;
 const themes = ["dark", "light"] as const;
 const width = 380;
 

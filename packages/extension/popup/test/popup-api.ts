@@ -101,12 +101,22 @@ export const make = (
         links.unshift(created);
         return json({ ...created, created: true }, 201);
       }
+      if (path === "/spaces") {
+        return json({ spaces: [{ name: "Work", color: "blue", linkCount: 3 }] });
+      }
       const id = path.replace(/^\/links\//, "");
       const index = links.findIndex((it) => it.id === id);
       if (index === -1) return json({ _tag: "NotFound", resource: "link", id }, 404);
       if (request.method === "DELETE") {
         links.splice(index, 1);
         return new Response(null, { status: 204 });
+      }
+      if (request.method === "PATCH") {
+        const body = JSON.parse(
+          request.body._tag === "Uint8Array" ? new TextDecoder().decode(request.body.body) : "{}",
+        ) as Record<string, unknown>;
+        links[index] = { ...links[index]!, ...body };
+        return json(links[index]);
       }
       links[index] = beforeGet(links[index]!);
       return json(links[index]);

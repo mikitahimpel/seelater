@@ -25,6 +25,7 @@ describe("PopupLink", () => {
       tags: ["video"],
       savedAt: Date.UTC(2026, 0, 1),
       enriched: true,
+      status: "new",
       post: null,
       space: null,
     });

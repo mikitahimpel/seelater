@@ -8,13 +8,15 @@
   --radius-control: 8px;
   --radius-surface: 12px;
 
-  --background: #f7f7f8;
+  --background: #f6f4f1;
+  --well-ground: #e9e5df;
+  --well-step: #b8612a;
   --surface: #ffffff;
   --foreground: #111113;
   --muted-foreground: #6b6b70;
   --hairline: #e4e4e7;
   --hairline-row: #ededf0;
-  --signal: #c2570c;
+  --signal: #b8612a;
   --destructive: #c42b2b;
   --destructive-foreground: #ffffff;
 
@@ -67,13 +69,15 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0c0c0d;
-    --surface: #18181a;
+    --background: #141518;
+    --well-ground: #202126;
+    --well-step: #6b4a33;
+    --surface: #1b1c20;
     --foreground: #ededed;
     --muted-foreground: #8f8f8f;
-    --hairline: #1f1f21;
-    --hairline-row: #161618;
-    --signal: #ff8a3d;
+    --hairline: #2a2b31;
+    --hairline-row: #1f2024;
+    --signal: #d98a4e;
     --destructive: #ff6b6b;
     --destructive-foreground: #111111;
 
