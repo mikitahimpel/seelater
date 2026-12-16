@@ -1,4 +1,8 @@
 {
   "extends": "@stash/config-tsconfig/node.json",
-  "include": ["smoke", "scripts", "vite.config.ts", "vitest.config.ts"]
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src", "smoke", "scripts", "vite.config.ts", "vitest.config.ts"]
 }

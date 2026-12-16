@@ -4,13 +4,13 @@ Read the root [CLAUDE.md](../../CLAUDE.md) first.
 
 ## Purpose
 
-The public landing page of SeeLater at the apex `seelater.link`: one static `index.html`, its
-stylesheet `src/landing.css`, the favicon and the product screenshots in `public/`. The build
-(`vite build`) ships no JavaScript, no cookies and no analytics, and loads nothing from another
-origin: the Geist fonts are bundled from `@fontsource-variable/*`. It is deployed as an
-assets-only Worker (`Landing` in the root `alchemy.run.ts`, see
-[docs/deploy.md](../../docs/deploy.md#the-landing-page)). The web app it links to is
-`https://app.seelater.link`.
+The public landing page of SeeLater at the apex `seelater.link`: one `index.html`, its stylesheet
+`src/landing.css`, a few TypeScript modules in `src/`, the favicon and the product screenshots in
+`public/`. The build (`vite build`) ships about 12 KB of JavaScript and 20 KB of CSS, no cookies, no
+analytics and no third-party origin: the scripts are bundled from this app and the Geist fonts from
+`@fontsource-variable/*`. It is deployed as an assets-only Worker (`Landing` in the root
+`alchemy.run.ts`, see [docs/deploy.md](../../docs/deploy.md#the-landing-page)). The web app it links
+to is `https://app.seelater.link`.
 
 ## May depend on
 
@@ -19,24 +19,52 @@ assets-only Worker (`Landing` in the root `alchemy.run.ts`, see
 It shares no code with any context: copy (a colour token, an icon) instead of importing.
 oxlint enforces this.
 
-## Design
+## Design: a page that moves
 
 The page follows the product's tokens (docs/design.md, "Tokens": the light and dark colours, Geist
-and Geist Mono), with the dark theme under `prefers-color-scheme`. No gradients, glows or drawn
-device hardware: screenshots sit in a plain rounded frame. The logo is the one exception: the
-small mark of the web kit (`packages/web/ui/src/logo/stash-mark-sm.svg`), copied as
-`public/favicon.svg` and inline in the header with its ids prefixed `landing-mark-`.
+and Geist Mono), dark by default and light under `prefers-color-scheme: light`, both designed. The
+bar is craft (the product itself moving on screen, scroll-driven reveals, springs), not a look to
+copy. The rules:
 
-- **Screenshots.** `public/screens/*.webp` are the iPhone app's Inbox, Open now and Search, light
-  and dark, from #217, scaled to 640 px wide. Each `<picture>` picks the dark one under
-  `prefers-color-scheme: dark`.
+- **Light comes from the well's core only.** The well is the mark: steps of rounded squares, each
+  turned 7°, falling to a warm lit core, drawn live on a canvas (`src/well.ts`). No purple or blue
+  gradient meshes, no glowing borders, no gradient text, no orange-to-amber wallpaper, no glow
+  behind a mockup. A gradient is allowed only inside the well, its core and its covers
+  (`smoke/landing-page.test.ts` checks the page and section backgrounds).
+- **Every section is complete at rest.** The markup of a scene is its finished frame: with no
+  script, or with `prefers-reduced-motion`, the page shows still frames and nothing is hidden until
+  it is scrolled to. A scene only replays its frame while it is on screen, and puts the frame back
+  when it leaves.
+- **The hero paints before any script.** `.well-static` draws the same well in CSS at a reserved
+  aspect ratio, so there is no layout shift; the canvas fades in over it.
+- **Motion.** Scroll-driven reveals are CSS `animation-timeline: view()` (`.rise`, the phones, the
+  devices row) with an `IntersectionObserver` fallback in `src/main.ts` that only lifts (a
+  transform, never opacity). Interactions are springs (`src/well.ts`) and the
+  `--ease-out` / `--settle` curves; things that fall (a link into the well) ease in. Only
+  `transform`, `opacity` and `filter` animate. Nothing blocks reading.
+- **Scenes** (`src/scenes.ts`, `data-scene`): `inbox` (links from every device drop into one list),
+  `done` (a link sinks into the well and comes out), `tabs` (80 tabs settle into groups), `search`
+  (a phrase is typed and understood), `claude` (a question, a tool call, an answer). They use
+  rebuilt UI fragments with invented data (`example.com` and friends), next to the real screenshots.
+- **Well motion language** follows the iPhone app (`packages/ios/CLAUDE.md`): things sink into the
+  well when done, come out when opened, the rings ripple and turn like a dial.
+- The logo is the small mark of the web kit (`packages/web/ui/src/logo/stash-mark-sm.svg`), copied
+  as `public/favicon.svg` and inline in the header with its ids prefixed `landing-mark-`.
+
+- **Screenshots.** `public/screens/*.webp` are the iPhone app's Inbox, Open now and Search, light and
+  dark, taken in the simulator with `-demo` (Search with the plain-words phrase "tools I saved last
+  week"), the status bar set to 9:41, scaled to 640 px wide. Each `<picture>` picks the dark one
+  under `prefers-color-scheme: dark`. Refresh them when those screens change.
 - **App Store.** Until the app is in the store, the "Coming to the App Store" control is an inert,
   dashed `<span>`, never a link or a badge (`smoke/landing-page.test.ts` checks it).
+- **Keep it light.** JS and CSS together stay under about 400 KB (it is 32 KB); no new dependency
+  for motion.
 
 ## Tests and checks
 
-- `smoke/landing-page.test.ts` reads the app's own files: sign-in links, the App Store placeholder,
-  images and alt text, no script and no other origin.
-- `pnpm --filter @stash/landing build && pnpm --filter @stash/landing screenshots <dir>` captures
-  the built page at 1440 and 402 px wide, light and dark, as `landing-<scheme>-<desktop|phone>.png`.
-  The current ones are in `docs/screenshots/`.
+- `smoke/landing-page.test.ts` reads the app's own files: the links, the App Store placeholder,
+  images and alt text, only bundled module scripts and no cookie, fetch or other origin in them, no
+  gradient wallpaper, a reduced-motion answer.
+- `pnpm --filter @stash/landing build && pnpm --filter @stash/landing screenshots <dir>` scrolls the
+  built page and captures it at 1440 and 402 px wide, light and dark, as
+  `landing-<scheme>-<desktop|phone>.png`. The current ones are in `docs/screenshots/`.

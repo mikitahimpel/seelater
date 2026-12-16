@@ -34,6 +34,14 @@ try {
         colorScheme,
       });
       await page.goto(url, { waitUntil: "networkidle" });
+      // Scroll-driven reveals settle where they are scrolled to, so pass every section first.
+      const total = await page.evaluate(() => document.documentElement.scrollHeight);
+      for (let top = 0; top < total; top += viewport.height / 2) {
+        await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), top);
+        await page.waitForTimeout(60);
+      }
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      await page.waitForTimeout(800);
       // A full-page picture doesn't scroll, so lazy images would stay empty: load them now.
       await page.locator("img[loading=lazy]").evaluateAll((images) => {
         for (const image of images) image.setAttribute("loading", "eager");

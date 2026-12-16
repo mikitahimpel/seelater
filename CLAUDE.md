@@ -157,7 +157,8 @@ Only a context's `platform` package (`packages/<context>/platform`) may touch ru
 are exempt). Feature code depends on Effect services from `platform`. Apps provide the live layers,
 and tests provide in-memory layers (each platform package exports them as `./testing`). The
 mac-agent and migrate contexts have no platform package, so they keep Node APIs at their edges
-behind services.
+behind services. The landing page's `apps/landing/src` and `scripts` are the one other exception:
+they are the page's own DOM code and use `window` and `document` directly.
 
 ## Effect v4
 

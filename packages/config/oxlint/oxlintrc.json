@@ -304,7 +304,7 @@
       }
     },
     {
-      "files": ["packages/*/platform/**"],
+      "files": ["packages/*/platform/**", "apps/landing/src/**", "apps/landing/scripts/**"],
       "rules": {
         "no-restricted-globals": "off"
       }
