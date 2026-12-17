@@ -16,8 +16,8 @@ struct SignedInView<Account: View>: View {
     @State private var tilt = CoverTilt()
     @State private var deviceTilt = DeviceTilt()
     @Environment(\.openURL) private var openURL
-    @State private var addTaps = 0
     @State private var tabBar = TabBarVisibility()
+    @State private var tabBarHeight: CGFloat = 0
 
     init(
         session: SignedInSession,
@@ -29,22 +29,28 @@ struct SignedInView<Account: View>: View {
         self.account = account
     }
 
-    private var tabSelection: Binding<AppRouter.Screen> {
-        Binding(
-            get: { router.screen },
-            set: { screen in
-                guard screen != .add else {
-                    addTaps += 1
-                    router.isShowingAddLink = true
-                    return
-                }
-                router.screen = screen
-            }
+    private var tabItems: [SeeLaterTabBarItem<AppRouter.Screen>] {
+        [
+            SeeLaterTabBarItem(id: .today, title: "Today", systemImage: "sun.horizon"),
+            SeeLaterTabBarItem(id: .inbox, title: "Inbox", systemImage: "tray"),
+            SeeLaterTabBarItem(id: .openNow, title: "Open now", systemImage: "macbook.and.iphone"),
+        ]
+    }
+
+    private var tabBarBar: some View {
+        SeeLaterTabBar(
+            items: tabItems,
+            selection: $router.screen,
+            addLabel: "Add a link",
+            add: { router.isShowingAddLink = true }
         )
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { tabBarHeight = $0 }
+        .onDisappear { tabBarHeight = 0 }
+        .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
     var body: some View {
-        TabView(selection: tabSelection) {
+        TabView(selection: $router.screen) {
             Tab("Today", systemImage: "sun.horizon", value: AppRouter.Screen.today) {
                 TodayView(
                     model: session.today,
@@ -60,25 +66,23 @@ struct SignedInView<Account: View>: View {
             }
             Tab("Inbox", systemImage: "tray", value: AppRouter.Screen.inbox) {
                 InboxView(model: session.links)
-                    .environment(\.headerBanner, copiedLinkCard)
+                    .environment(\.searchFieldTrailing, copiedLinkPaste)
                     .tabBarFollows(tabBar)
             }
             Tab("Open now", systemImage: "macbook.and.iphone", value: AppRouter.Screen.openNow) {
                 OpenTabsView(model: session.openTabs)
             }
-            Tab(value: AppRouter.Screen.add, role: .search) {
-                Color.clear
-            } label: {
-                Label("Add", systemImage: "plus")
+        }
+        .safeAreaBar(edge: .bottom, spacing: 0) {
+            if !tabBar.isHidden {
+                tabBarBar
             }
         }
-        // Minimizing on scroll brought the bar back only at the top of a list.
-        .tabBarMinimizeBehavior(.never)
+        .animation(.smooth(duration: 0.35), value: tabBar.isHidden)
         .tint(.primary)
         .environment(tilt)
+        .environment(\.tabBarClearance, tabBarHeight)
         .linkHaptics(session.links)
-        .sensoryFeedback(.selection, trigger: router.screen)
-        .sensoryFeedback(.impact(weight: .light), trigger: addTaps)
         .environment(\.showAccount, ShowAccountAction { router.isShowingAccount = true })
         .animation(.smooth, value: session.copiedLink.isOffered)
         .animation(.smooth, value: session.claudeOnboarding.isOffered)
@@ -110,25 +114,25 @@ struct SignedInView<Account: View>: View {
             }
             await session.copiedLink.check()
         }
+        .onChange(of: session.copiedLink.outcome) { _, outcome in
+            guard outcome == .saved else {
+                return
+            }
+            Task { await session.links.saved() }
+        }
         .task(id: router.pendingLink?.id) {
             openPendingLink()
         }
     }
 
-    private var copiedLinkCard: AnyView? {
+    private var copiedLinkPaste: AnyView? {
         guard session.copiedLink.isOffered else {
             return nil
         }
-        return AnyView(
-            CopiedLinkBanner(model: session.copiedLink)
-                .transition(.move(edge: .top).combined(with: .opacity))
-        )
+        return AnyView(CopiedLinkPasteButton(model: session.copiedLink))
     }
 
     private var todayCard: AnyView? {
-        if let copied = copiedLinkCard {
-            return copied
-        }
         guard session.claudeOnboarding.isOffered else {
             return nil
         }

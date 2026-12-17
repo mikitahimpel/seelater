@@ -24,7 +24,7 @@ final class SeeLaterDemoUITests: XCTestCase {
             XCTAssertTrue(element(app, "account-button").exists)
             keepScreenshot(app, "today-\(name)")
 
-            app.tabBars.buttons["Inbox"].tap()
+            element(app, "tab-inbox").tap()
             let firstLink = element(app, "link-link-1")
             XCTAssertTrue(firstLink.waitForExistence(timeout: Self.stepTimeout))
             keepScreenshot(app, "inbox-\(name)")
@@ -45,11 +45,11 @@ final class SeeLaterDemoUITests: XCTestCase {
             app.navigationBars.buttons.firstMatch.tap()
             XCTAssertTrue(firstLink.waitForExistence(timeout: Self.stepTimeout))
 
-            app.tabBars.buttons["Open now"].tap()
+            element(app, "tab-open-now").tap()
             XCTAssertTrue(element(app, "tab-filters").waitForExistence(timeout: Self.stepTimeout))
             keepScreenshot(app, "open-now-\(name)")
 
-            app.tabBars.buttons["Inbox"].tap()
+            element(app, "tab-inbox").tap()
             let field = element(app, "search-field")
             XCTAssertTrue(field.waitForExistence(timeout: Self.stepTimeout))
             XCTAssertTrue(firstLink.waitForExistence(timeout: Self.stepTimeout))
@@ -87,7 +87,7 @@ final class SeeLaterDemoUITests: XCTestCase {
 
     func testOpenNowShowsTabsUnderHeadingsAndClosesAGroupWithUndo() {
         let app = launchDemo(["-stand-in-topics", "-long-undo"])
-        app.tabBars.buttons["Open now"].tap()
+        element(app, "tab-open-now").tap()
         chooseGrouping(app, "Topic")
         let menu = element(app, "group-menu-topic:home renovation")
         XCTAssertTrue(menu.waitForExistence(timeout: Self.launchTimeout))
@@ -119,7 +119,7 @@ final class SeeLaterDemoUITests: XCTestCase {
 
     func testOpenNowGroupsByDeviceByDefault() {
         let app = launchDemo(["-long-undo"])
-        app.tabBars.buttons["Open now"].tap()
+        element(app, "tab-open-now").tap()
         let laptop = element(app, "group-menu-device:device-laptop")
         XCTAssertTrue(laptop.waitForExistence(timeout: Self.launchTimeout))
         XCTAssertTrue(app.staticTexts["Work laptop"].exists)
@@ -161,7 +161,7 @@ final class SeeLaterDemoUITests: XCTestCase {
 
     func testOpenNowWithoutTheModelGroupsBySite() {
         let app = launchDemo(["-no-topics"])
-        app.tabBars.buttons["Open now"].tap()
+        element(app, "tab-open-now").tap()
         chooseGrouping(app, "Topic")
         XCTAssertTrue(
             element(app, "group-menu-site:cosstore.example")
@@ -185,7 +185,7 @@ final class SeeLaterDemoUITests: XCTestCase {
         for _ in 0..<2 {
             app.navigationBars.buttons.firstMatch.tap()
         }
-        app.tabBars.buttons["Inbox"].tap()
+        element(app, "tab-inbox").tap()
         let first = element(app, "link-link-1")
         XCTAssertTrue(first.waitForExistence(timeout: Self.stepTimeout))
         first.tap()
@@ -263,10 +263,46 @@ final class SeeLaterDemoUITests: XCTestCase {
         XCTAssertTrue(element(app, "today-link-4").waitForExistence(timeout: Self.stepTimeout))
     }
 
+    func testTheTabBarSwitchesTabsAndHidesOnALinkPage() {
+        let app = launchDemo()
+        let today = element(app, "tab-today")
+        let inbox = element(app, "tab-inbox")
+        let openNow = element(app, "tab-open-now")
+        XCTAssertTrue(today.waitForExistence(timeout: Self.launchTimeout))
+        XCTAssertTrue(today.isSelected)
+
+        openNow.tap()
+        XCTAssertTrue(element(app, "tab-filters").waitForExistence(timeout: Self.stepTimeout))
+        XCTAssertTrue(openNow.isSelected)
+
+        inbox.tap()
+        let firstLink = element(app, "link-link-1")
+        XCTAssertTrue(firstLink.waitForExistence(timeout: Self.stepTimeout))
+        XCTAssertTrue(inbox.isSelected)
+
+        firstLink.tap()
+        XCTAssertTrue(element(app, "detail-more").waitForExistence(timeout: Self.stepTimeout))
+        XCTAssertFalse(inbox.isHittable, "the bar hides on a link page")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(firstLink.waitForExistence(timeout: Self.stepTimeout))
+        XCTAssertTrue(inbox.waitForExistence(timeout: Self.stepTimeout))
+        XCTAssertTrue(inbox.isHittable, "the bar returns with the pop")
+    }
+
+    func testThePlusDoesNotChangeTheTab() {
+        let app = launchDemo()
+        element(app, "tab-inbox").tap()
+        element(app, "add-link").tap()
+        XCTAssertTrue(app.textFields["add-link-field"].waitForExistence(timeout: Self.stepTimeout))
+        app.swipeDown()
+        XCTAssertTrue(element(app, "tab-inbox").waitForExistence(timeout: Self.stepTimeout))
+        XCTAssertTrue(element(app, "tab-inbox").isSelected)
+    }
+
     func testThePlusSheetSavesALinkIntoTheInbox() {
         let app = launchDemo()
-        app.tabBars.buttons["Inbox"].tap()
-        let plus = app.tabBars.buttons["Add"]
+        element(app, "tab-inbox").tap()
+        let plus = element(app, "add-link")
         XCTAssertTrue(plus.waitForExistence(timeout: Self.launchTimeout))
         plus.tap()
 
@@ -306,7 +342,7 @@ final class SeeLaterDemoUITests: XCTestCase {
 
     func testDoneTakesALinkOutOfTheInbox() {
         let app = launchDemo()
-        app.tabBars.buttons["Inbox"].tap()
+        element(app, "tab-inbox").tap()
         let firstLink = element(app, "link-link-1")
         XCTAssertTrue(firstLink.waitForExistence(timeout: Self.launchTimeout))
         swipeDone(app, firstLink)
@@ -318,7 +354,7 @@ final class SeeLaterDemoUITests: XCTestCase {
 
     func testDeleteOffersUndoThatBringsTheLinkBack() {
         let app = launchDemo(["-long-undo"])
-        app.tabBars.buttons["Inbox"].tap()
+        element(app, "tab-inbox").tap()
         let firstLink = element(app, "link-link-1")
         XCTAssertTrue(firstLink.waitForExistence(timeout: Self.launchTimeout))
 
@@ -337,7 +373,7 @@ final class SeeLaterDemoUITests: XCTestCase {
 
     func testASpaceKeepsTheInboxToItsLinks() {
         let app = launchDemo()
-        app.tabBars.buttons["Inbox"].tap()
+        element(app, "tab-inbox").tap()
         XCTAssertTrue(element(app, "link-link-1").waitForExistence(timeout: Self.launchTimeout))
 
         element(app, "feed-menu").tap()
@@ -358,7 +394,7 @@ final class SeeLaterDemoUITests: XCTestCase {
 
     func testEditChangesTheTagsOnTheLinksScreen() {
         let app = launchDemo()
-        app.tabBars.buttons["Inbox"].tap()
+        element(app, "tab-inbox").tap()
         let firstLink = element(app, "link-link-1")
         XCTAssertTrue(firstLink.waitForExistence(timeout: Self.launchTimeout))
         firstLink.tap()

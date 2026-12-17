@@ -17,6 +17,7 @@ public final class TabBarVisibility {
 
 extension EnvironmentValues {
     @Entry public var tabBarVisibility: TabBarVisibility?
+    @Entry public var tabBarClearance: CGFloat = 0
 }
 
 extension View {
@@ -48,7 +49,7 @@ private struct TabBarFollow: ViewModifier {
         content
             .environment(\.tabBarVisibility, visibility)
             #if os(iOS)
-            .toolbarVisibility(visibility.isHidden ? .hidden : .visible, for: .tabBar)
+            .toolbarVisibility(.hidden, for: .tabBar)
             #endif
     }
 }
