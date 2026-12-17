@@ -14,6 +14,7 @@ public struct SeeLaterTabBarItem<ID: Hashable & Sendable>: Identifiable, Sendabl
 
 public struct SeeLaterTabBar<ID: Hashable & Sendable>: View {
     private static var maxTypeSize: DynamicTypeSize { .xLarge }
+    private static var highlightOpacity: Double { 0.3 }
 
     let items: [SeeLaterTabBarItem<ID>]
     @Binding var selection: ID
@@ -96,7 +97,7 @@ public struct SeeLaterTabBar<ID: Hashable & Sendable>: View {
                 .background {
                     if isSelected {
                         Capsule()
-                            .fill(.primary.opacity(0.08))
+                            .fill(.primary.opacity(Self.highlightOpacity))
                             .matchedGeometryEffect(id: "highlight", in: glass)
                     }
                 }

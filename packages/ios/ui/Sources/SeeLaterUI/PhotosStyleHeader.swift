@@ -27,7 +27,8 @@ extension View {
 }
 
 private struct PhotosStyleHeader<Trailing: View, Accessory: View>: ViewModifier {
-    private static var fadeBelow: CGFloat { 36 }
+    private static var fadeBelow: CGFloat { 4 }
+    private static var scrimRamp: CGFloat { 24 }
     private static var bottomReach: CGFloat { 150 }
 
     let title: String
@@ -36,7 +37,7 @@ private struct PhotosStyleHeader<Trailing: View, Accessory: View>: ViewModifier 
     let accessory: Accessory
 
     @Environment(\.headerBanner) private var banner
-    @State private var headerHeight: CGFloat = 0
+    @State private var scrolledUnder: CGFloat = 0
 
     func body(content: Content) -> some View {
         content
@@ -44,21 +45,25 @@ private struct PhotosStyleHeader<Trailing: View, Accessory: View>: ViewModifier 
             #if os(iOS)
             .toolbarVisibility(.hidden, for: .navigationBar)
             #endif
-            .scrollEdgeEffectStyle(.soft, for: [.top, .bottom])
+            .scrollEdgeEffectStyle(.soft, for: .bottom)
+            .scrollEdgeEffectHidden(true, for: .top)
             .overlay(alignment: .top) {
                 GeometryReader { proxy in
-                    let solid = proxy.safeAreaInsets.top + headerHeight
+                    let solid = proxy.safeAreaInsets.top
                     ProgressiveEdgeScrim(edge: .top, solidFraction: solid / (solid + Self.fadeBelow))
                         .frame(height: solid + Self.fadeBelow)
                         .ignoresSafeArea(edges: .top)
+                        .opacity(min(1, max(0, scrolledUnder / Self.scrimRamp)))
                 }
                 .allowsHitTesting(false)
             }
+            .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                geometry.contentOffset.y + geometry.contentInsets.top
+            } action: { _, offset in
+                scrolledUnder = offset
+            }
             .safeAreaBar(edge: .top, spacing: 0) {
                 header
-                    .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) {
-                        headerHeight = $0
-                    }
             }
             .overlay(alignment: .bottom) {
                 ProgressiveEdgeScrim(edge: .bottom)
