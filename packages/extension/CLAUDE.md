@@ -60,6 +60,8 @@ runtime and mount them. A page shows state and calls its `actions` (effects on a
 - A post on X (`link.post`) is a recent row in a post's order ("Media rows" in
   [docs/design.md](../../docs/design.md)); unreadable: `Post unavailable`. Remote pictures lazy,
   `referrerpolicy="no-referrer"`. Popup max height 600px; the recent list scrolls inside.
+- A missing cover is the well (`well-cover.vue`, seeded by host), never a letter. The page card shows
+  Saved / Done with Done and Reopen (`PATCH status`); the space picker sets the space on Save.
 - Removing a link is a hard delete. The popup never focuses Undo or Remove, offers one-click Undo
   only for a link its own Save created (`created: true`), and asks before removing any other.
 - `popup/src/tokens.css` copies the web tokens (`packages/web/ui/src/styles.css`) by hand; never

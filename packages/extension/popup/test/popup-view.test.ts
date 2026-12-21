@@ -64,6 +64,8 @@ describe("load", () => {
         connection: { _tag: "NotPaired", rejected: false },
         saved: null,
         recent: [],
+        spaces: [],
+        pageSpace: null,
       });
       expect(api.sent).toEqual([]);
     }).pipe(Effect.provide(Testing.make({ tabs, handler: api.handler })));
@@ -83,6 +85,8 @@ describe("load", () => {
         connection: { _tag: "Unreachable", webOrigin: "https://seelater.example.com" },
         saved: null,
         recent: [],
+        spaces: [],
+        pageSpace: null,
       });
     }).pipe(Effect.provide(Testing.make({ tabs, config: PopupApi.config, handler: api.handler })));
   });

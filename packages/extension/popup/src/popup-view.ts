@@ -1,4 +1,6 @@
 import * as Link from "@seelater/contracts-domain/link";
+import type * as Space from "@seelater/contracts-domain/space";
+import * as Spaces from "@seelater/ext-platform/browser-spaces";
 import * as Tabs from "@seelater/ext-platform/browser-tabs";
 import * as ExtensionConfig from "@seelater/ext-platform/extension-config";
 import * as SeeLaterApiClient from "@seelater/ext-platform/seelater-api-client";
@@ -33,6 +35,8 @@ export interface View {
   readonly connection: Connection;
   readonly saved: PopupLink.PopupLink | null;
   readonly recent: ReadonlyArray<PopupLink.PopupLink>;
+  readonly spaces: ReadonlyArray<Space.Space>;
+  readonly pageSpace: Space.Space | null;
 }
 
 const decodeUrl = Schema.decodeUnknownOption(Link.Url);
@@ -62,6 +66,8 @@ const notPaired = (rejected: boolean): View => ({
   connection: { _tag: "NotPaired", rejected },
   saved: null,
   recent: [],
+  spaces: [],
+  pageSpace: null,
 });
 
 const deviceName = Effect.gen(function* () {
@@ -88,30 +94,62 @@ const savedLink = Effect.gen(function* () {
   return page.items[0] === undefined ? null : PopupLink.fromLink(page.items[0]);
 });
 
+const spaceChoices = Effect.gen(function* () {
+  const client = yield* SeeLaterApiClient.SeeLaterApiClient;
+  const { spaces } = yield* client.links.spaces();
+  return spaces.map(({ name, color }): Space.Space =>
+    color === undefined ? { name } : { name, color },
+  );
+}).pipe(Effect.catch(() => Effect.succeed<ReadonlyArray<Space.Space>>([])));
+
+const pageSpace = Effect.gen(function* () {
+  const tabs = yield* Tabs.Tabs;
+  const current = yield* tabs.current;
+  if (Option.isNone(current)) return null;
+  const space = yield* (yield* Spaces.SpaceOf).of(current.value);
+  return Option.getOrNull(space);
+}).pipe(Effect.orElseSucceed(() => null));
+
 const recentLinks = Effect.gen(function* () {
   const client = yield* SeeLaterApiClient.SeeLaterApiClient;
   const page = yield* client.links.list({ query: { sort: "recent", limit: recentCount } });
   return page.items.map(PopupLink.fromLink);
 });
 
+const withPageSpace = (
+  spaces: ReadonlyArray<Space.Space>,
+  here: Space.Space | null,
+): ReadonlyArray<Space.Space> =>
+  here === null || spaces.some((space) => space.name === here.name) ? spaces : [here, ...spaces];
+
 export const load: Effect.Effect<
   View,
   never,
-  Tabs.Tabs | ExtensionConfig.ExtensionConfig | SeeLaterApiClient.SeeLaterApiClient
+  Tabs.Tabs | Spaces.SpaceOf | ExtensionConfig.ExtensionConfig | SeeLaterApiClient.SeeLaterApiClient
 > = Effect.gen(function* () {
   const config = yield* (yield* ExtensionConfig.ExtensionConfig).get;
   const origin = webOrigin(config.apiBaseUrl);
-  return yield* Effect.all([deviceName, savedLink, recentLinks], { concurrency: "unbounded" }).pipe(
-    Effect.map(([name, saved, recent]): View => ({
+  return yield* Effect.all([deviceName, savedLink, recentLinks, spaceChoices, pageSpace], {
+    concurrency: "unbounded",
+  }).pipe(
+    Effect.map(([name, saved, recent, spaces, here]): View => ({
       connection: { _tag: "Connected", deviceName: name, webOrigin: origin },
       saved,
       recent,
+      spaces: withPageSpace(spaces, here),
+      pageSpace: here,
     })),
     Effect.catch((error) =>
       Effect.succeed<View>(
         error._tag === "Unauthorized" || error._tag === "ConfigError"
           ? notPaired(error._tag === "Unauthorized")
-          : { connection: { _tag: "Unreachable", webOrigin: origin }, saved: null, recent: [] },
+          : {
+              connection: { _tag: "Unreachable", webOrigin: origin },
+              saved: null,
+              recent: [],
+              spaces: [],
+              pageSpace: null,
+            },
       ),
     ),
   );

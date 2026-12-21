@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import type * as Space from "@seelater/contracts-domain/space";
 import * as PopupLink from "./popup-link.ts";
 import type * as PopupView from "./popup-view.ts";
 import { computed, nextTick, onMounted, reactive, ref } from "vue";
 import markUrl from "./seelater-mark-sm.svg";
+import WellCover from "./well-cover.vue";
 import type * as PopupActions from "./popup-actions.ts";
 
 const props = defineProps<{ actions: PopupActions.Actions }>();
@@ -15,6 +17,8 @@ const busy = ref(false);
 const error = ref<string | null>(null);
 const tagging = ref(false);
 const query = ref("");
+const spaces = ref<ReadonlyArray<Space.Space>>([]);
+const chosenSpace = ref("");
 const now = Date.now();
 
 const connection = computed(() => view.value?.connection ?? null);
@@ -43,7 +47,6 @@ const status = computed(() => {
 const broken = reactive(new Set<string>());
 const usable = (url: string | null | undefined) =>
   url !== null && url !== undefined && !broken.has(url) ? url : null;
-const initial = (host: string) => host.slice(0, 1);
 
 const primary = ref<HTMLButtonElement | null>(null);
 const field = ref<HTMLInputElement | null>(null);
@@ -78,6 +81,8 @@ onMounted(async () => {
   view.value = loaded;
   saved.value = loaded.saved;
   recent.value = loaded.recent;
+  spaces.value = loaded.spaces;
+  chosenSpace.value = loaded.pageSpace?.name ?? "";
   void focusNext();
   if (loaded.saved !== null) void follow(loaded.saved);
   void props.actions.catchUp(
@@ -90,7 +95,9 @@ const save = async () => {
   busy.value = true;
   error.value = null;
   try {
-    const result = await props.actions.save();
+    const result = await props.actions.save(
+      spaces.value.find((space) => space.name === chosenSpace.value) ?? null,
+    );
     if (result._tag === "Failed") {
       error.value = result.message;
       return;
@@ -139,6 +146,23 @@ const remove = async () => {
   }
 };
 
+const mark = async (status: "done" | "seen") => {
+  const link = saved.value;
+  if (link === null) return;
+  busy.value = true;
+  error.value = null;
+  try {
+    const result = await props.actions.setStatus(link.id, status);
+    if (result._tag === "Failed") {
+      error.value = result.message;
+      return;
+    }
+    replace(result.link);
+  } finally {
+    busy.value = false;
+  }
+};
+
 const ignoreRepeat = (event: KeyboardEvent) => {
   if (event.repeat) event.preventDefault();
 };
@@ -182,7 +206,7 @@ const openSeeLater = () => {
             referrerpolicy="no-referrer"
             @error="broken.add(page.favIconUrl ?? '')"
           />
-          <span v-else aria-hidden="true">{{ initial(page.host) }}</span>
+          <WellCover v-else :host="page.host" />
         </span>
         <span class="row-text">
           <span class="row-title">{{ page.title }}</span>
@@ -233,38 +257,75 @@ const openSeeLater = () => {
         </span>
       </div>
       <div v-else-if="saved" class="saved-row">
-        <span class="saved" role="status"><span aria-hidden="true">✓</span> Saved</span>
-        <button
-          v-if="saved.id === createdHere"
-          class="button tactile-raised"
-          type="button"
-          :disabled="busy"
-          name="undo"
-          @click="remove"
-        >
-          Undo
-        </button>
-        <button
-          v-else
-          class="button tactile-raised"
-          type="button"
-          :disabled="busy"
-          name="remove"
-          @click="askToRemove"
-        >
-          Remove
-        </button>
+        <span class="saved" role="status">
+          <span aria-hidden="true" :class="['tick', saved.status === 'done' && 'done']">✓</span>
+          {{ saved.status === "done" ? "Done" : "Saved" }}
+          <span class="meta-inline">{{ PopupLink.age(saved.savedAt, now) }}</span>
+        </span>
+        <span class="choices">
+          <button
+            v-if="saved.status === 'done'"
+            class="button tactile-raised"
+            type="button"
+            :disabled="busy"
+            name="reopen"
+            @click="mark('seen')"
+          >
+            Reopen
+          </button>
+          <button
+            v-else
+            class="button tactile-raised"
+            type="button"
+            :disabled="busy"
+            name="done"
+            @click="mark('done')"
+          >
+            Done
+          </button>
+          <button
+            v-if="saved.id === createdHere"
+            class="button tactile-raised"
+            type="button"
+            :disabled="busy"
+            name="undo"
+            @click="remove"
+          >
+            Undo
+          </button>
+          <button
+            v-else
+            class="button tactile-raised"
+            type="button"
+            :disabled="busy"
+            name="remove"
+            @click="askToRemove"
+          >
+            Remove
+          </button>
+        </span>
       </div>
       <template v-else>
-        <button
-          ref="primary"
-          class="button tactile-primary wide"
-          type="button"
-          :disabled="busy || !page?.savable"
-          @click="save"
-        >
-          {{ busy ? "Saving…" : "Save" }}
-        </button>
+        <div class="save-row">
+          <button
+            ref="primary"
+            class="button tactile-primary grow"
+            type="button"
+            :disabled="busy || !page?.savable"
+            @click="save"
+          >
+            {{ busy ? "Saving…" : "Save" }}
+          </button>
+          <label v-if="spaces.length > 0" class="space">
+            <span class="visually-hidden">Space</span>
+            <select v-model="chosenSpace" class="field tactile-raised" name="space">
+              <option value="">No space</option>
+              <option v-for="space in spaces" :key="space.name" :value="space.name">
+                {{ space.name }}
+              </option>
+            </select>
+          </label>
+        </div>
         <p v-if="page && !page.savable" class="meta">Only http(s) pages can be saved.</p>
       </template>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
@@ -309,7 +370,7 @@ const openSeeLater = () => {
                 referrerpolicy="no-referrer"
                 @error="broken.add(link.post.previewUrl ?? '')"
               />
-              <span v-else aria-hidden="true">{{ initial(link.host) }}</span>
+              <WellCover v-else :host="link.host" />
               <span
                 v-if="link.post.video && usable(link.post.previewUrl)"
                 class="play"
@@ -368,7 +429,7 @@ const openSeeLater = () => {
                 referrerpolicy="no-referrer"
                 @error="broken.add(link.imageUrl ?? '')"
               />
-              <span v-else aria-hidden="true">{{ initial(link.host) }}</span>
+              <WellCover v-else :host="link.host" />
             </span>
             <span class="row-text">
               <span class="row-title one-line">{{ link.title }}</span>
@@ -653,6 +714,39 @@ const openSeeLater = () => {
   width: 100%;
 }
 
+.save-row {
+  display: flex;
+  gap: 8px;
+}
+.grow {
+  flex: 1;
+}
+.space {
+  display: flex;
+  max-width: 45%;
+}
+.space .field {
+  width: 100%;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.tick {
+  color: var(--muted-foreground);
+}
+.tick.done {
+  color: var(--signal);
+}
+.meta-inline {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
 .saved-row {
   display: flex;
   align-items: center;

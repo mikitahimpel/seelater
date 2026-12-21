@@ -14,7 +14,7 @@ describe("popup actions", () => {
     const actions = PopupActions.make(runtime);
     expect(await actions.page()).toMatchObject({ title: "A", host: "example.com", savable: true });
     expect((await actions.load()).connection).toEqual({ _tag: "NotPaired", rejected: false });
-    expect(await actions.save()).toMatchObject({ _tag: "Failed" });
+    expect(await actions.save(null)).toMatchObject({ _tag: "Failed" });
 
     await actions.connect();
     await actions.openSeeLater("https://seelater.example.com");
