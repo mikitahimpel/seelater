@@ -66,11 +66,11 @@ struct SignedInView<Account: View>: View {
             }
             Tab("Inbox", systemImage: "tray", value: AppRouter.Screen.inbox) {
                 InboxView(model: session.links)
-                    .environment(\.searchFieldTrailing, copiedLinkPaste)
                     .tabBarFollows(tabBar)
             }
             Tab("Open now", systemImage: "macbook.and.iphone", value: AppRouter.Screen.openNow) {
                 OpenTabsView(model: session.openTabs)
+                    .tabBarFollows(tabBar)
             }
         }
         .safeAreaBar(edge: .bottom, spacing: 0) {
@@ -84,7 +84,6 @@ struct SignedInView<Account: View>: View {
         .environment(\.tabBarClearance, tabBarHeight)
         .linkHaptics(session.links)
         .environment(\.showAccount, ShowAccountAction { router.isShowingAccount = true })
-        .animation(.smooth, value: session.copiedLink.isOffered)
         .animation(.smooth, value: session.claudeOnboarding.isOffered)
         .sheet(isPresented: $router.isShowingAccount, onDismiss: { router.accountFocus = nil }) {
             accountSheet
@@ -92,7 +91,7 @@ struct SignedInView<Account: View>: View {
         .sheet(isPresented: $router.isShowingAddLink) {
             AddLinkSheet(
                 saver: session.saver,
-                pasteboard: session.copiedLink.pasteboard,
+                pasteboard: session.pasteboard,
                 close: { router.isShowingAddLink = false }
             )
         }
@@ -108,28 +107,9 @@ struct SignedInView<Account: View>: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             followTilt(phase == .active)
         }
-        .task(id: scenePhase) {
-            guard scenePhase == .active else {
-                return
-            }
-            await session.copiedLink.check()
-        }
-        .onChange(of: session.copiedLink.outcome) { _, outcome in
-            guard outcome == .saved else {
-                return
-            }
-            Task { await session.links.saved() }
-        }
         .task(id: router.pendingLink?.id) {
             openPendingLink()
         }
-    }
-
-    private var copiedLinkPaste: AnyView? {
-        guard session.copiedLink.isOffered else {
-            return nil
-        }
-        return AnyView(CopiedLinkPasteButton(model: session.copiedLink))
     }
 
     private var todayCard: AnyView? {
