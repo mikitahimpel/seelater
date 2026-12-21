@@ -66,6 +66,18 @@ const views: ReadonlyArray<View> = [
     prepare: (page) => page.locator("[data-section]").first().waitFor(),
   },
   {
+    name: "open-now-topics",
+    path: "/open-now",
+    signedIn: true,
+    fixtures: true,
+    tabs: "many",
+    prepare: async (page) => {
+      await page.locator("[data-section]").first().waitFor();
+      await page.getByRole("radio", { name: "Topic" }).click();
+      await page.locator("[data-section^='topic:']").first().waitFor();
+    },
+  },
+  {
     name: "open-now-silent-device",
     path: "/open-now",
     signedIn: true,

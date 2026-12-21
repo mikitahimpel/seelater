@@ -80,9 +80,17 @@ const select = (index: number) => {
 
 const toggleDone = AtomVue.useAtomSet(() => LinksAtoms.toggleDone, { mode: "promiseExit" });
 const failed = ref(false);
+const sunk = ref<ReadonlySet<Link.LinkId>>(new Set());
 const done = async (link: Link.Link) => {
   failed.value = false;
-  failed.value = Exit.isFailure(await toggleDone(link));
+  const exit = await toggleDone(link);
+  failed.value = Exit.isFailure(exit);
+  if (Exit.isSuccess(exit)) {
+    const next = new Set(sunk.value);
+    if (exit.value === "done") next.add(link.id);
+    else next.delete(link.id);
+    sunk.value = next;
+  }
 };
 
 const run = (command: InboxShortcuts.Command) => {
@@ -115,7 +123,13 @@ const spaceTo = (space: string) => ({ name: "links", query: { space } });
 
 <template>
   <section class="flex flex-col gap-6" data-slot="today">
-    <PageHeader :title="greeting" :subtitle="subtitle" phone-title="Today" />
+    <PageHeader :title="greeting" :subtitle="subtitle" phone-title="Today">
+      <template #subtitle>
+        <Transition name="count-roll" mode="out-in">
+          <span :key="subtitle" class="inline-block">{{ subtitle }}</span>
+        </Transition>
+      </template>
+    </PageHeader>
 
     <div v-if="loading" aria-busy="true" data-state="loading">
       <ul class="flex flex-col">
@@ -151,6 +165,7 @@ const spaceTo = (space: string) => ({ name: "links", query: { space } });
           :key="link.id"
           :link="link"
           :selected="link.id === selectedId"
+          :class="sunk.has(link.id) && 'well-settle'"
           :device="deviceName(link)"
           :now="view.state === 'picks' ? view.now : DateTime.nowUnsafe()"
           :tag-to="tagTo"

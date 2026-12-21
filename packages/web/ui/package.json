@@ -67,6 +67,7 @@
     "./compact-row-label": "./src/compact-row/compact-row-label.vue",
     "./compact-row-leave": "./src/compact-row/compact-row-leave.ts",
     "./site-icon": "./src/site-icon/site-icon.vue",
+    "./stacked-icons": "./src/site-icon/stacked-icons.vue",
     "./check-toggle": "./src/check-toggle/check-toggle.vue",
     "./media-row": "./src/media-row/media-row.vue",
     "./media-row-skeleton": "./src/media-row/media-row-skeleton.vue",

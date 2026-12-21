@@ -9,7 +9,7 @@ const props = defineProps<{
   class?: HTMLAttributes["class"];
 }>();
 
-defineSlots<{ actions?: () => unknown }>();
+defineSlots<{ actions?: () => unknown; subtitle?: () => unknown }>();
 </script>
 
 <template>
@@ -30,7 +30,7 @@ defineSlots<{ actions?: () => unknown }>();
         data-slot="page-header-subtitle"
         class="min-h-5 text-body text-muted-foreground"
       >
-        {{ subtitle }}
+        <slot name="subtitle">{{ subtitle }}</slot>
       </p>
     </div>
     <div

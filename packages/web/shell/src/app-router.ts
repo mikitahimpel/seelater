@@ -5,10 +5,12 @@ import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as Links from "@seelater/web-links/routes";
 import * as Today from "@seelater/web-links/today-routes";
 import * as OpenTabs from "@seelater/web-open-tabs/routes";
+import { nextTick } from "vue";
 import { createRouter, type Router, type RouterHistory, type RouteRecordRaw } from "vue-router";
 import * as Search from "@seelater/web-search/routes";
 import * as Settings from "@seelater/web-settings/routes";
 import * as PageScroll from "@seelater/web-platform/page-scroll";
+import * as ViewTransition from "@seelater/web-platform/view-transition";
 import * as AppPrefetch from "./app-prefetch.ts";
 
 export const featureRoutes: ReadonlyArray<RouteRecordRaw> = [
@@ -59,6 +61,20 @@ export const make = (history: RouterHistory, registry: AtomRegistry.AtomRegistry
       left.set(from.name, { fullPath: from.fullPath, top: PageScroll.pageScrollTop() });
     }
   });
+  let transition: ViewTransition.Transition | undefined;
+  const settle = () => {
+    const current = transition;
+    transition = undefined;
+    if (current !== undefined) void nextTick(current.finish);
+  };
+  router.beforeResolve((to, from) => {
+    settle();
+    if (to.name === "link-details" || from.name === "link-details") {
+      transition = ViewTransition.begin();
+    }
+  });
+  router.afterEach(settle);
+  router.onError(settle);
   AuthGuard.install(router, registry);
   Settings.installRedirects(router);
   return router;
