@@ -8,6 +8,7 @@
     "./save-all-and-close": "./src/save-all-and-close.ts",
     "./save-all-and-close-actions": "./src/save-all-and-close-actions.ts",
     "./save-all-and-close-page": "./src/save-all-and-close-page.vue",
+    "./save-all-tabs": "./src/save-all-tabs.ts",
     "./save-current-tab": "./src/save-current-tab.ts"
   },
   "scripts": {

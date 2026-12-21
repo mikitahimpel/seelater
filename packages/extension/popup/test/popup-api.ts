@@ -41,6 +41,8 @@ export const make = (
     readonly links?: ReadonlyArray<StoredLink>;
     readonly status?: number;
     readonly principal?: unknown;
+    readonly digest?: unknown;
+    readonly connect?: unknown;
   } = {},
 ) => {
   const links = [...(options.links ?? [])];
@@ -100,6 +102,19 @@ export const make = (
         const created = link("saved", { url: body.url, title: body.title ?? null });
         links.unshift(created);
         return json({ ...created, created: true }, 201);
+      }
+      if (path === "/connect/info") return json(options.connect ?? { mcpUrl: null });
+      if (path === "/digest/latest") {
+        return options.digest === undefined
+          ? json({ _tag: "NotFound", resource: "digest", id: "latest" }, 404)
+          : json(options.digest);
+      }
+      if (path === "/search") {
+        const needle = query["q"] ?? "";
+        const hits = links
+          .filter((it) => String(it["title"]).includes(needle))
+          .map((it) => ({ link: it, score: 1 }));
+        return json({ hits });
       }
       if (path === "/spaces") {
         return json({ spaces: [{ name: "Work", color: "blue", linkCount: 3 }] });

@@ -4,6 +4,7 @@ import * as Spaces from "@seelater/ext-platform/browser-spaces";
 import * as Tabs from "@seelater/ext-platform/browser-tabs";
 import * as Storage from "@seelater/ext-platform/browser-storage";
 import * as ExtensionPages from "@seelater/ext-platform/extension-pages";
+import * as UseWithClaude from "./use-with-claude.ts";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -25,6 +26,14 @@ export const openSeeLater = (webOrigin: string) =>
       const open = here.find(isAt(webOrigin)) ?? (yield* tabs.query()).find(isAt(webOrigin));
       yield* open === undefined ? tabs.open(`${webOrigin}/`) : tabs.focus(open.id);
     }),
+  );
+
+export const openToday = (webOrigin: string) =>
+  thenClose(Effect.flatMap(Tabs.Tabs, (tabs) => tabs.open(`${webOrigin}/today`)));
+
+export const openGuide = (webOrigin: string) =>
+  thenClose(
+    Effect.flatMap(Tabs.Tabs, (tabs) => tabs.open(`${webOrigin}${UseWithClaude.guidePath}`)),
   );
 
 export const searchUrl = (webOrigin: string, query: string): string =>

@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import type * as OpenNow from "./open-now.ts";
 import type * as Space from "@seelater/contracts-domain/space";
 import * as PopupLink from "./popup-link.ts";
 import type * as PopupView from "./popup-view.ts";
-import { computed, nextTick, onMounted, reactive, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import markUrl from "./seelater-mark-sm.svg";
 import WellCover from "./well-cover.vue";
+import WellTick from "./well-tick.vue";
 import type * as PopupActions from "./popup-actions.ts";
 
 const props = defineProps<{ actions: PopupActions.Actions }>();
@@ -19,6 +21,25 @@ const tagging = ref(false);
 const query = ref("");
 const spaces = ref<ReadonlyArray<Space.Space>>([]);
 const chosenSpace = ref("");
+const tabCount = ref(0);
+const claudeAddress = ref<string | null>(null);
+const copied = ref(false);
+const sinking = ref(false);
+const copiedHoldMillis = 1400;
+const sinkMillis = 600;
+const groups = ref<ReadonlyArray<OpenNow.Group>>([]);
+const showingTabs = ref(false);
+const closing = ref<string | null>(null);
+const groupBusy = ref<string | null>(null);
+const picks = ref(0);
+const savingAll = ref(false);
+const savedAll = ref<{ total: number; ids: ReadonlyArray<PopupLink.PopupLink["id"]> } | null>(null);
+const hits = ref<ReadonlyArray<PopupLink.PopupLink> | null>(null);
+const undoWindowMillis = 8000;
+const searchDelayMillis = 250;
+let undoTimer: ReturnType<typeof setTimeout> | undefined;
+let searchTimer: ReturnType<typeof setTimeout> | undefined;
+let searchRound = 0;
 const now = Date.now();
 
 const connection = computed(() => view.value?.connection ?? null);
@@ -83,6 +104,10 @@ onMounted(async () => {
   recent.value = loaded.recent;
   spaces.value = loaded.spaces;
   chosenSpace.value = loaded.pageSpace?.name ?? "";
+  tabCount.value = loaded.tabCount;
+  groups.value = await props.actions.openNow();
+  claudeAddress.value = loaded.claudeAddress;
+  picks.value = loaded.picks;
   void focusNext();
   if (loaded.saved !== null) void follow(loaded.saved);
   void props.actions.catchUp(
@@ -103,6 +128,8 @@ const save = async () => {
       return;
     }
     saved.value = result.link;
+    sinking.value = true;
+    setTimeout(() => (sinking.value = false), sinkMillis);
     createdHere.value = result.created ? result.link.id : null;
     recent.value = [result.link, ...recent.value.filter((it) => it.id !== result.link.id)].slice(
       0,
@@ -146,6 +173,21 @@ const remove = async () => {
   }
 };
 
+const copyConnector = async () => {
+  const address = claudeAddress.value;
+  if (address === null) return;
+  if (!(await props.actions.copyConnector(address))) {
+    error.value = "Could not copy the address.";
+    return;
+  }
+  copied.value = true;
+  setTimeout(() => (claudeAddress.value = null), copiedHoldMillis);
+};
+
+const openGuide = () => {
+  if (webOrigin.value !== null) void props.actions.openGuide(webOrigin.value);
+};
+
 const mark = async (status: "done" | "seen") => {
   const link = saved.value;
   if (link === null) return;
@@ -160,6 +202,90 @@ const mark = async (status: "done" | "seen") => {
     replace(result.link);
   } finally {
     busy.value = false;
+  }
+};
+
+const saveAllTabs = async () => {
+  savingAll.value = true;
+  error.value = null;
+  try {
+    const result = await props.actions.saveAllTabs();
+    if (result.problem !== null && result.total > 0 && result.created.length === 0) {
+      error.value = "Could not save the tabs. Try again.";
+      return;
+    }
+    savedAll.value = { total: result.total, ids: result.created };
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => (savedAll.value = null), undoWindowMillis);
+  } finally {
+    savingAll.value = false;
+  }
+};
+
+const undoSaveAll = async () => {
+  const current = savedAll.value;
+  if (current === null) return;
+  clearTimeout(undoTimer);
+  savedAll.value = null;
+  const ok = await props.actions.undoSaveAll(current.ids);
+  if (!ok) error.value = "Could not undo every link. Try again.";
+};
+
+watch(query, (text) => {
+  clearTimeout(searchTimer);
+  const round = ++searchRound;
+  if (text.trim() === "") {
+    hits.value = null;
+    return;
+  }
+  searchTimer = setTimeout(async () => {
+    const found = await props.actions.searchStore(text);
+    if (round === searchRound) hits.value = found;
+  }, searchDelayMillis);
+});
+
+onBeforeUnmount(() => {
+  clearTimeout(undoTimer);
+  clearTimeout(searchTimer);
+});
+
+const shown = computed(() => hits.value ?? recent.value);
+const showingHits = computed(() => hits.value !== null);
+const openToday = () => {
+  if (webOrigin.value !== null) void props.actions.openToday(webOrigin.value);
+};
+
+const openCount = computed(() => groups.value.reduce((sum, group) => sum + group.tabs.length, 0));
+
+const refreshGroups = async () => {
+  const next = await props.actions.openNow();
+  groups.value = next;
+  tabCount.value = next.reduce((sum, group) => sum + group.tabs.length, 0);
+  if (next.length === 0) showingTabs.value = false;
+};
+
+const closeGroup = async (group: OpenNow.Group) => {
+  groupBusy.value = group.key;
+  try {
+    await props.actions.closeGroup(group.tabs.map((tab) => tab.id));
+    await refreshGroups();
+  } finally {
+    groupBusy.value = null;
+    closing.value = null;
+  }
+};
+
+const saveGroup = async (group: OpenNow.Group) => {
+  groupBusy.value = group.key;
+  error.value = null;
+  try {
+    const result = await props.actions.saveGroup(group.tabs.map((tab) => tab.id));
+    if (result.problem !== null && result.urls.length === 0) {
+      error.value = "Could not save these tabs. Try again.";
+    }
+    await refreshGroups();
+  } finally {
+    groupBusy.value = null;
   }
 };
 
@@ -258,7 +384,7 @@ const openSeeLater = () => {
       </div>
       <div v-else-if="saved" class="saved-row">
         <span class="saved" role="status">
-          <span aria-hidden="true" :class="['tick', saved.status === 'done' && 'done']">✓</span>
+          <WellTick :lit="saved.status === 'done'" :sink="sinking" />
           {{ saved.status === "done" ? "Done" : "Saved" }}
           <span class="meta-inline">{{ PopupLink.age(saved.savedAt, now) }}</span>
         </span>
@@ -331,6 +457,39 @@ const openSeeLater = () => {
       <p v-if="error" class="error" role="alert">{{ error }}</p>
     </section>
 
+    <section v-if="paired && tabCount > 1" class="all" aria-label="All tabs">
+      <template v-if="savedAll">
+        <span class="saved" role="status">
+          <WellTick lit sink />
+          Saved {{ savedAll.total }} tabs
+        </span>
+        <button
+          class="button tactile-raised undo-all"
+          type="button"
+          name="undo-all"
+          @click="undoSaveAll"
+        >
+          Undo
+          <span class="countdown" aria-hidden="true" />
+        </button>
+      </template>
+      <button
+        v-else
+        class="button tactile-raised wide"
+        type="button"
+        name="save-all"
+        :disabled="savingAll"
+        @click="saveAllTabs"
+      >
+        {{ savingAll ? "Saving…" : `Save all tabs (${tabCount})` }}
+      </button>
+    </section>
+
+    <button v-if="paired && picks > 0" class="today" type="button" name="today" @click="openToday">
+      <span>{{ picks === 1 ? "1 pick today" : `${picks} picks today` }}</span>
+      <span aria-hidden="true">›</span>
+    </button>
+
     <form v-if="webOrigin" class="tools" role="search" @submit.prevent="search">
       <input
         ref="field"
@@ -347,13 +506,93 @@ const openSeeLater = () => {
       </button>
     </form>
 
-    <section v-if="recent.length > 0" class="recent-section" aria-labelledby="recent-title">
+    <section
+      v-if="showingTabs && groups.length > 0"
+      class="recent-section"
+      aria-labelledby="tabs-title"
+    >
       <div class="group-header">
-        <h2 id="recent-title">Recent</h2>
+        <h2 id="tabs-title">Open now</h2>
         <span class="rule" aria-hidden="true" />
+        <button class="switch" type="button" name="show-recent" @click="showingTabs = false">
+          Recent
+        </button>
       </div>
       <ul class="recent">
-        <li v-for="link in recent" :key="link.id">
+        <li v-for="group in groups" :key="group.key" class="group row">
+          <span class="stack" aria-hidden="true">
+            <span v-for="tab in group.tabs.slice(0, 3)" :key="tab.id" class="stack-icon">
+              <img
+                v-if="usable(tab.favIconUrl)"
+                :src="usable(tab.favIconUrl) ?? undefined"
+                alt=""
+                width="16"
+                height="16"
+                referrerpolicy="no-referrer"
+                @error="broken.add(tab.favIconUrl ?? '')"
+              />
+            </span>
+          </span>
+          <span class="row-text">
+            <span class="row-title one-line">{{ group.label }}</span>
+            <span class="meta">{{
+              group.tabs.length === 1 ? "1 tab" : `${group.tabs.length} tabs`
+            }}</span>
+          </span>
+          <span v-if="closing === group.key" class="choices" role="group">
+            <button class="button small tactile-raised" type="button" @click="closing = null">
+              Keep
+            </button>
+            <button
+              class="button small tactile-raised danger"
+              type="button"
+              name="confirm-close-group"
+              :disabled="groupBusy === group.key"
+              @click="closeGroup(group)"
+            >
+              Close {{ group.tabs.length }}
+            </button>
+          </span>
+          <span v-else class="choices">
+            <button
+              class="button small tactile-raised"
+              type="button"
+              name="save-group"
+              :disabled="groupBusy === group.key"
+              @click="saveGroup(group)"
+            >
+              Save
+            </button>
+            <button
+              class="button small tactile-raised"
+              type="button"
+              name="close-group"
+              :disabled="groupBusy === group.key"
+              @click="closing = group.key"
+            >
+              Close
+            </button>
+          </span>
+        </li>
+      </ul>
+    </section>
+
+    <section v-else-if="shown.length > 0" class="recent-section" aria-labelledby="recent-title">
+      <div class="group-header">
+        <h2 id="recent-title">{{ showingHits ? "Results" : "Recent" }}</h2>
+        <span class="rule" aria-hidden="true" />
+        <button
+          v-if="!showingHits && groups.length > 0"
+          class="switch"
+          type="button"
+          name="show-open"
+          @click="showingTabs = true"
+        >
+          Open now ({{ openCount }})
+        </button>
+      </div>
+      <ul class="recent">
+        <li v-for="link in shown" :key="link.id">
           <a
             v-if="link.post?.state === 'available'"
             class="row link post"
@@ -449,7 +688,36 @@ const openSeeLater = () => {
         </li>
       </ul>
     </section>
-    <p v-else-if="connection?._tag === 'Connected'" class="meta empty">Nothing saved yet.</p>
+    <p v-if="showingHits && shown.length === 0" class="meta empty">No matches.</p>
+    <p
+      v-else-if="connection?._tag === 'Connected' && recent.length === 0 && !showingHits"
+      class="meta empty"
+    >
+      Nothing saved yet.
+    </p>
+
+    <section v-if="paired && claudeAddress" class="claude" aria-label="Use with Claude">
+      <span class="row-text">
+        <span class="row-title one-line">Use SeeLater with Claude</span>
+        <span class="meta"
+          ><span class="host">{{ claudeAddress }}</span></span
+        >
+      </span>
+      <span class="choices">
+        <button class="button small tactile-raised" type="button" name="guide" @click="openGuide">
+          Guide
+        </button>
+        <button
+          class="button small tactile-raised"
+          type="button"
+          name="copy-connector"
+          :disabled="copied"
+          @click="copyConnector"
+        >
+          {{ copied ? "Copied" : "Copy" }}
+        </button>
+      </span>
+    </section>
   </main>
 </template>
 
@@ -714,6 +982,53 @@ const openSeeLater = () => {
   width: 100%;
 }
 
+.all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-inline: 4px;
+}
+.undo-all {
+  position: relative;
+  overflow: hidden;
+}
+.countdown {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  transform-origin: left;
+  background: var(--signal);
+  animation: drain 8s linear forwards;
+}
+@keyframes drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .countdown {
+    animation: none;
+  }
+}
+.today {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  cursor: pointer;
+}
+.today:hover {
+  background: var(--surface);
+}
+.today span:last-child {
+  color: var(--signal);
+}
 .save-row {
   display: flex;
   gap: 8px;
@@ -808,6 +1123,60 @@ const openSeeLater = () => {
   height: 1px;
   flex: 1;
   background: var(--hairline);
+}
+.claude {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+}
+.claude .row-text {
+  min-width: 0;
+  flex: 1;
+}
+.switch {
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--signal);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.button.small {
+  height: var(--control-sm);
+  padding-inline: 10px;
+  font-size: 13px;
+}
+.stack {
+  display: flex;
+  width: 64px;
+  flex-shrink: 0;
+  align-items: center;
+  padding-left: 6px;
+}
+.stack-icon {
+  display: flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  margin-left: -6px;
+  border: 1px solid var(--hairline);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.stack-icon img {
+  width: 14px;
+  height: 14px;
+}
+.group {
+  align-items: center;
+  padding: 6px 4px;
 }
 .recent-section {
   display: flex;
