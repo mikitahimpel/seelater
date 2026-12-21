@@ -16,6 +16,7 @@
     "./passkeys": "./src/passkeys.ts",
     "./recent-searches": "./src/recent-searches.ts",
     "./dismissals": "./src/dismissals.ts",
+    "./view-transition": "./src/view-transition.ts",
     "./share": "./src/share.ts",
     "./testing": "./src/testing.ts",
     "./theme": "./src/theme.ts",

@@ -14,7 +14,12 @@ import Kbd from "@seelater/web-ui/kbd";
 import Notice from "@seelater/web-ui/notice";
 import PageHeader from "@seelater/web-ui/page-header";
 import SearchField from "@seelater/web-ui/search-field";
+import ScrollRow from "@seelater/web-ui/scroll-row";
+import SegmentedControl from "@seelater/web-ui/segmented-control";
+import type { SegmentedControlOption } from "@seelater/web-ui/segmented-control-option";
 import Skeleton from "@seelater/web-ui/skeleton";
+import StackedIcons from "@seelater/web-ui/stacked-icons";
+import ToggleChip from "@seelater/web-ui/toggle-chip";
 import Toaster from "@seelater/web-ui/toaster";
 import { useDelayedLoading } from "@seelater/web-ui/use-delayed-loading";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -32,6 +37,14 @@ const view = AtomVue.useAtomValue(() => OpenTabsAtoms.view);
 const shown = AtomVue.useAtomValue(() => OpenTabsAtoms.sections);
 const [query, setQuery] = AtomVue.useAtom(() => OpenTabsAtoms.query);
 const [folded, setFolded] = AtomVue.useAtom(() => OpenTabsAtoms.folded);
+const [grouping, setGrouping] = AtomVue.useAtom(() => OpenTabsAtoms.grouping);
+const [olderOnly, setOlderOnly] = AtomVue.useAtom(() => OpenTabsAtoms.olderOnly);
+const closeGroup = AtomVue.useAtomSet(() => OpenTabsAtoms.closeGroup);
+const undoSave = AtomVue.useAtomSet(() => OpenTabsAtoms.undoSave);
+const groupings: ReadonlyArray<SegmentedControlOption<OpenTabsAtoms.Grouping>> = [
+  { value: "device", label: "Device" },
+  { value: "topic", label: "Topic" },
+];
 const toasts = AtomVue.useAtomValue(() => OpenTabsAtoms.toasts);
 const hiddenTabs = AtomVue.useAtomValue(() => OpenTabsAtoms.hidden);
 const markDone = AtomVue.useAtomSet(() => OpenTabsAtoms.markDone);
@@ -42,7 +55,8 @@ const listen = AtomVue.useAtomSet(() => OpenTabsKeys.listen);
 const retry = () => registry.refresh(OpenTabsAtoms.tabs);
 
 const dismiss = (id: string) => OpenTabsAtoms.dismissToast(registry, id);
-const undo = (id: string) => OpenTabsAtoms.undoClose(registry, id);
+const undo = (id: string) =>
+  OpenTabsAtoms.isSaveToast(id) ? undoSave(id) : OpenTabsAtoms.undoClose(registry, id);
 
 const success = <A>(result: AsyncResult.AsyncResult<A, unknown>): A | undefined =>
   AsyncResult.isSuccess(result) ? result.value : undefined;
@@ -60,7 +74,7 @@ const drawn = computed(() => LiveRows.withLeaving(sections.value, leaving.value)
 const list = useTemplateRef<HTMLElement>("list");
 const timers = new Set<ReturnType<typeof setTimeout>>();
 let filtering = false;
-watch(query, () => (filtering = true), { flush: "sync" });
+watch([query, grouping, olderOnly], () => (filtering = true), { flush: "sync" });
 watch(sections, (now, before) => {
   if (filtering || before === undefined || before.length === 0) {
     filtering = false;
@@ -94,6 +108,7 @@ watch(
 const total = computed(() => (all.value ?? []).reduce((sum, group) => sum + group.tabs.length, 0));
 const isOpen = (id: string) => !folded.value.has(id);
 const setOpen = (id: string, open: boolean) => {
+  dropped.value = true;
   const next = new Set(folded.value);
   if (open) next.delete(id);
   else next.add(id);
@@ -153,6 +168,8 @@ const act = (tab: OpenTabsView.TabRow, action: (tab: OpenTabsView.TabRow) => voi
 const picking = ref(false);
 const picked = ref<ReadonlySet<string>>(new Set());
 const pickedTabs = computed(() => rows.value.filter((tab) => picked.value.has(tab.key)));
+const dropped = ref(false);
+watch([grouping, olderOnly], () => (dropped.value = true));
 const toggle = (key: string) => {
   const next = new Set(picked.value);
   if (!next.delete(key)) next.add(key);
@@ -196,11 +213,19 @@ const doneStale = () => {
   confirming.value = false;
 };
 
+const sectionOfSelected = computed(() =>
+  sections.value.find((section) => section.tabs.some((tab) => tab.key === selected.value)),
+);
+
 const run = (command: OpenTabsKeys.Command) => {
   if (command === "up") return move(-1);
   if (command === "down") return move(1);
   const tab = selectedTab.value;
   if (tab === undefined) return;
+  if (command === "closeGroup") {
+    const section = sectionOfSelected.value;
+    return section === undefined ? undefined : closeGroup(section.tabs);
+  }
   if (command === "pick") return pick(tab.key);
   if (command === "save") return save([tab]);
   if (command === "copy") return copy(tab.url);
@@ -226,6 +251,10 @@ onMounted(() => listen({ enabled: () => !confirming.value, run }));
       <div class="flex items-center gap-2">
         <Skeleton shape="chip" class="w-auto min-w-0 flex-1 sm:w-72 sm:flex-none" />
         <Skeleton shape="chip" class="ml-auto" />
+      </div>
+      <div class="flex items-center gap-2">
+        <Skeleton shape="chip" class="w-40" />
+        <Skeleton shape="chip" class="w-44" />
       </div>
       <section class="flex flex-col gap-2">
         <GroupHeader placeholder collapsible />
@@ -273,6 +302,19 @@ onMounted(() => listen({ enabled: () => !confirming.value, run }));
         </Button>
       </div>
 
+      <ScrollRow v-bind="{ role: 'group', 'aria-label': 'Open now view' }">
+        <SegmentedControl
+          :model-value="grouping"
+          size="sm"
+          label="Group by"
+          :options="groupings"
+          @update:model-value="setGrouping"
+        />
+        <ToggleChip :pressed="olderOnly" data-filter="older" @update:pressed="setOlderOnly">
+          Older than 2 weeks
+        </ToggleChip>
+      </ScrollRow>
+
       <EmptyState
         v-if="sections.length === 0"
         data-state="empty"
@@ -308,7 +350,32 @@ onMounted(() => listen({ enabled: () => !confirming.value, run }));
             :open="isOpen(section.id)"
             @update:open="(open) => setOpen(section.id, open)"
           >
-            <template v-if="section.kind === 'stale'" #actions>
+            <template v-if="section.kind === 'topic' || section.kind === 'other'" #leading>
+              <StackedIcons :urls="section.tabs.map((tab) => tab.url)" />
+            </template>
+            <template v-if="section.kind === 'topic' || section.kind === 'other'" #actions>
+              <Button
+                v-if="section.tabs.some((tab) => tab.saved === null)"
+                as-child
+                variant="ghost"
+                size="sm"
+              >
+                <button type="button" data-action="save-group" @click="save(section.tabs)">
+                  Save all
+                </button>
+              </Button>
+              <Button
+                v-if="OpenTabsView.closable(section.tabs).length > 0"
+                as-child
+                variant="ghost"
+                size="sm"
+              >
+                <button type="button" data-action="close-group" @click="closeGroup(section.tabs)">
+                  Close all
+                </button>
+              </Button>
+            </template>
+            <template v-else-if="section.kind === 'stale'" #actions>
               <Button v-if="staleUnsaved.length > 0" as-child variant="ghost" size="sm">
                 <button type="button" data-action="save-stale" @click="save(stale)">
                   Save all
@@ -334,7 +401,7 @@ onMounted(() => listen({ enabled: () => !confirming.value, run }));
               </Button>
             </template>
           </Notice>
-          <ul v-if="isOpen(section.id)" class="flex flex-col">
+          <ul v-if="isOpen(section.id)" :class="['flex flex-col', dropped && 'list-drop']">
             <template v-for="part in section.windows" :key="part.id">
               <CompactRowLabel
                 v-if="part.labeled"
@@ -379,6 +446,7 @@ onMounted(() => listen({ enabled: () => !confirming.value, run }));
         <span class="flex items-center gap-1"><Kbd>X</Kbd> pick</span>
         <span class="flex items-center gap-1"><Kbd>E</Kbd> done</span>
         <span class="flex items-center gap-1"><Kbd>W</Kbd> close on device</span>
+        <span class="flex items-center gap-1"><Kbd>⇧</Kbd><Kbd>W</Kbd> close group</span>
       </footer>
     </template>
 
