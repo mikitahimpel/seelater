@@ -13,7 +13,7 @@ Swift packages, outside pnpm and turbo; build and test on a Mac with `swift test
 | `links/` | `SeeLaterLinks` | links and devices services, feed, live updates, inbox, search, details |
 | `open-tabs/` | `SeeLaterOpenTabs` | open-tabs service, board, tab groups, site grouping |
 | `digest/` | `SeeLaterDigest` | Today, evening reminder, widget |
-| `ui/` | `SeeLaterUI` | shared views and brand (`BrandPalette`, `PhotosStyleHeader`, `FloatingGlassBar`, `ProgressiveEdgeScrim`, ...); `Well/` link covers |
+| `ui/` | `SeeLaterUI` | shared views and brand (`BrandPalette`, `PhotosStyleHeader`, `FloatingGlassBar`, ...); `Well/` link covers |
 
 Every service has a live version and an in-memory `Sample…` version (tests, previews, `-demo`).
 
@@ -43,11 +43,11 @@ Every service has a live version and an in-memory `Sample…` version (tests, pr
   gradients, no system blue; the one accent is copper (`Color.copper`), used rarely. A missing
   picture gets `LinkCover`, never a symbol. A tappable thing is a button or link with a button
   style, never plain text. The sign-in screen is dark in both modes.
-- A root screen's header is `.photosStyleHeader(title:subtitle:trailing:)`: hidden navigation bar,
-  content under it through `ProgressiveEdgeScrim`. No solid bar, hard line or collapsing title.
+- A root screen's header is `.photosStyleHeader(title:subtitle:trailing:accessory:)`: hidden
+  navigation bar, a `safeAreaBar` with the system's soft scroll edge effect under it; filters and
+  search go in the accessory. No hand-made scrim, solid bar, hard line or collapsing title.
 - A screen whose content runs under the bar (a link's cover) keeps only the system's soft edge
-  blur, hidden while the cover rests (`scrollEdgeEffectHidden`). `.topEdgeScrim(reach:)` is for
-  content that is not a picture. A link's page shows its cover as a rounded card below the bar.
+  blur, hidden while the cover rests (`scrollEdgeEffectHidden`). A link's page shows its cover as a rounded card below the bar.
 - A stack showing link screens registers `LinkRoute` through `linkDestinations` (Today:
   `LinkStackDestinations`) on a value path. A custom bottom bar is a `safeAreaBar`.
 - **A link's picture** is one framework in `SeeLaterUI` (`Well/CoverLayout.swift`), never decided per

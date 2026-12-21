@@ -43,11 +43,6 @@ public struct OpenTabsView: View {
             .listStyle(.insetGrouped)
             .listSectionSpacing(10)
             #endif
-            .safeAreaInset(edge: .top, spacing: 0) {
-                if !model.board.sections.isEmpty {
-                    TabFilterChips(model: model)
-                }
-            }
             .animation(.smooth(duration: 0.4), value: groups.map(\.id))
             .animation(.snappy(duration: 0.3), value: expanded)
             .animation(.smooth(duration: 0.3), value: model.visibleRows.map(\.id))
@@ -56,7 +51,15 @@ public struct OpenTabsView: View {
                 refreshes += 1
                 await model.reload()
             }
-            .photosStyleHeader(title: "Open now", subtitle: subtitle)
+            .photosStyleHeader(
+                title: "Open now",
+                subtitle: subtitle,
+                accessory: {
+                    if !model.board.sections.isEmpty {
+                        TabFilterChips(model: model)
+                    }
+                }
+            )
             .openTabsNotice(model)
             .sensoryFeedback(.selection, trigger: model.groupBy)
             .sensoryFeedback(.selection, trigger: model.filter)

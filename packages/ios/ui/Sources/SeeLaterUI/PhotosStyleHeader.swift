@@ -27,17 +27,12 @@ extension View {
 }
 
 private struct PhotosStyleHeader<Trailing: View, Accessory: View>: ViewModifier {
-    private static var fadeBelow: CGFloat { 4 }
-    private static var scrimRamp: CGFloat { 24 }
-    private static var bottomReach: CGFloat { 150 }
-
     let title: String
     let subtitle: String?
     let trailing: Trailing
     let accessory: Accessory
 
     @Environment(\.headerBanner) private var banner
-    @State private var scrolledUnder: CGFloat = 0
 
     func body(content: Content) -> some View {
         content
@@ -45,31 +40,10 @@ private struct PhotosStyleHeader<Trailing: View, Accessory: View>: ViewModifier 
             #if os(iOS)
             .toolbarVisibility(.hidden, for: .navigationBar)
             #endif
+            .scrollEdgeEffectStyle(.soft, for: .top)
             .scrollEdgeEffectStyle(.soft, for: .bottom)
-            .scrollEdgeEffectHidden(true, for: .top)
-            .overlay(alignment: .top) {
-                GeometryReader { proxy in
-                    let solid = proxy.safeAreaInsets.top
-                    ProgressiveEdgeScrim(edge: .top, solidFraction: solid / (solid + Self.fadeBelow))
-                        .frame(height: solid + Self.fadeBelow)
-                        .ignoresSafeArea(edges: .top)
-                        .opacity(min(1, max(0, scrolledUnder / Self.scrimRamp)))
-                }
-                .allowsHitTesting(false)
-            }
-            .onScrollGeometryChange(for: CGFloat.self) { geometry in
-                geometry.contentOffset.y + geometry.contentInsets.top
-            } action: { _, offset in
-                scrolledUnder = offset
-            }
             .safeAreaBar(edge: .top, spacing: 0) {
                 header
-            }
-            .overlay(alignment: .bottom) {
-                ProgressiveEdgeScrim(edge: .bottom)
-                    .frame(height: Self.bottomReach)
-                    .ignoresSafeArea(edges: .bottom)
-                    .allowsHitTesting(false)
             }
     }
 
@@ -81,9 +55,30 @@ private struct PhotosStyleHeader<Trailing: View, Accessory: View>: ViewModifier 
             }
             accessory
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, HeaderMetrics.sideMargin)
         .padding(.top, 4)
         .padding(.bottom, 8)
+        .background(alignment: .top) {
+            darkening
+        }
+    }
+
+    private static var darkeningStops: Int { 24 }
+    private static var darkeningPeak: Double { 0.9 }
+    private static var darkeningTail: CGFloat { 36 }
+
+    private var darkening: some View {
+        let stops = (0...Self.darkeningStops).map { step -> Gradient.Stop in
+            let location = Double(step) / Double(Self.darkeningStops)
+            let eased = 1 - location * location * (3 - 2 * location)
+            return Gradient.Stop(color: .black.opacity(Self.darkeningPeak * eased), location: location)
+        }
+        return Rectangle()
+            .fill(.background)
+            .mask(LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom))
+            .padding(.bottom, -Self.darkeningTail)
+            .ignoresSafeArea(edges: .top)
+            .allowsHitTesting(false)
     }
 
     private var titleRow: some View {
@@ -111,6 +106,10 @@ private struct PhotosStyleHeader<Trailing: View, Accessory: View>: ViewModifier 
             }
         }
     }
+}
+
+public enum HeaderMetrics {
+    public static var sideMargin: CGFloat { 20 }
 }
 
 public struct HeaderGlassButtonStyle: ButtonStyle {

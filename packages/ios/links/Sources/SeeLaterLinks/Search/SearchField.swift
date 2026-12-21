@@ -6,16 +6,12 @@ struct SearchField: View {
     let onSubmit: () -> Void
 
     var body: some View {
-        GlassEffectContainer(spacing: 12) {
-            HStack(spacing: 12) {
-                field
-                if isFocused.wrappedValue {
-                    Button("Cancel", action: cancel)
-                        .buttonStyle(.glass)
-                        .controlSize(.regular)
-                        .transition(.move(edge: .trailing).combined(with: .opacity))
-                        .accessibilityIdentifier("search-cancel")
-                }
+        HStack(spacing: 12) {
+            field
+            if isFocused.wrappedValue {
+                Button("Cancel", action: cancel)
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
+                    .accessibilityIdentifier("search-cancel")
             }
         }
         .animation(.spring(duration: 0.3, bounce: 0), value: isFocused.wrappedValue)
@@ -26,7 +22,7 @@ struct SearchField: View {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
-            TextField("", text: $text, prompt: Text("Links, topics, sites"))
+            TextField("", text: $text, prompt: Text("Search"))
                 .focused(isFocused)
                 .submitLabel(.search)
                 .autocorrectionDisabled()
@@ -47,13 +43,13 @@ struct SearchField: View {
                 .accessibilityIdentifier("search-clear")
             }
         }
-        .padding(.leading, 12)
-        .padding(.trailing, 12)
+        .padding(.horizontal, 10)
         .frame(height: Self.height)
-        .glassEffect(.regular.interactive(), in: .capsule)
+        .background(.fill.tertiary, in: .capsule)
+        .background(.background, in: .capsule)
     }
 
-    private static let height: CGFloat = 48
+    private static let height: CGFloat = 36
 
     private func cancel() {
         text = ""
