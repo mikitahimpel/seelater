@@ -9,10 +9,12 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { defineComponent, h } from "vue";
 import { createMemoryHistory, createRouter, RouterView } from "vue-router";
+import * as ConnectAtoms from "@seelater/web-connect/connect-atoms";
 import * as LinksAtoms from "../src/links-atoms.ts";
 import * as InboxShortcuts from "../src/list/inbox-shortcuts.ts";
 import { useSaveTypedLink } from "../src/list/save-typed-link.ts";
 import { routes } from "../src/routes.ts";
+import * as TodayRoutes from "../src/today/today-routes.ts";
 
 const withField = defineComponent({
   setup: () => {
@@ -31,7 +33,10 @@ export const mountAt = async (
     name: "settings-devices",
     component: { render: () => null },
   };
-  const router = createRouter({ history: createMemoryHistory(), routes: [...routes, settings] });
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [...routes, ...TodayRoutes.routes, settings],
+  });
   await router.push(path);
   const keyboard = Layer.build(PlatformTesting.layerKeyboard).pipe(Effect.scoped, Effect.runSync);
   const registry = ApiTesting.makeRegistry(api, {
@@ -39,6 +44,7 @@ export const mountAt = async (
       [InboxShortcuts.keyboard, Layer.succeedContext(keyboard)],
       [SearchAtoms.recentLayer, PlatformTesting.layerRecentSearches],
       [LinksAtoms.clipboard, PlatformTesting.layerClipboard],
+      [ConnectAtoms.dismissalsLayer, PlatformTesting.layerDismissals],
     ],
   });
   const root =

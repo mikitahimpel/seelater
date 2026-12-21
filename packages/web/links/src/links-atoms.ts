@@ -1,13 +1,15 @@
 import * as Clipboard from "@effect/platform-browser/Clipboard";
 import type * as LinksGroup from "@seelater/contracts-api/links";
+import type * as Device from "@seelater/contracts-domain/device";
 import * as Link from "@seelater/contracts-domain/link";
 import * as Space from "@seelater/contracts-domain/space";
 import * as Tag from "@seelater/contracts-domain/tag";
 import * as ApiAtoms from "@seelater/web-api-client/api-atoms";
 import { SeeLaterApiClient } from "@seelater/web-api-client/seelater-api-client";
 import * as WebPlatform from "@seelater/web-platform/live";
+import * as Share from "@seelater/web-platform/share";
 import * as Effect from "effect/Effect";
-import type * as Layer from "effect/Layer";
+import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Atom from "effect/reactivity/Atom";
 import * as Reactivity from "effect/reactivity/Reactivity";
@@ -160,6 +162,89 @@ export const toggleDone = SeeLaterApiClient.runtime.fn<Link.Link>()((link, get) 
     return status;
   }),
 );
+
+export const editLink = ApiAtoms.mutation(
+  ["links"],
+  (
+    client,
+    {
+      id,
+      title,
+      tags,
+    }: {
+      readonly id: Link.LinkId;
+      readonly title?: string;
+      readonly tags: ReadonlyArray<Tag.TagName>;
+    },
+  ) =>
+    client.links.update({
+      params: { id },
+      payload: title === undefined ? { tags } : { title, tags },
+    }),
+);
+
+export const openOnDevice = ApiAtoms.mutation(
+  ["devices"],
+  (client, { deviceId, link }: { readonly deviceId: Device.DeviceId; readonly link: Link.Link }) =>
+    client.devices.sendCommand({
+      params: { id: deviceId },
+      payload: {
+        kind: "open-url",
+        url: link.url,
+        ...(link.space == null ? {} : { space: link.space }),
+      },
+    }),
+);
+
+export const sharing: Atom.Writable<Layer.Layer<Share.Share>> = Atom.make(Share.layer).pipe(
+  Atom.keepAlive,
+);
+
+const sharingRuntime = Atom.runtime((get) => Layer.mergeAll(get(sharing), get(clipboard)));
+
+export const shareLink = sharingRuntime.fn<Link.Link>()((link, get) =>
+  Effect.gen(function* () {
+    const shared = yield* Share.Share.use((share) =>
+      share.share({ title: LinkDisplay.title(link), url: link.url }),
+    ).pipe(
+      Effect.as(true),
+      Effect.catchTag("ShareError", (error) =>
+        Effect.succeed(error.reason === "Aborted" ? true : false),
+      ),
+    );
+    if (shared) return;
+    yield* Clipboard.Clipboard.use((clipboard) => clipboard.writeString(link.url));
+    const id = `links-${++toastCount}`;
+    get.registry.update(toasts, (all) => [...all, { id, title: "Link copied" }]);
+  }),
+);
+
+export const similarQuery = (link: Link.Link): string | undefined => {
+  const text = (link.title ?? link.summary ?? "").trim();
+  return text === "" ? undefined : text.slice(0, similarQueryLength);
+};
+
+export const similarLimit = 4;
+export const similarQueryLength = 300;
+
+export const similar = Atom.family((key: string) => {
+  const { id, q } = JSON.parse(key) as { readonly id: Link.LinkId; readonly q: string };
+  return ApiAtoms.query(["links"], (client) =>
+    client.search.search({ query: { q, mode: "semantic" } }).pipe(
+      Effect.map((results) =>
+        results.hits
+          .map((hit) => hit.link)
+          .filter((link) => link.id !== id)
+          .slice(0, similarLimit),
+      ),
+    ),
+  );
+});
+
+export const similarTo = (link: Link.Link) => {
+  const q = similarQuery(link);
+  return q === undefined ? undefined : similar(JSON.stringify({ id: link.id, q }));
+};
 
 export const undoDone = ApiAtoms.mutation(["links"], (client, id: Link.LinkId) =>
   Effect.asVoid(client.links.update({ params: { id }, payload: { status: "seen" } })),

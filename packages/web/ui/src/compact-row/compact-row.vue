@@ -108,7 +108,8 @@ const metaLine =
       cn(
         'group/row relative flex h-12 touch-pan-y items-center gap-3 rounded-control border border-transparent transition-colors [-webkit-touch-callout:none] before:absolute before:inset-x-0 before:-bottom-px before:h-px before:bg-hairline-row last:before:hidden has-[[data-slot=compact-row-title]:focus-visible]:outline-2 has-[[data-slot=compact-row-title]:focus-visible]:outline-offset-0 has-[[data-slot=compact-row-title]:focus-visible]:outline-ring/40 sm:px-[11px] sm:before:inset-x-3 sm:hover:bg-surface',
         selected && 'tactile-row-selected before:hidden max-sm:-mx-2 max-sm:px-[7px]',
-        leaving && 'pointer-events-none opacity-0 transition-opacity duration-300 ease-out',
+        leaving &&
+          'well-sink pointer-events-none opacity-0 transition-opacity duration-300 ease-out',
         props.class,
       )
     "

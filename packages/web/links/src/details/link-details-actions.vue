@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import * as AtomVue from "@effect/atom-vue";
+import type * as Device from "@seelater/contracts-domain/device";
 import type * as Link from "@seelater/contracts-domain/link";
 import ActionBar from "@seelater/web-ui/action-bar";
 import Button from "@seelater/web-ui/button";
@@ -8,14 +9,21 @@ import * as Exit from "effect/Exit";
 import { computed, onMounted, ref } from "vue";
 import * as LinkStatusActions from "../link-status-actions.ts";
 import * as LinksAtoms from "../links-atoms.ts";
-import * as InboxShortcuts from "../list/inbox-shortcuts.ts";
+import * as DetailsShortcuts from "./details-shortcuts.ts";
+import EditLinkDialog from "./edit-link-dialog.vue";
+import LinkMenu from "./link-menu.vue";
 
 const props = defineProps<{ link: Link.Link }>();
+const emit = defineEmits<{ open: [] }>();
 
 const toggleDone = AtomVue.useAtomSet(() => LinksAtoms.toggleDone, { mode: "promiseExit" });
+const share = AtomVue.useAtomSet(() => LinksAtoms.shareLink);
+const openOnDevice = AtomVue.useAtomSet(() => LinksAtoms.openOnDevice, { mode: "promiseExit" });
 
 const busy = ref(false);
 const failed = ref(false);
+const editing = ref(false);
+const sentTo = ref<string>();
 
 const done = computed(() => LinkStatusActions.done(props.link));
 
@@ -28,11 +36,22 @@ const toggle = async () => {
   failed.value = Exit.isFailure(exit);
 };
 
-const listen = AtomVue.useAtomSet(() => InboxShortcuts.listen);
+const openOn = async (device: Device.Device) => {
+  failed.value = false;
+  sentTo.value = undefined;
+  const exit = await openOnDevice({ deviceId: device.id, link: props.link });
+  if (Exit.isSuccess(exit)) sentTo.value = device.name;
+  else failed.value = true;
+};
+
+const listen = AtomVue.useAtomSet(() => DetailsShortcuts.listen);
 onMounted(() =>
   listen({
     run: (command) => {
       if (command === "done") void toggle();
+      else if (command === "edit") editing.value = true;
+      else if (command === "share") share(props.link);
+      else emit("open");
     },
   }),
 );
@@ -46,17 +65,22 @@ onMounted(() =>
           type="button"
           :disabled="busy"
           data-action="done"
-          :aria-keyshortcuts="LinkStatusActions.keyshortcuts"
+          :aria-keyshortcuts="LinkStatusActions.doneKeys[1]"
           @click="toggle"
         >
           <component :is="done.icon" aria-hidden="true" class="max-sm:hidden" />
           {{ done.label }}
-          <Kbd class="hidden sm:inline-flex">{{ LinkStatusActions.doneKeys[0] }}</Kbd>
+          <Kbd class="hidden sm:inline-flex">{{ LinkStatusActions.doneKeys[1] }}</Kbd>
         </button>
       </Button>
+      <LinkMenu @edit="editing = true" @share="share(link)" @open-on="openOn" />
     </ActionBar>
+    <p v-if="sentTo !== undefined" role="status" class="text-meta text-muted-foreground">
+      Sent to {{ sentTo }}.
+    </p>
     <p v-if="failed" role="alert" class="text-meta text-destructive">
       That didn't work. Try again.
     </p>
+    <EditLinkDialog :open="editing" :link="link" @close="editing = false" />
   </div>
 </template>

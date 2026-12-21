@@ -10,7 +10,9 @@ describe("fromQuery", () => {
   it("reads the query as typed, the mode, the device and the range", () => {
     expect(
       SearchRoute.fromQuery({ q: "rust async ", mode: "keyword", device: "d1", range: "week" }),
-    ).toEqual({ q: "rust async ", mode: "keyword", device: "d1", range: "week" });
+    ).toEqual({ q: "rust async ", status: "", mode: "keyword", device: "d1", range: "week" });
+    expect(SearchRoute.fromQuery({ q: "rust", status: "new" }).status).toBe("new");
+    expect(SearchRoute.fromQuery({ q: "rust", status: "open" }).status).toBe("");
   });
 
   it("falls back to the defaults for values it does not know", () => {
@@ -39,15 +41,18 @@ describe("withState", () => {
 
   it("writes the mode, the device and the range when they are set", () => {
     expect(
-      SearchRoute.withState({}, { q: "rust", mode: "semantic", device: "d1", range: "year" }),
-    ).toEqual({ q: "rust", mode: "semantic", device: "d1", range: "year" });
+      SearchRoute.withState(
+        {},
+        { q: "rust", status: "new", mode: "semantic", device: "d1", range: "year" },
+      ),
+    ).toEqual({ q: "rust", status: "new", mode: "semantic", device: "d1", range: "year" });
   });
 
   it("drops the whole search once the query is blank", () => {
     expect(
       SearchRoute.withState(
         { tag: "go", q: "rust", mode: "keyword", device: "d1", range: "week" },
-        { q: " ", mode: "keyword", device: "d1", range: "week" },
+        { q: " ", status: "", mode: "keyword", device: "d1", range: "week" },
       ),
     ).toEqual({ tag: "go" });
   });

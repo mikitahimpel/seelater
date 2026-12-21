@@ -93,12 +93,22 @@ export const view: Atom.Atom<
 
 export const query: Atom.Writable<string> = Atom.make("");
 
+export type Grouping = "device" | "topic";
+
+export const grouping: Atom.Writable<Grouping> = Atom.make<Grouping>("device").pipe(Atom.keepAlive);
+
+export const olderOnly: Atom.Writable<boolean> = Atom.make(false).pipe(Atom.keepAlive);
+
 export const sections: Atom.Atom<
   AsyncResult.AsyncResult<ReadonlyArray<OpenTabsView.Section>, unknown>
 > = Atom.make((get) =>
-  AsyncResult.map(get(view), (groups) =>
-    OpenTabsView.sections(OpenTabsView.search(groups, get(query)), get(now)),
-  ),
+  AsyncResult.map(get(view), (groups) => {
+    const searched = OpenTabsView.search(groups, get(query));
+    const shown = get(olderOnly) ? OpenTabsView.onlyOlder(searched) : searched;
+    return get(grouping) === "topic"
+      ? OpenTabsView.topicSections(shown)
+      : OpenTabsView.sections(shown, get(now));
+  }),
 );
 
 export const folded: Atom.Writable<ReadonlySet<string>> = Atom.make<ReadonlySet<string>>(
@@ -229,12 +239,102 @@ export const closeOnDevice = SeeLaterApiClient.runtime
   )
   .pipe(Atom.keepAlive);
 
+export const closeGroup = SeeLaterApiClient.runtime
+  .fn<ReadonlyArray<OpenTabsView.TabRow>>()(
+    (all, get) =>
+      Effect.gen(function* () {
+        const registry = get.registry;
+        const tabs = OpenTabsView.closable(all);
+        if (tabs.length === 0) return 0;
+        const since = yield* DateTime.now;
+        const entries = tabs.map((tab): OpenTabsView.Hidden => ({
+          deviceId: tab.deviceId,
+          url: tab.url,
+          since,
+        }));
+        const show = () =>
+          registry.update(hidden, (current) => current.filter((other) => !entries.includes(other)));
+        registry.update(hidden, (current) => [...current, ...entries]);
+
+        const delay = registry.get(closeDelay);
+        const undone = yield* Deferred.make<void>();
+        const id = toast(registry, {
+          title: `Closing ${tabs.length} ${tabs.length === 1 ? "tab" : "tabs"}`,
+          action: "Undo",
+          duration: Duration.toMillis(delay),
+        });
+        let pending = pendingCloses.get(registry);
+        if (pending === undefined) pendingCloses.set(registry, (pending = new Map()));
+        pending.set(id, undone);
+        const waited = yield* Effect.raceFirst(
+          Effect.as(Effect.sleep(delay), "send" as const),
+          Effect.as(Deferred.await(undone), "undo" as const),
+        ).pipe(Effect.ensuring(Effect.sync(() => pendingCloses.get(registry)?.delete(id))));
+        dismissToast(registry, id);
+        if (waited === "undo") {
+          show();
+          return 0;
+        }
+        yield* Effect.forEach(
+          tabs,
+          (tab) =>
+            SeeLaterApiClient.use((client) =>
+              client.devices.sendCommand({
+                params: { id: tab.deviceId },
+                payload: { kind: "close-tab", url: tab.url },
+              }),
+            ),
+          { concurrency: 4 },
+        ).pipe(
+          Reactivity.mutation(["tabs"]),
+          Effect.onError(() =>
+            Effect.sync(() => {
+              show();
+              toast(registry, { title: "Couldn't close the tabs", variant: "destructive" });
+            }),
+          ),
+        );
+        return tabs.length;
+      }),
+    { concurrent: true },
+  )
+  .pipe(Atom.keepAlive);
+
 const saveInput = (tab: OpenTabsView.TabRow): Link.SaveLinkInput => ({
   url: tab.url,
   ...(tab.title ? { title: tab.title.slice(0, 1000) } : {}),
   ...(tab.space === null ? {} : { space: tab.space }),
   deviceId: tab.deviceId,
 });
+
+const createdBySave = new Map<
+  string,
+  ReadonlyArray<{ readonly id: Link.LinkId; readonly key: string }>
+>();
+
+export const isSaveToast = (toastId: string): boolean => createdBySave.has(toastId);
+
+export const undoSave = SeeLaterApiClient.runtime.fn<string>()((toastId, get) =>
+  Effect.gen(function* () {
+    const created = createdBySave.get(toastId);
+    if (created === undefined) return;
+    createdBySave.delete(toastId);
+    dismissToast(get.registry, toastId);
+    get.registry.update(justSaved, (all) => {
+      const next = new Map(all);
+      for (const link of created) next.delete(link.key);
+      return next;
+    });
+    yield* Effect.forEach(
+      created,
+      (link) =>
+        SeeLaterApiClient.use((client) => client.links.remove({ params: { id: link.id } })).pipe(
+          Effect.ignore,
+        ),
+      { concurrency: 4 },
+    ).pipe(Reactivity.mutation(["links"]));
+  }),
+);
 
 export const save = SeeLaterApiClient.runtime.fn<ReadonlyArray<OpenTabsView.TabRow>>()(
   (tabs, get) =>
@@ -281,12 +381,20 @@ export const save = SeeLaterApiClient.runtime.fn<ReadonlyArray<OpenTabsView.TabR
         return next;
       });
       if (wanted.length > 1) {
-        toast(registry, {
+        const created = links.map((link, index) => ({
+          id: link.id,
+          key: OpenTabsView.pageKey(wanted[index]!.url),
+        }));
+        const id = toast(registry, {
           title: `Saved ${wanted.length} tabs`,
           ...(left > 0
             ? { description: `${left} more are not saved yet: save again for the rest.` }
             : {}),
+          ...(created.length > 0
+            ? { action: "Undo", duration: Duration.toMillis(registry.get(closeDelay)) }
+            : {}),
         });
+        if (created.length > 0) createdBySave.set(id, created);
       }
       return wanted.length;
     }),
