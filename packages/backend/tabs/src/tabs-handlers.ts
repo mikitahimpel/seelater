@@ -12,6 +12,7 @@ import type * as CommandsRepo from "./commands/commands-repo.ts";
 import type * as DevicesRepo from "./devices/devices-repo.ts";
 import * as ListOpenTabs from "./snapshots/list-open-tabs.ts";
 import type * as OpenTabsRepo from "./snapshots/open-tabs-repo.ts";
+import * as TabTopics from "./snapshots/tab-topics.ts";
 import * as ReplaceTabsSnapshot from "./snapshots/replace-tabs-snapshot.ts";
 
 export const layer = HttpApiBuilder.group(Api.SeeLaterApi, "tabs", (handlers) =>
@@ -35,6 +36,13 @@ export const layer = HttpApiBuilder.group(Api.SeeLaterApi, "tabs", (handlers) =>
       )
       .handle("list", () =>
         ListOpenTabs.listOpenTabs.pipe(withServices, Effect.catchTag("DatabaseError", Effect.die)),
+      )
+      .handle("topics", ({ payload }) =>
+        TabTopics.topicsFor(payload.urls).pipe(
+          Effect.map((topics) => ({ topics })),
+          withServices,
+          Effect.catchTag("DatabaseError", Effect.die),
+        ),
       )
       .handle("archive", ({ payload }) =>
         Effect.gen(function* () {

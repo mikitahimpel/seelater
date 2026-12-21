@@ -1,0 +1,2 @@
+ALTER TABLE links ADD COLUMN cover_width INTEGER;
+ALTER TABLE links ADD COLUMN cover_height INTEGER;

@@ -705,6 +705,55 @@
         }
       }
     },
+    "/tabs/topics": {
+      "post": {
+        "tags": [
+          "tabs"
+        ],
+        "operationId": "tabs.topics",
+        "parameters": [],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "TabTopics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TabTopics"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TopicRequest"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
     "/tabs/archive": {
       "post": {
         "tags": [
@@ -3881,6 +3930,16 @@
                 "type": "null"
               }
             ]
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Cover"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -3890,6 +3949,70 @@
           "summary"
         ],
         "additionalProperties": false
+      },
+      "Cover": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "$ref": "#/components/schemas/Url"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CoverKind"
+          },
+          "edgeColor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EdgeColor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "url",
+          "width",
+          "height",
+          "kind",
+          "edgeColor"
+        ],
+        "additionalProperties": false
+      },
+      "EdgeColor": {
+        "type": "string"
+      },
+      "CoverKind": {
+        "type": "string",
+        "enum": [
+          "photo",
+          "card",
+          "logo"
+        ]
       },
       "Url": {
         "type": "string"
@@ -4410,6 +4533,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Url"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Cover"
               },
               {
                 "type": "null"
@@ -4958,6 +5091,58 @@
         ],
         "additionalProperties": false
       },
+      "TabTopics": {
+        "type": "object",
+        "properties": {
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TabTopicEntry"
+            }
+          }
+        },
+        "required": [
+          "topics"
+        ],
+        "additionalProperties": false
+      },
+      "TabTopicEntry": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "$ref": "#/components/schemas/Url"
+          },
+          "topic": {
+            "$ref": "#/components/schemas/TabTopic"
+          }
+        },
+        "required": [
+          "url",
+          "topic"
+        ],
+        "additionalProperties": false
+      },
+      "TabTopic": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      },
+      "TopicRequest": {
+        "type": "object",
+        "properties": {
+          "urls": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Url"
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "urls"
+        ],
+        "additionalProperties": false
+      },
       "AllTabs": {
         "type": "object",
         "properties": {
@@ -5108,6 +5293,9 @@
           },
           "faviconUrl": {
             "$ref": "#/components/schemas/Url"
+          },
+          "topic": {
+            "$ref": "#/components/schemas/TabTopic"
           }
         },
         "required": [
@@ -5425,6 +5613,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Url"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Cover"
               },
               {
                 "type": "null"

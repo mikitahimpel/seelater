@@ -74,8 +74,17 @@ export const backfillMetadata = (
       Option.flatMap(decodeAuthor),
       Option.getOrNull,
     );
+    const imageSize = content.pipe(Option.flatMap((c) => c.imageSize ?? Option.none()));
     yield* repo.saveMetadata(id, {
       imageUrl,
+      coverWidth: imageSize.pipe(
+        Option.map((size) => size.width),
+        Option.getOrNull,
+      ),
+      coverHeight: imageSize.pipe(
+        Option.map((size) => size.height),
+        Option.getOrNull,
+      ),
       author,
       metadataVersion: EnrichPolicy.metadataVersion,
     });

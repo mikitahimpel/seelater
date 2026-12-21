@@ -29,6 +29,8 @@ export interface Enrichment {
   readonly type: Link.LinkType;
   readonly language: string | null;
   readonly imageUrl: Link.Url | null;
+  readonly coverWidth: number | null;
+  readonly coverHeight: number | null;
   readonly author: string | null;
   readonly post: string | null;
   readonly canonicalUrl: Link.Url | null;
@@ -41,6 +43,8 @@ export interface Enrichment {
 
 export interface Metadata {
   readonly imageUrl: Link.Url | null;
+  readonly coverWidth: number | null;
+  readonly coverHeight: number | null;
   readonly author: string | null;
   readonly metadataVersion: number;
 }
@@ -127,6 +131,8 @@ export const make = Effect.gen(function* () {
               ELSE title END,
             summary = ${e.summary}, type = COALESCE(type, ${e.type}), language = ${e.language},
             text = ${e.text}, image_url = COALESCE(${e.imageUrl}, image_url),
+            cover_width = CASE WHEN ${e.imageUrl} IS NULL THEN cover_width ELSE ${e.coverWidth} END,
+            cover_height = CASE WHEN ${e.imageUrl} IS NULL THEN cover_height ELSE ${e.coverHeight} END,
             author = COALESCE(${e.author}, author), post = COALESCE(${e.post}, post),
             enriched_at = ${e.enrichedAt},
             enrichment_error = NULL, enrichment_attempts = 0,
@@ -174,7 +180,9 @@ export const make = Effect.gen(function* () {
     saveMetadata: (id, m) =>
       Effect.flatMap(currentUser, (user) =>
         db.run(
-          D1Database.sql`UPDATE links SET image_url = COALESCE(image_url, ${m.imageUrl}),
+          D1Database.sql`UPDATE links SET cover_width = CASE WHEN image_url IS NULL THEN ${m.coverWidth} ELSE cover_width END,
+            cover_height = CASE WHEN image_url IS NULL THEN ${m.coverHeight} ELSE cover_height END,
+            image_url = COALESCE(image_url, ${m.imageUrl}),
             author = COALESCE(author, ${m.author}), metadata_version = ${m.metadataVersion},
             enrichment_attempts = 0
             WHERE id = ${id} AND user_id = ${user.id} AND enriched_at IS NOT NULL`,

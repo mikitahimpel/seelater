@@ -130,6 +130,24 @@ export type PostUnavailable = typeof PostUnavailable.Type;
 export const LinkPost = Schema.Union([Post, PostUnavailable]).annotate({ identifier: "LinkPost" });
 export type LinkPost = typeof LinkPost.Type;
 
+export const CoverKind = Schema.Literals(["photo", "card", "logo"]).annotate({
+  identifier: "CoverKind",
+});
+export type CoverKind = typeof CoverKind.Type;
+
+export const EdgeColor = Schema.String.pipe(
+  Schema.check(Schema.isPattern(/^#[0-9a-f]{6}$/i, { message: "Expected a #rrggbb colour" })),
+).annotate({ identifier: "EdgeColor" });
+
+export const Cover = Schema.Struct({
+  url: Url,
+  width: Schema.NullOr(Schema.Int),
+  height: Schema.NullOr(Schema.Int),
+  kind: CoverKind,
+  edgeColor: Schema.NullOr(EdgeColor),
+}).annotate({ identifier: "Cover" });
+export type Cover = typeof Cover.Type;
+
 export const Link = Schema.Struct({
   id: LinkId,
   url: Url,
@@ -140,6 +158,7 @@ export const Link = Schema.Struct({
   summary: Schema.NullOr(Schema.String),
   language: Schema.NullOr(Schema.String),
   imageUrl: Schema.NullOr(Url),
+  cover: Schema.optionalKey(Schema.NullOr(Cover)),
   author: Schema.NullOr(LinkAuthor),
   tags: Schema.Array(Tag.TagName),
   sourceDeviceId: Schema.NullOr(Device.DeviceId),

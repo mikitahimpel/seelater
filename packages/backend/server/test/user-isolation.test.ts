@@ -258,6 +258,11 @@ const cases: Record<string, Case> = {
     status: 404,
   },
   "tabs.list": { kind: "own", status: [200] },
+  "tabs.topics": {
+    kind: "own",
+    input: (victim) => ({ body: { urls: [victim.sharedUrl] } }),
+    status: [200],
+  },
   "tabs.archive": {
     kind: "resource",
     input: (v) => ({

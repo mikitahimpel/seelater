@@ -142,6 +142,9 @@ const TabsStub = HttpApiBuilder.group(Api.SeeLaterApi, "tabs", (handlers) =>
         })),
       }),
     )
+    .handle("topics", ({ payload }) =>
+      Effect.succeed({ topics: payload.urls.map((url) => ({ url, topic: "reading" })) }),
+    )
     .handle("archive", ({ payload }) =>
       Effect.succeed({
         link: store(makeLink({ url: payload.url }, payload.deviceId)),
@@ -311,6 +314,9 @@ layer(ServerStub)("HttpApiClient round-trip", (it) => {
         assert.strictEqual(archived.link.url, tab.url);
         assert.deepStrictEqual(archived.command?.payload, { kind: "close-tab", url: tab.url });
         assert.strictEqual(archived.command?.status, "pending");
+
+        const named = yield* client.tabs.topics({ payload: { urls: [tab.url] } });
+        assert.deepStrictEqual(named.topics, [{ url: tab.url, topic: "reading" }]);
       }).pipe(Effect.provide(withToken(deviceToken))),
     );
   });
