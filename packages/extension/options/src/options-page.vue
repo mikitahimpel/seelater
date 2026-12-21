@@ -2,7 +2,7 @@
 import type * as Device from "@seelater/contracts-domain/device";
 import * as PopupLink from "@seelater/ext-popup/popup-link";
 import { computed, nextTick, onMounted, ref } from "vue";
-import markUrl from "@seelater/ext-popup/seelater-mark.svg";
+import markUrl from "@seelater/ext-look/seelater-mark.svg";
 import type * as OptionsActions from "./options-actions.ts";
 import type * as OptionsView from "./options-view.ts";
 
@@ -468,7 +468,7 @@ const onModeKey = async (event: KeyboardEvent, index: number) => {
   </main>
 </template>
 
-<style src="@seelater/ext-popup/tokens.css"></style>
+<style src="@seelater/ext-look/tokens.css"></style>
 
 <style scoped>
 .page {

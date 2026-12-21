@@ -207,6 +207,9 @@ request, queue message, cron run, search or event reads or changes another's.
 A space is the browser's grouping of tabs: Zen workspace, else tab group (`browser.tabGroups`),
 else container (`browser.contextualIdentities`), else none. The extension's `SpaceOf` resolves it.
 
+In Firefox any container counts as a space, not only a Zen workspace's default one. In control
+mode a link opens in a tab group of the space's name ([Device mode](#device-mode)).
+
 Zen:
 
 - Extensions cannot read a tab's workspace. Zen's tab groups are its **folders**: a tab in a folder

@@ -24,6 +24,7 @@
     "@seelater/ext-build": "workspace:*",
     "@seelater/ext-capture": "workspace:*",
     "@seelater/ext-device-commands": "workspace:*",
+    "@seelater/ext-look": "workspace:*",
     "@seelater/ext-options": "workspace:*",
     "@seelater/ext-platform": "workspace:*",
     "@seelater/ext-popup": "workspace:*",

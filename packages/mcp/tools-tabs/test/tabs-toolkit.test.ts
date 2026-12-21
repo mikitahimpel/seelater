@@ -33,6 +33,14 @@ const phone: Device.Device = {
   createdAt: Testing.now,
 };
 
+const controlledMac: Device.Device = {
+  id: Device.DeviceId.make("device-mac"),
+  name: "Synthetic Mac",
+  kind: "mac-agent",
+  mode: "control",
+  createdAt: Testing.now,
+};
+
 const openTab = {
   url: url("https://example.com/open"),
   title: "Open",
@@ -181,6 +189,18 @@ describe("close_tab_on_device", () => {
       assert.strictEqual((yield* test.links).length, 0);
       assert.strictEqual((yield* test.commands).length, 1);
     }).pipe(Effect.provide(layer(seed))),
+  );
+
+  it.effect("fails with Conflict on a device that only reports, even in control mode", () =>
+    Effect.gen(function* () {
+      const error = yield* call("close_tab_on_device", {
+        deviceId: controlledMac.id,
+        url: "https://example.com/open",
+      }).pipe(Effect.flip);
+      assert.instanceOf(error, Errors.Conflict);
+      const test = yield* Testing.TestApi;
+      assert.strictEqual((yield* test.commands).length, 0);
+    }).pipe(Effect.provide(layer({ devices: [controlledMac] }))),
   );
 
   it.effect("fails with Conflict on a view-only device, and queues nothing", () =>

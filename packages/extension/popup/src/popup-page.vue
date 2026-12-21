@@ -4,7 +4,7 @@ import type * as Space from "@seelater/contracts-domain/space";
 import * as PopupLink from "./popup-link.ts";
 import type * as PopupView from "./popup-view.ts";
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
-import markUrl from "./seelater-mark-sm.svg";
+import markUrl from "@seelater/ext-look/seelater-mark-sm.svg";
 import WellCover from "./well-cover.vue";
 import WellTick from "./well-tick.vue";
 import type * as PopupActions from "./popup-actions.ts";
@@ -721,7 +721,7 @@ const openSeeLater = () => {
   </main>
 </template>
 
-<style src="./tokens.css"></style>
+<style src="@seelater/ext-look/tokens.css"></style>
 
 <style scoped>
 .popup {

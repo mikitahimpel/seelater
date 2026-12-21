@@ -466,6 +466,9 @@ importers:
       '@seelater/ext-device-commands':
         specifier: workspace:*
         version: link:../../packages/extension/device-commands
+      '@seelater/ext-look':
+        specifier: workspace:*
+        version: link:../../packages/extension/look
       '@seelater/ext-options':
         specifier: workspace:*
         version: link:../../packages/extension/options
@@ -1540,6 +1543,37 @@ importers:
         specifier: 'catalog:'
         version: 5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
 
+  packages/extension/look:
+    dependencies:
+      '@fontsource-variable/geist':
+        specifier: 'catalog:'
+        version: 5.3.0
+    devDependencies:
+      '@effect/vitest':
+        specifier: 'catalog:'
+        version: 4.0.6(effect@4.0.6)(vitest@5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1)))
+      '@seelater/config-tsconfig':
+        specifier: workspace:*
+        version: link:../../config/tsconfig
+      '@seelater/config-vitest':
+        specifier: workspace:*
+        version: link:../../config/vitest
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      oxfmt:
+        specifier: 'catalog:'
+        version: 0.74.0
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.89.0
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.0.5(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(jiti@2.7.0)(yaml@2.9.1))
+
   packages/extension/options:
     dependencies:
       '@seelater/contracts-api':
@@ -1551,6 +1585,9 @@ importers:
       '@seelater/ext-device-commands':
         specifier: workspace:*
         version: link:../device-commands
+      '@seelater/ext-look':
+        specifier: workspace:*
+        version: link:../look
       '@seelater/ext-platform':
         specifier: workspace:*
         version: link:../platform
@@ -1643,9 +1680,6 @@ importers:
 
   packages/extension/popup:
     dependencies:
-      '@fontsource-variable/geist':
-        specifier: 'catalog:'
-        version: 5.3.0
       '@seelater/contracts-api':
         specifier: workspace:*
         version: link:../../contracts/api
@@ -1658,6 +1692,9 @@ importers:
       '@seelater/ext-device-commands':
         specifier: workspace:*
         version: link:../device-commands
+      '@seelater/ext-look':
+        specifier: workspace:*
+        version: link:../look
       '@seelater/ext-platform':
         specifier: workspace:*
         version: link:../platform

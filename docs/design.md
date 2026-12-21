@@ -33,7 +33,7 @@ These win over everything below. Defined in `packages/web/ui/src/styles.css` and
   utilities (flex, grid, gap on the scale, widths, overflow, breakpoint visibility), text roles and
   colors. `apps/web/smoke/feature-classes.test.ts` fails on heights, padding, margins, radii,
   borders, backgrounds, fonts, text sizes; anything more becomes a kit component.
-- `packages/extension/popup/src/tokens.css` is a hand-kept copy of the color and surface tokens.
+- `packages/extension/look/src/tokens.css` is a hand-kept copy of the color and surface tokens.
 
 ## Colors
 

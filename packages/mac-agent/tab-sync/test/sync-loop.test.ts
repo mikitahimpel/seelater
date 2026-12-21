@@ -4,8 +4,8 @@ import { Effect, Fiber, Layer, Queue, Redacted, Schema, Stream } from "effect";
 import { TestClock } from "effect/testing";
 import * as CloudTabsReader from "@seelater/mac-agent-cloud-tabs/cloud-tabs-reader";
 import * as DeviceMap from "../src/device-map.ts";
-import * as SyncLoop from "../src/sync-loop.ts";
 import * as PostSnapshots from "../src/post-snapshots.ts";
+import * as SyncLoop from "../src/sync-loop.ts";
 import * as StubApi from "./fixtures/stub-api.ts";
 
 const phone = "00000000-0000-4000-8000-000000000001";

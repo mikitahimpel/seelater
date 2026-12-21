@@ -8,7 +8,7 @@ and posts snapshots with a per-device token. `src/main.ts` reads env and wires N
 [packages/mac-agent](../../packages/mac-agent/CLAUDE.md).
 
 - Dependencies: `mac-agent-*`, `contracts-*`, `config-*`, catalog packages (`effect`,
-  `@effect/platform-node`, a SQLite driver).
+  `@effect/platform-node`).
 - tsconfig `@seelater/config-tsconfig/node.json` with `@types/node` (`catalog:`).
 
 ## Rules
