@@ -70,6 +70,15 @@ const summary = computed(() => {
         @update:model-value="(range: SearchRequest.Range | '') => update({ range })"
       />
       <ToggleChip
+        v-if="form.status !== ''"
+        pressed
+        data-clear="status"
+        @update:pressed="update({ status: '' })"
+      >
+        {{ form.status === "new" ? "New" : form.status === "seen" ? "Seen" : "Done" }}
+        <span class="sr-only">(clear status filter)</span>
+      </ToggleChip>
+      <ToggleChip
         v-if="form.tag !== ''"
         pressed
         data-clear="tag"

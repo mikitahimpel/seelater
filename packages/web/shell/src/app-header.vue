@@ -23,6 +23,7 @@ import { RouterLink, useRoute, useRouter } from "vue-router";
 import * as AppNetwork from "./app-network.ts";
 import * as AppPrefetch from "./app-prefetch.ts";
 import * as AppShortcuts from "./app-shortcuts.ts";
+import CommandBar from "./command-bar.vue";
 import * as MembersAtoms from "@seelater/web-settings/members-atoms";
 import * as ThemeAtoms from "@seelater/web-settings/theme-atoms";
 
@@ -129,6 +130,7 @@ const pickTheme = (value: unknown) => {
     </NavBar>
 
     <AppBarSearch><SearchBox :save="saveTypedLink" /></AppBarSearch>
+    <CommandBar />
 
     <div class="flex shrink-0 items-center">
       <AccountMenu :alert="status === 'Offline' ? 'offline' : undefined" :heading="accountName">

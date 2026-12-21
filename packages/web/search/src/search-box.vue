@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { injectRegistry, useAtomSet, useAtomValue } from "@effect/atom-vue";
-import { Check, Clock, Plus, X } from "@lucide/vue";
+import { Check, Clock, Hash, History, Plus, Sparkles, X } from "@lucide/vue";
 import type * as Link from "@seelater/contracts-domain/link";
 import Button from "@seelater/web-ui/button";
 import FieldPopup from "@seelater/web-ui/field-popup";
+import FieldPopupHeading from "@seelater/web-ui/field-popup-heading";
 import FieldPopupItem from "@seelater/web-ui/field-popup-item";
 import Kbd from "@seelater/web-ui/kbd";
 import SearchField from "@seelater/web-ui/search-field";
@@ -12,8 +13,11 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { computed, onBeforeUnmount, ref, useId, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import * as DateTime from "effect/DateTime";
 import * as LinkQuery from "./link-query.ts";
 import * as SearchAtoms from "./search-atoms.ts";
+import * as SearchHome from "./search-home.ts";
+import * as SearchIntent from "./search-intent.ts";
 import * as SearchRoute from "./search-route.ts";
 
 const props = defineProps<{
@@ -81,6 +85,59 @@ const suggestions = computed(() =>
   (AsyncResult.isSuccess(recent.value) ? recent.value.value : []).slice(0, maxSuggestions),
 );
 
+const homeLinks = useAtomValue(() => SearchAtoms.home);
+const knownDevices = useAtomValue(() => SearchAtoms.knownDevices);
+const knownSpaces = useAtomValue(() => SearchAtoms.knownSpaces);
+const links = computed(() => (AsyncResult.isSuccess(homeLinks.value) ? homeLinks.value.value : []));
+const known = computed<SearchIntent.Known>(() => ({
+  devices: AsyncResult.isSuccess(knownDevices.value)
+    ? knownDevices.value.value.map((device) => ({ id: device.id, name: device.name }))
+    : [],
+  spaces: AsyncResult.isSuccess(knownSpaces.value)
+    ? knownSpaces.value.value.map((space) => space.name)
+    : [],
+  tags: SearchHome.topics(links.value, Number.POSITIVE_INFINITY).map((topic) => topic.name),
+}));
+
+type HomeItem =
+  | { readonly kind: "recent"; readonly query: string }
+  | { readonly kind: "topic"; readonly name: string }
+  | { readonly kind: "saved"; readonly link: Link.Link }
+  | { readonly kind: "rediscover"; readonly link: Link.Link };
+
+const homeItems = computed<ReadonlyArray<HomeItem>>(() => [
+  ...suggestions.value.map((item) => ({ kind: "recent" as const, query: item.query })),
+  ...SearchHome.topics(links.value).map((topic) => ({ kind: "topic" as const, name: topic.name })),
+  ...SearchHome.recentlySaved(links.value).map((link) => ({ kind: "saved" as const, link })),
+  ...SearchHome.rediscover(links.value, DateTime.nowUnsafe()).map((link) => ({
+    kind: "rediscover" as const,
+    link,
+  })),
+]);
+const indexOf = (kind: HomeItem["kind"], position: number): number =>
+  homeItems.value.findIndex((item) => item.kind === kind) + position;
+const titleOf = (link: Link.Link): string => link.title ?? LinkQuery.label(link.url);
+const itemLabel = (item: HomeItem): string =>
+  item.kind === "recent"
+    ? item.query
+    : item.kind === "topic"
+      ? `#${item.name}`
+      : titleOf(item.link);
+
+const state = computed(() => SearchRoute.fromQuery(onResults.value ? route.query : {}));
+const chipsNow = computed(() =>
+  SearchIntent.chips(
+    {
+      status: state.value.status,
+      device: state.value.device,
+      range: state.value.range,
+      space: onResults.value ? String(route.query["space"] ?? "") : "",
+      tag: onResults.value ? String(route.query["tag"] ?? "") : "",
+    },
+    known.value,
+  ),
+);
+
 const typedLink = computed(() => LinkQuery.url(text.value));
 const lookedUp = computed(() => LinkQuery.url(urlQ.value));
 const lookup = useAtomValue(() => SearchAtoms.lookup(lookedUp.value));
@@ -96,12 +153,35 @@ const linkSuggestion = computed(() => {
     : { kind: "saved" as const, link, label: link.title ?? LinkQuery.label(url) };
 });
 
+const sections = computed(() =>
+  [
+    {
+      kind: "topic" as const,
+      title: "Topics",
+      icon: Hash,
+      items: homeItems.value.filter((item) => item.kind === "topic"),
+    },
+    {
+      kind: "saved" as const,
+      title: "Recently saved",
+      icon: History,
+      items: homeItems.value.filter((item) => item.kind === "saved"),
+    },
+    {
+      kind: "rediscover" as const,
+      title: "Rediscover",
+      icon: Sparkles,
+      items: homeItems.value.filter((item) => item.kind === "rediscover"),
+    },
+  ].filter((section) => section.items.length > 0),
+);
+
 const focused = ref(false);
-const showsRecent = computed(() => text.value === "" && suggestions.value.length > 0);
+const showsHome = computed(() => text.value === "" && homeItems.value.length > 0);
 const open = computed(
   () =>
     problem.value !== undefined ||
-    (focused.value && (showsRecent.value || linkSuggestion.value !== undefined)),
+    (focused.value && (showsHome.value || linkSuggestion.value !== undefined)),
 );
 const active = ref(-1);
 watch(open, () => (active.value = -1));
@@ -118,6 +198,53 @@ const pick = (query: string) => {
   text.value = query;
   remember(query);
   write(query);
+};
+
+const pickItem = (item: HomeItem, event?: Event) => {
+  if (item.kind === "recent") return pick(item.query);
+  blur(event);
+  if (item.kind === "topic") {
+    void router.push({ name: resultsRoute, query: { tag: item.name } });
+  } else {
+    void router.push({ name: "link-details", params: { id: item.link.id } });
+  }
+};
+
+const applyIntent = (intent: SearchIntent.Intent): boolean => {
+  if (SearchIntent.isEmpty(intent)) return false;
+  const base = onResults.value ? route.query : {};
+  const current = SearchRoute.fromQuery(base);
+  const searching = intent.q.trim() !== "";
+  const next: SearchRoute.State = {
+    ...current,
+    q: intent.q,
+    status: intent.status === "" ? current.status : intent.status,
+    device: intent.device === "" ? current.device : intent.device,
+    range: intent.range === "" ? current.range : intent.range,
+  };
+  const feed = !searching && intent.status !== "" ? { feed: intent.status } : {};
+  const query = {
+    ...SearchRoute.withState(base, next),
+    ...feed,
+    ...(intent.space === "" ? {} : { space: intent.space }),
+    ...(intent.tag === "" ? {} : { tag: intent.tag }),
+  };
+  text.value = intent.q;
+  stopTimer();
+  void router.push({ name: resultsRoute, query });
+  return true;
+};
+
+const removeLastChip = (): boolean => {
+  const last = chipsNow.value.at(-1);
+  if (last === undefined) return false;
+  const rest = Object.fromEntries(Object.entries(route.query).filter(([key]) => key !== last.kind));
+  const query =
+    last.kind === "space" || last.kind === "tag"
+      ? rest
+      : SearchRoute.withState(rest, { ...state.value, [last.kind]: "" });
+  void router.replace({ name: resultsRoute, query });
+  return true;
 };
 
 const blur = (event?: Event) => (event?.target as HTMLElement | null)?.blur?.();
@@ -167,17 +294,22 @@ const onKeydown = (event: KeyboardEvent) => {
     event.preventDefault();
     const link = typedLink.value;
     if (link !== undefined) return void actOnLink(link, event);
-    const suggestion =
-      open.value && showsRecent.value ? suggestions.value[active.value] : undefined;
-    if (suggestion !== undefined) return pick(suggestion.query);
+    const suggestion = open.value && showsHome.value ? homeItems.value[active.value] : undefined;
+    if (suggestion !== undefined) return pickItem(suggestion, event);
+    if (applyIntent(SearchIntent.parse(text.value, known.value))) {
+      if (text.value.trim() !== "") remember(text.value);
+      return blur(event);
+    }
     flush();
     if (text.value.trim() !== "") remember(text.value);
     blur(event);
+  } else if (event.key === "Backspace" && text.value === "" && removeLastChip()) {
+    event.preventDefault();
   } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-    if (open.value && showsRecent.value) {
+    if (open.value && showsHome.value) {
       event.preventDefault();
       const step = event.key === "ArrowDown" ? 1 : -1;
-      active.value = Math.max(-1, Math.min(suggestions.value.length - 1, active.value + step));
+      active.value = Math.max(-1, Math.min(homeItems.value.length - 1, active.value + step));
     } else if (event.key === "ArrowDown" && text.value.trim() !== "") {
       event.preventDefault();
       flush();
@@ -198,7 +330,7 @@ const onBlur = () => {
     <FieldPopup
       :id="listId"
       :open="open"
-      :label="linkSuggestion === undefined ? 'Recent searches' : 'Link'"
+      :label="linkSuggestion === undefined ? 'Search suggestions' : 'Link'"
     >
       <SearchField
         :model-value="text"
@@ -246,7 +378,8 @@ const onBlur = () => {
           {{ linkSuggestion.label }}
           <template #note>Already saved</template>
         </FieldPopupItem>
-        <template v-else-if="showsRecent && focused">
+        <template v-else-if="showsHome && focused">
+          <FieldPopupHeading v-if="suggestions.length > 0">Recent</FieldPopupHeading>
           <FieldPopupItem
             v-for="(item, index) in suggestions"
             :id="optionId(index)"
@@ -272,6 +405,22 @@ const onBlur = () => {
               </Button>
             </template>
           </FieldPopupItem>
+          <template v-for="section in sections" :key="section.kind">
+            <FieldPopupHeading>
+              {{ section.title }}
+            </FieldPopupHeading>
+            <FieldPopupItem
+              v-for="(item, position) in section.items"
+              :id="optionId(indexOf(section.kind, position))"
+              :key="section.kind + position"
+              :active="indexOf(section.kind, position) === active"
+              v-bind="{ [`data-${section.kind}`]: '' }"
+              @pick="pickItem(item)"
+            >
+              <template #icon><component :is="section.icon" aria-hidden="true" /></template>
+              {{ itemLabel(item) }}
+            </FieldPopupItem>
+          </template>
         </template>
       </template>
       <template v-if="problem !== undefined" #alert>{{ problem }}</template>

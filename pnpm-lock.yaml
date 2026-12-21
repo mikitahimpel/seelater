@@ -2666,6 +2666,9 @@ importers:
       '@lucide/vue':
         specifier: 'catalog:'
         version: 1.61.0(vue@3.5.44(typescript@6.0.3))
+      '@seelater/contracts-domain':
+        specifier: workspace:*
+        version: link:../../contracts/domain
       '@seelater/web-api-client':
         specifier: workspace:*
         version: link:../api-client

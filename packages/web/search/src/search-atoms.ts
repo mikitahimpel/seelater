@@ -51,3 +51,15 @@ export const forget = recentRuntime.fn<string>()((query) =>
     Reactivity.mutation(recentKeys),
   ),
 );
+
+export const home = ApiAtoms.query(["links"], (client) =>
+  client.links
+    .list({ query: { limit: 100, sort: "recent" } })
+    .pipe(Effect.map((page) => page.items)),
+);
+
+export const knownDevices = ApiAtoms.query(["devices"], (client) => client.devices.list());
+
+export const knownSpaces = ApiAtoms.query(["links"], (client) =>
+  client.links.spaces().pipe(Effect.map((answer) => answer.spaces)),
+);

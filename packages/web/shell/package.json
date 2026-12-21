@@ -19,6 +19,7 @@
   "dependencies": {
     "@effect/atom-vue": "catalog:",
     "@lucide/vue": "catalog:",
+    "@seelater/contracts-domain": "workspace:*",
     "@seelater/web-api-client": "workspace:*",
     "@seelater/web-auth": "workspace:*",
     "@seelater/web-connect": "workspace:*",

@@ -17,20 +17,21 @@ import * as ThemeAtoms from "@seelater/web-settings/theme-atoms";
 
 enableAutoUnmount(afterEach);
 
-const stubApi = (signedIn = true) =>
+const stubApi = (signedIn = true, extra: ApiTesting.Routes = {}) =>
   ApiTesting.layer({
     "GET /auth/me": () =>
       signedIn ? ApiTesting.json({ kind: "user" }) : ApiTesting.unauthorized(),
+    ...extra,
   });
 
 const theme = () =>
   PlatformTesting.layerTheme().pipe(Layer.provide(PlatformTesting.layerKeyValueStore));
 
-const platform = (signedIn = true) => {
+const platform = (signedIn = true, extra: ApiTesting.Routes = {}) => {
   const keyboard = Layer.build(PlatformTesting.layerKeyboard).pipe(Effect.scoped, Effect.runSync);
   const network = Layer.build(PlatformTesting.layerNetwork()).pipe(Effect.scoped, Effect.runSync);
   const registry = AppRegistry.make({
-    transport: stubApi(signedIn),
+    transport: stubApi(signedIn, extra),
     theme: theme(),
     keyboard: Layer.succeedContext(keyboard),
     network: Layer.succeedContext(network),
@@ -38,8 +39,8 @@ const platform = (signedIn = true) => {
   return { registry, keyboard, network };
 };
 
-const mountApp = async (path = "/", signedIn = true) => {
-  const { registry, keyboard, network } = platform(signedIn);
+const mountApp = async (path = "/", signedIn = true, extra: ApiTesting.Routes = {}) => {
+  const { registry, keyboard, network } = platform(signedIn, extra);
   const router = AppRouter.make(createMemoryHistory(), registry);
   await router.push(path);
   const wrapper = mount(AppLayout, {
@@ -65,6 +66,8 @@ const openAccountMenu = async (wrapper: ReturnType<typeof mount>) => {
 };
 
 const run = <A>(effect: Effect.Effect<A>) => Effect.runPromise(effect);
+
+let current: { element: Element };
 
 describe("app router", () => {
   it.each([
@@ -568,15 +571,28 @@ describe("shortcuts", () => {
   const focused = (keyboard: ReturnType<typeof platform>["keyboard"]) =>
     run(Context.get(keyboard, PlatformTesting.TestKeyboard).focused);
 
+  it.each([["/", "/links", { key: "/" }]])(
+    "%s focuses the header's search field on %s, without navigating",
+    async (_, path, key) => {
+      const { router, keyboard } = await mountApp(path);
+      expect(await press(keyboard, key)).toBe(true);
+      await vi.waitFor(async () =>
+        expect(await focused(keyboard)).toEqual([AppShortcuts.searchField]),
+      );
+      expect(router.currentRoute.value.fullPath).toBe(path);
+    },
+  );
+
   it.each([
     ["⌘K", "/open-now", { key: "k", metaKey: true }],
     ["Ctrl+K", "/settings", { key: "k", ctrlKey: true }],
-    ["/", "/links", { key: "/" }],
-  ])("%s focuses the header's search field on %s, without navigating", async (_, path, key) => {
-    const { router, keyboard } = await mountApp(path);
+  ])("%s opens the command bar on %s, without navigating", async (_, path, key) => {
+    const { router, keyboard, wrapper } = await mountApp(path);
+    current = wrapper;
+    expect(body(current).find("[data-slot=command-palette]").exists()).toBe(false);
     expect(await press(keyboard, key)).toBe(true);
-    await vi.waitFor(async () =>
-      expect(await focused(keyboard)).toEqual([AppShortcuts.searchField]),
+    await vi.waitFor(() =>
+      expect(body(current).find("[data-slot=command-palette]").exists()).toBe(true),
     );
     expect(router.currentRoute.value.fullPath).toBe(path);
   });
@@ -722,5 +738,93 @@ describe("ui gallery", () => {
         value: { preference: "dark", scheme: "dark" },
       }),
     );
+  });
+});
+
+describe("command bar", () => {
+  const hit = (id: string, title: string) => ({
+    link: {
+      id,
+      url: `https://example.com/${id}`,
+      canonicalUrl: null,
+      title,
+      status: "new",
+      type: null,
+      summary: null,
+      language: null,
+      imageUrl: null,
+      author: null,
+      tags: [],
+      sourceDeviceId: null,
+      createdAt: "2026-01-01T00:00:00.000Z",
+      enrichedAt: null,
+    },
+    score: 0.5,
+  });
+
+  const open = async (extra: ApiTesting.Routes = {}, path = "/links") => {
+    const app = await mountApp(path, true, extra);
+    current = app.wrapper;
+    current = app.wrapper;
+    await press(app.keyboard, { key: "k", metaKey: true });
+    await vi.waitFor(() => expect(palette().exists()).toBe(true));
+    return app;
+  };
+  const press = (
+    keyboard: ReturnType<typeof platform>["keyboard"],
+    key: { key: string; metaKey?: boolean },
+  ) => run(Context.get(keyboard, PlatformTesting.TestKeyboard).press(key));
+  const doc = () => body(current);
+  const palette = () => doc().find("[data-slot=command-palette]");
+  const input = () =>
+    doc().find<HTMLInputElement>("[data-slot=command-input] input, input[data-slot=command-input]");
+  const labels = () =>
+    doc()
+      .findAll("[role=option]")
+      .map((option) => option.text().replace(/ ↵$/, ""));
+
+  it("lists the actions first, and goes where an action says", async () => {
+    const { router } = await open();
+    expect(labels()).toEqual(["Go to Inbox", "Go to Open now", "Go to Settings"]);
+    await doc().findAll("[role=option]")[1]!.find("button").trigger("click");
+    await flushPromises();
+    expect(router.currentRoute.value.fullPath).toBe("/open-now");
+    expect(palette().exists()).toBe(false);
+  });
+
+  it("finds saved links as you type and opens one with the arrow keys and Enter", async () => {
+    const { router } = await open({
+      "GET /search": () =>
+        ApiTesting.json({ hits: [hit("a", "Interest rates"), hit("b", "Rates again")] }),
+    });
+    await input().setValue("rates");
+    await vi.waitFor(() => expect(labels()).toContain("Interest rates"));
+    expect(labels()[0]).toBe("Search for “rates”");
+    await input().trigger("keydown", { key: "ArrowDown" });
+    await input().trigger("keydown", { key: "Enter" });
+    await flushPromises();
+    expect(router.currentRoute.value.fullPath).toBe("/links/a");
+    expect(palette().exists()).toBe(false);
+  });
+
+  it("runs the search in the Inbox on Enter over the first item", async () => {
+    const { router } = await open();
+    await input().setValue("rust async");
+    await vi.waitFor(() => expect(labels()[0]).toBe("Search for “rust async”"));
+    await input().trigger("keydown", { key: "Enter" });
+    await flushPromises();
+    expect(router.currentRoute.value.fullPath).toBe("/links?q=rust+async");
+  });
+
+  it("offers to save a typed link", async () => {
+    await open();
+    await input().setValue("example.com/post");
+    await vi.waitFor(() => expect(labels()[0]).toBe("Save example.com/post"));
+  });
+
+  it("closes on Escape", async () => {
+    await open();
+    await input().trigger("keydown", { key: "Escape" });
+    await vi.waitFor(() => expect(palette().exists()).toBe(false));
   });
 });

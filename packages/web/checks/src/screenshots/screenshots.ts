@@ -159,6 +159,32 @@ const views: ReadonlyArray<View> = [
     },
   },
   {
+    name: "inbox-search-home",
+    path: "/links",
+    signedIn: true,
+    fixtures: true,
+    recentSearches: true,
+    prepare: async (page) => {
+      await page.locator("[data-slot=link-day]").first().waitFor();
+      await page.getByRole("combobox", { name: "Search or save a link" }).focus();
+      await page.locator("[data-topic]").first().waitFor();
+    },
+  },
+  {
+    name: "command-bar",
+    path: "/links",
+    signedIn: true,
+    fixtures: true,
+    recentSearches: true,
+    prepare: async (page) => {
+      await page.locator("[data-slot=link-day]").first().waitFor();
+      await page.keyboard.press("Control+k");
+      const field = page.getByRole("combobox", { name: "Search saved links or run an action" });
+      await field.fill("effect");
+      await page.locator("[data-command=link]").first().waitFor();
+    },
+  },
+  {
     name: "inbox-link-new",
     path: "/links",
     signedIn: true,
