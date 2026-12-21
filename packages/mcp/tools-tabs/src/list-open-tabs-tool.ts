@@ -16,8 +16,8 @@ const DeviceTabs = Schema.Struct({
   kind: Device.DeviceKind,
   mode: Device.DeviceMode.annotate({
     description:
-      "control: SeeLater may close its tabs (close_tab_on_device, archive_tab). view: SeeLater " +
-      "changes nothing in it.",
+      "control: SeeLater may close its tabs (close_tab_on_device, archive_tab), but only on a zen " +
+      "device. view: SeeLater changes nothing in it.",
   }),
   reportedAt: Schema.NullOr(Schema.DateTimeUtcFromString).annotate({
     description: "When the device last reported its tabs, or null if it never did.",

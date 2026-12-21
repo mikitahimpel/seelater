@@ -144,6 +144,8 @@ const groups = (state: State) => {
         space: input.space ?? null,
       }),
     );
+  const takesCommands = (device: Device.Device) =>
+    device.kind === "zen" && device.mode === "control";
   const queue = (deviceId: Device.DeviceId, payload: Command.CommandPayload) => {
     const command: Command.Command = {
       id: Command.CommandId.make(`command-${state.commands.size + 1}`),
@@ -256,10 +258,9 @@ const groups = (state: State) => {
           );
           return {
             link: saved.status === "new" ? store({ ...saved, status: "done" }) : saved,
-            command:
-              device.mode === "control"
-                ? queue(device.id, { kind: "close-tab", url: payload.url })
-                : null,
+            command: takesCommands(device)
+              ? queue(device.id, { kind: "close-tab", url: payload.url })
+              : null,
           };
         }),
       ),
@@ -274,7 +275,7 @@ const groups = (state: State) => {
       .handle("remove", () => unsupported("devices.remove"))
       .handle("sendCommand", ({ params, payload }) =>
         Effect.flatMap(findIn(state.devices, "device", params.id), (device) =>
-          device.mode === "control"
+          takesCommands(device)
             ? Effect.succeed(queue(device.id, payload))
             : Effect.fail(new Errors.Conflict({ message: `${device.name} is view only` })),
         ),

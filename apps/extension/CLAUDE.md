@@ -25,7 +25,7 @@ entrypoints mounting the popup, options and "Save all & close" pages, command bi
   no variable the options page asks for one.
 - A fresh install opens the options page (`firstRun` in `entrypoints/background.ts`).
 - Page rules: [Pages](../../packages/extension/CLAUDE.md#pages).
-- Icons: `scripts/icons.ts` draws `public/icon/<size>.png` from `@seelater/ext-popup`'s
+- Icons: `scripts/icons.ts` draws `public/icon/<size>.png` from `@seelater/ext-look`'s
   `seelater-mark.svg` (16 and 32 from `seelater-mark-sm.svg`); `wxt.config.ts` lists them. Never export
   by hand ([docs/design.md](../../docs/design.md#logo)).
 

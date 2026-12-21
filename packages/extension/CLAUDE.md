@@ -8,7 +8,8 @@ Prefix is `ext-`, not `extension-`.
 | Dir | Contents |
 |---|---|
 | `capture/` | hotkey save, "Save all & close" and its page (`save-all-and-close-page.vue`, `-actions`) |
-| `popup/` | toolbar popup: logic (`popup-view`, `save-page`, `open-seelater`, `popup-link`), `popup-page.vue`, `popup-actions`, `tokens.css`, logo SVGs; "Reconnect" when the api rejects the token |
+| `popup/` | toolbar popup: logic (`popup-view`, `save-page`, `open-seelater`, `popup-link`), `popup-page.vue`, `popup-actions`; "Reconnect" when the api rejects the token |
+| `look/` | the look both pages share: `tokens.css` (with the Geist font) and the logo SVGs |
 | `options/` | pairing (`pair-extension`), token by hand (`save-config`), `options-view`, `options-actions` |
 | `tab-sync/` | tab snapshots: debounced 1.5 s, sent when the hash changed, every 5 min, retry alarm; private windows left out |
 | `device-commands/` | poll and run remote commands (`close-tab`, `open-url` via `OpenInSpace`); `device-mode` (`view` refuses all, acked `failed`) |
@@ -55,7 +56,7 @@ runtime and mount them. A page shows state and calls its `actions` (effects on a
   `pairings.claim`); one **Connect to SeeLater** button, another address behind "Use a different
   SeeLater", token by hand behind that. Connected: a segmented control sets View only or Control
   browser through `PATCH /devices/:id`. Disconnect asks first. No default browser controls: use
-  the tactile classes of `popup/src/tokens.css`.
+  the tactile classes of `look/src/tokens.css`.
 - The popup pairs nothing: "Connect this browser" / "Reconnect" opens options, which starts pairing.
 - A post on X (`link.post`) is a recent row in a post's order ("Media rows" in
   [docs/design.md](../../docs/design.md)); unreadable: `Post unavailable`. Remote pictures lazy,
@@ -64,9 +65,9 @@ runtime and mount them. A page shows state and calls its `actions` (effects on a
   Saved / Done with Done and Reopen (`PATCH status`); the space picker sets the space on Save.
 - Removing a link is a hard delete. The popup never focuses Undo or Remove, offers one-click Undo
   only for a link its own Save created (`created: true`), and asks before removing any other.
-- `popup/src/tokens.css` copies the web tokens (`packages/web/ui/src/styles.css`) by hand; never
-  import `@seelater/web-*`. Options imports `@seelater/ext-popup/tokens.css`.
-- Logo is the Well mark ([docs/design.md](../../docs/design.md#logo)): `popup/src/seelater-mark.svg`
+- `look/src/tokens.css` copies the web tokens (`packages/web/ui/src/styles.css`) by hand; never
+  import `@seelater/web-*`. Popup and options import `@seelater/ext-look/tokens.css`.
+- Logo is the Well mark ([docs/design.md](../../docs/design.md#logo)): `look/src/seelater-mark.svg`
   and `seelater-mark-sm.svg` copy the web kit's; `apps/extension/scripts/icons.ts` draws icons from them.
 
 ## Testing

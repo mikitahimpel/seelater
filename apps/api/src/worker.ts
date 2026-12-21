@@ -1,3 +1,4 @@
+import { handleLoginNotConfigured } from "@seelater/backend-auth/login-not-configured";
 import * as DigestsRepo from "@seelater/backend-digest/digests-repo";
 import * as LinksRepo from "@seelater/backend-links/links-repo";
 import * as ClassifyLink from "@seelater/backend-enrichment/classify-link";
@@ -28,7 +29,6 @@ import * as ApiLayer from "@seelater/backend-server/api-layer";
 import { handleEvents } from "@seelater/backend-server/events-upgrade";
 import * as QueueHandler from "@seelater/backend-server/queue-handler";
 import * as ScheduledHandler from "@seelater/backend-server/scheduled-handler";
-import { handleLoginNotConfigured } from "@seelater/backend-auth/login-not-configured";
 import { handleSmoke } from "./smoke-routes.ts";
 import type { WorkerEnv } from "./worker-env.ts";
 

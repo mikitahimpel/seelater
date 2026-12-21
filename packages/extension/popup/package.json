@@ -12,11 +12,8 @@
     "./popup-page": "./src/popup-page.vue",
     "./popup-view": "./src/popup-view.ts",
     "./save-page": "./src/save-page.ts",
-    "./seelater-mark.svg": "./src/seelater-mark.svg",
-    "./seelater-mark-sm.svg": "./src/seelater-mark-sm.svg",
     "./well-cover": "./src/well-cover.vue",
-    "./use-with-claude": "./src/use-with-claude.ts",
-    "./tokens.css": "./src/tokens.css"
+    "./use-with-claude": "./src/use-with-claude.ts"
   },
   "scripts": {
     "lint": "oxlint .",
@@ -25,11 +22,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "catalog:",
     "@seelater/contracts-api": "workspace:*",
     "@seelater/contracts-domain": "workspace:*",
     "@seelater/ext-capture": "workspace:*",
     "@seelater/ext-device-commands": "workspace:*",
+    "@seelater/ext-look": "workspace:*",
     "@seelater/ext-platform": "workspace:*",
     "effect": "catalog:",
     "vue": "catalog:"
