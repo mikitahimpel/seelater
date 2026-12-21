@@ -15,6 +15,7 @@
     "./seelater-mark.svg": "./src/seelater-mark.svg",
     "./seelater-mark-sm.svg": "./src/seelater-mark-sm.svg",
     "./well-cover": "./src/well-cover.vue",
+    "./use-with-claude": "./src/use-with-claude.ts",
     "./tokens.css": "./src/tokens.css"
   },
   "scripts": {

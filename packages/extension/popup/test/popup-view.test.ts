@@ -68,6 +68,7 @@ describe("load", () => {
         pageSpace: null,
         tabCount: 0,
         picks: 0,
+        claudeAddress: null,
       });
       expect(api.sent).toEqual([]);
     }).pipe(Effect.provide(Testing.make({ tabs, handler: api.handler })));
@@ -91,6 +92,7 @@ describe("load", () => {
         pageSpace: null,
         tabCount: 0,
         picks: 0,
+        claudeAddress: null,
       });
     }).pipe(Effect.provide(Testing.make({ tabs, config: PopupApi.config, handler: api.handler })));
   });

@@ -10,6 +10,7 @@ import * as PubSub from "effect/PubSub";
 import * as Ref from "effect/Ref";
 import * as Stream from "effect/Stream";
 import * as ExtensionConfig from "./extension-config.ts";
+import { Clipboard } from "./browser-clipboard.ts";
 import { ExtensionPages } from "./extension-pages.ts";
 import { HostApp } from "./host-app.ts";
 import * as SeeLaterApiClient from "./seelater-api-client.ts";
@@ -368,6 +369,20 @@ export const layerToolbarAction: Layer.Layer<ToolbarAction | TestToolbarAction> 
     }),
   );
 
+export class TestClipboard extends Context.Service<
+  TestClipboard,
+  { readonly written: Effect.Effect<ReadonlyArray<string>> }
+>()("@seelater/ext-platform/TestClipboard") {}
+
+export const layerClipboard: Layer.Layer<Clipboard | TestClipboard> = Layer.effectContext(
+  Effect.gen(function* () {
+    const written = yield* Ref.make<ReadonlyArray<string>>([]);
+    return Context.make(Clipboard, {
+      write: (text) => Ref.update(written, (all) => [...all, text]),
+    }).pipe(Context.add(TestClipboard, { written: Ref.get(written) }));
+  }),
+);
+
 export class TestExtensionPages extends Context.Service<
   TestExtensionPages,
   {
@@ -452,6 +467,7 @@ export type Controls =
   | TestWorkspaces
   | TestToolbarAction
   | TestExtensionPages
+  | TestClipboard
   | TestTabGroups;
 
 export const make = (options: Options = {}): Layer.Layer<Live.Services | Controls> => {
@@ -481,6 +497,7 @@ export const make = (options: Options = {}): Layer.Layer<Live.Services | Control
         layerContainers(options.containers),
         layerToolbarAction,
         layerExtensionPages,
+        layerClipboard,
         layerHttpClient(options.handler),
       ),
     ),

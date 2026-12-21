@@ -2,6 +2,7 @@ import * as Link from "@seelater/contracts-domain/link";
 import type * as Space from "@seelater/contracts-domain/space";
 import * as SaveAllTabs from "@seelater/ext-capture/save-all-tabs";
 import * as Spaces from "@seelater/ext-platform/browser-spaces";
+import type * as Storage from "@seelater/ext-platform/browser-storage";
 import * as Tabs from "@seelater/ext-platform/browser-tabs";
 import type * as Workspaces from "@seelater/ext-platform/browser-workspaces";
 import * as ExtensionConfig from "@seelater/ext-platform/extension-config";
@@ -12,6 +13,7 @@ import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
+import * as UseWithClaude from "./use-with-claude.ts";
 import * as PopupLink from "./popup-link.ts";
 
 export const recentCount = 5;
@@ -47,6 +49,7 @@ export interface View {
   readonly pageSpace: Space.Space | null;
   readonly tabCount: number;
   readonly picks: number;
+  readonly claudeAddress: string | null;
 }
 
 const decodeUrl = Schema.decodeUnknownOption(Link.Url);
@@ -80,6 +83,7 @@ const notPaired = (rejected: boolean): View => ({
   pageSpace: null,
   tabCount: 0,
   picks: 0,
+  claudeAddress: null,
 });
 
 const deviceName = Effect.gen(function* () {
@@ -146,6 +150,7 @@ export const load: Effect.Effect<
   View,
   never,
   | Tabs.Tabs
+  | Storage.Storage
   | Spaces.SpaceOf
   | Workspaces.Workspaces
   | ExtensionConfig.ExtensionConfig
@@ -154,12 +159,21 @@ export const load: Effect.Effect<
   const config = yield* (yield* ExtensionConfig.ExtensionConfig).get;
   const origin = webOrigin(config.apiBaseUrl);
   return yield* Effect.all(
-    [deviceName, savedLink, recentLinks, spaceChoices, pageSpace, SaveAllTabs.count, todayPicks],
+    [
+      deviceName,
+      savedLink,
+      recentLinks,
+      spaceChoices,
+      pageSpace,
+      SaveAllTabs.count,
+      todayPicks,
+      UseWithClaude.address,
+    ],
     {
       concurrency: "unbounded",
     },
   ).pipe(
-    Effect.map(([name, saved, recent, spaces, here, tabCount, picks]): View => ({
+    Effect.map(([name, saved, recent, spaces, here, tabCount, picks, claudeAddress]): View => ({
       connection: { _tag: "Connected", deviceName: name, webOrigin: origin },
       saved,
       recent,
@@ -167,6 +181,7 @@ export const load: Effect.Effect<
       pageSpace: here,
       tabCount,
       picks,
+      claudeAddress,
     })),
     Effect.catch((error) =>
       Effect.succeed<View>(
@@ -180,6 +195,7 @@ export const load: Effect.Effect<
               pageSpace: null,
               tabCount: 0,
               picks: 0,
+              claudeAddress: null,
             },
       ),
     ),

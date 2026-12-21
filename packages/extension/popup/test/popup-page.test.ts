@@ -48,6 +48,7 @@ const mountPopup = async (options: {
   tabCount?: number;
   groups?: ReadonlyArray<OpenNow.Group>;
   picks?: number;
+  claudeAddress?: string | null;
 }) => {
   const actions = {
     page: vi.fn(async () => page),
@@ -59,6 +60,7 @@ const mountPopup = async (options: {
       pageSpace: null,
       tabCount: options.tabCount ?? 0,
       picks: options.picks ?? 0,
+      claudeAddress: options.claudeAddress ?? null,
     })),
     save: vi.fn(async () => ({
       _tag: "Saved" as const,
@@ -78,6 +80,8 @@ const mountPopup = async (options: {
     undoSaveAll: vi.fn(async () => true),
     searchStore: vi.fn(async () => [{ ...link, id: Link.LinkId.make("hit"), title: "A hit" }]),
     openToday: vi.fn(async () => {}),
+    copyConnector: vi.fn(async () => true),
+    openGuide: vi.fn(async () => {}),
     openNow: vi.fn(async () => options.groups ?? []),
     closeGroup: vi.fn(async () => {}),
     saveGroup: vi.fn(async () => ({
@@ -286,6 +290,34 @@ describe("popup page", () => {
     await wrapper.find("button[name=save-group]").trigger("click");
     await flushPromises();
     expect(actions.saveGroup).toHaveBeenCalledExactlyOnceWith([1, 2]);
+  });
+
+  it("offers the connector address once, copies it, and drops the row", async () => {
+    vi.useFakeTimers();
+    try {
+      const address = "https://seelater.example.com/mcp";
+      const { wrapper, actions } = await mountPopup({ saved: link, claudeAddress: address });
+      expect(wrapper.find(".claude").text()).toContain(address);
+      await wrapper.find("button[name=copy-connector]").trigger("click");
+      await flushPromises();
+      expect(actions.copyConnector).toHaveBeenCalledExactlyOnceWith(address);
+      expect(wrapper.find(".claude").text()).toContain("Copied");
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(wrapper.find(".claude").exists()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("opens the guide from the Claude row", async () => {
+    const { wrapper, actions } = await mountPopup({ saved: link, claudeAddress: "x" });
+    await wrapper.find("button[name=guide]").trigger("click");
+    expect(actions.openGuide).toHaveBeenCalledWith("https://seelater.example.com");
+  });
+
+  it("shows no Claude row without an address", async () => {
+    const { wrapper } = await mountPopup({ saved: link });
+    expect(wrapper.find(".claude").exists()).toBe(false);
   });
 
   it("shows a post on X in a post's order, and one that could not be read as unavailable", async () => {
