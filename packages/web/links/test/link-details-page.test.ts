@@ -3,6 +3,7 @@ import * as ApiTesting from "@seelater/web-api-client/testing";
 import * as Effect from "effect/Effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as Fixtures from "./fixtures.ts";
+import { page } from "./page.ts";
 import { mountAt, settle } from "./mount-page.ts";
 
 enableAutoUnmount(afterEach);
@@ -222,13 +223,13 @@ describe("link details page", () => {
     expect(bodies).toEqual([]);
   });
 
-  it.each(["e", "d"])("%s marks the link done, with Undo in a toast", async (key) => {
+  it.each(["d"])("%s marks the link done, with Undo in a toast", async (key) => {
     const bodies: Array<unknown> = [];
     const { wrapper, press } = await mountAt("/links/v", recording(bodies));
 
     const done = wrapper.find("[data-slot=action-bar] [data-action=done]");
     expect(done.text()).toContain("Done");
-    expect(done.attributes("aria-keyshortcuts")).toBe("E D");
+    expect(done.attributes("aria-keyshortcuts")).toBe("D");
     expect(await press(key)).toBe(true);
     await settle();
     expect(bodies).toEqual([{ status: "done" }]);
@@ -259,16 +260,154 @@ describe("link details page", () => {
         ),
     });
     const actions = wrapper.findAll("[data-slot=action-bar] [data-action]");
-    expect(actions.map((action) => action.attributes("data-action"))).toEqual(["done"]);
+    expect(actions.map((action) => action.attributes("data-action"))).toEqual(["done", "more"]);
 
-    await press("e");
+    await press("d");
     await settle();
     const done = wrapper.find("[data-slot=action-bar] [data-action=done]");
     expect(done.text()).toContain("Not done");
-    await press("e");
+    await press("d");
     await settle();
     expect(bodies).toEqual([{ status: "done" }, { status: "seen" }]);
     expect(wrapper.find("[data-slot=action-bar] [data-action=done]").text()).toContain("Done");
+  });
+
+  it("e opens the edit dialog and saves a new title and tags", async () => {
+    const bodies: Array<unknown> = [];
+    const { wrapper, press } = await mountAt(
+      "/links/a",
+      recording(bodies, { tags: ["economics", "video"] }),
+    );
+    await settle();
+    bodies.length = 0;
+
+    await press("e");
+    const body = page(wrapper);
+    expect(body.find("[data-slot=edit-link]").exists()).toBe(true);
+    const fields = body.findAll("input");
+    await fields[0]!.setValue("A better title");
+    await fields[1]!.setValue("#economics, reading");
+    await body.find("[data-action=save-edit]").trigger("click");
+    await settle();
+
+    expect(bodies).toEqual([{ title: "A better title", tags: ["economics", "reading"] }]);
+    expect(page(wrapper).find("[data-slot=edit-link]").exists()).toBe(false);
+  });
+
+  it("keeps Save off until something changed and while a tag is not valid", async () => {
+    const { wrapper, press } = await mountAt("/links/a", routes);
+    await press("e");
+    const body = page(wrapper);
+    const save = () => body.find("[data-action=save-edit]").attributes("disabled");
+    expect(save()).toBeDefined();
+    const fields = body.findAll("input");
+    await fields[1]!.setValue(`economics, ${"x".repeat(65)}`);
+    expect(body.find("[data-slot=edit-invalid]").exists()).toBe(true);
+    expect(save()).toBeDefined();
+    await fields[1]!.setValue("economics, reading");
+    expect(save()).toBeUndefined();
+  });
+
+  it("s shares the link, and copies it with a toast when the browser cannot share", async () => {
+    const { wrapper, press } = await mountAt("/links/a", routes);
+
+    await press("s");
+    await settle();
+    const toast = page(wrapper).find("[data-slot=toast]");
+    expect(toast.text()).toContain("Link copied");
+  });
+
+  it("o opens the link the way the primary button does", async () => {
+    const { wrapper, press } = await mountAt("/links/a", routes);
+    const clicked = vi.fn((event: Event) => event.preventDefault());
+    wrapper.element.ownerDocument.addEventListener("click", clicked);
+
+    await press("o");
+    wrapper.element.ownerDocument.removeEventListener("click", clicked);
+    expect(clicked).toHaveBeenCalledOnce();
+    expect((clicked.mock.calls[0]![0].target as HTMLElement).dataset["action"]).toBe("open");
+  });
+
+  it("sends the link to a device in control mode from the menu", async () => {
+    const commands: Array<unknown> = [];
+    const { wrapper } = await mountAt("/links/a", {
+      ...routes,
+      "GET /devices": () =>
+        ApiTesting.json([
+          ...devices,
+          { ...devices[0], id: "device-2", name: "Phone", kind: "ios" },
+          { ...devices[0], id: "device-3", name: "Viewer", mode: "view" },
+        ]),
+      "POST /devices/:id/commands": (request, { id = "" }) =>
+        Fixtures.body(request).pipe(
+          Effect.map((body) => {
+            commands.push({ id, body });
+            return ApiTesting.json(
+              {
+                id: "command-1",
+                deviceId: id,
+                payload: body,
+                status: "pending",
+                createdAt: "2026-01-01T00:00:00.000Z",
+                completedAt: null,
+              },
+              201,
+            );
+          }),
+        ),
+    });
+
+    await wrapper.find("[data-action=more]").trigger("keydown", { key: "Enter" });
+    const body = page(wrapper);
+    const targets = body.findAll("[data-action=open-on]");
+    expect(targets.map((target) => target.text())).toEqual(["Laptop"]);
+    await targets[0]!.trigger("click");
+    await settle();
+
+    expect(commands).toEqual([
+      {
+        id: "device-1",
+        body: { kind: "open-url", url: "https://www.example.com/articles/a" },
+      },
+    ]);
+    expect(wrapper.text()).toContain("Sent to Laptop.");
+  });
+
+  it("lists what the search finds as more like this, without the link itself", async () => {
+    const queries: Array<Record<string, string>> = [];
+    const { wrapper } = await mountAt("/links/a", {
+      ...routes,
+      "GET /search": (request) => {
+        queries.push(Fixtures.query(request));
+        return ApiTesting.json({
+          hits: [
+            { link: Fixtures.link("a"), score: 0.9 },
+            ...["b", "c", "d", "e", "f"].map((id) => ({ link: Fixtures.link(id), score: 0.5 })),
+          ],
+        });
+      },
+    });
+    await settle();
+
+    expect(new Set(queries.map((query) => JSON.stringify(query)))).toEqual(
+      new Set([JSON.stringify({ q: "Example article a", mode: "semantic" })]),
+    );
+    const rows = wrapper.findAll("[data-slot=similar-link]");
+    expect(rows.map((row) => row.find("a").attributes("href"))).toEqual([
+      "/links/b",
+      "/links/c",
+      "/links/d",
+      "/links/e",
+    ]);
+  });
+
+  it("shows no more like this when nothing is similar", async () => {
+    const { wrapper } = await mountAt("/links/a", {
+      ...routes,
+      "GET /search": () => ApiTesting.json({ hits: [{ link: Fixtures.link("a"), score: 1 }] }),
+    });
+    await settle();
+    expect(wrapper.find("[data-slot=similar-links]").exists()).toBe(false);
   });
 
   it("links back to the Inbox when opened directly", async () => {
