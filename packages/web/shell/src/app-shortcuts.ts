@@ -27,6 +27,44 @@ export const isShortcut = (press: Keyboard.KeyPress): boolean => {
   return press.key === "/" && !press.typing && !press.metaKey && !press.ctrlKey;
 };
 
+export const goChordMillis = 1000;
+
+export type Destination = "today";
+
+const goKeys: Readonly<Record<string, Destination>> = { t: "today" };
+
+export const listenGo = runtime.fn<{ readonly go: (destination: Destination) => void }>()(
+  ({ go }) =>
+    Keyboard.Keyboard.use((keyboard) => {
+      let leaderAt = Number.NEGATIVE_INFINITY;
+      const plain = (press: Keyboard.KeyPress) =>
+        !press.typing &&
+        !press.handled &&
+        !press.modal &&
+        !press.metaKey &&
+        !press.ctrlKey &&
+        !press.altKey &&
+        !press.shiftKey;
+      return keyboard
+        .presses((press) => plain(press) && (press.key === "g" || press.key in goKeys))
+        .pipe(
+          Stream.runForEach((press) =>
+            Effect.sync(() => {
+              const now = Date.now();
+              if (press.key === "g") {
+                leaderAt = now;
+                return;
+              }
+              const destination = goKeys[press.key];
+              const armed = now - leaderAt <= goChordMillis;
+              leaderAt = Number.NEGATIVE_INFINITY;
+              if (armed && destination !== undefined) go(destination);
+            }),
+          ),
+        );
+    }),
+);
+
 export const listen = runtime.fn<void>()((_, get) =>
   Keyboard.Keyboard.use((keyboard) =>
     keyboard

@@ -118,6 +118,7 @@ describe("group", () => {
         active: null,
         windowId: null,
         space: null,
+        topic: null,
         saved: null,
       },
       {
@@ -133,6 +134,7 @@ describe("group", () => {
         active: null,
         windowId: null,
         space: null,
+        topic: null,
         saved: null,
       },
     ]);

@@ -405,11 +405,12 @@ describe("app shell", () => {
   it("mounts with the nav and the current page", async () => {
     const { wrapper } = await mountApp();
     const labels = wrapper.findAll("nav").map((nav) => nav.findAll("a").map(accessibleName));
-    expect(labels).toEqual([["Inbox", "Open now"]]);
+    expect(labels).toEqual([["Today", "Inbox", "Open now"]]);
     expect(wrapper.find("main h1").text()).toBe("Inbox");
   });
 
   it.each([
+    ["/today", "Today"],
     ["/links", "Inbox"],
     ["/links/link-1", "Inbox"],
     ["/open-now", "Open now"],
@@ -604,6 +605,26 @@ describe("shortcuts", () => {
     expect(await press(keyboard, { key: "k", metaKey: true, typing: true })).toBe(true);
   });
 
+  it("g then t goes to Today, and t alone or a late t does not", async () => {
+    const { router, keyboard, wrapper } = await mountApp("/links");
+    current = wrapper;
+    await press(keyboard, { key: "t" });
+    await flushPromises();
+    expect(router.currentRoute.value.fullPath).toBe("/links");
+
+    await press(keyboard, { key: "g" });
+    await press(keyboard, { key: "t" });
+    await vi.waitFor(() => expect(router.currentRoute.value.fullPath).toBe("/today"));
+  });
+
+  it("does not take g t while typing", async () => {
+    const { router, keyboard } = await mountApp("/links");
+    await press(keyboard, { key: "g", typing: true });
+    await press(keyboard, { key: "t", typing: true });
+    await flushPromises();
+    expect(router.currentRoute.value.fullPath).toBe("/links");
+  });
+
   it("stops listening once the shell unmounts", async () => {
     const { wrapper, keyboard } = await mountApp("/links");
     wrapper.unmount();
@@ -649,11 +670,11 @@ describe("header controls", () => {
     }
   });
 
-  it("has the wordmark, two tabs, the search field and one account menu", async () => {
+  it("has the wordmark, three tabs, the search field and one account menu", async () => {
     const { wrapper } = await mountApp("/links");
     const header = wrapper.find("header");
     const names = header.findAll("button, a").map(accessibleName);
-    expect(names).toEqual(["SeeLater", "Inbox", "Open now", "Account"]);
+    expect(names).toEqual(["SeeLater", "Today", "Inbox", "Open now", "Account"]);
     expect(header.findAll("input")).toHaveLength(1);
     expect(header.find("input[type=search]").attributes("aria-keyshortcuts")).toBe(
       "Meta+K Control+K /",
