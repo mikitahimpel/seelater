@@ -25,6 +25,7 @@ const link: PopupLink.PopupLink = {
   title: page.title,
   host: page.host,
   imageUrl: null,
+  cover: null,
   tags: ["reading"],
   savedAt: Date.now(),
   enriched: true,
@@ -271,8 +272,20 @@ describe("popup page", () => {
         key: "example.org",
         label: "example.org",
         tabs: [
-          { id: 1, title: "One", host: "docs.example.org", favIconUrl: null },
-          { id: 2, title: "Two", host: "www.example.org", favIconUrl: null },
+          {
+            id: 1,
+            url: "https://docs.example.org/1",
+            title: "One",
+            host: "docs.example.org",
+            favIconUrl: null,
+          },
+          {
+            id: 2,
+            url: "https://www.example.org/2",
+            title: "Two",
+            host: "www.example.org",
+            favIconUrl: null,
+          },
         ],
       },
     ];

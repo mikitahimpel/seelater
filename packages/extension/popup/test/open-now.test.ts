@@ -28,7 +28,7 @@ describe("open now", () => {
 
   it.effect("groups by domain, the biggest first, with single-tab sites under Other", () =>
     Effect.gen(function* () {
-      const groups = yield* OpenNow.load;
+      const groups = yield* OpenNow.load();
       expect(groups.map((group) => [group.label, group.tabs.map((tab) => tab.id)])).toEqual([
         ["example.org", [1, 2, 9]],
         ["example.co.uk", [3, 4]],
@@ -36,6 +36,35 @@ describe("open now", () => {
       ]);
     }).pipe(Effect.provide(Testing.make({ tabs }))),
   );
+
+  it.effect("groups by the server's topic first, and falls back to the domain", () => {
+    const topics = {
+      "https://docs.example.org/p/1": "Effect",
+      "https://example.net/p/5": "Effect",
+      "https://example.co.uk/p/4": "Travel",
+    };
+    const api = PopupApi.make({ topics });
+    return Effect.gen(function* () {
+      const groups = yield* OpenNow.load();
+      expect(groups.map((group) => [group.label, group.tabs.map((tab) => tab.id)])).toEqual([
+        ["Effect", [1, 5]],
+        ["example.org", [2, 9]],
+        ["Other", [3, 4]],
+      ]);
+    }).pipe(Effect.provide(Testing.make({ tabs, config: PopupApi.config, handler: api.handler })));
+  });
+
+  it.effect("asks for each URL's topic only until it is known", () => {
+    const api = PopupApi.make({ topics: { "https://example.net/p/5": "Net" } });
+    const known = new Map<string, string>();
+    return Effect.gen(function* () {
+      yield* OpenNow.load(known);
+      expect(known.get("https://example.net/p/5")).toBe("Net");
+      yield* OpenNow.load(known);
+      const asked = api.sent.filter((it) => it.path === "/tabs/topics");
+      expect(asked.length).toBe(2);
+    }).pipe(Effect.provide(Testing.make({ tabs, config: PopupApi.config, handler: api.handler })));
+  });
 
   it.effect("closes only the tabs it is given", () =>
     Effect.gen(function* () {

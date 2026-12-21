@@ -26,6 +26,7 @@ describe("PopupLink", () => {
       savedAt: Date.UTC(2026, 0, 1),
       enriched: true,
       status: "new",
+      cover: null,
       post: null,
       space: null,
     });

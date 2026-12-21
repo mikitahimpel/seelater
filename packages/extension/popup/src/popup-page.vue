@@ -5,6 +5,8 @@ import * as PopupLink from "./popup-link.ts";
 import type * as PopupView from "./popup-view.ts";
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import markUrl from "@seelater/ext-look/seelater-mark-sm.svg";
+import CoverFrame from "./cover-frame.vue";
+import * as CoverLayout from "./cover-layout.ts";
 import WellCover from "./well-cover.vue";
 import WellTick from "./well-tick.vue";
 import type * as PopupActions from "./popup-actions.ts";
@@ -315,17 +317,16 @@ const openSeeLater = () => {
 
     <section class="card" aria-label="This page">
       <div v-if="page" class="row">
-        <span class="thumb">
+        <CoverFrame
+          v-if="saved && CoverLayout.source(saved.cover, saved.imageUrl, 'card') !== null"
+          frame="card"
+          :host="page.host"
+          :cover="saved.cover"
+          :image-url="saved.imageUrl"
+        />
+        <span v-else class="thumb">
           <img
-            v-if="usable(saved?.imageUrl)"
-            class="thumb-image"
-            :src="usable(saved?.imageUrl) ?? undefined"
-            alt=""
-            referrerpolicy="no-referrer"
-            @error="broken.add(saved?.imageUrl ?? '')"
-          />
-          <img
-            v-else-if="usable(page.favIconUrl)"
+            v-if="usable(page.favIconUrl)"
             class="thumb-icon"
             :src="usable(page.favIconUrl) ?? undefined"
             alt=""
@@ -658,18 +659,12 @@ const openSeeLater = () => {
             </span>
           </a>
           <a v-else class="row link" :href="link.url" @click.prevent="props.actions.openLink(link)">
-            <span class="thumb small">
-              <img
-                v-if="usable(link.imageUrl)"
-                class="thumb-image"
-                :src="usable(link.imageUrl) ?? undefined"
-                alt=""
-                loading="lazy"
-                referrerpolicy="no-referrer"
-                @error="broken.add(link.imageUrl ?? '')"
-              />
-              <WellCover v-else :host="link.host" />
-            </span>
+            <CoverFrame
+              frame="thumbnail"
+              :host="link.host"
+              :cover="link.cover"
+              :image-url="link.imageUrl"
+            />
             <span class="row-text">
               <span class="row-title one-line">{{ link.title }}</span>
               <span class="meta">
@@ -841,13 +836,13 @@ const openSeeLater = () => {
 .thumb {
   position: relative;
   display: flex;
-  width: 88px;
-  height: 50px;
+  width: 80px;
+  height: 60px;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: var(--radius-control);
+  border-radius: 12px;
   background: var(--sunken);
   color: var(--muted-foreground);
   font-size: 15px;
@@ -857,13 +852,14 @@ const openSeeLater = () => {
 .thumb::after {
   position: absolute;
   inset: 0;
-  border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+  border: 0.5px solid color-mix(in srgb, var(--foreground) 10%, transparent);
   border-radius: inherit;
   content: "";
 }
 .thumb.small {
-  width: 64px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
+  border-radius: 22%;
   font-size: 13px;
 }
 .thumb-image {

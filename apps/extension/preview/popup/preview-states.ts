@@ -33,6 +33,8 @@ const favicon = svg(
   "0 0 32 32",
 );
 
+const asUrl = (value: string) => value as Link.Url;
+
 const now = Date.now();
 const minute = 60_000;
 
@@ -44,12 +46,14 @@ const link = (
   imageUrl: string | null,
   tags: ReadonlyArray<string> = [],
   post: PopupLink.PopupPost | null = null,
+  cover: PopupLink.PopupLink["cover"] = null,
 ): PopupLink.PopupLink => ({
   id: Link.LinkId.make(id),
   url: `https://${host}/${id}`,
   title,
   host,
   imageUrl,
+  cover,
   tags,
   savedAt: now - minutesAgo * minute,
   enriched: true,
@@ -91,7 +95,16 @@ const page: PopupView.Page = {
 };
 
 const recent = [
-  link("layers", "Composing services with layers, step by step", "docs.example.org", 42, null),
+  link(
+    "layers",
+    "Composing services with layers, step by step",
+    "docs.example.org",
+    42,
+    favicon,
+    [],
+    null,
+    { url: asUrl(favicon), width: 640, height: 640, kind: "logo", edgeColor: "#e9eefc" },
+  ),
   link(
     "post-words",
     "Rowan Example: Shipped the smallest possible version today.",
@@ -111,7 +124,16 @@ const recent = [
     "What a queue buys you, and what it costs",
     "example.net",
     60 * 5,
-    chart("#3b1d60", "#f0abfc"),
+    chart("#1f2937", "#7dd3fc"),
+    [],
+    null,
+    {
+      url: asUrl(chart("#1f2937", "#7dd3fc")),
+      width: 640,
+      height: 360,
+      kind: "card",
+      edgeColor: "#1f2937",
+    },
   ),
   link(
     "post-video",
@@ -134,11 +156,18 @@ const recent = [
   }),
 ];
 
-const savedPage = link("small-tools", page.title, page.host, 0, null, [
-  "tools",
-  "browser",
-  "design",
-]);
+const hero = hills("#3b5bdb", "#1e2a78");
+
+const savedPage = link(
+  "small-tools",
+  page.title,
+  page.host,
+  0,
+  hero,
+  ["tools", "browser", "design"],
+  null,
+  { url: asUrl(hero), width: 1200, height: 630, kind: "photo", edgeColor: null },
+);
 
 const connected: PopupView.Connection = {
   _tag: "Connected",
@@ -166,6 +195,7 @@ const tabIcon = (fill: string) =>
 
 const openTab = (id: number, host: string, fill: string) => ({
   id,
+  url: `https://${host}/${id}`,
   title: `Page ${id}`,
   host,
   favIconUrl: tabIcon(fill),
@@ -173,8 +203,8 @@ const openTab = (id: number, host: string, fill: string) => ({
 
 const openNowGroups: ReadonlyArray<OpenNow.Group> = [
   {
-    key: "example.org",
-    label: "example.org",
+    key: "topic:effect",
+    label: "Effect",
     tabs: [
       openTab(1, "docs.example.org", "#3b5bdb"),
       openTab(2, "www.example.org", "#0f766e"),
