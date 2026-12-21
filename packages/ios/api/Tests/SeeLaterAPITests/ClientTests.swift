@@ -29,11 +29,23 @@ private func json(_ value: some Encodable) throws -> JSONValue {
     #expect(ready.at == Date(timeIntervalSince1970: 1_767_323_045))
 }
 
-@Test func unknownTagsFailToDecode() {
+@Test func unknownTagsDecodeAsUnknown() throws {
     let text = #"{"type":"link.unknown","at":"2026-01-02T03:04:05.000Z"}"#
-    #expect(throws: DecodingError.self) {
-        try SeeLaterJSON.makeDecoder().decode(LinkEvent.self, from: Data(text.utf8))
-    }
+    let event = try SeeLaterJSON.makeDecoder().decode(LinkEvent.self, from: Data(text.utf8))
+    #expect(event == .unknown("link.unknown"))
+}
+
+@Test func unknownEnumValuesDecodeAndEncodeUnchanged() throws {
+    let data = Data(#"["new","from-the-future"]"#.utf8)
+    let statuses = try SeeLaterJSON.makeDecoder().decode([LinkStatus].self, from: data)
+    #expect(statuses == [.new, .unknown("from-the-future")])
+    #expect(try json(statuses) == .array([.string("new"), .string("from-the-future")]))
+}
+
+@Test func knownEnumValuesStillDecode() throws {
+    let data = Data(#""new""#.utf8)
+    #expect(try SeeLaterJSON.makeDecoder().decode(LinkStatus.self, from: data) == .new)
+    #expect(LinkStatus.allCases.contains(.new))
 }
 
 @Test func requestURLsKeepTheBasePathAndEscapeParameters() throws {

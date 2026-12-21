@@ -38,7 +38,7 @@ struct SpaceLabel: View {
             Self.rgb(0xC27387)
         case .orange:
             .copper
-        case .grey:
+        case .grey, .unknown:
             Self.rgb(0x8E8E93)
         }
     }

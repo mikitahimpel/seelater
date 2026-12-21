@@ -56,6 +56,7 @@ public struct SearchFilters: Sendable, Equatable {
         case .new: status == .new
         case .seen: status == .seen
         case .done, .archived: status == .done
+        case .unknown: false
         }
     }
 }

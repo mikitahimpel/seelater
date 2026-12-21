@@ -9,7 +9,7 @@ public enum ReadingTime {
             8
         case .repo:
             3
-        case .tool, .other, nil:
+        case .tool, .other, .unknown, nil:
             2
         }
     }

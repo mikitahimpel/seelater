@@ -6,6 +6,7 @@ import Foundation
 public enum Block: Codable, Sendable, Hashable {
     case textBlock(TextBlock)
     case mediaBlock(MediaBlock)
+    case unknown(String)
 
     private enum TagKey: String, CodingKey {
         case tag = "type"
@@ -20,11 +21,7 @@ public enum Block: Codable, Sendable, Hashable {
         case "image", "video":
             self = .mediaBlock(try MediaBlock(from: decoder))
         default:
-            throw DecodingError.dataCorruptedError(
-                forKey: .tag,
-                in: container,
-                debugDescription: "Unknown Block type \(tag)"
-            )
+            self = .unknown(tag)
         }
     }
 
@@ -34,14 +31,55 @@ public enum Block: Codable, Sendable, Hashable {
             try value.encode(to: encoder)
         case .mediaBlock(let value):
             try value.encode(to: encoder)
+        case .unknown(let tag):
+            var container = encoder.container(keyedBy: TagKey.self)
+            try container.encode(tag, forKey: .tag)
         }
     }
 }
 
-public enum Color: String, Codable, Sendable, Hashable, CaseIterable {
-    case lightGrey = "light-grey"
+public enum Color: RawRepresentable, Codable, Sendable, Hashable, CaseIterable {
+    case lightGrey
     case `default`
     case blue
+    case unknown(String)
+
+    public static let allCases: [Color] = [.lightGrey, .default, .blue]
+
+    public init(rawValue: String) {
+        switch rawValue {
+        case "light-grey":
+            self = .lightGrey
+        case "default":
+            self = .default
+        case "blue":
+            self = .blue
+        default:
+            self = .unknown(rawValue)
+        }
+    }
+
+    public var rawValue: String {
+        switch self {
+        case .lightGrey:
+            "light-grey"
+        case .default:
+            "default"
+        case .blue:
+            "blue"
+        case .unknown(let value):
+            value
+        }
+    }
+
+    public init(from decoder: any Decoder) throws {
+        self.init(rawValue: try decoder.singleValueContainer().decode(String.self))
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
 }
 
 public typealias Extra = JSONValue
@@ -55,9 +93,43 @@ public struct MediaBlock: Codable, Sendable, Hashable {
         self.url = url
     }
 
-    public enum TypeValue: String, Codable, Sendable, Hashable, CaseIterable {
+    public enum TypeValue: RawRepresentable, Codable, Sendable, Hashable, CaseIterable {
         case image
         case video
+        case unknown(String)
+
+        public static let allCases: [TypeValue] = [.image, .video]
+
+        public init(rawValue: String) {
+            switch rawValue {
+            case "image":
+                self = .image
+            case "video":
+                self = .video
+            default:
+                self = .unknown(rawValue)
+            }
+        }
+
+        public var rawValue: String {
+            switch self {
+            case .image:
+                "image"
+            case .video:
+                "video"
+            case .unknown(let value):
+                value
+            }
+        }
+
+        public init(from decoder: any Decoder) throws {
+            self.init(rawValue: try decoder.singleValueContainer().decode(String.self))
+        }
+
+        public func encode(to encoder: any Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(rawValue)
+        }
     }
 }
 
@@ -70,8 +142,38 @@ public struct Missing: Codable, Sendable, Hashable {
         self.id = id
     }
 
-    public enum Tag: String, Codable, Sendable, Hashable, CaseIterable {
-        case missing = "Missing"
+    public enum Tag: RawRepresentable, Codable, Sendable, Hashable, CaseIterable {
+        case missing
+        case unknown(String)
+
+        public static let allCases: [Tag] = [.missing]
+
+        public init(rawValue: String) {
+            switch rawValue {
+            case "Missing":
+                self = .missing
+            default:
+                self = .unknown(rawValue)
+            }
+        }
+
+        public var rawValue: String {
+            switch self {
+            case .missing:
+                "Missing"
+            case .unknown(let value):
+                value
+            }
+        }
+
+        public init(from decoder: any Decoder) throws {
+            self.init(rawValue: try decoder.singleValueContainer().decode(String.self))
+        }
+
+        public func encode(to encoder: any Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(rawValue)
+        }
     }
 }
 
@@ -148,9 +250,43 @@ public struct Note: Codable, Sendable, Hashable {
         try container.encodeIfPresent(folder, forKey: .folder)
     }
 
-    public enum Kind: String, Codable, Sendable, Hashable, CaseIterable {
+    public enum Kind: RawRepresentable, Codable, Sendable, Hashable, CaseIterable {
         case plain
         case list
+        case unknown(String)
+
+        public static let allCases: [Kind] = [.plain, .list]
+
+        public init(rawValue: String) {
+            switch rawValue {
+            case "plain":
+                self = .plain
+            case "list":
+                self = .list
+            default:
+                self = .unknown(rawValue)
+            }
+        }
+
+        public var rawValue: String {
+            switch self {
+            case .plain:
+                "plain"
+            case .list:
+                "list"
+            case .unknown(let value):
+                value
+            }
+        }
+
+        public init(from decoder: any Decoder) throws {
+            self.init(rawValue: try decoder.singleValueContainer().decode(String.self))
+        }
+
+        public func encode(to encoder: any Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(rawValue)
+        }
     }
 }
 
@@ -187,8 +323,38 @@ public typealias NoteTitle = String
 
 public typealias Quota = Int
 
-public enum Sort: String, Codable, Sendable, Hashable, CaseIterable {
+public enum Sort: RawRepresentable, Codable, Sendable, Hashable, CaseIterable {
     case recent
+    case unknown(String)
+
+    public static let allCases: [Sort] = [.recent]
+
+    public init(rawValue: String) {
+        switch rawValue {
+        case "recent":
+            self = .recent
+        default:
+            self = .unknown(rawValue)
+        }
+    }
+
+    public var rawValue: String {
+        switch self {
+        case .recent:
+            "recent"
+        case .unknown(let value):
+            value
+        }
+    }
+
+    public init(from decoder: any Decoder) throws {
+        self.init(rawValue: try decoder.singleValueContainer().decode(String.self))
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
 }
 
 public struct TextBlock: Codable, Sendable, Hashable {
@@ -200,7 +366,37 @@ public struct TextBlock: Codable, Sendable, Hashable {
         self.text = text
     }
 
-    public enum TypeValue: String, Codable, Sendable, Hashable, CaseIterable {
+    public enum TypeValue: RawRepresentable, Codable, Sendable, Hashable, CaseIterable {
         case text
+        case unknown(String)
+
+        public static let allCases: [TypeValue] = [.text]
+
+        public init(rawValue: String) {
+            switch rawValue {
+            case "text":
+                self = .text
+            default:
+                self = .unknown(rawValue)
+            }
+        }
+
+        public var rawValue: String {
+            switch self {
+            case .text:
+                "text"
+            case .unknown(let value):
+                value
+            }
+        }
+
+        public init(from decoder: any Decoder) throws {
+            self.init(rawValue: try decoder.singleValueContainer().decode(String.self))
+        }
+
+        public func encode(to encoder: any Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(rawValue)
+        }
     }
 }
