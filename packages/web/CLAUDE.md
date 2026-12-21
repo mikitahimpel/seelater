@@ -77,8 +77,9 @@ Root [CLAUDE.md](../../CLAUDE.md) first. Deployable: `apps/web`.
 
 - New page: export routes from the feature, mount in `featureRoutes` of `src/app-router.ts`.
   Route names: `links`, `open-tabs`, `settings`, `settings-<section>`.
-- ⌘K / Ctrl+K and `/` focus the header search (`AppShortcuts.searchField`); Inbox keys in
-  `@seelater/web-links/inbox-shortcuts`.
+- ⌘K / Ctrl+K open the command bar (`command-bar.vue`, `AppShortcuts.commandBar`); `/` focuses the
+  header search (`AppShortcuts.searchField`); Inbox keys in `@seelater/web-links/inbox-shortcuts`.
+  A phrase typed in the header search becomes filter chips on Enter (`web-search/search-intent`).
 - Redirects kept for old links and the extension: `/search?q=…` to `/links?q=…`,
   `/connect[?guide=…]` to `/settings/devices[?guide=…]`, old one-page Settings addresses to their
   section (`@seelater/web-settings/routes`).

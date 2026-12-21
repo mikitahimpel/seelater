@@ -45,6 +45,7 @@ import GroupHeader from "../group-header/group-header.vue";
 import MatchMark from "../match-mark/match-mark.vue";
 import MediaRow from "../media-row/media-row.vue";
 import MediaRowTitle from "../media-row/media-row-title.vue";
+import CoverShowcase from "./cover-showcase.vue";
 import MediaHero from "../media-hero/media-hero.vue";
 import MediaThumb from "../media-row/media-thumb.vue";
 import MetaLine from "../meta-line/meta-line.vue";
@@ -527,6 +528,8 @@ const swatches = [
             </MetaLine>
           </PostCard>
         </section>
+
+        <CoverShowcase :preview="preview" />
 
         <section class="flex flex-col gap-3">
           <SectionHeader title="Link page" />

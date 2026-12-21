@@ -45,19 +45,18 @@ describe("MediaRow lines", () => {
 });
 
 describe("MediaThumb", () => {
-  it("shows the image, or the site's initial when there is none", () => {
-    const image = mount(MediaThumb, {
-      props: { src: "https://example.com/og.png", initial: "example.com" },
-    });
+  it("shows the image, or the well when there is none", () => {
+    const image = mount(MediaThumb, { props: { src: "https://example.com/og.png" } });
     expect(image.find("img").attributes("src")).toBe("https://example.com/og.png");
     expect(image.attributes("data-empty")).toBeUndefined();
 
-    const empty = mount(MediaThumb, { props: { initial: "example.com", video: true } });
+    const empty = mount(MediaThumb, { props: { video: true } });
     expect(empty.find("img").exists()).toBe(false);
-    expect(empty.text()).toBe("e");
+    expect(empty.find("[data-slot=cover-well]").exists()).toBe(true);
+    expect(empty.text()).toBe("");
     expect(empty.find("[data-slot=media-thumb-video]").exists()).toBe(true);
     expect(
-      mount(MediaThumb, { props: { src: null, initial: "x" } })
+      mount(MediaThumb, { props: { src: null } })
         .find("img")
         .exists(),
     ).toBe(false);
@@ -70,65 +69,41 @@ describe("MediaThumb", () => {
     expect(img.attributes("alt")).toBe("");
   });
 
-  it("falls back to the initial when the image fails to load, until it gets another", async () => {
-    const thumb = mount(MediaThumb, {
-      props: { src: "https://example.com/gone.png", initial: "example.com" },
-    });
+  it("falls back to the well when the image fails to load, until it gets another", async () => {
+    const thumb = mount(MediaThumb, { props: { src: "https://example.com/gone.png" } });
     await thumb.find("img").trigger("error");
     expect(thumb.find("img").exists()).toBe(false);
-    expect(thumb.text()).toBe("e");
-    expect(thumb.attributes("data-empty")).toBe("");
+    expect(thumb.find("[data-slot=cover-well]").exists()).toBe(true);
+    expect(thumb.attributes("data-empty")).toBeUndefined();
 
     await thumb.setProps({ src: "https://example.com/other.png" });
     expect(thumb.find("img").attributes("src")).toBe("https://example.com/other.png");
   });
 });
 
-describe("MediaThumb cover", () => {
+describe("MediaThumb without a picture", () => {
   const url = "https://www.example.org/articles/1";
 
-  it("covers a link without an image: the site's hue, its favicon and its host", () => {
+  it("is the well seeded by the site, with no letter and no host written on it", () => {
     const thumb = mount(MediaThumb, { props: { src: null, url } });
-    expect(thumb.attributes("data-cover")).toBe("");
-    expect(thumb.classes()).toContain("media-cover");
-    expect(thumb.attributes("style")).toContain(`--cover-hue: ${SiteCover.hue("example.org")}`);
-    const icon = thumb.find("[data-slot=media-cover-icon]");
-    expect(icon.attributes()).toMatchObject({
-      src: "https://www.example.org/favicon.ico",
-      loading: "lazy",
-      referrerpolicy: "no-referrer",
-      alt: "",
-    });
-    expect(thumb.find("[data-slot=media-cover-host]").text()).toBe("example.org");
+    expect(thumb.find("[data-slot=cover-well]").exists()).toBe(true);
+    expect(thumb.text()).toBe("");
+    expect(thumb.find("[data-slot=media-cover-initial]").exists()).toBe(false);
   });
 
-  it("falls back to the initial when the favicon fails, and tries again for another site", async () => {
-    const thumb = mount(MediaThumb, { props: { url } });
-    await thumb.find("[data-slot=media-cover-icon]").trigger("error");
-    expect(thumb.find("img").exists()).toBe(false);
-    expect(thumb.find("[data-slot=media-cover-initial]").text()).toBe("e");
-    expect(thumb.find("[data-slot=media-cover-host]").text()).toBe("example.org");
-
-    await thumb.setProps({ url: "https://example.net/" });
-    expect(thumb.find("[data-slot=media-cover-icon]").attributes("src")).toBe(
-      "https://example.net/favicon.ico",
-    );
+  it("is the same well for a site every time, and another for another site", () => {
+    const rotation = (u: string) =>
+      mount(MediaThumb, { props: { url: u } })
+        .find("rect")
+        .attributes("transform");
+    expect(rotation(url)).toBe(rotation("https://example.org/other"));
+    expect(rotation(url)).not.toBe(rotation("https://example.net/"));
   });
 
-  it("is no cover while the image shows, and comes back when the image fails", async () => {
-    const thumb = mount(MediaThumb, { props: { src: "https://example.org/og.png", url } });
-    expect(thumb.attributes("data-cover")).toBeUndefined();
-    expect(thumb.find("[data-slot=media-cover-icon]").exists()).toBe(false);
-    await thumb.find("img").trigger("error");
-    expect(thumb.attributes("data-cover")).toBe("");
-    expect(thumb.find("[data-slot=media-cover-host]").text()).toBe("example.org");
-  });
-
-  it("stays the neutral tile for something that is not a web page", () => {
-    const thumb = mount(MediaThumb, { props: { url: "about:blank", initial: "about" } });
-    expect(thumb.attributes("data-cover")).toBeUndefined();
-    expect(thumb.find("img").exists()).toBe(false);
-    expect(thumb.text()).toBe("a");
+  it("is a well for something that is not a web page too", () => {
+    const thumb = mount(MediaThumb, { props: { url: "about:blank" } });
+    expect(thumb.find("[data-slot=cover-well]").exists()).toBe(true);
+    expect(thumb.text()).toBe("");
   });
 });
 
@@ -188,23 +163,30 @@ describe("MediaRowTitle", () => {
 });
 
 describe("MediaHero", () => {
-  it("shows the image without a referrer, or the site's cover when there is none", async () => {
+  it("shows the image without a referrer, or the well when there is none", async () => {
     const hero = mount(MediaHero, {
       props: { src: "https://example.com/og.png", url: "https://www.example.com/a" },
     });
     expect(hero.find("img").attributes("src")).toBe("https://example.com/og.png");
     expect(hero.find("img").attributes("referrerpolicy")).toBe("no-referrer");
-    expect(hero.attributes("data-cover")).toBeUndefined();
+    expect(hero.attributes("data-empty")).toBeUndefined();
 
     await hero.find("img").trigger("error");
-    expect(hero.attributes("data-cover")).toBe("");
-    expect(hero.find("[data-slot=media-cover-icon]").attributes("src")).toBe(
-      "https://www.example.com/favicon.ico",
-    );
-    expect(hero.find("[data-slot=media-cover-host]").text()).toBe("example.com");
+    expect(hero.attributes("data-empty")).toBe("");
+    expect(hero.find("[data-slot=cover-well]").exists()).toBe(true);
+    expect(hero.text()).toBe("");
+    expect(hero.attributes("style")).toContain("aspect-ratio: 2");
+  });
 
-    await hero.find("[data-slot=media-cover-icon]").trigger("error");
-    expect(hero.find("[data-slot=media-cover-initial]").text()).toBe("e");
+  it("fits a card cover whole on its edge colour, in the card's own shape", () => {
+    const hero = mount(MediaHero, {
+      props: {
+        src: "https://example.com/card.png",
+        cover: { kind: "card", width: 1200, height: 630, edgeColor: "#f1ede6" },
+      },
+    });
+    expect(hero.find("[data-slot=cover-art]").attributes("data-treatment")).toBe("fit");
+    expect(hero.attributes("style")).toContain("aspect-ratio: 1.90");
   });
 
   it("has no play button without a player", () => {

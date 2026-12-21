@@ -41,7 +41,11 @@ const mountPage = async (routes: ApiTesting.Routes, closeDelay = Duration.zero) 
   const press = async (
     key: string,
     typing = false,
-    more: { readonly modal?: boolean; readonly handled?: boolean } = {},
+    more: {
+      readonly modal?: boolean;
+      readonly handled?: boolean;
+      readonly shiftKey?: boolean;
+    } = {},
   ) => {
     const taken = Effect.runSync(
       Context.get(keyboard, PlatformTesting.TestKeyboard).press({ key, typing, ...more }),
@@ -87,7 +91,7 @@ type Page = Awaited<ReturnType<typeof mountPage>>["wrapper"];
 const titles = (wrapper: Page) =>
   wrapper.findAll("[data-slot=open-tab-title]").map((link) => link.text());
 const sectionTitles = (wrapper: Page, id: string) =>
-  wrapper.findAll(`[data-section=${id}] [data-slot=open-tab-title]`).map((link) => link.text());
+  wrapper.findAll(`[data-section="${id}"] [data-slot=open-tab-title]`).map((link) => link.text());
 const selectedTitle = (wrapper: Page) =>
   wrapper.find("[data-state=selected] [data-slot=open-tab-title]").text();
 const row = (wrapper: Page, title: string) => {
@@ -154,7 +158,7 @@ describe("open-tabs-page", () => {
     });
     await icon.trigger("error");
     expect(first.find("img").exists()).toBe(false);
-    expect(first.find("[data-slot=site-icon][data-initial]").text()).toBe("e");
+    expect(first.find("[data-slot=site-icon][data-well]").exists()).toBe(true);
   });
 
   it("names the device on a stale tab", async () => {
@@ -809,5 +813,142 @@ describe("open-tabs-page", () => {
       await vi.advanceTimersByTimeAsync(1000);
       expect(wrapper.find("[data-state=loading]").exists()).toBe(false);
     });
+  });
+});
+
+describe("grouping by topic", () => {
+  const topical = (path: string, topic: string | undefined, days = 1) => ({
+    ...Fixtures.tab(path, daysAgo(days)),
+    ...(topic === undefined ? {} : { topic }),
+  });
+  const scene = () =>
+    Fixtures.allTabs(
+      Fixtures.deviceTabs("laptop", [
+        topical("h1", "housing"),
+        topical("h2", "housing", 20),
+        { ...topical("n1", undefined), url: "https://news.example.org/a" },
+        { ...topical("n2", undefined), url: "https://news.example.org/b" },
+        { ...topical("lonely", undefined), url: "https://single.example.net/x" },
+      ]),
+      Fixtures.deviceTabs("phone", [topical("p1", "housing")]),
+    );
+
+  const group = async (
+    routes: ApiTesting.Routes = {},
+    delay: Duration.Duration = Duration.zero,
+  ) => {
+    const page = await mountPage({ "GET /tabs": () => ApiTesting.json(scene()), ...routes }, delay);
+    const choose = page.wrapper.findAll("[role=radio]").find((radio) => radio.text() === "Topic");
+    await choose?.trigger("click");
+    await flushPromises();
+    return page;
+  };
+
+  const sectionIds = (wrapper: Page) =>
+    wrapper.findAll("[data-section]").map((section) => section.attributes("data-section"));
+
+  it("groups by the tab's topic, then by site, and leaves single-tab sites in Other", async () => {
+    const { wrapper } = await group();
+    expect(sectionIds(wrapper)).toEqual(["topic:housing", "topic:example.org", "topic:other"]);
+    expect(sectionTitles(wrapper, "topic:housing")).toHaveLength(3);
+    expect(sectionTitles(wrapper, "topic:other")).toHaveLength(1);
+    expect(wrapper.find("[data-section='topic:housing'] [data-slot=stacked-icons]").exists()).toBe(
+      true,
+    );
+  });
+
+  it("filters to tabs older than two weeks", async () => {
+    const { wrapper } = await group();
+    await wrapper.find("[data-filter=older]").trigger("click");
+    await flushPromises();
+    expect(sectionIds(wrapper)).toEqual(["topic:other"]);
+    expect(wrapper.findAll("[data-slot=open-tab-title]").map((link) => link.text())).toEqual([
+      "Example h2",
+    ]);
+  });
+
+  it("closes a group with one Undo, and Undo sends nothing", async () => {
+    const commands: Array<unknown> = [];
+    const { wrapper } = await group(
+      {
+        "POST /devices/:id/commands": (request, { id }) => {
+          commands.push([id, body(request)]);
+          return ApiTesting.json(Fixtures.command(id ?? "", "https://example.com/h1"), 201);
+        },
+      },
+      Duration.minutes(1),
+    );
+    await wrapper.find("[data-section='topic:housing'] [data-action=close-group]").trigger("click");
+    await flushPromises();
+    expect(sectionIds(wrapper)).toEqual(["topic:example.org", "topic:other"]);
+    const page = wrapper.element.ownerDocument.body;
+    await eventually(() => expect(page.textContent).toContain("Closing 3 tabs"));
+
+    (page.querySelector("[data-slot=toast-action]") as HTMLElement | null)?.click();
+    await eventually(() => expect(sectionIds(wrapper)).toContain("topic:housing"));
+    expect(commands).toEqual([]);
+  });
+
+  it("closes every tab of the group on its device once the time is up", async () => {
+    const commands: Array<unknown> = [];
+    const { wrapper } = await group({
+      "POST /devices/:id/commands": (request, { id }) => {
+        commands.push([id, body(request)]);
+        return ApiTesting.json(Fixtures.command(id ?? "", "https://example.com/h1"), 201);
+      },
+    });
+    await wrapper.find("[data-section='topic:housing'] [data-action=close-group]").trigger("click");
+    await eventually(() => expect(commands).toHaveLength(3));
+    expect(commands).toContainEqual([
+      "phone",
+      { kind: "close-tab", url: "https://example.com/p1" },
+    ]);
+  });
+
+  it("Shift+W closes the group of the selected tab", async () => {
+    const commands: Array<unknown> = [];
+    const { wrapper, press } = await group({
+      "POST /devices/:id/commands": (request, { id }) => {
+        commands.push([id, body(request)]);
+        return ApiTesting.json(Fixtures.command(id ?? "", "https://example.com/n1"), 201);
+      },
+    });
+    await press("ArrowDown");
+    await press("ArrowDown");
+    await press("ArrowDown");
+    expect(wrapper.find("[data-state=selected]").exists()).toBe(true);
+    await press("W", false, { shiftKey: true });
+    await eventually(() => expect(commands.length).toBeGreaterThan(0));
+  });
+
+  it("saves a whole group, and Undo deletes only the links that save made", async () => {
+    const removed: Array<string | undefined> = [];
+    const { wrapper } = await group(
+      {
+        "POST /links/batch": () =>
+          ApiTesting.json(
+            {
+              links: [
+                Fixtures.link("link-a", "https://news.example.org/a"),
+                Fixtures.link("link-b", "https://news.example.org/b"),
+              ],
+            },
+            201,
+          ),
+        "DELETE /links/:id": (_, { id }) => {
+          removed.push(id);
+          return new Response(null, { status: 204 });
+        },
+      },
+      Duration.minutes(1),
+    );
+    await wrapper
+      .find("[data-section='topic:example.org'] [data-action=save-group]")
+      .trigger("click");
+    const page = wrapper.element.ownerDocument.body;
+    await eventually(() => expect(page.textContent).toContain("Saved 2 tabs"));
+
+    (page.querySelector("[data-slot=toast-action]") as HTMLElement | null)?.click();
+    await eventually(() => expect(removed.toSorted()).toEqual(["link-a", "link-b"]));
   });
 });

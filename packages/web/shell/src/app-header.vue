@@ -23,6 +23,7 @@ import { RouterLink, useRoute, useRouter } from "vue-router";
 import * as AppNetwork from "./app-network.ts";
 import * as AppPrefetch from "./app-prefetch.ts";
 import * as AppShortcuts from "./app-shortcuts.ts";
+import CommandBar from "./command-bar.vue";
 import * as MembersAtoms from "@seelater/web-settings/members-atoms";
 import * as ThemeAtoms from "@seelater/web-settings/theme-atoms";
 
@@ -31,6 +32,7 @@ const router = useRouter();
 const saveTypedLink = useSaveTypedLink();
 
 const nav = [
+  { name: "today", label: "Today" },
   { name: "links", label: "Inbox" },
   { name: "open-tabs", label: "Open now" },
 ] as const;
@@ -65,7 +67,11 @@ const prefetch = (name: string) => {
 };
 
 const listen = useAtomSet(() => AppShortcuts.listen);
-onMounted(() => listen());
+const listenGo = useAtomSet(() => AppShortcuts.listenGo);
+onMounted(() => {
+  listen();
+  listenGo({ go: (destination) => void router.push({ name: destination }) });
+});
 
 const online = useAtomValue(() => AppNetwork.online);
 const status = computed(() =>
@@ -129,6 +135,7 @@ const pickTheme = (value: unknown) => {
     </NavBar>
 
     <AppBarSearch><SearchBox :save="saveTypedLink" /></AppBarSearch>
+    <CommandBar />
 
     <div class="flex shrink-0 items-center">
       <AccountMenu :alert="status === 'Offline' ? 'offline' : undefined" :heading="accountName">

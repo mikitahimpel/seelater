@@ -11,7 +11,7 @@ export const layer: Atom.Writable<Layer.Layer<Keyboard.Keyboard>> = Atom.make(
 
 const runtime = Atom.runtime((get) => get(layer));
 
-export type Command = "up" | "down" | "save" | "copy" | "done" | "close" | "pick";
+export type Command = "up" | "down" | "save" | "copy" | "done" | "close" | "closeGroup" | "pick";
 
 const letters: Readonly<Record<string, Command>> = {
   s: "save",
@@ -26,7 +26,7 @@ export const command = (press: Keyboard.KeyPress): Command | undefined => {
   if (press.typing || press.metaKey || press.ctrlKey || press.altKey) return undefined;
   if (press.key === "ArrowUp") return "up";
   if (press.key === "ArrowDown") return "down";
-  if (press.shiftKey) return undefined;
+  if (press.shiftKey) return press.key === "W" ? "closeGroup" : undefined;
   return letters[press.key.toLowerCase()];
 };
 

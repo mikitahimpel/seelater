@@ -18,7 +18,7 @@ const props = withDefaults(
 );
 const open = defineModel<boolean>("open", { default: true });
 
-defineSlots<{ actions?: () => unknown }>();
+defineSlots<{ actions?: () => unknown; leading?: () => unknown }>();
 </script>
 
 <template>
@@ -44,6 +44,7 @@ defineSlots<{ actions?: () => unknown }>();
           collapsible ? 'items-center' : 'items-baseline',
         ]"
       >
+        <slot name="leading" />
         <span
           v-if="placeholder"
           data-slot="group-header-placeholder"

@@ -29,6 +29,7 @@ import * as PostDisplay from "../post-display.ts";
 import CopyButton from "./copy-button.vue";
 import * as LinkBack from "./link-back.ts";
 import LinkDetailsActions from "./link-details-actions.vue";
+import SimilarLinks from "./similar-links.vue";
 import * as YoutubeEmbed from "./youtube-embed.ts";
 
 const registry = AtomVue.injectRegistry();
@@ -118,6 +119,9 @@ const undo = (toastId: string) => {
   const id = LinksAtoms.undoTarget(toastId);
   if (id !== undefined) undoDone(id);
 };
+
+const openAnchor = ref<HTMLAnchorElement>();
+const openFromKey = () => openAnchor.value?.click();
 
 const deleteFailed = ref(false);
 const leave = () => (back.history ? router.back() : void router.replace({ name: "links" }));
@@ -226,7 +230,7 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
           v-else
           :src="LinkDisplay.image(view.link)"
           :url="view.link.url"
-          :initial="LinkDisplay.domain(view.link)"
+          :cover="view.link.cover"
           :embed="YoutubeEmbed.player(view.link.url)"
           :aspect="YoutubeEmbed.aspect(view.link.url)"
           :title="LinkDisplay.title(view.link)"
@@ -271,6 +275,7 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
             />
             <Button variant="primary" class="max-sm:flex-1" as-child>
               <a
+                ref="openAnchor"
                 :href="view.link.post?.url ?? view.link.url"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -324,7 +329,9 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
         </TagChip>
       </div>
 
-      <LinkDetailsActions :link="view.link" />
+      <LinkDetailsActions :link="view.link" @open="openFromKey" />
+
+      <SimilarLinks :link="view.link" />
 
       <Disclosure summary="Details">
         <dl class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-1 text-meta">

@@ -327,6 +327,20 @@ page height; pages cut at 2000px except `/_ui`. Fails when a page scrolls sidewa
 no accessible name. Chromium needs system libraries once per machine
 (`pnpm --filter @seelater/web exec playwright install-deps chromium`).
 
+### Covers
+
+`<CoverArt>` (`web-ui/src/cover/`) draws every picture: `cover-layout.ts` is the table (photo fills, card
+whole at 6% inset on its edge colour, logo at 60/40/30%), `<CoverWell>` replaces a missing or rejected
+picture (under 200 px wide, wider than 3:1, failed load) with the turned steps, seeded by host. Never a
+letter. GitHub rows show the owner's avatar. Tokens `--well*` are the same in both themes.
+
+### Motion
+
+All behind `prefers-reduced-motion` (fades only when reduced). Sink into the well (`.well-sink`, `.well-settle`:
+steps scale down, a copper core flashes, 350 ms, `cubic-bezier(0.32, 0.72, 0, 1)`) on Done; list drop (8 px and
+fade, 200 ms) when the user opens a group or changes the grouping; count roll on Today's "n of 3 read"; a
+view transition (`cover`) from a link row to its page; the sign-in rings. Nothing moves when data arrives.
+
 ### Logo
 
 The **Well**: dark tactile squircle, three steps sinking toward a glowing orange core, each turned

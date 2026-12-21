@@ -20,6 +20,7 @@ import { Keyboard, type KeyPress } from "./keyboard.ts";
 import { LiveSocket, LiveSocketError } from "./live-socket.ts";
 import { Network } from "./network.ts";
 import { PasskeyError, Passkeys, type Json, type PasskeyErrorReason } from "./passkeys.ts";
+import * as Dismissals from "./dismissals.ts";
 import * as RecentSearches from "./recent-searches.ts";
 import { Share, ShareError, type ShareData } from "./share.ts";
 import * as Theme from "./theme.ts";
@@ -286,6 +287,10 @@ export const layerKeyboard: Layer.Layer<Keyboard | TestKeyboard> = Layer.effectC
 export const layerRecentSearches: Layer.Layer<RecentSearches.RecentSearches> =
   RecentSearches.layer.pipe(Layer.provide(layerKeyValueStore));
 
+export const layerDismissals: Layer.Layer<Dismissals.Dismissals> = Dismissals.layer.pipe(
+  Layer.provide(layerKeyValueStore),
+);
+
 export const layerPasskeys = (authenticator?: {
   readonly create: (options: Json) => Promise<Json | PasskeyErrorReason>;
   readonly get: (options: Json) => Promise<Json | PasskeyErrorReason>;
@@ -320,7 +325,9 @@ export const layer: Layer.Layer<
   | TestKeyboard
   | TestLiveSocket
 > = Layer.mergeAll(
-  Layer.mergeAll(layerTheme(), RecentSearches.layer).pipe(Layer.provideMerge(layerKeyValueStore)),
+  Layer.mergeAll(layerTheme(), RecentSearches.layer, Dismissals.layer).pipe(
+    Layer.provideMerge(layerKeyValueStore),
+  ),
   layerIndexedDb,
   layerClipboard,
   layerPermissions(),
