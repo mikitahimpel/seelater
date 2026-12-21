@@ -6,6 +6,7 @@
   "sideEffects": false,
   "exports": {
     "./routes": "./src/routes.ts",
+    "./claude-card": "./src/claude-card.vue",
     "./connect-section": "./src/connect-section.vue",
     "./connect-status": "./src/connect-status.ts",
     "./connect-values": "./src/connect-values.ts",

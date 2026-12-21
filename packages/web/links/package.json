@@ -6,6 +6,7 @@
   "sideEffects": false,
   "exports": {
     "./routes": "./src/routes.ts",
+    "./today-routes": "./src/today/today-routes.ts",
     "./links-atoms": "./src/links-atoms.ts",
     "./inbox-shortcuts": "./src/list/inbox-shortcuts.ts",
     "./save-request": "./src/save/save-request.ts",
@@ -24,6 +25,7 @@
     "@seelater/contracts-api": "workspace:*",
     "@seelater/contracts-domain": "workspace:*",
     "@seelater/web-api-client": "workspace:*",
+    "@seelater/web-connect": "workspace:*",
     "@seelater/web-platform": "workspace:*",
     "@seelater/web-search": "workspace:*",
     "@seelater/web-settings": "workspace:*",

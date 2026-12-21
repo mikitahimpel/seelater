@@ -35,6 +35,7 @@ export interface TabRow {
   readonly active: string | null;
   readonly windowId: string | null;
   readonly space: Space.Space | null;
+  readonly topic: string | null;
   readonly saved: SavedMark | null;
 }
 
@@ -239,6 +240,7 @@ export const group = (
                 active: active(tab.lastActiveAt, options.now),
                 windowId: partOf(tab)?.id ?? null,
                 space: tab.space ?? null,
+                topic: tab.topic ?? null,
                 saved: savedAs(tab.url),
               })),
     };
@@ -272,7 +274,7 @@ export interface WindowPart {
 
 export interface Section {
   readonly id: string;
-  readonly kind: "device" | "stale";
+  readonly kind: "device" | "stale" | "topic" | "other";
   readonly title: string;
   readonly count: string;
   readonly note: string;
@@ -371,6 +373,79 @@ export const sections = (
   ];
   return all.filter((section) => section.tabs.length > 0);
 };
+
+export const olderThanDays = 14;
+
+export const isOlder = (tab: TabRow): boolean => (tab.age.ms ?? 0) >= olderThanDays * day;
+
+export const onlyOlder = (groups: ReadonlyArray<DeviceGroup>): ReadonlyArray<DeviceGroup> =>
+  groups.map((group) => ({ ...group, tabs: group.tabs.filter(isOlder) }));
+
+const secondLevels = new Set(["co", "com", "org", "net", "gov", "edu", "ac"]);
+
+export const registrableDomain = (host: string): string => {
+  const labels = host.split(".");
+  if (labels.length <= 2) return host;
+  const take =
+    labels.at(-2) !== undefined && secondLevels.has(labels.at(-2)!) && labels.at(-1)!.length === 2
+      ? 3
+      : 2;
+  return labels.slice(-take).join(".");
+};
+
+export const otherId = "topic:other";
+
+export const topicOf = (tab: TabRow): string => tab.topic ?? registrableDomain(tab.host);
+
+const devicesNote = (tabs: ReadonlyArray<TabRow>): string => {
+  const names = [...new Set(tabs.map((tab) => tab.deviceName))];
+  return names.length <= 2
+    ? names.join(", ")
+    : `${names.slice(0, 2).join(", ")} +${names.length - 2}`;
+};
+
+export const topicSections = (groups: ReadonlyArray<DeviceGroup>): ReadonlyArray<Section> => {
+  const tabs = groups.flatMap((group) => group.tabs);
+  const byTopic = Map.groupBy(tabs, topicOf);
+  const named: Array<Section> = [];
+  const single: Array<TabRow> = [];
+  for (const [name, rows] of byTopic) {
+    if (rows.length === 1) {
+      single.push(rows[0]!);
+      continue;
+    }
+    const ordered = rows.toSorted(oldestFirst);
+    named.push({
+      id: `topic:${name}`,
+      kind: "topic",
+      title: name,
+      count: plural(ordered.length, "tab", "tabs"),
+      note: devicesNote(ordered),
+      banner: null,
+      tabs: ordered,
+      windows: one(`topic:${name}`, ordered),
+    });
+  }
+  named.sort((a, b) => b.tabs.length - a.tabs.length || a.title.localeCompare(b.title));
+  if (single.length === 0) return named;
+  const rest = single.toSorted(oldestFirst);
+  return [
+    ...named,
+    {
+      id: otherId,
+      kind: "other",
+      title: "Other",
+      count: plural(rest.length, "tab", "tabs"),
+      note: "sites with one tab",
+      banner: null,
+      tabs: rest,
+      windows: one(otherId, rest),
+    },
+  ];
+};
+
+export const closable = (tabs: ReadonlyArray<TabRow>): ReadonlyArray<TabRow> =>
+  tabs.filter((tab) => tab.controlled && !tab.silent);
 
 export const summary = (groups: ReadonlyArray<DeviceGroup>): string => {
   const tabs = groups.flatMap((group) => group.tabs);

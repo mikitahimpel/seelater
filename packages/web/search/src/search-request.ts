@@ -10,6 +10,7 @@ export type Range = "week" | "month" | "year";
 
 export interface Form {
   readonly q: string;
+  readonly status: Link.LinkStatus | "";
   readonly mode: SearchGroup.SearchMode;
   readonly type: Link.LinkType | "";
   readonly device: string;
@@ -20,6 +21,7 @@ export interface Form {
 
 export const emptyForm: Form = {
   q: "",
+  status: "",
   mode: "hybrid",
   type: "",
   device: "",
@@ -68,17 +70,19 @@ const maxQueryLength = 500;
 const isTagName = Schema.is(Tag.TagName);
 const isSpaceName = Schema.is(Space.SpaceName);
 const isLinkType = Schema.is(Link.LinkType);
+const isStatus = Schema.is(Link.LinkStatus);
 const isDeviceId = Schema.is(Device.DeviceId);
 const isRange = (value: string): value is Range => value in rangeDays;
 
 export const filters = (
   form: Form,
   now: DateTime.Utc,
-): Pick<SearchGroup.SearchQuery, "type" | "tag" | "space" | "deviceId" | "since"> => {
+): Pick<SearchGroup.SearchQuery, "type" | "status" | "tag" | "space" | "deviceId" | "since"> => {
   const tag = form.tag.trim().toLowerCase();
   const space = form.space.trim();
   return {
     ...(isLinkType(form.type) ? { type: form.type } : {}),
+    ...(isStatus(form.status) ? { status: form.status } : {}),
     ...(isTagName(tag) ? { tag } : {}),
     ...(isSpaceName(space) ? { space } : {}),
     ...(isDeviceId(form.device) ? { deviceId: form.device } : {}),

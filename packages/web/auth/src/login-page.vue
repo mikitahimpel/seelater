@@ -3,6 +3,7 @@ import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-vue";
 import type * as Invite from "@seelater/contracts-domain/invite";
 import Button from "@seelater/web-ui/button";
 import CenteredScreen from "@seelater/web-ui/centered-screen";
+import SignInMark from "@seelater/web-ui/sign-in-mark";
 import TextLink from "@seelater/web-ui/text-link";
 import * as PageNavigation from "@seelater/web-platform/page-navigation";
 import Wordmark from "@seelater/web-ui/wordmark";
@@ -101,8 +102,9 @@ const googleText = computed(() => SignInAtoms.googleErrorText(route.query[SignIn
 </script>
 
 <template>
-  <CenteredScreen>
-    <Wordmark as="h1" size="xl" />
+  <CenteredScreen dark>
+    <SignInMark />
+    <Wordmark as="h1" size="xl"><span>SeeLater</span></Wordmark>
 
     <template v-if="!signedIn">
       <p

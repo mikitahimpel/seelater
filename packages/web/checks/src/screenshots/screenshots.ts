@@ -66,6 +66,18 @@ const views: ReadonlyArray<View> = [
     prepare: (page) => page.locator("[data-section]").first().waitFor(),
   },
   {
+    name: "open-now-topics",
+    path: "/open-now",
+    signedIn: true,
+    fixtures: true,
+    tabs: "many",
+    prepare: async (page) => {
+      await page.locator("[data-section]").first().waitFor();
+      await page.getByRole("radio", { name: "Topic" }).click();
+      await page.locator("[data-section^='topic:']").first().waitFor();
+    },
+  },
+  {
     name: "open-now-silent-device",
     path: "/open-now",
     signedIn: true,
@@ -156,6 +168,51 @@ const views: ReadonlyArray<View> = [
       await page.locator("[data-slot=link-day]").first().waitFor();
       await page.getByRole("combobox", { name: "Search or save a link" }).focus();
       await page.locator("[data-recent]").first().waitFor();
+    },
+  },
+  {
+    name: "today",
+    path: "/today",
+    signedIn: true,
+    fixtures: true,
+    prepare: async (page) => {
+      await page.locator("[data-slot=today-picks] [data-slot=link-row]").first().waitFor();
+      await page.locator("[data-slot=claude-card]").waitFor();
+    },
+  },
+  {
+    name: "today-empty",
+    path: "/today",
+    signedIn: true,
+    empty: true,
+    prepare: async (page) => {
+      await page.locator("[data-slot=today-empty]").waitFor();
+    },
+  },
+  {
+    name: "inbox-search-home",
+    path: "/links",
+    signedIn: true,
+    fixtures: true,
+    recentSearches: true,
+    prepare: async (page) => {
+      await page.locator("[data-slot=link-day]").first().waitFor();
+      await page.getByRole("combobox", { name: "Search or save a link" }).focus();
+      await page.locator("[data-topic]").first().waitFor();
+    },
+  },
+  {
+    name: "command-bar",
+    path: "/links",
+    signedIn: true,
+    fixtures: true,
+    recentSearches: true,
+    prepare: async (page) => {
+      await page.locator("[data-slot=link-day]").first().waitFor();
+      await page.keyboard.press("Control+k");
+      const field = page.getByRole("combobox", { name: "Search saved links or run an action" });
+      await field.fill("effect");
+      await page.locator("[data-command=link]").first().waitFor();
     },
   },
   {
@@ -474,6 +531,7 @@ const answerFixtures = (page: Page, tabs: Fixtures.TabsScene | undefined) => {
         path === "/devices" ||
         path === "/devices/activity" ||
         path === "/connect/info" ||
+        path === "/digest/latest" ||
         path === "/tokens" ||
         path === "/members/me" ||
         path === "/members" ||

@@ -6,6 +6,7 @@ import * as Permissions from "@effect/platform-browser/Permissions";
 import type * as HttpClient from "effect/http/HttpClient";
 import * as Layer from "effect/Layer";
 import type * as KeyValueStore from "effect/persistence/KeyValueStore";
+import * as Dismissals from "./dismissals.ts";
 import * as Keyboard from "./keyboard.ts";
 import * as LiveSocket from "./live-socket.ts";
 import * as Network from "./network.ts";
@@ -27,6 +28,7 @@ export type Services =
   | Theme.Theme
   | Keyboard.Keyboard
   | RecentSearches.RecentSearches
+  | Dismissals.Dismissals
   | LiveSocket.LiveSocket;
 
 export const layerKeyValueStore: Layer.Layer<KeyValueStore.KeyValueStore> =
@@ -55,6 +57,10 @@ export const layerTheme: Layer.Layer<Theme.Theme> = Theme.layer.pipe(
 export const layerRecentSearches: Layer.Layer<RecentSearches.RecentSearches> =
   RecentSearches.layer.pipe(Layer.provide(layerKeyValueStore));
 
+export const layerDismissals: Layer.Layer<Dismissals.Dismissals> = Dismissals.layer.pipe(
+  Layer.provide(layerKeyValueStore),
+);
+
 export const layerNetwork: Layer.Layer<Network.Network> = Network.layer;
 
 export const layerKeyboard: Layer.Layer<Keyboard.Keyboard> = Keyboard.layer;
@@ -77,5 +83,6 @@ export const layer: Layer.Layer<Services> = Layer.mergeAll(
   layerTheme,
   Keyboard.layer,
   layerRecentSearches,
+  layerDismissals,
   LiveSocket.layer,
 );

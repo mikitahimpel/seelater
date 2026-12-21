@@ -608,6 +608,7 @@ const listLinks = (all: ReadonlyArray<AnyLink>, url: URL) => {
     .filter((link) => (q.has("tag") ? link.tags.includes(q.get("tag")!) : true))
     .filter((link) => (q.has("space") ? inSpace(link, q.get("space")!) : true))
     .filter((link) => (q.has("url") ? link.url === q.get("url") : true))
+    .filter((link) => (q.has("ids") ? q.get("ids")!.split(",").includes(link.id) : true))
     .slice(0, Number(q.get("limit") ?? 50));
   return { items, nextCursor: null };
 };
@@ -696,6 +697,7 @@ export const seeded = (now: number, options: { readonly tabs?: TabsScene } = {})
       if (path === "/auth/me") return me;
       if (path === "/devices/activity") return activity(now, all);
       if (path === "/connect/info") return info;
+      if (path === "/digest/latest") return digestOf(now, all);
       if (path === "/links") return listLinks(all, url);
       if (path === "/spaces") return spacesOf(all);
       if (path === `/links/${youtubeLinkId}`) return youtube(now);
@@ -713,6 +715,24 @@ export const seeded = (now: number, options: { readonly tabs?: TabsScene } = {})
     },
   };
 };
+
+const digestOf = (now: number, all: ReadonlyArray<AnyLink>) => ({
+  periodStart: iso(now - 7 * day),
+  periodEnd: iso(now),
+  generatedAt: iso(now),
+  totals: { saved: all.length, seen: 6, done: 2 },
+  topTags: [],
+  topTypes: [],
+  highlights: all
+    .filter((link) => link.status === "new")
+    .slice(0, 3)
+    .map((link) => ({
+      linkId: link.id,
+      url: link.url,
+      title: link.title,
+      summary: link.summary,
+    })),
+});
 
 export const empty = (now: number): Fixtures => ({
   answer: (method, url) => {
