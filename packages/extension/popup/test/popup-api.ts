@@ -43,6 +43,7 @@ export const make = (
     readonly principal?: unknown;
     readonly digest?: unknown;
     readonly connect?: unknown;
+    readonly topics?: Readonly<Record<string, string>>;
   } = {},
 ) => {
   const links = [...(options.links ?? [])];
@@ -102,6 +103,16 @@ export const make = (
         const created = link("saved", { url: body.url, title: body.title ?? null });
         links.unshift(created);
         return json({ ...created, created: true }, 201);
+      }
+      if (path === "/tabs/topics" && request.method === "POST") {
+        const body = JSON.parse(
+          request.body._tag === "Uint8Array" ? new TextDecoder().decode(request.body.body) : "{}",
+        ) as { urls: ReadonlyArray<string> };
+        return json({
+          topics: body.urls.flatMap((url) =>
+            options.topics?.[url] === undefined ? [] : [{ url, topic: options.topics[url] }],
+          ),
+        });
       }
       if (path === "/connect/info") return json(options.connect ?? { mcpUrl: null });
       if (path === "/digest/latest") {

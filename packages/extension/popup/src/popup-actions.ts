@@ -36,25 +36,28 @@ export interface Actions {
   readonly connect: () => Promise<void>;
 }
 
-export const make = (runtime: ManagedRuntime.ManagedRuntime<Live.Services, never>): Actions => ({
-  page: () => runtime.runPromise(PopupView.currentPage),
-  load: () => runtime.runPromise(PopupView.load),
-  save: (space) => runtime.runPromise(SavePage.save(space)),
-  setStatus: (id, status) => runtime.runPromise(SavePage.setStatus(id, status)),
-  undo: (id) => runtime.runPromise(SavePage.undo(id)),
-  watch: (id, onUpdate) => runtime.runPromise(SavePage.watch(id, onUpdate)),
-  catchUp: (links, onUpdate) => runtime.runPromise(PopupView.catchUp(links, onUpdate)),
-  saveAllTabs: () => runtime.runPromise(SaveAllTabs.saveAll),
-  undoSaveAll: (ids) => runtime.runPromise(SaveAllTabs.undo(ids)),
-  searchStore: (query) => runtime.runPromise(PopupView.searchStore(query)),
-  openToday: (webOrigin) => runtime.runPromise(OpenSeeLater.openToday(webOrigin)),
-  copyConnector: (address) => runtime.runPromise(UseWithClaude.copy(address)),
-  openGuide: (webOrigin) => runtime.runPromise(OpenSeeLater.openGuide(webOrigin)),
-  openNow: () => runtime.runPromise(OpenNow.load),
-  closeGroup: (ids) => runtime.runPromise(OpenNow.closeGroup(ids)),
-  saveGroup: (ids) => runtime.runPromise(OpenNow.saveGroup(ids)),
-  openSeeLater: (webOrigin) => runtime.runPromise(OpenSeeLater.openSeeLater(webOrigin)),
-  search: (webOrigin, query) => runtime.runPromise(OpenSeeLater.search(webOrigin, query)),
-  openLink: (link) => runtime.runPromise(OpenSeeLater.openLink(link.url, link.space)),
-  connect: () => runtime.runPromise(OpenSeeLater.connect),
-});
+export const make = (runtime: ManagedRuntime.ManagedRuntime<Live.Services, never>): Actions => {
+  const topics = new Map<string, string>();
+  return {
+    page: () => runtime.runPromise(PopupView.currentPage),
+    load: () => runtime.runPromise(PopupView.load),
+    save: (space) => runtime.runPromise(SavePage.save(space)),
+    setStatus: (id, status) => runtime.runPromise(SavePage.setStatus(id, status)),
+    undo: (id) => runtime.runPromise(SavePage.undo(id)),
+    watch: (id, onUpdate) => runtime.runPromise(SavePage.watch(id, onUpdate)),
+    catchUp: (links, onUpdate) => runtime.runPromise(PopupView.catchUp(links, onUpdate)),
+    saveAllTabs: () => runtime.runPromise(SaveAllTabs.saveAll),
+    undoSaveAll: (ids) => runtime.runPromise(SaveAllTabs.undo(ids)),
+    searchStore: (query) => runtime.runPromise(PopupView.searchStore(query)),
+    openToday: (webOrigin) => runtime.runPromise(OpenSeeLater.openToday(webOrigin)),
+    copyConnector: (address) => runtime.runPromise(UseWithClaude.copy(address)),
+    openGuide: (webOrigin) => runtime.runPromise(OpenSeeLater.openGuide(webOrigin)),
+    openNow: () => runtime.runPromise(OpenNow.load(topics)),
+    closeGroup: (ids) => runtime.runPromise(OpenNow.closeGroup(ids)),
+    saveGroup: (ids) => runtime.runPromise(OpenNow.saveGroup(ids)),
+    openSeeLater: (webOrigin) => runtime.runPromise(OpenSeeLater.openSeeLater(webOrigin)),
+    search: (webOrigin, query) => runtime.runPromise(OpenSeeLater.search(webOrigin, query)),
+    openLink: (link) => runtime.runPromise(OpenSeeLater.openLink(link.url, link.space)),
+    connect: () => runtime.runPromise(OpenSeeLater.connect),
+  };
+};

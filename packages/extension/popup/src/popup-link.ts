@@ -8,6 +8,7 @@ export interface PopupLink {
   readonly title: string;
   readonly host: string;
   readonly imageUrl: string | null;
+  readonly cover: Link.Cover | null;
   readonly tags: ReadonlyArray<string>;
   readonly savedAt: number;
   readonly enriched: boolean;
@@ -72,6 +73,7 @@ export const fromLink = (link: Link.Link): PopupLink => ({
   title: link.title ?? (link.post?.state === "unavailable" ? unavailableTitle : host(link.url)),
   host: host(link.url),
   imageUrl: link.imageUrl,
+  cover: link.cover ?? null,
   tags: link.tags,
   savedAt: DateTime.toEpochMillis(link.createdAt),
   enriched: link.enrichedAt !== null,
