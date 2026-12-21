@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
+import CoverWell from "../cover/cover-well.vue";
 import * as SiteCover from "../media-row/site-cover";
 
 const props = defineProps<{
@@ -13,9 +14,6 @@ watch(
 );
 const host = computed(() => SiteCover.host(props.url));
 const icon = computed(() => (failed.value ? null : SiteCover.favicon(props.url)));
-const hue = computed(() =>
-  host.value === "" ? undefined : { "--cover-hue": String(SiteCover.hue(host.value)) },
-);
 </script>
 
 <template>
@@ -33,13 +31,10 @@ const hue = computed(() =>
   <span
     v-else
     data-slot="site-icon"
-    data-initial=""
+    data-well=""
     aria-hidden="true"
-    :style="hue"
-    :class="[
-      'flex size-5 shrink-0 items-center justify-center rounded-[4px] text-[11px]/none font-semibold uppercase',
-      hue === undefined ? 'bg-sunken text-muted-foreground' : 'media-cover',
-    ]"
-    >{{ (host || "?").slice(0, 1) }}</span
+    class="relative block size-5 shrink-0 overflow-hidden rounded-[4px]"
   >
+    <CoverWell :seed="host" />
+  </span>
 </template>

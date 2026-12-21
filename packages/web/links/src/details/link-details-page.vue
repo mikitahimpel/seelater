@@ -226,7 +226,7 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
           v-else
           :src="LinkDisplay.image(view.link)"
           :url="view.link.url"
-          :initial="LinkDisplay.domain(view.link)"
+          :cover="view.link.cover"
           :embed="YoutubeEmbed.player(view.link.url)"
           :aspect="YoutubeEmbed.aspect(view.link.url)"
           :title="LinkDisplay.title(view.link)"

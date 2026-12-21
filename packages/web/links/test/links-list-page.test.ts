@@ -106,19 +106,14 @@ describe("inbox page", () => {
     expect(video!.find("[data-slot=more-tags]").text()).toBe("+2");
 
     expect(plain!.find("[data-slot=media-thumb]").attributes("data-empty")).toBe("");
-    expect(plain!.find("[data-slot=media-cover-icon]").attributes("src")).toBe(
-      "https://www.example.com/favicon.ico",
-    );
-    expect(plain!.find("[data-slot=media-cover-host]").text()).toBe("example.com");
+    expect(plain!.find("[data-slot=cover-well]").exists()).toBe(true);
     expect(plain!.find("[data-slot=media-row-unread]").exists()).toBe(false);
     expect(plain!.find("[data-slot=link-author]").exists()).toBe(false);
     expect(plain!.find("[data-slot=link-summary]").exists()).toBe(false);
 
     await image.trigger("error");
-    expect(video!.find("[data-slot=media-thumb]").attributes("data-cover")).toBe("");
-    await video!.find("[data-slot=media-cover-icon]").trigger("error");
+    expect(video!.find("[data-slot=media-thumb] [data-slot=cover-well]").exists()).toBe(true);
     expect(video!.find("[data-slot=media-thumb] img").exists()).toBe(false);
-    expect(video!.find("[data-slot=media-cover-initial]").text()).toBe("e");
   });
 
   it("shows the title without the site's name, and who published a link with no summary", async () => {
@@ -181,7 +176,6 @@ describe("inbox page", () => {
     expect(words.attributes("href")).toBe("/links/p");
     expect(text!.find("[data-slot=media-row-summary]").exists()).toBe(false);
     expect(text!.find("[data-slot=tag-line]").exists()).toBe(true);
-    expect(text!.find("[data-slot=media-thumb]").attributes("data-cover")).toBe("");
     expect(text!.find("[data-slot=media-cover-avatar] img").attributes("src")).toContain(
       "synthetic_200x200.jpg",
     );
@@ -274,7 +268,7 @@ describe("inbox page", () => {
     expect(video!.find("img").attributes("src")).toBe(
       "https://i.ytimg.com/vi/synthetic01/hqdefault.jpg",
     );
-    expect(article!.attributes("data-cover")).toBe("");
+    expect(article!.attributes("data-empty")).toBe("");
   });
 
   const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();

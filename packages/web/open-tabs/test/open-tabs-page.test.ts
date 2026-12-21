@@ -154,7 +154,7 @@ describe("open-tabs-page", () => {
     });
     await icon.trigger("error");
     expect(first.find("img").exists()).toBe(false);
-    expect(first.find("[data-slot=site-icon][data-initial]").text()).toBe("e");
+    expect(first.find("[data-slot=site-icon][data-well]").exists()).toBe(true);
   });
 
   it("names the device on a stale tab", async () => {

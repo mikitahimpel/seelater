@@ -134,7 +134,7 @@ describe("CompactRowThumb", () => {
 });
 
 describe("SiteIcon", () => {
-  it("is the site's favicon, and its initial when there is none", async () => {
+  it("is the site's favicon, and a small well when there is none", async () => {
     const wrapper = mount(SiteIcon, { props: { url: "https://www.example.org/a/b" } });
     expect(wrapper.find("img").attributes()).toMatchObject({
       src: "https://www.example.org/favicon.ico",
@@ -144,8 +144,8 @@ describe("SiteIcon", () => {
     });
     await wrapper.find("img").trigger("error");
     expect(wrapper.find("img").exists()).toBe(false);
-    expect(wrapper.find("[data-initial]").text()).toBe("e");
-    expect(wrapper.find("[data-initial]").classes()).toContain("media-cover");
+    expect(wrapper.find("[data-well]").exists()).toBe(true);
+    expect(wrapper.find("[data-well]").text()).toBe("");
 
     await wrapper.setProps({ url: "https://example.com/" });
     expect(wrapper.find("img").attributes("src")).toBe("https://example.com/favicon.ico");
@@ -154,7 +154,7 @@ describe("SiteIcon", () => {
   it("shows a neutral mark for something that is not a web page", () => {
     const wrapper = mount(SiteIcon, { props: { url: "about:blank" } });
     expect(wrapper.find("img").exists()).toBe(false);
-    expect(wrapper.find("[data-initial]").text()).toBe("?");
+    expect(wrapper.find("[data-well]").exists()).toBe(true);
   });
 });
 

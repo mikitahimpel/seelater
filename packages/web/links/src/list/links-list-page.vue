@@ -218,14 +218,6 @@ const deviceNames = computed(
 const deviceName = (link: Link.Link) =>
   link.sourceDeviceId === null ? undefined : deviceNames.value.get(link.sourceDeviceId);
 
-const host = (url: string) => {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return "";
-  }
-};
-
 const deviceOptions = computed(() =>
   [...deviceNames.value].map(([value, label]) => ({ value, label })),
 );
@@ -344,7 +336,7 @@ onMounted(() => listen({ run }));
 
     <ul v-if="pending.length > 0" class="flex flex-col">
       <MediaRow v-for="link in pending" :key="link.key" as="li" data-slot="pending-link">
-        <template #thumb><MediaThumb :url="link.url" :initial="host(link.url)" /></template>
+        <template #thumb><MediaThumb :url="link.url" /></template>
         <template #title>
           <MediaRowTitle :stretch="false" v-bind="{ title: link.url }">{{
             link.url

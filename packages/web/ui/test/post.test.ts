@@ -89,7 +89,6 @@ describe("MediaRow for a post", () => {
         avatar: { src: "https://example.com/previews/avatar.svg", name: "Example Writer" },
       },
     });
-    expect(thumb.attributes("data-cover")).toBe("");
     expect(thumb.find("[data-slot=media-cover-avatar] img").attributes("src")).toBe(
       "https://example.com/previews/avatar.svg",
     );

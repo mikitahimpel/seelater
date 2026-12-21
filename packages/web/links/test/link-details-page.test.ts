@@ -114,7 +114,7 @@ describe("link details page", () => {
     const tags = wrapper.findAll("[data-slot=tag-chip]");
     expect(tags.map((tag) => tag.text())).toEqual(["#economics", "#video"]);
     expect(tags[0]!.attributes("href")).toBe("/links?tag=economics");
-    expect(wrapper.find("[data-slot=media-hero]").attributes("data-cover")).toBe("");
+    expect(wrapper.find("[data-slot=media-hero]").attributes("data-empty")).toBe("");
     expect(wrapper.find("[data-slot=media-hero-play]").exists()).toBe(false);
   });
 
@@ -125,7 +125,7 @@ describe("link details page", () => {
     expect(hero.find("img").attributes("src")).toBe(
       "https://i.ytimg.com/vi/synthetic01/hqdefault.jpg",
     );
-    expect(hero.attributes("data-cover")).toBeUndefined();
+    expect(hero.attributes("data-empty")).toBeUndefined();
   });
 
   it("opens the link in a new tab from the primary button", async () => {

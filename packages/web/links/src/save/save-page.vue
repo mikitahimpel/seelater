@@ -95,7 +95,7 @@ const back = () =>
             <MediaThumb
               :src="LinkDisplay.image(view.link)"
               :url="view.link.url"
-              :initial="view.host"
+              :cover="view.link.cover"
               :video="view.link.type === 'video'"
             />
           </template>

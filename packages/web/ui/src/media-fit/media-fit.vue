@@ -12,7 +12,10 @@ const props = withDefaults(
   }>(),
   { src: undefined, aspect: undefined, box: MediaShape.wide, fit: "auto", lazy: true },
 );
-const emit = defineEmits<{ error: [] }>();
+const emit = defineEmits<{
+  error: [];
+  load: [size: { readonly width: number; readonly height: number }];
+}>();
 
 const measured = ref<number>();
 watch(
@@ -22,6 +25,7 @@ watch(
 const onLoad = (event: Event) => {
   const image = event.target as HTMLImageElement;
   measured.value = MediaShape.ratio(image.naturalWidth, image.naturalHeight);
+  emit("load", { width: image.naturalWidth, height: image.naturalHeight });
 };
 
 const shape = computed(() =>

@@ -327,6 +327,13 @@ page height; pages cut at 2000px except `/_ui`. Fails when a page scrolls sidewa
 no accessible name. Chromium needs system libraries once per machine
 (`pnpm --filter @seelater/web exec playwright install-deps chromium`).
 
+### Covers
+
+`<CoverArt>` (`web-ui/src/cover/`) draws every picture: `cover-layout.ts` is the table (photo fills, card
+whole at 6% inset on its edge colour, logo at 60/40/30%), `<CoverWell>` replaces a missing or rejected
+picture (under 200 px wide, wider than 3:1, failed load) with the turned steps, seeded by host. Never a
+letter. GitHub rows show the owner's avatar. Tokens `--well*` are the same in both themes.
+
 ### Logo
 
 The **Well**: dark tactile squircle, three steps sinking toward a glowing orange core, each turned

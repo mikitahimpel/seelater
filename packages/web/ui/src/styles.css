@@ -17,6 +17,11 @@
   --hairline: #e4e4e7;
   --hairline-row: #ededf0;
   --signal: #c2570c;
+  --well: #202126;
+  --well-step-1: #1b1c20;
+  --well-step-2: #17181b;
+  --well-step-3: #141518;
+  --well-hairline: rgba(255, 138, 61, 0.28);
   --destructive: #c42b2b;
   --destructive-foreground: #ffffff;
 
@@ -173,6 +178,7 @@
   --color-hairline: var(--hairline);
   --color-hairline-row: var(--hairline-row);
   --color-signal: var(--signal);
+  --color-well: var(--well);
   --color-sunken: var(--sunken);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -274,23 +280,6 @@
   border: 1px solid var(--key-border);
   border-bottom-width: 2.5px;
   box-shadow: var(--key-shadow);
-}
-
-.media-cover {
-  background-image: linear-gradient(
-    135deg,
-    oklch(0.95 0.04 var(--cover-hue)),
-    oklch(0.88 0.075 calc(var(--cover-hue) + 35))
-  );
-  color: oklch(0.36 0.07 var(--cover-hue));
-}
-.dark .media-cover {
-  background-image: linear-gradient(
-    135deg,
-    oklch(0.36 0.06 var(--cover-hue)),
-    oklch(0.26 0.075 calc(var(--cover-hue) + 35))
-  );
-  color: oklch(0.9 0.045 var(--cover-hue));
 }
 
 .media-backdrop {

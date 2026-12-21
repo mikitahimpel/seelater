@@ -66,7 +66,7 @@ const summary = computed(() =>
         :src="image"
         :aspect="LinkDisplay.imageAspect(link)"
         :url="link.url"
-        :initial="LinkDisplay.domain(link)"
+        :cover="link.cover"
         :video="
           post === undefined
             ? link.type === 'video'
