@@ -3,7 +3,6 @@ import SeeLaterUI
 import SwiftUI
 
 struct TabFilterChips: View {
-    private static var contentMargin: CGFloat { 20 }
     private static var selectedFill: Double { 0.16 }
 
     let model: OpenTabsModel
@@ -17,9 +16,9 @@ struct TabFilterChips: View {
                 }
             }
         }
-        .contentMargins(.horizontal, Self.contentMargin, for: .scrollContent)
+        .contentMargins(.horizontal, HeaderMetrics.sideMargin, for: .scrollContent)
         .scrollIndicators(.hidden)
-        .padding(.bottom, 8)
+        .padding(.horizontal, -HeaderMetrics.sideMargin)
         .accessibilityIdentifier("tab-filters")
     }
 

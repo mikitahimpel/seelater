@@ -2,14 +2,7 @@ import SeeLaterUI
 import SwiftUI
 
 public struct AddLinkView: View {
-    private static let sideMargin: CGFloat = 20
-    private static let sectionSpacing: CGFloat = 16
-    private static let fieldHeight: CGFloat = 52
-    private static let fieldRadius: CGFloat = 16
-    private static let saveHeight: CGFloat = 52
-    private static let disabledOpacity = 0.4
-    private static let sheetBottomInset: CGFloat = 0
-    private static let fallbackHeight: CGFloat = 260
+    private static let sheetHeight: CGFloat = 330
 
     let model: AddLinkModel
     let clipboardHasLink: Bool
@@ -17,7 +10,6 @@ public struct AddLinkView: View {
 
     @FocusState private var fieldFocused: Bool
     @State private var saveCount = 0
-    @State private var contentHeight = Self.fallbackHeight
 
     public init(model: AddLinkModel, clipboardHasLink: Bool, close: @escaping () -> Void) {
         self.model = model
@@ -30,73 +22,53 @@ public struct AddLinkView: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: Self.sectionSpacing) {
-            header
-            field
-            if offersPaste {
-                pasteSuggestion
-                    .transition(.opacity)
+        NavigationStack {
+            Form {
+                Section {
+                    field
+                    if offersPaste {
+                        pasteButton
+                    }
+                } footer: {
+                    if case .failed(let message) = model.phase {
+                        Label(message, systemImage: "exclamationmark.triangle")
+                    }
+                }
             }
-            if case .failed(let message) = model.phase {
-                Label(message, systemImage: "exclamationmark.triangle")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+            .navigationTitle("Add a link")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel", role: .cancel, action: close)
+                        .accessibilityIdentifier("add-link-close")
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(model.phase == .saving ? "Saving…" : "Save", role: .confirm) {
+                        Task { await save() }
+                    }
+                    .disabled(!model.canSave)
+                    .accessibilityIdentifier("add-link-save")
+                }
             }
-            saveButton
         }
-        .padding(.horizontal, Self.sideMargin)
-        .padding(.top, Self.sideMargin)
-        .padding(.bottom, Self.sideMargin)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
-            contentHeight = height
-        }
-        .frame(maxHeight: .infinity, alignment: .top)
         .animation(.smooth(duration: 0.25), value: offersPaste)
-        .presentationDetents([.height(contentHeight + Self.sheetBottomInset)])
-        .presentationDragIndicator(.hidden)
+        .presentationDetents([.height(Self.sheetHeight)])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(.background)
         .tint(.primary)
         .sensoryFeedback(.success, trigger: saveCount)
         .task { fieldFocused = !clipboardHasLink }
     }
 
-    private var header: some View {
-        HStack {
-            Text("Add a link")
-                .font(.title2.bold())
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 12)
-            Button("Close", systemImage: "xmark", action: close)
-                .buttonStyle(.headerGlass)
-                .accessibilityIdentifier("add-link-close")
-        }
-    }
-
     private var field: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "link")
-                .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
-            TextField("Paste or type a link", text: Bindable(model).text)
-                .focused($fieldFocused)
-                .seeLaterTextEntryTraits()
-                .submitLabel(.done)
-                .onSubmit { Task { await save() } }
-                .font(.body)
-                .accessibilityIdentifier("add-link-field")
-        }
-        .padding(.horizontal, 16)
-        .frame(height: Self.fieldHeight)
-        .background(.fill.tertiary, in: .rect(cornerRadius: Self.fieldRadius, style: .continuous))
-    }
-
-    private var pasteSuggestion: some View {
-        HStack(spacing: 12) {
-            Text("You copied a link")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            Spacer(minLength: 0)
-            pasteButton
-        }
+        TextField("Paste or type a link", text: Bindable(model).text)
+            .focused($fieldFocused)
+            .seeLaterTextEntryTraits()
+            .submitLabel(.done)
+            .onSubmit { Task { await save() } }
+            .accessibilityIdentifier("add-link-field")
     }
 
     private var pasteButton: some View {
@@ -109,41 +81,7 @@ public struct AddLinkView: View {
             }
         }
         .labelStyle(.titleOnly)
-        .buttonBorderShape(.capsule)
         .accessibilityIdentifier("add-link-paste")
-    }
-
-    private var saveButton: some View {
-        Button {
-            Task { await save() }
-        } label: {
-            Text(model.phase == .saving ? "Saving…" : "Save")
-                .font(.body.weight(.semibold))
-                .foregroundStyle(Self.saveLabel)
-                .frame(maxWidth: .infinity, minHeight: Self.saveHeight)
-                .background(Self.saveFill, in: .capsule)
-        }
-        .buttonStyle(.plain)
-        .opacity(model.canSave ? 1 : Self.disabledOpacity)
-        .disabled(!model.canSave)
-        .accessibilityIdentifier("add-link-save")
-    }
-
-    // Color.primary renders dimmed inside a presented sheet on iOS 26.
-    private static var saveFill: Color {
-        #if os(iOS)
-        Color(uiColor: .label)
-        #else
-        Color.primary
-        #endif
-    }
-
-    private static var saveLabel: Color {
-        #if os(iOS)
-        Color(uiColor: .systemBackground)
-        #else
-        Color(nsColor: .windowBackgroundColor)
-        #endif
     }
 
     private func save() async {
