@@ -28,6 +28,8 @@ extension Device {
             "laptopcomputer"
         case .zen:
             "globe"
+        case .unknown:
+            "questionmark.circle"
         }
     }
 
@@ -42,6 +44,8 @@ extension Device {
             return "Mac"
         case .zen:
             return mode == .view ? "Browser · view only" : "Browser"
+        case .unknown:
+            return "Device"
         }
     }
 }

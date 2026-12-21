@@ -71,7 +71,7 @@ public final class LiveUpdates {
         deliver: @MainActor (LiveChange) -> Void
     ) async -> Bool {
         let previous = lastEventAt
-        lastEventAt = event.at
+        lastEventAt = event.at ?? lastEventAt
         deliver(.event(event))
         guard case .streamReady = event else {
             return false
@@ -106,7 +106,7 @@ public final class LiveUpdates {
 }
 
 extension LinkEvent {
-    public var at: Date {
+    public var at: Date? {
         switch self {
         case .linkUpdated(let event):
             event.at
@@ -118,6 +118,8 @@ extension LinkEvent {
             event.at
         case .streamReady(let event):
             event.at
+        case .unknown:
+            nil
         }
     }
 }

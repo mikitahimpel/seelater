@@ -60,6 +60,8 @@ final class Deliveries {
             "tabs.updated"
         case .deviceUpdated:
             "device.updated"
+        case .unknown(let tag):
+            tag
         }
     }
 }

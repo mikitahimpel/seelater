@@ -10,13 +10,6 @@ public enum LinkStatusChange {
     }
 
     static func input(_ status: LinkStatus) -> LinkStatusInput {
-        switch status {
-        case .new:
-            .new
-        case .seen:
-            .seen
-        case .done:
-            .done
-        }
+        LinkStatusInput(rawValue: status.rawValue)
     }
 }

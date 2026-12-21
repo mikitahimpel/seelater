@@ -487,7 +487,7 @@ public final class LinksModel {
             apply(update.link)
         case .linkDeleted(let deletion):
             applyDeleted(deletion.id)
-        case .tabsUpdated, .streamReady:
+        case .tabsUpdated, .streamReady, .unknown:
             break
         case .deviceUpdated(let update):
             apply(update.device)

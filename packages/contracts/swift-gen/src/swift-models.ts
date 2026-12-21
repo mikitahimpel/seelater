@@ -20,16 +20,56 @@ const enumCases = (values: ReadonlyArray<string>, where: string): ReadonlyArray<
   return cases;
 };
 
-const caseLine = ({ name, rawValue }: EnumCase): string =>
-  name === rawValue
-    ? `case ${Names.identifier(name)}`
-    : `case ${Names.identifier(name)} = ${swiftString(rawValue)}`;
-
-const renderEnum = (name: string, values: ReadonlyArray<string>): ReadonlyArray<string> => [
-  `public enum ${name}: String, ${conformances}, CaseIterable {`,
-  ...indent(enumCases(values, name).map(caseLine)),
-  "}",
-];
+const renderEnum = (name: string, values: ReadonlyArray<string>): ReadonlyArray<string> => {
+  const cases = enumCases(values, name);
+  const ids = cases.map((item) => item.name);
+  const declared = ids.map(Names.identifier);
+  return [
+    `public enum ${name}: RawRepresentable, ${conformances}, CaseIterable {`,
+    ...indent([
+      ...declared.map((id) => `case ${id}`),
+      "case unknown(String)",
+      "",
+      `public static let allCases: [${name}] = [${ids.map((id) => `.${id}`).join(", ")}]`,
+      "",
+      "public init(rawValue: String) {",
+      "    switch rawValue {",
+      ...indent(
+        cases.flatMap(({ rawValue }, index) => [
+          `case ${swiftString(rawValue)}:`,
+          `    self = .${ids[index]}`,
+        ]),
+      ),
+      "    default:",
+      "        self = .unknown(rawValue)",
+      "    }",
+      "}",
+      "",
+      "public var rawValue: String {",
+      "    switch self {",
+      ...indent(
+        cases.flatMap(({ rawValue }, index) => [
+          `case .${ids[index]}:`,
+          `    ${swiftString(rawValue)}`,
+        ]),
+      ),
+      "    case .unknown(let value):",
+      "        value",
+      "    }",
+      "}",
+      "",
+      "public init(from decoder: any Decoder) throws {",
+      "    self.init(rawValue: try decoder.singleValueContainer().decode(String.self))",
+      "}",
+      "",
+      "public func encode(to encoder: any Encoder) throws {",
+      "    var container = encoder.singleValueContainer()",
+      "    try container.encode(rawValue)",
+      "}",
+    ]),
+    "}",
+  ];
+};
 
 const renderId = (name: string): ReadonlyArray<string> => [
   `public struct ${name}: RawRepresentable, ${conformances} {`,
@@ -147,6 +187,7 @@ const renderUnion = (
   `public enum ${name}: ${conformances} {`,
   ...indent([
     ...members.map((member) => `case ${member.caseName}(${member.typeName})`),
+    "case unknown(String)",
     "",
     "private enum TagKey: String, CodingKey {",
     `    case tag = ${swiftString(tagKey)}`,
@@ -158,17 +199,16 @@ const renderUnion = (
     "    switch tag {",
     ...indent(members.flatMap(unionDecodeCase)),
     "    default:",
-    "        throw DecodingError.dataCorruptedError(",
-    "            forKey: .tag,",
-    "            in: container,",
-    `            debugDescription: "Unknown ${name} ${tagKey} \\(tag)"`,
-    "        )",
+    "        self = .unknown(tag)",
     "    }",
     "}",
     "",
     "public func encode(to encoder: any Encoder) throws {",
     "    switch self {",
     ...indent(members.flatMap(unionEncodeCase)),
+    "    case .unknown(let tag):",
+    "        var container = encoder.container(keyedBy: TagKey.self)",
+    "        try container.encode(tag, forKey: .tag)",
     "    }",
     "}",
   ]),

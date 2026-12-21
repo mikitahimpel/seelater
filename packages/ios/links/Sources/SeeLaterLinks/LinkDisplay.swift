@@ -22,6 +22,8 @@ enum LinkDisplay {
             "In Inbox"
         case .done:
             "Done"
+        case .unknown:
+            "In Inbox"
         }
     }
 

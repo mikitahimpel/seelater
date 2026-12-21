@@ -80,7 +80,7 @@ public final class OpenTabsModel {
             startNaming()
         case .deviceUpdated(let update):
             board.apply(update)
-        case .linkUpdated, .linkDeleted, .streamReady:
+        case .linkUpdated, .linkDeleted, .streamReady, .unknown:
             break
         }
     }

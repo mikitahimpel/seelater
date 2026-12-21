@@ -55,6 +55,22 @@ describe("swift-gen", () => {
       expect(models).not.toContain("Encoded");
     });
 
+    it("gives every enum an unknown case that keeps the raw value", () => {
+      const models = contentsOf(files, "Models.swift");
+      expect(models).toContain("public enum Color: RawRepresentable,");
+      expect(models).toContain("self = .unknown(rawValue)");
+      expect(models).toContain(
+        "public static let allCases: [Color] = [.lightGrey, .default, .blue]",
+      );
+      expect(models).not.toContain("DecodingError");
+    });
+
+    it("gives every union an unknown case that keeps the tag", () => {
+      const models = contentsOf(files, "Models.swift");
+      expect(models).toContain("case unknown(String)\n\n    private enum TagKey");
+      expect(models).toContain("self = .unknown(tag)");
+    });
+
     it("leaves WebSocket and redirect endpoints to hand-written code", () => {
       const endpoints = contentsOf(files, "Endpoints.swift");
       expect(endpoints).toContain("// - blocks.stream: a WebSocket (426 for a plain request)");
