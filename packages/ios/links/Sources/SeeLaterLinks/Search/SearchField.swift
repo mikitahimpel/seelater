@@ -5,8 +5,6 @@ struct SearchField: View {
     var isFocused: FocusState<Bool>.Binding
     let onSubmit: () -> Void
 
-    @Environment(\.searchFieldTrailing) private var trailing
-
     var body: some View {
         GlassEffectContainer(spacing: 12) {
             HStack(spacing: 12) {
@@ -47,17 +45,15 @@ struct SearchField: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Clear text")
                 .accessibilityIdentifier("search-clear")
-            } else if let trailing {
-                trailing
             }
         }
         .padding(.leading, 12)
-        .padding(.trailing, text.isEmpty && trailing != nil ? 4 : 12)
+        .padding(.trailing, 12)
         .frame(height: Self.height)
         .glassEffect(.regular.interactive(), in: .capsule)
     }
 
-    private static let height: CGFloat = 36
+    private static let height: CGFloat = 48
 
     private func cancel() {
         text = ""

@@ -14,7 +14,7 @@ final class SignedInSession {
     let links: LinksModel
     let openTabs: OpenTabsModel
     let saver: any LinkSaving
-    let copiedLink: CopiedLinkModel
+    let pasteboard: any PasteboardLinkDetecting
     let claudeOnboarding: ClaudeOnboarding
     let accountProfile: AccountProfileModel
     private let stream: LiveUpdates?
@@ -25,7 +25,7 @@ final class SignedInSession {
         links: LinksModel,
         openTabs: OpenTabsModel,
         saver: any LinkSaving,
-        copiedLink: CopiedLinkModel,
+        pasteboard: any PasteboardLinkDetecting,
         claudeOnboarding: ClaudeOnboarding,
         accountProfile: AccountProfileModel,
         stream: LiveUpdates?
@@ -35,7 +35,7 @@ final class SignedInSession {
         self.links = links
         self.openTabs = openTabs
         self.saver = saver
-        self.copiedLink = copiedLink
+        self.pasteboard = pasteboard
         self.claudeOnboarding = claudeOnboarding
         self.accountProfile = accountProfile
         self.stream = stream
@@ -73,7 +73,7 @@ final class SignedInSession {
                 onUnauthorized: onUnauthorized
             ),
             saver: saver,
-            copiedLink: CopiedLinkModel(pasteboard: SystemPasteboard(), saver: saver),
+            pasteboard: SystemPasteboard(),
             claudeOnboarding: ClaudeOnboarding(),
             accountProfile: AccountProfileModel(loader: SeeLaterAccountProfileLoader(client: client)),
             stream: LiveUpdates(client: client, service: linksService)
@@ -129,11 +129,7 @@ final class SignedInSession {
                 defaults: UserDefaults(suiteName: "demo-\(UUID().uuidString)") ?? .standard
             ),
             saver: saver,
-            copiedLink: CopiedLinkModel(
-                pasteboard: offersCopiedLink ? SystemPasteboard() : FakePasteboard(),
-                saver: saver,
-                defaults: UserDefaults(suiteName: "demo-copied-\(UUID().uuidString)") ?? .standard
-            ),
+            pasteboard: FakePasteboard(holdsLink: offersCopiedLink),
             claudeOnboarding: demoOnboarding(offered: offersClaudeOnboarding),
             accountProfile: AccountProfileModel(loader: SampleAccountProfileLoader()),
             stream: nil

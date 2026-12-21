@@ -138,6 +138,5 @@ extension ButtonStyle where Self == HeaderGlassButtonStyle {
 }
 
 extension EnvironmentValues {
-    @Entry public var searchFieldTrailing: AnyView?
     @Entry public var headerBanner: AnyView?
 }
