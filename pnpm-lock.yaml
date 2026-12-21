@@ -2346,6 +2346,9 @@ importers:
       '@seelater/web-api-client':
         specifier: workspace:*
         version: link:../api-client
+      '@seelater/web-connect':
+        specifier: workspace:*
+        version: link:../connect
       '@seelater/web-platform':
         specifier: workspace:*
         version: link:../platform

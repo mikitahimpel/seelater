@@ -159,6 +159,25 @@ const views: ReadonlyArray<View> = [
     },
   },
   {
+    name: "today",
+    path: "/today",
+    signedIn: true,
+    fixtures: true,
+    prepare: async (page) => {
+      await page.locator("[data-slot=today-picks] [data-slot=link-row]").first().waitFor();
+      await page.locator("[data-slot=claude-card]").waitFor();
+    },
+  },
+  {
+    name: "today-empty",
+    path: "/today",
+    signedIn: true,
+    empty: true,
+    prepare: async (page) => {
+      await page.locator("[data-slot=today-empty]").waitFor();
+    },
+  },
+  {
     name: "inbox-search-home",
     path: "/links",
     signedIn: true,
@@ -500,6 +519,7 @@ const answerFixtures = (page: Page, tabs: Fixtures.TabsScene | undefined) => {
         path === "/devices" ||
         path === "/devices/activity" ||
         path === "/connect/info" ||
+        path === "/digest/latest" ||
         path === "/tokens" ||
         path === "/members/me" ||
         path === "/members" ||

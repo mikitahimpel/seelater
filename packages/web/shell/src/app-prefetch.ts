@@ -1,4 +1,5 @@
 import * as Links from "@seelater/web-links/routes";
+import * as Today from "@seelater/web-links/today-routes";
 import * as OpenTabs from "@seelater/web-open-tabs/routes";
 import * as Idle from "@seelater/web-platform/idle";
 import * as Settings from "@seelater/web-settings/routes";
@@ -13,6 +14,7 @@ const tabs: Readonly<
     }
   >
 > = {
+  today: Today,
   links: Links,
   "open-tabs": OpenTabs,
   settings: Settings,

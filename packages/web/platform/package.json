@@ -15,6 +15,7 @@
     "./page-scroll": "./src/page-scroll.ts",
     "./passkeys": "./src/passkeys.ts",
     "./recent-searches": "./src/recent-searches.ts",
+    "./dismissals": "./src/dismissals.ts",
     "./share": "./src/share.ts",
     "./testing": "./src/testing.ts",
     "./theme": "./src/theme.ts",

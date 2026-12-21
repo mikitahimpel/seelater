@@ -2,6 +2,7 @@ import * as Clipboard from "@effect/platform-browser/Clipboard";
 import type * as Device from "@seelater/contracts-domain/device";
 import type * as Pairing from "@seelater/contracts-domain/pairing";
 import * as ApiAtoms from "@seelater/web-api-client/api-atoms";
+import * as Dismissals from "@seelater/web-platform/dismissals";
 import * as WebPlatform from "@seelater/web-platform/live";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
@@ -11,6 +12,7 @@ import type * as Layer from "effect/Layer";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import * as Reactivity from "effect/reactivity/Reactivity";
 import type * as ConnectStatus from "./connect-status.ts";
 
 export const devices = ApiAtoms.query(["devices"], (client) => client.devices.list());
@@ -93,4 +95,25 @@ export const extensionSigned = downloadsRuntime.atom(
     const info = Schema.decodeUnknownOption(ExtensionInfo)(yield* response.json);
     return Option.exists(info, (it) => it.signed);
   }).pipe(Effect.catch(() => Effect.succeed(false))),
+);
+
+export const dismissalsLayer: Atom.Writable<Layer.Layer<Dismissals.Dismissals>> = Atom.make(
+  WebPlatform.layerDismissals,
+).pipe(Atom.keepAlive);
+
+const dismissalsRuntime = Atom.runtime((get) => get(dismissalsLayer));
+const dismissalKeys = ["dismissals"];
+
+export const claudeCardName = "claude-card";
+
+export const claudeCardDismissed = dismissalsRuntime.factory.withReactivity(dismissalKeys)(
+  dismissalsRuntime.atom(
+    Dismissals.Dismissals.use((dismissals) => dismissals.isDismissed(claudeCardName)),
+  ),
+);
+
+export const dismissClaudeCard = dismissalsRuntime.fn<void>()(() =>
+  Dismissals.Dismissals.use((dismissals) => dismissals.dismiss(claudeCardName)).pipe(
+    Reactivity.mutation(dismissalKeys),
+  ),
 );

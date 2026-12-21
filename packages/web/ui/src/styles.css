@@ -282,6 +282,27 @@
   box-shadow: var(--key-shadow);
 }
 
+.sign-in-ring {
+  opacity: 0.16;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sign-in-ring {
+    animation: sign-in-ripple 800ms cubic-bezier(0.32, 0.72, 0, 1) both;
+    animation-delay: calc(var(--ring) * 110ms);
+  }
+}
+@keyframes sign-in-ripple {
+  0% {
+    opacity: 0.04;
+  }
+  45% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0.16;
+  }
+}
+
 .media-backdrop {
   filter: blur(max(8px, 5cqw)) brightness(0.55) saturate(1.15);
   transform: scale(1.3);

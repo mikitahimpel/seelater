@@ -3,6 +3,7 @@ import * as AuthGuard from "@seelater/web-auth/auth-guard";
 import * as Auth from "@seelater/web-auth/routes";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as Links from "@seelater/web-links/routes";
+import * as Today from "@seelater/web-links/today-routes";
 import * as OpenTabs from "@seelater/web-open-tabs/routes";
 import { createRouter, type Router, type RouterHistory, type RouteRecordRaw } from "vue-router";
 import * as Search from "@seelater/web-search/routes";
@@ -11,6 +12,7 @@ import * as PageScroll from "@seelater/web-platform/page-scroll";
 import * as AppPrefetch from "./app-prefetch.ts";
 
 export const featureRoutes: ReadonlyArray<RouteRecordRaw> = [
+  ...Today.routes,
   ...Links.routes,
   ...Search.routes,
   ...OpenTabs.routes,

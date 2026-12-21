@@ -96,6 +96,7 @@
     "./nav-bar": "./src/app-shell/nav-bar.vue",
     "./nav-tab": "./src/app-shell/nav-tab.vue",
     "./wordmark": "./src/app-shell/wordmark.vue",
+    "./sign-in-mark": "./src/logo/sign-in-mark.vue",
     "./logo-mark": "./src/logo/logo-mark.vue",
     "./seelater-mark.svg": "./src/logo/seelater-mark.svg",
     "./seelater-mark-sm.svg": "./src/logo/seelater-mark-sm.svg",

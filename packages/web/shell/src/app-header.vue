@@ -32,6 +32,7 @@ const router = useRouter();
 const saveTypedLink = useSaveTypedLink();
 
 const nav = [
+  { name: "today", label: "Today" },
   { name: "links", label: "Inbox" },
   { name: "open-tabs", label: "Open now" },
 ] as const;
@@ -66,7 +67,11 @@ const prefetch = (name: string) => {
 };
 
 const listen = useAtomSet(() => AppShortcuts.listen);
-onMounted(() => listen());
+const listenGo = useAtomSet(() => AppShortcuts.listenGo);
+onMounted(() => {
+  listen();
+  listenGo({ go: (destination) => void router.push({ name: destination }) });
+});
 
 const online = useAtomValue(() => AppNetwork.online);
 const status = computed(() =>
