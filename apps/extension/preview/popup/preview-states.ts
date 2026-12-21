@@ -152,9 +152,14 @@ const spaces = [
   { name: "Home" },
 ] as const;
 
-const base = { spaces: [], pageSpace: null, tabCount: 0, picks: 0 };
+const base = { spaces: [], pageSpace: null, tabCount: 0, picks: 0, claudeAddress: null };
 
-const browsing = { spaces, tabCount: 7, picks: 2 };
+const browsing = {
+  spaces,
+  tabCount: 7,
+  picks: 2,
+  claudeAddress: "https://seelater.example.com/mcp",
+};
 
 const tabIcon = (fill: string) =>
   svg(`<rect width="32" height="32" rx="7" fill="${fill}"/>`, "0 0 32 32");
@@ -241,6 +246,8 @@ export const actions = (state: State): PopupActions.Actions => ({
     created: [Link.LinkId.make("a"), Link.LinkId.make("b")],
     problem: null,
   }),
+  copyConnector: async () => true,
+  openGuide: async () => {},
   openNow: async () => openNowGroups,
   closeGroup: async () => {},
   saveGroup: async () => ({ total: 0, urls: [], created: [], problem: null }),

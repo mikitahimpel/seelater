@@ -6,6 +6,7 @@ import type * as PopupView from "./popup-view.ts";
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import markUrl from "./seelater-mark-sm.svg";
 import WellCover from "./well-cover.vue";
+import WellTick from "./well-tick.vue";
 import type * as PopupActions from "./popup-actions.ts";
 
 const props = defineProps<{ actions: PopupActions.Actions }>();
@@ -21,6 +22,11 @@ const query = ref("");
 const spaces = ref<ReadonlyArray<Space.Space>>([]);
 const chosenSpace = ref("");
 const tabCount = ref(0);
+const claudeAddress = ref<string | null>(null);
+const copied = ref(false);
+const sinking = ref(false);
+const copiedHoldMillis = 1400;
+const sinkMillis = 600;
 const groups = ref<ReadonlyArray<OpenNow.Group>>([]);
 const showingTabs = ref(false);
 const closing = ref<string | null>(null);
@@ -100,6 +106,7 @@ onMounted(async () => {
   chosenSpace.value = loaded.pageSpace?.name ?? "";
   tabCount.value = loaded.tabCount;
   groups.value = await props.actions.openNow();
+  claudeAddress.value = loaded.claudeAddress;
   picks.value = loaded.picks;
   void focusNext();
   if (loaded.saved !== null) void follow(loaded.saved);
@@ -121,6 +128,8 @@ const save = async () => {
       return;
     }
     saved.value = result.link;
+    sinking.value = true;
+    setTimeout(() => (sinking.value = false), sinkMillis);
     createdHere.value = result.created ? result.link.id : null;
     recent.value = [result.link, ...recent.value.filter((it) => it.id !== result.link.id)].slice(
       0,
@@ -162,6 +171,21 @@ const remove = async () => {
     confirming.value = false;
     void focusNext();
   }
+};
+
+const copyConnector = async () => {
+  const address = claudeAddress.value;
+  if (address === null) return;
+  if (!(await props.actions.copyConnector(address))) {
+    error.value = "Could not copy the address.";
+    return;
+  }
+  copied.value = true;
+  setTimeout(() => (claudeAddress.value = null), copiedHoldMillis);
+};
+
+const openGuide = () => {
+  if (webOrigin.value !== null) void props.actions.openGuide(webOrigin.value);
 };
 
 const mark = async (status: "done" | "seen") => {
@@ -237,6 +261,7 @@ const refreshGroups = async () => {
   const next = await props.actions.openNow();
   groups.value = next;
   tabCount.value = next.reduce((sum, group) => sum + group.tabs.length, 0);
+  if (next.length === 0) showingTabs.value = false;
 };
 
 const closeGroup = async (group: OpenNow.Group) => {
@@ -359,7 +384,7 @@ const openSeeLater = () => {
       </div>
       <div v-else-if="saved" class="saved-row">
         <span class="saved" role="status">
-          <span aria-hidden="true" :class="['tick', saved.status === 'done' && 'done']">✓</span>
+          <WellTick :lit="saved.status === 'done'" :sink="sinking" />
           {{ saved.status === "done" ? "Done" : "Saved" }}
           <span class="meta-inline">{{ PopupLink.age(saved.savedAt, now) }}</span>
         </span>
@@ -435,7 +460,7 @@ const openSeeLater = () => {
     <section v-if="paired && tabCount > 1" class="all" aria-label="All tabs">
       <template v-if="savedAll">
         <span class="saved" role="status">
-          <span aria-hidden="true" class="tick done">✓</span>
+          <WellTick lit sink />
           Saved {{ savedAll.total }} tabs
         </span>
         <button
@@ -663,8 +688,36 @@ const openSeeLater = () => {
         </li>
       </ul>
     </section>
-    <p v-else-if="showingHits" class="meta empty">No matches.</p>
-    <p v-else-if="connection?._tag === 'Connected'" class="meta empty">Nothing saved yet.</p>
+    <p v-if="showingHits && shown.length === 0" class="meta empty">No matches.</p>
+    <p
+      v-else-if="connection?._tag === 'Connected' && recent.length === 0 && !showingHits"
+      class="meta empty"
+    >
+      Nothing saved yet.
+    </p>
+
+    <section v-if="paired && claudeAddress" class="claude" aria-label="Use with Claude">
+      <span class="row-text">
+        <span class="row-title one-line">Use SeeLater with Claude</span>
+        <span class="meta"
+          ><span class="host">{{ claudeAddress }}</span></span
+        >
+      </span>
+      <span class="choices">
+        <button class="button small tactile-raised" type="button" name="guide" @click="openGuide">
+          Guide
+        </button>
+        <button
+          class="button small tactile-raised"
+          type="button"
+          name="copy-connector"
+          :disabled="copied"
+          @click="copyConnector"
+        >
+          {{ copied ? "Copied" : "Copy" }}
+        </button>
+      </span>
+    </section>
   </main>
 </template>
 
@@ -1070,6 +1123,19 @@ const openSeeLater = () => {
   height: 1px;
   flex: 1;
   background: var(--hairline);
+}
+.claude {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+}
+.claude .row-text {
+  min-width: 0;
+  flex: 1;
 }
 .switch {
   flex-shrink: 0;

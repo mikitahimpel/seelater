@@ -2,6 +2,7 @@ import type * as Link from "@seelater/contracts-domain/link";
 import type * as Space from "@seelater/contracts-domain/space";
 import type * as Live from "@seelater/ext-platform/live";
 import * as SaveAllTabs from "@seelater/ext-capture/save-all-tabs";
+import * as UseWithClaude from "./use-with-claude.ts";
 import * as OpenNow from "./open-now.ts";
 import * as OpenSeeLater from "./open-seelater.ts";
 import type * as PopupLink from "./popup-link.ts";
@@ -24,6 +25,8 @@ export interface Actions {
   readonly undoSaveAll: (ids: ReadonlyArray<Link.LinkId>) => Promise<boolean>;
   readonly searchStore: (query: string) => Promise<ReadonlyArray<PopupLink.PopupLink>>;
   readonly openToday: (webOrigin: string) => Promise<void>;
+  readonly copyConnector: (address: string) => Promise<boolean>;
+  readonly openGuide: (webOrigin: string) => Promise<void>;
   readonly openNow: () => Promise<ReadonlyArray<OpenNow.Group>>;
   readonly closeGroup: (ids: ReadonlyArray<number>) => Promise<void>;
   readonly saveGroup: (ids: ReadonlyArray<number>) => Promise<SaveAllTabs.Saved>;
@@ -45,6 +48,8 @@ export const make = (runtime: ManagedRuntime.ManagedRuntime<Live.Services, never
   undoSaveAll: (ids) => runtime.runPromise(SaveAllTabs.undo(ids)),
   searchStore: (query) => runtime.runPromise(PopupView.searchStore(query)),
   openToday: (webOrigin) => runtime.runPromise(OpenSeeLater.openToday(webOrigin)),
+  copyConnector: (address) => runtime.runPromise(UseWithClaude.copy(address)),
+  openGuide: (webOrigin) => runtime.runPromise(OpenSeeLater.openGuide(webOrigin)),
   openNow: () => runtime.runPromise(OpenNow.load),
   closeGroup: (ids) => runtime.runPromise(OpenNow.closeGroup(ids)),
   saveGroup: (ids) => runtime.runPromise(OpenNow.saveGroup(ids)),

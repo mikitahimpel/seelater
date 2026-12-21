@@ -7,6 +7,7 @@ import * as HostApp from "./host-app.ts";
 import * as SeeLaterApiClient from "./seelater-api-client.ts";
 import * as ToolbarAction from "./browser-action.ts";
 import * as Alarms from "./browser-alarms.ts";
+import * as Clipboard from "./browser-clipboard.ts";
 import * as Commands from "./browser-commands.ts";
 import * as Spaces from "./browser-spaces.ts";
 import * as Storage from "./browser-storage.ts";
@@ -20,6 +21,7 @@ export type Services =
   | Storage.Storage
   | Alarms.Alarms
   | Commands.Commands
+  | Clipboard.Clipboard
   | Workspaces.Workspaces
   | Spaces.TabGroups
   | Spaces.Containers
@@ -39,6 +41,7 @@ const browserLayer = Layer.mergeAll(
   Storage.layer,
   Alarms.layer,
   Commands.layer,
+  Clipboard.layer,
   Workspaces.layer,
   Spaces.layerTabGroups,
   Spaces.layerContainers,
