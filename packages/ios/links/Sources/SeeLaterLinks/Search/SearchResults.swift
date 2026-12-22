@@ -7,6 +7,10 @@ struct SearchResults: View {
     let search: (String) -> Void
     let chipRemoved: () -> Void
 
+    private var showsPlaceholder: Bool {
+        model.searchResults == nil && model.searchFailure == nil
+    }
+
     private var trimmedQuery: String {
         model.query.trimmingCharacters(in: .whitespacesAndNewlines)
     }
@@ -25,6 +29,10 @@ struct SearchResults: View {
             let showsFailure = model.searchResults?.isEmpty == false && model.notice == nil
             if let failure = model.searchFailure, showsFailure {
                 FailureLine(failure: failure)
+            }
+            if showsPlaceholder {
+                LinkRowsPlaceholder()
+                    .transition(.identity)
             }
             ForEach(Array((model.searchResults ?? []).enumerated()), id: \.element.id) {
                 order, link in
@@ -48,8 +56,6 @@ struct SearchResults: View {
             } description: {
                 Text(failure.message)
             }
-        } else if model.searchResults == nil {
-            ProgressView()
         }
     }
 }

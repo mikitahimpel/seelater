@@ -1,5 +1,6 @@
 import Foundation
 import SeeLaterAPI
+import SeeLaterPlatform
 
 public actor SampleDigestService: DigestService {
     private var digest: Digest?
@@ -24,6 +25,7 @@ public actor SampleDigestService: DigestService {
     }
 
     public func latestDigest() async throws(DigestFailure) -> Digest? {
+        await NetworkDelay.wait()
         try check()
         return digest
     }

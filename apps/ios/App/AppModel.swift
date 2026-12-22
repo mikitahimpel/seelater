@@ -55,6 +55,7 @@ final class AppModel {
         }
         guard let tokenID else {
             session = nil
+            ResponseCache.clearAll(folder: SignedInSession.cacheFolder)
             Task { await AppServices.today.clear() }
             return
         }

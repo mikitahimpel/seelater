@@ -41,6 +41,16 @@ final class SignedInSession {
         self.stream = stream
     }
 
+    static let cacheFolder = "responses"
+    static let keepCacheArgument = "-keep-cache"
+
+    private static var demoCache: ResponseCache {
+        guard ProcessInfo.processInfo.arguments.contains(keepCacheArgument) else {
+            return .none
+        }
+        return ResponseCache.inCaches(folder: "demo-\(cacheFolder)", user: "demo")
+    }
+
     static func live(
         tokenID: ApiTokenID,
         apiBaseURL: URL,
@@ -51,6 +61,7 @@ final class SignedInSession {
     ) -> SignedInSession {
         let client = SeeLaterClient(baseURL: apiBaseURL, token: token)
         let linksService = SeeLaterLinksService(client: client)
+        let cache = ResponseCache.inCaches(folder: cacheFolder, user: tokenID.rawValue)
         let today = TodayModel(
             service: SeeLaterDigestService(client: client),
             cached: todayWiring.cached(),
@@ -65,17 +76,22 @@ final class SignedInSession {
                 devices: SeeLaterDevicesService(client: client),
                 recentSearches: DefaultsRecentSearchesStore(),
                 searchParser: OnDeviceSearchIntentParser(),
+                cache: cache,
                 onUnauthorized: onUnauthorized
             ),
             openTabs: OpenTabsModel(
                 service: SeeLaterOpenTabsService(client: client),
                 grouping: OnDeviceTabGrouping(),
+                cache: cache,
                 onUnauthorized: onUnauthorized
             ),
             saver: saver,
             pasteboard: SystemPasteboard(),
             claudeOnboarding: ClaudeOnboarding(),
-            accountProfile: AccountProfileModel(loader: SeeLaterAccountProfileLoader(client: client)),
+            accountProfile: AccountProfileModel(
+                loader: SeeLaterAccountProfileLoader(client: client),
+                cache: cache
+            ),
             stream: LiveUpdates(client: client, service: linksService)
         )
     }
@@ -110,7 +126,8 @@ final class SignedInSession {
             devices: SampleDevicesService(),
             undoWindow: undoWindow,
             recentSearches: InMemoryRecentSearchesStore(SampleDemoLinks.recentSearches),
-            searchParser: demoSearchParser
+            searchParser: demoSearchParser,
+            cache: demoCache
         )
         let saver = SampleLinkSaver { url in
             await MainActor.run { linksModel.apply(SampleDemoLinks.saved(url: url)) }
@@ -127,12 +144,16 @@ final class SignedInSession {
                 service: SampleOpenTabsService(),
                 grouping: tabGrouping,
                 undoWindow: undoWindow,
-                defaults: UserDefaults(suiteName: "demo-\(UUID().uuidString)") ?? .standard
+                defaults: UserDefaults(suiteName: "demo-\(UUID().uuidString)") ?? .standard,
+                cache: demoCache
             ),
             saver: saver,
             pasteboard: FakePasteboard(holdsLink: offersCopiedLink),
             claudeOnboarding: demoOnboarding(offered: offersClaudeOnboarding),
-            accountProfile: AccountProfileModel(loader: SampleAccountProfileLoader()),
+            accountProfile: AccountProfileModel(
+                loader: SampleAccountProfileLoader(),
+                cache: demoCache
+            ),
             stream: nil
         )
     }

@@ -76,7 +76,7 @@ public struct InboxView: View {
             .linkDestinations(model: model, zoom: covers)
             .linkNotices(model)
             .task {
-                if !model.feed.isLoaded {
+                if !model.hasReloaded {
                     await model.reload()
                 }
             }
@@ -105,6 +105,10 @@ public struct InboxView: View {
             if let failure = model.failure, !model.feed.links.isEmpty, model.notice == nil {
                 FailureLine(failure: failure)
             }
+            if showsPlaceholder {
+                LinkRowsPlaceholder()
+                    .transition(.identity)
+            }
             ForEach(Array(model.feed.links.enumerated()), id: \.element.id) { order, link in
                 LinkListRow(link: link, model: model)
                     .wellDropIn(order: order)
@@ -123,9 +127,13 @@ public struct InboxView: View {
         .wellRefresh { await model.reload() }
     }
 
+    private var showsPlaceholder: Bool {
+        !model.feed.isLoaded && model.failure == nil
+    }
+
     private var subtitle: String? {
         guard model.feed.isLoaded else {
-            return model.feed.space
+            return model.feed.space ?? LoadingPlaceholderText.reservedSubtitle
         }
         let count = model.feed.links.count
         let links = "\(count)\(model.feed.hasMore ? "+" : "") \(count == 1 ? "link" : "links")"
@@ -222,8 +230,6 @@ public struct InboxView: View {
                 }
             } else if model.feed.isLoaded {
                 EmptyWell(title: emptyTitle, detail: emptyDetail)
-            } else {
-                ProgressView()
             }
         }
     }

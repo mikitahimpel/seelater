@@ -18,6 +18,7 @@ public struct AccountView<Settings: View>: View {
     @Environment(\.openURL) private var openURL
     @State private var confirmsSignOut = false
     @State private var showsClaudeSteps = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(
         account: AccountModel,
@@ -64,6 +65,7 @@ public struct AccountView<Settings: View>: View {
                 }
             }
         }
+        .loadingTransition(reduceMotion, value: showsPlaceholder)
         .task {
             await profile.load()
         }
@@ -85,13 +87,18 @@ public struct AccountView<Settings: View>: View {
         }
     }
 
+    private var showsPlaceholder: Bool {
+        profile.profile == nil && !profile.hasLoaded
+    }
+
     private var person: some View {
         Section {
             VStack(spacing: 12) {
                 avatar
                 VStack(spacing: 2) {
-                    Text(profile.profile?.name ?? "Your account")
+                    Text(profile.profile?.name ?? (showsPlaceholder ? "Account name" : "Your account"))
                         .font(.title2.bold())
+                        .loadingPlaceholder(showsPlaceholder)
                         .accessibilityIdentifier("account-name")
                     Text("Signed in on this iPhone")
                         .font(.subheadline)
@@ -112,7 +119,7 @@ public struct AccountView<Settings: View>: View {
             if let initials = profile.profile?.initials {
                 Text(initials)
                     .font(.title.weight(.semibold))
-            } else {
+            } else if !showsPlaceholder {
                 Image(systemName: "person.fill")
                     .font(.title)
                     .foregroundStyle(.secondary)
@@ -151,6 +158,22 @@ public struct AccountView<Settings: View>: View {
                 }
             }
             .accessibilityIdentifier("account-devices")
+        } else if showsPlaceholder {
+            Section("Devices") {
+                ForEach(0..<2, id: \.self) { _ in
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Device name")
+                            Text("This iPhone")
+                                .font(.subheadline)
+                        }
+                    } icon: {
+                        Image(systemName: "iphone")
+                            .frame(width: 28)
+                    }
+                }
+            }
+            .loadingPlaceholder()
         }
     }
 

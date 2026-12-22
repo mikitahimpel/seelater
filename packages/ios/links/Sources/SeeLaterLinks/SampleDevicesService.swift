@@ -1,5 +1,6 @@
 import Foundation
 import SeeLaterAPI
+import SeeLaterPlatform
 
 public actor SampleDevicesService: DevicesService {
     public struct Opened: Sendable, Equatable {
@@ -21,6 +22,7 @@ public actor SampleDevicesService: DevicesService {
     }
 
     public func devices() async throws(LinksFailure) -> [Device] {
+        await NetworkDelay.wait()
         if let failure {
             throw failure
         }
