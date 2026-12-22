@@ -16,6 +16,7 @@ public struct InboxView: View {
     @Namespace private var covers
     @Environment(\.showAccount) private var showAccount
     @FocusState private var isSearchFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var chipTaps = 0
     @State private var path = NavigationPath()
 
@@ -34,6 +35,10 @@ public struct InboxView: View {
         return isSearchFocused ? .searchHome : .inbox
     }
 
+    private var isSearching: Bool {
+        mode != .inbox
+    }
+
     public var body: some View {
         NavigationStack(path: $path) {
             ZStack {
@@ -49,14 +54,22 @@ public struct InboxView: View {
                         .transition(.opacity)
                 }
             }
-            .animation(.smooth(duration: 0.25), value: mode)
-            .photosStyleHeader(title: model.feed.kind.title, subtitle: subtitle) {
+            .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: mode)
+            .photosStyleHeader(
+                title: model.feed.kind.title,
+                subtitle: subtitle,
+                showsTitle: !isSearching
+            ) {
                 feedMenu
                 if let showAccount {
                     AccountButton(action: showAccount)
                 }
             } accessory: {
-                SearchField(text: $model.query, isFocused: $isSearchFocused) {
+                SearchField(
+                    text: $model.query,
+                    isFocused: $isSearchFocused,
+                    isSearching: isSearching
+                ) {
                     model.rememberSearch(model.query)
                 }
             }
@@ -76,6 +89,7 @@ public struct InboxView: View {
             }
         }
         .sensoryFeedback(.selection, trigger: chipTaps)
+        .sensoryFeedback(.impact(flexibility: .soft), trigger: isSearching)
         .hidesTabBar(whilePushed: !path.isEmpty)
         .linkBrowser()
     }

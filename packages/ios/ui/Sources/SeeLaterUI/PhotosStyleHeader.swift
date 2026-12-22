@@ -4,6 +4,7 @@ extension View {
     public func photosStyleHeader<Trailing: View, Accessory: View>(
         title: String,
         subtitle: String? = nil,
+        showsTitle: Bool = true,
         @ViewBuilder trailing: () -> Trailing = { EmptyView() },
         @ViewBuilder accessory: () -> Accessory
     ) -> some View {
@@ -11,6 +12,7 @@ extension View {
             PhotosStyleHeader(
                 title: title,
                 subtitle: subtitle,
+                showsTitle: showsTitle,
                 trailing: trailing(),
                 accessory: accessory()
             )
@@ -29,6 +31,7 @@ extension View {
 private struct PhotosStyleHeader<Trailing: View, Accessory: View>: ViewModifier {
     let title: String
     let subtitle: String?
+    let showsTitle: Bool
     let trailing: Trailing
     let accessory: Accessory
 
@@ -49,9 +52,11 @@ private struct PhotosStyleHeader<Trailing: View, Accessory: View>: ViewModifier 
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            titleRow
-            if let banner {
-                banner
+            if showsTitle {
+                titleRow
+                if let banner {
+                    banner
+                }
             }
             accessory
         }

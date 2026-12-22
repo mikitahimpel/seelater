@@ -2,7 +2,8 @@ import SeeLaterUI
 import SwiftUI
 
 public struct AddLinkView: View {
-    private static let sheetHeight: CGFloat = 330
+    private static let fieldOnlyHeight: CGFloat = 150
+    private static let withPasteHeight: CGFloat = 200
 
     let model: AddLinkModel
     let clipboardHasLink: Bool
@@ -35,6 +36,7 @@ public struct AddLinkView: View {
                     }
                 }
             }
+            .contentMargins(.top, 4, for: .scrollContent)
             .navigationTitle("Add a link")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -54,12 +56,20 @@ public struct AddLinkView: View {
             }
         }
         .animation(.smooth(duration: 0.25), value: offersPaste)
-        .presentationDetents([.height(Self.sheetHeight)])
+        .presentationDetents([.height(offersPaste ? Self.withPasteHeight : Self.fieldOnlyHeight)])
         .presentationDragIndicator(.visible)
-        .presentationBackground(.background)
+        .presentationBackground(Self.sheetBackground)
         .tint(.primary)
         .sensoryFeedback(.success, trigger: saveCount)
         .task { fieldFocused = !clipboardHasLink }
+    }
+
+    private static var sheetBackground: Color {
+        #if os(iOS)
+        Color(uiColor: .systemGroupedBackground)
+        #else
+        Color(nsColor: .windowBackgroundColor)
+        #endif
     }
 
     private var field: some View {
