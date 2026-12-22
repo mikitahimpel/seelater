@@ -30,6 +30,16 @@ struct AddLinkModelTests {
         #expect(model.text == "https://example.com/x")
     }
 
+    @Test func loadsAPreviewOfTheTypedLinkAndDropsItWhenTheLinkGoes() async {
+        let page = URL(string: "https://example.com/post")!
+        let previewer = SampleLinkPreviewer(previews: [LinkPreview(url: page, title: "Post")])
+        let model = AddLinkModel(saver: SampleLinkSaver(), previewer: previewer)
+        await model.loadPreview(for: page)
+        #expect(model.preview?.title == "Post")
+        await model.loadPreview(for: nil)
+        #expect(model.preview == nil)
+    }
+
     @Test func aFailedSaveStaysOpenWithItsReason() async {
         let saver = SampleLinkSaver(result: .failure(.storage("disk")))
         let model = AddLinkModel(saver: saver)
