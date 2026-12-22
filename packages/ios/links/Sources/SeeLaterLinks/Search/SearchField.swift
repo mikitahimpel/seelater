@@ -1,20 +1,32 @@
+import SeeLaterUI
 import SwiftUI
 
 struct SearchField: View {
+    private static let height: CGFloat = HeaderGlassButtonStyle.side
+    private static let spacing: CGFloat = 12
+
     @Binding var text: String
     var isFocused: FocusState<Bool>.Binding
+    let isSearching: Bool
     let onSubmit: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
-        HStack(spacing: 12) {
-            field
-            if isFocused.wrappedValue {
-                Button("Cancel", action: cancel)
-                    .transition(.move(edge: .trailing).combined(with: .opacity))
-                    .accessibilityIdentifier("search-cancel")
+        GlassEffectContainer(spacing: Self.spacing) {
+            HStack(spacing: Self.spacing) {
+                field
+                if isSearching {
+                    closeButton
+                        .transition(closeTransition)
+                }
             }
         }
-        .animation(.spring(duration: 0.3, bounce: 0), value: isFocused.wrappedValue)
+        .animation(reduceMotion ? nil : .spring(duration: 0.3, bounce: 0), value: isSearching)
+    }
+
+    private var closeTransition: AnyTransition {
+        reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity)
     }
 
     private var field: some View {
@@ -30,6 +42,7 @@ struct SearchField: View {
                 .textInputAutocapitalization(.never)
                 #endif
                 .onSubmit(onSubmit)
+                .accessibilityLabel("Search links")
                 .accessibilityIdentifier("search-field")
             if !text.isEmpty {
                 Button {
@@ -43,15 +56,23 @@ struct SearchField: View {
                 .accessibilityIdentifier("search-clear")
             }
         }
-        .padding(.horizontal, 10)
+        .padding(.horizontal, 16)
         .frame(height: Self.height)
-        .background(.fill.tertiary, in: .capsule)
-        .background(.background, in: .capsule)
+        .contentShape(.capsule)
+        .onTapGesture { isFocused.wrappedValue = true }
+        .glassEffect(.regular.interactive(), in: .capsule)
     }
 
-    private static let height: CGFloat = 36
+    private var closeButton: some View {
+        Button(action: close) {
+            Image(systemName: "xmark")
+        }
+        .buttonStyle(.headerGlass)
+        .accessibilityLabel("Close search")
+        .accessibilityIdentifier("search-cancel")
+    }
 
-    private func cancel() {
+    private func close() {
         text = ""
         isFocused.wrappedValue = false
     }

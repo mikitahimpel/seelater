@@ -45,7 +45,8 @@ Every service has a live version and an in-memory `Sample…` version (tests, pr
   style, never plain text. The sign-in screen is dark in both modes.
 - A root screen's header is `.photosStyleHeader(title:subtitle:trailing:accessory:)`: hidden
   navigation bar, a `safeAreaBar` with the system's soft scroll edge effect under it; filters and
-  search go in the accessory. No hand-made scrim, solid bar, hard line or collapsing title.
+  search go in the accessory (`showsTitle: false` hides the title row while searching, as in the App
+  Store). No hand-made scrim, solid bar, hard line or collapsing title.
 - A screen whose content runs under the bar (a link's cover) keeps only the system's soft edge
   blur, hidden while the cover rests (`scrollEdgeEffectHidden`). A link's page shows its cover as a rounded card below the bar.
 - A stack showing link screens registers `LinkRoute` through `linkDestinations` (Today:

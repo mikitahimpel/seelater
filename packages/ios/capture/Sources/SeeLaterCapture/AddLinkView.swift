@@ -2,8 +2,8 @@ import SeeLaterUI
 import SwiftUI
 
 public struct AddLinkView: View {
-    private static let fieldOnlyHeight: CGFloat = 190
-    private static let withPasteHeight: CGFloat = 240
+    private static let fieldOnlyHeight: CGFloat = 150
+    private static let withPasteHeight: CGFloat = 200
 
     let model: AddLinkModel
     let clipboardHasLink: Bool
