@@ -15,6 +15,7 @@ final class SignedInSession {
     let openTabs: OpenTabsModel
     let saver: any LinkSaving
     let pasteboard: any PasteboardLinkDetecting
+    let previewer: any LinkPreviewing
     let claudeOnboarding: ClaudeOnboarding
     let accountProfile: AccountProfileModel
     private let stream: LiveUpdates?
@@ -26,6 +27,7 @@ final class SignedInSession {
         openTabs: OpenTabsModel,
         saver: any LinkSaving,
         pasteboard: any PasteboardLinkDetecting,
+        previewer: any LinkPreviewing,
         claudeOnboarding: ClaudeOnboarding,
         accountProfile: AccountProfileModel,
         stream: LiveUpdates?
@@ -36,6 +38,7 @@ final class SignedInSession {
         self.openTabs = openTabs
         self.saver = saver
         self.pasteboard = pasteboard
+        self.previewer = previewer
         self.claudeOnboarding = claudeOnboarding
         self.accountProfile = accountProfile
         self.stream = stream
@@ -74,6 +77,7 @@ final class SignedInSession {
             ),
             saver: saver,
             pasteboard: SystemPasteboard(),
+            previewer: WebLinkPreviewer(),
             claudeOnboarding: ClaudeOnboarding(),
             accountProfile: AccountProfileModel(loader: SeeLaterAccountProfileLoader(client: client)),
             stream: LiveUpdates(client: client, service: linksService)
@@ -112,7 +116,7 @@ final class SignedInSession {
             recentSearches: InMemoryRecentSearchesStore(SampleDemoLinks.recentSearches),
             searchParser: demoSearchParser
         )
-        let saver = SampleLinkSaver { url in
+        let saver = DemoLinkSaver { url in
             await MainActor.run { linksModel.apply(SampleDemoLinks.saved(url: url)) }
         }
         return SignedInSession(
@@ -130,9 +134,23 @@ final class SignedInSession {
             ),
             saver: saver,
             pasteboard: FakePasteboard(holdsLink: offersCopiedLink),
+            previewer: demoPreviewer,
             claudeOnboarding: demoOnboarding(offered: offersClaudeOnboarding),
             accountProfile: AccountProfileModel(loader: SampleAccountProfileLoader()),
             stream: nil
+        )
+    }
+
+    private static var demoPreviewer: any LinkPreviewing {
+        let picture = Bundle.main.url(
+            forResource: "notebook", withExtension: "jpg", subdirectory: "DemoPictures"
+        )
+        let page = URL(string: "https://example.com")!
+        return SampleLinkPreviewer(
+            previews: [
+                LinkPreview(url: page, title: "Why a paper notebook still wins", imageURL: picture)
+            ],
+            delay: .milliseconds(600)
         )
     }
 
@@ -174,5 +192,19 @@ final class SignedInSession {
                 links.apply(link)
             }
         }
+    }
+}
+
+private struct DemoLinkSaver: LinkSaving {
+    static let failingHost = "fail.example.com"
+
+    let onSave: @Sendable (URL) async -> Void
+
+    func save(url: URL, title: String?) async throws(CaptureError) -> CaptureReceipt {
+        guard url.host() != Self.failingHost else {
+            throw .storage("The link could not be stored on this iPhone.")
+        }
+        await onSave(url)
+        return .uploading
     }
 }

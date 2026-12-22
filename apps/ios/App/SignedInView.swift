@@ -92,6 +92,7 @@ struct SignedInView<Account: View>: View {
             AddLinkSheet(
                 saver: session.saver,
                 pasteboard: session.pasteboard,
+                previewer: session.previewer,
                 close: { router.isShowingAddLink = false }
             )
         }

@@ -1,9 +1,13 @@
+import SeeLaterPlatform
 import SeeLaterUI
 import SwiftUI
 
 public struct AddLinkView: View {
-    private static let fieldOnlyHeight: CGFloat = 150
-    private static let withPasteHeight: CGFloat = 200
+    private static let closeDelay: Duration = .milliseconds(550)
+    private static let fieldRadius: CGFloat = 16
+    private static let baseHeight: CGFloat = 200
+    private static let previewHeight: CGFloat = 84
+    private static let errorHeight: CGFloat = 32
 
     let model: AddLinkModel
     let clipboardHasLink: Bool
@@ -11,8 +15,14 @@ public struct AddLinkView: View {
 
     @FocusState private var fieldFocused: Bool
     @State private var saveCount = 0
+    @State private var failureCount = 0
+    @State private var confirmed = false
 
-    public init(model: AddLinkModel, clipboardHasLink: Bool, close: @escaping () -> Void) {
+    public init(
+        model: AddLinkModel,
+        clipboardHasLink: Bool,
+        close: @escaping () -> Void
+    ) {
         self.model = model
         self.clipboardHasLink = clipboardHasLink
         self.close = close
@@ -22,46 +32,22 @@ public struct AddLinkView: View {
         clipboardHasLink && model.text.isEmpty
     }
 
-    public var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    field
-                    if offersPaste {
-                        pasteButton
-                    }
-                } footer: {
-                    if case .failed(let message) = model.phase {
-                        Label(message, systemImage: "exclamationmark.triangle")
-                    }
-                }
-            }
-            .contentMargins(.top, 4, for: .scrollContent)
-            .navigationTitle("Add a link")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel, action: close)
-                        .accessibilityIdentifier("add-link-close")
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(model.phase == .saving ? "Saving…" : "Save", role: .confirm) {
-                        Task { await save() }
-                    }
-                    .disabled(!model.canSave)
-                    .accessibilityIdentifier("add-link-save")
-                }
-            }
+    private var failureMessage: String? {
+        if case .failed(let message) = model.phase {
+            return message
         }
-        .animation(.smooth(duration: 0.25), value: offersPaste)
-        .presentationDetents([.height(offersPaste ? Self.withPasteHeight : Self.fieldOnlyHeight)])
-        .presentationDragIndicator(.visible)
-        .presentationBackground(Self.sheetBackground)
-        .tint(.primary)
-        .sensoryFeedback(.success, trigger: saveCount)
-        .task { fieldFocused = !clipboardHasLink }
+        return nil
+    }
+
+    public var body: some View {
+        cardLayout
+            .presentationDragIndicator(.visible)
+            .presentationBackground(Self.sheetBackground)
+            .tint(.primary)
+            .sensoryFeedback(.success, trigger: saveCount)
+            .sensoryFeedback(.error, trigger: failureCount)
+            .task(id: model.link) { await model.loadPreview(for: model.link) }
+            .task { fieldFocused = !clipboardHasLink }
     }
 
     private static var sheetBackground: Color {
@@ -72,12 +58,111 @@ public struct AddLinkView: View {
         #endif
     }
 
+    private static var fieldBackground: Color {
+        #if os(iOS)
+        Color(uiColor: .secondarySystemGroupedBackground)
+        #else
+        Color(nsColor: .controlBackgroundColor)
+        #endif
+    }
+
+    private var cardLayout: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                Text("Add a link").font(.title3.weight(.semibold))
+                Spacer()
+                Button(role: .close, action: close) {
+                    Label("Cancel", systemImage: "xmark")
+                }
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .labelStyle(.iconOnly)
+                .accessibilityIdentifier("add-link-close")
+            }
+            fieldRow
+            if let link = model.link {
+                AddLinkPreviewCard(link: link, preview: model.preview)
+                    .padding(.horizontal, 4)
+                    .transition(.blurReplace)
+            }
+            if let failureMessage {
+                failureLabel(failureMessage)
+            }
+            saveButton
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 24)
+        .padding(.bottom, 16)
+        .animation(.smooth(duration: 0.3), value: model.link)
+        .animation(.smooth(duration: 0.3), value: failureMessage)
+        .presentationDetents([.height(cardHeight)])
+    }
+
+    private var fieldRow: some View {
+        HStack(spacing: 10) {
+            leadingIcon
+            field
+            if offersPaste {
+                pasteButton
+            } else if !model.text.isEmpty {
+                Button {
+                    model.text = ""
+                    fieldFocused = true
+                } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Clear")
+            }
+        }
+        .padding(.horizontal, 14)
+        .frame(minHeight: 52)
+        .background(Self.fieldBackground, in: .rect(cornerRadius: Self.fieldRadius))
+    }
+
+    @ViewBuilder private var leadingIcon: some View {
+        if let link = model.link {
+            SiteFavicon(pageURL: link.absoluteString, side: 22)
+        } else {
+            Image(systemName: "link")
+                .font(.body.weight(.medium))
+                .foregroundStyle(.secondary)
+                .frame(width: 22, height: 22)
+        }
+    }
+
+    private var saveButton: some View {
+        Button {
+            Task { await save() }
+        } label: {
+            ZStack {
+                if confirmed {
+                    Label("Saved", systemImage: "checkmark").transition(.blurReplace)
+                } else {
+                    Text(model.phase == .saving ? "Saving…" : "Save").transition(.blurReplace)
+                }
+            }
+        }
+        .buttonStyle(.solid)
+        .disabled(!model.canSave && !confirmed)
+        .animation(.smooth(duration: 0.25), value: confirmed)
+        .accessibilityIdentifier("add-link-save")
+    }
+
+    private var cardHeight: CGFloat {
+        var height = Self.baseHeight
+        height += model.link == nil ? 0 : Self.previewHeight
+        height += failureMessage == nil ? 0 : Self.errorHeight
+        return height
+    }
+
     private var field: some View {
         TextField("Paste or type a link", text: Bindable(model).text)
             .focused($fieldFocused)
             .seeLaterTextEntryTraits()
-            .submitLabel(.done)
+            .submitLabel(.go)
             .onSubmit { Task { await save() } }
+            .onChange(of: model.text) { model.edited() }
             .accessibilityIdentifier("add-link-field")
     }
 
@@ -94,11 +179,23 @@ public struct AddLinkView: View {
         .accessibilityIdentifier("add-link-paste")
     }
 
+    private func failureLabel(_ message: String) -> some View {
+        Label(message, systemImage: "exclamationmark.triangle")
+            .font(.subheadline)
+            .accessibilityIdentifier("add-link-error")
+    }
+
     private func save() async {
-        if await model.save() {
-            saveCount += 1
-            close()
+        guard await model.save() else {
+            if failureMessage != nil {
+                failureCount += 1
+            }
+            return
         }
+        saveCount += 1
+        confirmed = true
+        try? await Task.sleep(for: Self.closeDelay)
+        close()
     }
 }
 
