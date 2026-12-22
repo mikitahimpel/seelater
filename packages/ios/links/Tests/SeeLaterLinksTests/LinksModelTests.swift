@@ -93,6 +93,36 @@ struct LinksModelTests {
         #expect(changes.map { $0.1 } == [.done])
     }
 
+    @Test func doneOffersAnUndoThatPutsTheLinkBackWithItsOldStatus() async {
+        let service = SampleLinksService(links: links)
+        let model = LinksModel(service: service)
+        await model.reload()
+        let original = model.feed.links[0]
+
+        await model.toggleDone(original)
+        #expect(model.notice?.undo == .done)
+
+        await model.undoDone()
+
+        #expect(model.notice == nil)
+        #expect(model.feed.links.map(\.id.rawValue).contains("link-1"))
+        #expect(model.link(original.id)?.status == original.status)
+        let changes = await service.statusChanges
+        #expect(changes.map { $0.1 } == [.done, LinkStatusChange.input(original.status)])
+        #expect(model.feedback?.kind == .selection)
+    }
+
+    @Test func markingNotDoneOffersNoUndo() async {
+        let service = SampleLinksService(links: links)
+        let model = LinksModel(service: service)
+        await model.show(.done)
+        let done = model.feed.links[0]
+
+        await model.toggleDone(done)
+
+        #expect(model.notice == nil)
+    }
+
     @Test func aFailedDoneBringsTheRowBack() async {
         let service = SampleLinksService(links: links)
         let model = LinksModel(service: service)

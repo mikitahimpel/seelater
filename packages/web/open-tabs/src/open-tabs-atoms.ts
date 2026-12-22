@@ -115,49 +115,6 @@ export const folded: Atom.Writable<ReadonlySet<string>> = Atom.make<ReadonlySet<
   new Set<string>(),
 ).pipe(Atom.keepAlive);
 
-const optimistic = <A, E>(
-  failure: string,
-  invalidates: ApiAtoms.Keys,
-  run: (client: ApiAtoms.Client, tab: OpenTabsView.TabRow) => Effect.Effect<A, E>,
-) =>
-  SeeLaterApiClient.runtime.fn<OpenTabsView.TabRow>()(
-    (tab, get) =>
-      Effect.gen(function* () {
-        const registry = get.registry;
-        const entry: OpenTabsView.Hidden = {
-          deviceId: tab.deviceId,
-          url: tab.url,
-          since: yield* DateTime.now,
-        };
-        if (tab.controlled) registry.update(hidden, (all) => [...all, entry]);
-        return yield* SeeLaterApiClient.use((client) => run(client, tab)).pipe(
-          Reactivity.mutation(invalidates),
-          Effect.onError(() =>
-            Effect.sync(() => {
-              registry.update(hidden, (all) => all.filter((other) => other !== entry));
-              toast(registry, {
-                title: failure,
-                description: tab.title ?? tab.url,
-                variant: "destructive",
-              });
-            }),
-          ),
-        );
-      }),
-    { concurrent: true },
-  );
-
-export const markDone = optimistic("Couldn't mark the tab done", ["tabs", "links"], (client, tab) =>
-  client.tabs.archive({
-    payload: {
-      deviceId: tab.deviceId,
-      url: tab.url,
-      ...(tab.title ? { title: tab.title.slice(0, 1000) } : {}),
-      ...(tab.space === null ? {} : { space: tab.space }),
-    },
-  }),
-);
-
 export const closeDelay: Atom.Writable<Duration.Duration> = Atom.make(Duration.seconds(5)).pipe(
   Atom.keepAlive,
 );
@@ -183,61 +140,94 @@ const closeFailure = (cause: Cause.Cause<unknown>): string | undefined => {
     : undefined;
 };
 
-export const closeOnDevice = SeeLaterApiClient.runtime
-  .fn<OpenTabsView.TabRow>()(
-    (tab, get) =>
-      Effect.gen(function* () {
-        const registry = get.registry;
-        const entry: OpenTabsView.Hidden = {
-          deviceId: tab.deviceId,
-          url: tab.url,
-          since: yield* DateTime.now,
-        };
-        const show = () => registry.update(hidden, (all) => all.filter((other) => other !== entry));
-        registry.update(hidden, (all) => [...all, entry]);
+interface DelayedTabAction<A> {
+  readonly toastTitle: (tab: OpenTabsView.TabRow) => string;
+  readonly failureTitle: string;
+  readonly hides: (tab: OpenTabsView.TabRow) => boolean;
+  readonly invalidates: ApiAtoms.Keys;
+  readonly send: (client: ApiAtoms.Client, tab: OpenTabsView.TabRow) => Effect.Effect<A, unknown>;
+}
 
-        const delay = registry.get(closeDelay);
-        const undone = yield* Deferred.make<void>();
-        const id = toast(registry, {
-          title: `Closing on ${tab.deviceName}`,
-          description: tab.title ?? tab.url,
-          action: "Undo",
-          duration: Duration.toMillis(delay),
-        });
-        let pending = pendingCloses.get(registry);
-        if (pending === undefined) pendingCloses.set(registry, (pending = new Map()));
-        pending.set(id, undone);
-        const waited = yield* Effect.raceFirst(
-          Effect.as(Effect.sleep(delay), "send" as const),
-          Effect.as(Deferred.await(undone), "undo" as const),
-        ).pipe(Effect.ensuring(Effect.sync(() => pendingCloses.get(registry)?.delete(id))));
-        dismissToast(registry, id);
-        if (waited === "undo") {
-          show();
-          return null;
-        }
-        return yield* SeeLaterApiClient.use((client) =>
-          client.devices.sendCommand({
-            params: { id: tab.deviceId },
-            payload: { kind: "close-tab", url: tab.url },
-          }),
-        ).pipe(
-          Reactivity.mutation(["tabs"]),
-          Effect.onError((cause) =>
-            Effect.sync(() => {
-              show();
-              toast(registry, {
-                title: "Couldn't close the tab",
-                description: closeFailure(cause) ?? tab.title ?? tab.url,
-                variant: "destructive",
-              });
-            }),
-          ),
-        );
-      }),
-    { concurrent: true },
-  )
-  .pipe(Atom.keepAlive);
+const delayed = <A>(action: DelayedTabAction<A>) =>
+  SeeLaterApiClient.runtime
+    .fn<OpenTabsView.TabRow>()(
+      (tab, get) =>
+        Effect.gen(function* () {
+          const registry = get.registry;
+          const entry: OpenTabsView.Hidden = {
+            deviceId: tab.deviceId,
+            url: tab.url,
+            since: yield* DateTime.now,
+          };
+          const show = () =>
+            registry.update(hidden, (all) => all.filter((other) => other !== entry));
+          if (action.hides(tab)) registry.update(hidden, (all) => [...all, entry]);
+
+          const delay = registry.get(closeDelay);
+          const undone = yield* Deferred.make<void>();
+          const id = toast(registry, {
+            title: action.toastTitle(tab),
+            description: tab.title ?? tab.url,
+            action: "Undo",
+            duration: Duration.toMillis(delay),
+          });
+          let pending = pendingCloses.get(registry);
+          if (pending === undefined) pendingCloses.set(registry, (pending = new Map()));
+          pending.set(id, undone);
+          const waited = yield* Effect.raceFirst(
+            Effect.as(Effect.sleep(delay), "send" as const),
+            Effect.as(Deferred.await(undone), "undo" as const),
+          ).pipe(Effect.ensuring(Effect.sync(() => pendingCloses.get(registry)?.delete(id))));
+          dismissToast(registry, id);
+          if (waited === "undo") {
+            show();
+            return null;
+          }
+          return yield* SeeLaterApiClient.use((client) => action.send(client, tab)).pipe(
+            Reactivity.mutation(action.invalidates),
+            Effect.onError((cause) =>
+              Effect.sync(() => {
+                show();
+                toast(registry, {
+                  title: action.failureTitle,
+                  description: closeFailure(cause) ?? tab.title ?? tab.url,
+                  variant: "destructive",
+                });
+              }),
+            ),
+          );
+        }),
+      { concurrent: true },
+    )
+    .pipe(Atom.keepAlive);
+
+export const closeOnDevice = delayed({
+  toastTitle: (tab) => `Closing on ${tab.deviceName}`,
+  failureTitle: "Couldn't close the tab",
+  hides: () => true,
+  invalidates: ["tabs"],
+  send: (client, tab) =>
+    client.devices.sendCommand({
+      params: { id: tab.deviceId },
+      payload: { kind: "close-tab", url: tab.url },
+    }),
+});
+
+export const markDone = delayed({
+  toastTitle: (tab) => (tab.controlled ? `Marking done on ${tab.deviceName}` : "Marking done"),
+  failureTitle: "Couldn't mark the tab done",
+  hides: (tab) => tab.controlled,
+  invalidates: ["tabs", "links"],
+  send: (client, tab) =>
+    client.tabs.archive({
+      payload: {
+        deviceId: tab.deviceId,
+        url: tab.url,
+        ...(tab.title ? { title: tab.title.slice(0, 1000) } : {}),
+        ...(tab.space === null ? {} : { space: tab.space }),
+      },
+    }),
+});
 
 export const closeGroup = SeeLaterApiClient.runtime
   .fn<ReadonlyArray<OpenTabsView.TabRow>>()(

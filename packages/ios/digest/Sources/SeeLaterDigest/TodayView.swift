@@ -43,6 +43,9 @@ public struct TodayView<Detail: View>: View {
         .contentMargins(.bottom, Self.bottomMargin, for: .scrollContent)
         .animation(.spring(duration: 0.4, bounce: 0), value: model.today?.picks.map(\.id))
         .overlay { emptyState }
+        .noticeCapsule(undoNotice, identifier: "today-notice")
+        .sensoryFeedback(.success, trigger: model.doneCount)
+        .sensoryFeedback(.selection, trigger: model.undoneCount)
         .wellRefresh { [model] in
             await model.reload()
         }
@@ -161,6 +164,18 @@ public struct TodayView<Detail: View>: View {
             }
         }
         .accessibilityIdentifier("today-\(pick.id.rawValue)")
+    }
+
+    private var undoNotice: NoticeCapsuleContent? {
+        model.notice.map { notice in
+            NoticeCapsuleContent(
+                id: notice.id,
+                message: notice.message,
+                systemImage: "checkmark.circle",
+                undoIdentifier: "undo-done",
+                undo: { Task { await model.undoDone() } }
+            )
+        }
     }
 
     private func doneButton(_ pick: TodayPick) -> some View {

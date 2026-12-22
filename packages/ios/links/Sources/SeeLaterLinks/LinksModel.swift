@@ -32,6 +32,7 @@ public final class LinksModel {
 
     private var opened: [LinkID: Link] = [:]
     private var pendingDeletion: Link?
+    private var pendingDone: Link?
     private var pendingSearchPosition: Int?
     public private(set) var restoredID: LinkID?
     private static let relatedLimit = 8
@@ -186,8 +187,36 @@ public final class LinksModel {
     public func toggleDone(_ link: Link) async {
         let status = LinkStatusChange.toggledDone(link)
         let saved = await setStatus(status, of: link)
-        if saved {
-            signal(.success)
+        guard saved else {
+            return
+        }
+        signal(.success)
+        if status == .done {
+            show(LinkNotice(message: "Marked done", systemImage: "checkmark.circle", undo: .done))
+            pendingDone = link
+        }
+    }
+
+    public func undo() {
+        switch notice?.undo {
+        case .delete:
+            undoDelete()
+        case .done:
+            Task { await undoDone() }
+        case nil:
+            break
+        }
+    }
+
+    public func undoDone() async {
+        guard notice?.undo == .done, let link = pendingDone else {
+            return
+        }
+        pendingDone = nil
+        notice = nil
+        if await setStatus(link.status, of: self.link(link.id) ?? link) {
+            restoredID = link.id
+            signal(.selection)
         }
     }
 
@@ -204,7 +233,7 @@ public final class LinksModel {
         applyDeleted(link.id)
         pendingDeletion = link
         signal(.warning)
-        show(LinkNotice(message: "Deleted", systemImage: "trash", offersUndo: true))
+        show(LinkNotice(message: "Deleted", systemImage: "trash", undo: .delete))
         try? await Task.sleep(for: undoWindow)
         guard pendingDeletion?.id == link.id else {
             return

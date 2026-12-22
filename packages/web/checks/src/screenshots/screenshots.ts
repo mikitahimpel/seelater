@@ -58,6 +58,19 @@ const views: ReadonlyArray<View> = [
     prepare: (page) => page.locator("[data-section]").first().waitFor(),
   },
   {
+    name: "open-now-undo",
+    path: "/open-now",
+    signedIn: true,
+    fixtures: true,
+    tabs: "default",
+    prepare: async (page) => {
+      await page.locator("[data-section]").first().waitFor();
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("e");
+      await page.locator("[data-slot=toast-action]").waitFor();
+    },
+  },
+  {
     name: "open-now-many",
     path: "/open-now",
     signedIn: true,
