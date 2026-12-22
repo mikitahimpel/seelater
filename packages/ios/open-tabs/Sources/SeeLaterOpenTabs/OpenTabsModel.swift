@@ -186,13 +186,7 @@ public final class OpenTabsModel {
     // MARK: - One tab
 
     public func markDone(_ row: TabRow) async {
-        guard !row.silent else {
-            return
-        }
-        if row.closesOnDone {
-            board.hide(row, since: now())
-        }
-        await sendDone(row)
+        await closeAll([row])
     }
 
     public func save(_ row: TabRow) async {

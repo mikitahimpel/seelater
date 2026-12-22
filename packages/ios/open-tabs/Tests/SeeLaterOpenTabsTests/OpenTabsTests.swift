@@ -149,7 +149,7 @@ struct OpenTabsModelTests {
 
     @Test func doneHidesTheTabAndTellsTheApi() async {
         let service = SampleOpenTabsService(tabs: tabs)
-        let model = OpenTabsModel(service: service, now: { start })
+        let model = OpenTabsModel(service: service, undoWindow: .zero, now: { start })
         await model.reload()
 
         await model.markDone(model.board.sections[0].rows[0])
@@ -165,7 +165,7 @@ struct OpenTabsModelTests {
             entry(device("v", mode: .view), urls: ["https://example.com/1"]),
         ])
         let service = SampleOpenTabsService(tabs: viewOnly)
-        let model = OpenTabsModel(service: service, now: { start })
+        let model = OpenTabsModel(service: service, undoWindow: .zero, now: { start })
         await model.reload()
         #expect(!model.board.sections[0].rows[0].closesOnDone)
 
@@ -179,7 +179,7 @@ struct OpenTabsModelTests {
 
     @Test func aFailedDoneShowsTheTabAgain() async {
         let service = SampleOpenTabsService(tabs: tabs)
-        let model = OpenTabsModel(service: service, now: { start })
+        let model = OpenTabsModel(service: service, undoWindow: .zero, now: { start })
         await model.reload()
         await service.fail(with: .rateLimited)
 
@@ -191,7 +191,7 @@ struct OpenTabsModelTests {
 
     @Test func doneIsOffOnADeviceThatStoppedReporting() async {
         let service = SampleOpenTabsService(tabs: tabs)
-        let model = OpenTabsModel(service: service, now: { start })
+        let model = OpenTabsModel(service: service, undoWindow: .zero, now: { start })
         await model.reload()
 
         await model.markDone(model.board.sections[1].rows[0])

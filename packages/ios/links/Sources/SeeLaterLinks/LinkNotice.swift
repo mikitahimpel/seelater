@@ -1,13 +1,20 @@
 public struct LinkNotice: Sendable, Equatable, Identifiable {
+    public enum Undo: Sendable, Equatable {
+        case delete
+        case done
+    }
+
     public var id = 0
     public let message: String
     public let systemImage: String
-    public let offersUndo: Bool
+    public let undo: Undo?
 
-    public init(message: String, systemImage: String, offersUndo: Bool = false) {
+    public var offersUndo: Bool { undo != nil }
+
+    public init(message: String, systemImage: String, undo: Undo? = nil) {
         self.message = message
         self.systemImage = systemImage
-        self.offersUndo = offersUndo
+        self.undo = undo
     }
 }
 

@@ -54,6 +54,31 @@ struct TodayModelTests {
         #expect(changes.map(\.1) == [.done])
     }
 
+    @Test func undoPutsThePickBackAndRestoresItsStatus() async throws {
+        let service = SampleDigestService()
+        let model = TodayModel(service: service)
+        await model.reload()
+        let before = try #require(model.today)
+        let first = try #require(before.picks.first)
+        await model.markDone(first)
+        #expect(model.notice?.message == "Marked done")
+
+        await model.undoDone()
+
+        #expect(model.today == before)
+        #expect(model.notice == nil)
+        let changes = await service.statusChanges
+        #expect(changes.map(\.1) == [.done, first.isNew ? .new : .seen])
+    }
+
+    @Test func theUndoOfferExpires() async throws {
+        let model = TodayModel(service: SampleDigestService(), undoWindow: .milliseconds(30))
+        await model.reload()
+        await model.markDone(try #require(model.today?.picks.first))
+        try await Task.sleep(for: .milliseconds(120))
+        #expect(model.notice == nil)
+    }
+
     @Test func doneCountsTowardTheDayAndAReloadKeepsItsThree() async throws {
         let service = SampleDigestService()
         let model = TodayModel(service: service)

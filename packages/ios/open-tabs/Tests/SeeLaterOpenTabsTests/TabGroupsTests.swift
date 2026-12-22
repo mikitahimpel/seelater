@@ -286,6 +286,21 @@ struct OpenTabsBulkTests {
         #expect(model.visibleRows.count == 4)
     }
 
+    @Test func undoingASingleDoneBringsTheTabBackAndTheApiIsNeverAsked() async {
+        let (model, service) = await model()
+        let row = model.visibleRows[0]
+
+        let action = Task { await model.markDone(row) }
+        try? await Task.sleep(for: .milliseconds(20))
+        #expect(model.visibleRows.count == 3)
+        #expect(model.notice?.offersUndo == true)
+        model.undoBulk()
+        #expect(model.visibleRows.count == 4)
+
+        await action.value
+        #expect(await service.markedDone.isEmpty)
+    }
+
     @Test func saveAllSavesEveryUnsavedTabAndKeepsThemOpen() async {
         let (model, service) = await model()
 

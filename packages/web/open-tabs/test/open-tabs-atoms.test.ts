@@ -84,6 +84,40 @@ describe("view", () => {
 });
 
 describe("markDone", () => {
+  it.effect("waits with an Undo toast, and Undo brings the tab back and posts nothing", () =>
+    Effect.gen(function* () {
+      let posted = 0;
+      const reg = use({
+        "GET /tabs": () => ApiTesting.json(laptop()),
+        "POST /tabs/archive": () => {
+          posted += 1;
+          return ApiTesting.json(
+            Fixtures.markedDone("laptop", "https://example.com/a", "Example a"),
+            201,
+          );
+        },
+      });
+      reg.set(OpenTabsAtoms.closeDelay, Duration.minutes(1));
+      const unmount = reg.mount(OpenTabsAtoms.view);
+      yield* loaded(reg);
+
+      reg.set(OpenTabsAtoms.markDone, rowOf(reg, "a"));
+      expect(shown(reg)).toEqual([["https://example.com/b"]]);
+      const [toast] = reg.get(OpenTabsAtoms.toasts);
+      expect(toast).toMatchObject({ action: "Undo", description: "Example a" });
+
+      OpenTabsAtoms.undoClose(reg, toast?.id ?? "");
+      const result = yield* AtomRegistry.getResult(reg, OpenTabsAtoms.markDone, {
+        suspendOnWaiting: true,
+      });
+      expect(result).toBeNull();
+      expect(posted).toBe(0);
+      expect(shown(reg)).toEqual([["https://example.com/a", "https://example.com/b"]]);
+      expect(reg.get(OpenTabsAtoms.toasts)).toEqual([]);
+      unmount();
+    }),
+  );
+
   it.effect("hides the tab at once, posts it and refreshes the tabs", () =>
     Effect.gen(function* () {
       const response = gate();

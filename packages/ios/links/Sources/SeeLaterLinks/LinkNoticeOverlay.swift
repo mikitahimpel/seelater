@@ -1,63 +1,21 @@
+import SeeLaterUI
 import SwiftUI
-
-struct LinkNoticeOverlay: ViewModifier {
-    let model: LinksModel
-    let clearance: CGFloat
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.tabBarClearance) private var tabBarClearance
-
-    func body(content: Content) -> some View {
-        content
-            .overlay(alignment: .bottom) {
-                ZStack {
-                    if let notice = model.notice {
-                        capsule(notice)
-                            .id(notice.id)
-                            .transition(transition)
-                    }
-                }
-                .animation(animation, value: model.notice?.id)
-                .padding(.bottom, clearance + tabBarClearance)
-            }
-    }
-
-    private var transition: AnyTransition {
-        reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity)
-    }
-
-    private var animation: Animation {
-        reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.35, bounce: 0)
-    }
-
-    private func capsule(_ notice: LinkNotice) -> some View {
-        HStack(spacing: 12) {
-            Label(notice.message, systemImage: notice.systemImage)
-                .font(.subheadline.weight(.medium))
-                .lineLimit(2)
-            if notice.offersUndo {
-                Button("Undo") {
-                    model.undoDelete()
-                }
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.capsule)
-                .accessibilityIdentifier("undo-delete")
-            }
-        }
-        .padding(.leading, 18)
-        .padding(.trailing, notice.offersUndo ? 6 : 18)
-        .padding(.vertical, notice.offersUndo ? 6 : 12)
-        .glassEffect(.regular, in: .capsule)
-        .padding(.horizontal, 16)
-        .padding(.bottom, 8)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("link-notice")
-    }
-}
 
 extension View {
     func linkNotices(_ model: LinksModel, clearance: CGFloat = 0) -> some View {
-        modifier(LinkNoticeOverlay(model: model, clearance: clearance))
+        noticeCapsule(
+            model.notice.map { notice in
+                NoticeCapsuleContent(
+                    id: notice.id,
+                    message: notice.message,
+                    systemImage: notice.systemImage,
+                    undoIdentifier: undoIdentifier(notice.undo),
+                    undo: { model.undo() }
+                )
+            },
+            identifier: "link-notice",
+            clearance: clearance
+        )
     }
 
     public func linkHaptics(_ model: LinksModel) -> some View {
@@ -75,5 +33,16 @@ extension View {
                 nil
             }
         }
+    }
+}
+
+private func undoIdentifier(_ undo: LinkNotice.Undo?) -> String? {
+    switch undo {
+    case .delete:
+        "undo-delete"
+    case .done:
+        "undo-done"
+    case nil:
+        nil
     }
 }

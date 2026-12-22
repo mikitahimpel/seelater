@@ -119,6 +119,7 @@ final class SignedInSession {
             tokenID: nil,
             today: TodayModel(
                 service: demoDigest(links: links),
+                undoWindow: undoWindow,
                 onUpdate: { await todayWiring.publish($0) }
             ),
             links: linksModel,
