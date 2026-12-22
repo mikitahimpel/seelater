@@ -4,10 +4,9 @@ import SwiftUI
 
 public struct AddLinkView: View {
     private static let closeDelay: Duration = .milliseconds(550)
-    private static let fieldRadius: CGFloat = 16
-    private static let baseHeight: CGFloat = 200
-    private static let previewHeight: CGFloat = 84
-    private static let errorHeight: CGFloat = 32
+    private static let baseHeight: CGFloat = 150
+    private static let previewHeight: CGFloat = 125
+    private static let errorHeight: CGFloat = 80
 
     let model: AddLinkModel
     let clipboardHasLink: Bool
@@ -40,7 +39,7 @@ public struct AddLinkView: View {
     }
 
     public var body: some View {
-        cardLayout
+        formLayout
             .presentationDragIndicator(.visible)
             .presentationBackground(Self.sheetBackground)
             .tint(.primary)
@@ -58,44 +57,44 @@ public struct AddLinkView: View {
         #endif
     }
 
-    private static var fieldBackground: Color {
-        #if os(iOS)
-        Color(uiColor: .secondarySystemGroupedBackground)
-        #else
-        Color(nsColor: .controlBackgroundColor)
-        #endif
-    }
-
-    private var cardLayout: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Text("Add a link").font(.title3.weight(.semibold))
-                Spacer()
-                Button(role: .close, action: close) {
-                    Label("Cancel", systemImage: "xmark")
+    private var formLayout: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    fieldRow
                 }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .labelStyle(.iconOnly)
-                .accessibilityIdentifier("add-link-close")
-            }
-            fieldRow
-            if let link = model.link {
-                AddLinkPreviewCard(link: link, preview: model.preview)
-                    .padding(.horizontal, 4)
+                if let failureMessage {
+                    Section {
+                        failureLabel(failureMessage)
+                    }
                     .transition(.blurReplace)
+                }
+                if let link = model.link {
+                    Section {
+                        AddLinkPreviewCard(link: link, preview: model.preview)
+                    }
+                    .transition(.blurReplace)
+                }
             }
-            if let failureMessage {
-                failureLabel(failureMessage)
+            .contentMargins(.top, 4, for: .scrollContent)
+            .scrollDisabled(true)
+            .navigationTitle("Add a link")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel", role: .cancel, action: close)
+                        .accessibilityIdentifier("add-link-close")
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    saveButton
+                }
             }
-            saveButton
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 24)
-        .padding(.bottom, 16)
         .animation(.smooth(duration: 0.3), value: model.link)
         .animation(.smooth(duration: 0.3), value: failureMessage)
-        .presentationDetents([.height(cardHeight)])
+        .presentationDetents([.height(formHeight)])
     }
 
     private var fieldRow: some View {
@@ -115,9 +114,6 @@ public struct AddLinkView: View {
                 .accessibilityLabel("Clear")
             }
         }
-        .padding(.horizontal, 14)
-        .frame(minHeight: 52)
-        .background(Self.fieldBackground, in: .rect(cornerRadius: Self.fieldRadius))
     }
 
     @ViewBuilder private var leadingIcon: some View {
@@ -132,24 +128,20 @@ public struct AddLinkView: View {
     }
 
     private var saveButton: some View {
-        Button {
+        Button(role: .confirm) {
             Task { await save() }
         } label: {
-            ZStack {
-                if confirmed {
-                    Label("Saved", systemImage: "checkmark").transition(.blurReplace)
-                } else {
-                    Text(model.phase == .saving ? "Saving…" : "Save").transition(.blurReplace)
-                }
+            if confirmed {
+                Label("Saved", systemImage: "checkmark")
+            } else {
+                Text(model.phase == .saving ? "Saving…" : "Save")
             }
         }
-        .buttonStyle(.solid)
         .disabled(!model.canSave && !confirmed)
-        .animation(.smooth(duration: 0.25), value: confirmed)
         .accessibilityIdentifier("add-link-save")
     }
 
-    private var cardHeight: CGFloat {
+    private var formHeight: CGFloat {
         var height = Self.baseHeight
         height += model.link == nil ? 0 : Self.previewHeight
         height += failureMessage == nil ? 0 : Self.errorHeight
@@ -180,9 +172,14 @@ public struct AddLinkView: View {
     }
 
     private func failureLabel(_ message: String) -> some View {
-        Label(message, systemImage: "exclamationmark.triangle")
-            .font(.subheadline)
-            .accessibilityIdentifier("add-link-error")
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: "exclamationmark.triangle")
+            Text(message).fixedSize(horizontal: false, vertical: true)
+        }
+        .font(.subheadline)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("add-link-error")
     }
 
     private func save() async {
