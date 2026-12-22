@@ -11,6 +11,7 @@ public final class OpenTabsModel {
 
     public private(set) var board = OpenTabsBoard()
     public private(set) var isLoading = false
+    public private(set) var hasReloaded = false
     public private(set) var failure: OpenTabsFailure?
     public private(set) var succeededActions = 0
     public private(set) var failedActions = 0
@@ -42,12 +43,17 @@ public final class OpenTabsModel {
     @ObservationIgnored private let onUnauthorized: @MainActor () async -> Void
     @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private let undoWindow: Duration
+    @ObservationIgnored private let cache: ResponseCache
+
+    private static let boardKey = "open-tabs"
+    private static let topicsKey = "open-tabs-topics"
 
     public init(
         service: any OpenTabsService,
         grouping: any TabGrouping = UnavailableTabGrouping(),
         undoWindow: Duration = OpenTabsModel.defaultUndoWindow,
         defaults: UserDefaults = .standard,
+        cache: ResponseCache = .none,
         onUnauthorized: @escaping @MainActor () async -> Void = {},
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
@@ -58,13 +64,22 @@ public final class OpenTabsModel {
         self.undoWindow = undoWindow
         self.onUnauthorized = onUnauthorized
         self.now = now
+        self.cache = cache
+        if let all = cache.load(AllTabs.self, named: Self.boardKey) {
+            board.replace(with: all)
+        }
+        self.topicNames = cache.load([String: String].self, named: Self.topicsKey) ?? [:]
     }
 
     public func reload() async {
         isLoading = true
-        defer { isLoading = false }
+        defer {
+            isLoading = false
+            hasReloaded = true
+        }
         do {
             let all = try await service.all()
+            cache.save(all, named: Self.boardKey)
             board.replace(with: all)
             failure = nil
             startNaming()
@@ -178,6 +193,7 @@ public final class OpenTabsModel {
                 named[description.id] = TabGroups.otherName
             }
             topicNames = named
+            cache.save(named, named: Self.topicsKey)
         } catch {
             failedURLs.formUnion(descriptions.map(\.id))
         }

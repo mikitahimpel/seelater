@@ -10,6 +10,7 @@ struct SearchHome: View {
 
     @Namespace private var rediscoverZoom
     @State private var arrivedAt = Date.distantPast
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let suggestions = model.searchSuggestions
@@ -30,8 +31,9 @@ struct SearchHome: View {
                 .scrollIndicators(.hidden)
             }
         }
+        .loadingTransition(reduceMotion, value: suggestions.isEmpty)
         .task {
-            if !model.feed.isLoaded {
+            if !model.hasReloaded {
                 await model.reload()
             }
             arrivedAt = Date()
@@ -46,8 +48,29 @@ struct SearchHome: View {
                 detail: "Save a page from any app and search finds it by what it says."
             )
         } else {
-            ProgressView()
+            placeholder
         }
+    }
+
+    private var placeholder: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 28) {
+                section("Browse by topic") {
+                    ChipFlow(spacing: 8) {
+                        ForEach(["Design", "Reading", "Software", "Travel", "Recipes"], id: \.self) {
+                            SearchChip(title: $0) {}
+                        }
+                    }
+                    .padding(.horizontal, Self.margin)
+                }
+                section("Recently saved") {
+                    LinkCardsPlaceholder(margin: Self.margin)
+                }
+            }
+            .padding(.top, 8)
+        }
+        .scrollDisabled(true)
+        .loadingPlaceholder()
     }
 
     @ViewBuilder private var recent: some View {

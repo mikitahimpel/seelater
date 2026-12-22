@@ -11,6 +11,7 @@ public final class LinksModel {
 
     public private(set) var feed = LinkFeed(kind: .inbox)
     public private(set) var isLoading = false
+    public private(set) var hasReloaded = false
     public private(set) var isLoadingMore = false
     public private(set) var failure: LinksFailure?
     public private(set) var loadMoreFailed = false
@@ -47,6 +48,7 @@ public final class LinksModel {
     @ObservationIgnored private let searchParseTimeout: Duration
     @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private let calendar: Calendar
+    @ObservationIgnored private let cache: ResponseCache
 
     public init(
         service: any LinksService,
@@ -57,6 +59,7 @@ public final class LinksModel {
         searchParseTimeout: Duration = LinksModel.defaultSearchParseTimeout,
         now: @escaping @Sendable () -> Date = { Date() },
         calendar: Calendar = .current,
+        cache: ResponseCache = .none,
         onUnauthorized: @escaping @MainActor () async -> Void = {}
     ) {
         self.service = service
@@ -69,6 +72,29 @@ public final class LinksModel {
         self.now = now
         self.calendar = calendar
         self.onUnauthorized = onUnauthorized
+        self.cache = cache
+        self.spaces = cache.load([SpaceSummary].self, named: Self.spacesKey) ?? []
+        self.devices = cache.load([Device].self, named: Self.devicesKey) ?? []
+        showCachedFeed()
+    }
+
+    private static let spacesKey = "spaces"
+    private static let devicesKey = "devices"
+
+    private static func feedKey(_ kind: FeedKind, _ space: SpaceName?) -> String {
+        "feed-\(kind.rawValue)-\(space?.lowercased() ?? "all")"
+    }
+
+    private static func relatedKey(_ id: LinkID) -> String {
+        "related-\(id.rawValue)"
+    }
+
+    private func showCachedFeed() {
+        let key = Self.feedKey(feed.kind, feed.space)
+        guard let page = cache.load(LinksPage.self, named: key) else {
+            return
+        }
+        feed.replace(with: page)
     }
 
     public var commandTargets: [Device] {
@@ -89,6 +115,7 @@ public final class LinksModel {
             return
         }
         feed = LinkFeed(kind: kind, space: feed.space)
+        showCachedFeed()
         await reload()
     }
 
@@ -97,6 +124,7 @@ public final class LinksModel {
             return
         }
         feed = LinkFeed(kind: feed.kind, space: space)
+        showCachedFeed()
         await reload()
     }
 
@@ -104,10 +132,14 @@ public final class LinksModel {
         let kind = feed.kind
         let space = feed.space
         isLoading = true
-        defer { isLoading = false }
+        defer {
+            isLoading = false
+            hasReloaded = true
+        }
         async let extras: Void = loadSpacesAndDevices()
         do {
             let page = try await service.feedPage(kind, space: space, cursor: nil)
+            cache.save(page, named: Self.feedKey(kind, space))
             if feed.kind == kind, feed.space == space {
                 feed.replace(with: page)
                 loadMoreFailed = false
@@ -144,9 +176,11 @@ public final class LinksModel {
     private func loadSpacesAndDevices() async {
         if let loaded = try? await service.spaces() {
             spaces = loaded
+            cache.save(loaded, named: Self.spacesKey)
         }
         if let loaded = try? await devicesService.devices() {
             devices = loaded
+            cache.save(loaded, named: Self.devicesKey)
         }
     }
 
@@ -168,6 +202,7 @@ public final class LinksModel {
         }
         if devices.isEmpty, let loaded = try? await devicesService.devices() {
             devices = loaded
+            cache.save(loaded, named: Self.devicesKey)
         }
         do {
             let stored = try await service.link(link.id)
@@ -323,6 +358,10 @@ public final class LinksModel {
         }
     }
 
+    public func cachedRelated(to link: Link) -> [Link]? {
+        cache.load([Link].self, named: Self.relatedKey(link.id))
+    }
+
     public func related(to link: Link) async -> [Link] {
         let queries = link.tags.isEmpty ? [LinkDisplay.title(link)] : Array(link.tags.prefix(2))
         var found: [Link] = []
@@ -335,6 +374,7 @@ public final class LinksModel {
             }
         }
         let related = Array(found.prefix(Self.relatedLimit))
+        cache.save(related, named: Self.relatedKey(link.id))
         for link in related where self.link(link.id) == nil {
             opened[link.id] = link
         }

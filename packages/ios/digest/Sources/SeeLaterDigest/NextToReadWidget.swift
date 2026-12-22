@@ -81,15 +81,20 @@ public struct NextToReadView: View {
     private static var rowCoverSide: CGFloat { 38 }
 
     let entry: NextToReadEntry
+    let isPlaceholder: Bool
 
     @Environment(\.widgetFamily) private var family
 
     public init(entry: NextToReadEntry) {
-        self.entry = entry
+        isPlaceholder = entry.today == nil
+        self.entry = isPlaceholder
+            ? NextToReadEntry(date: entry.date, today: SampleDigestService.today)
+            : entry
     }
 
     public var body: some View {
         content
+            .redacted(reason: isPlaceholder ? .placeholder : [])
             .coverMotion(.still)
             .containerBackground(.background, for: .widget)
             .widgetURL(widgetURL)
@@ -315,6 +320,7 @@ extension View {
     NextToReadWidget()
 } timeline: {
     NextToReadEntry(date: .now, today: SampleDigestService.today)
+    NextToReadEntry(date: .now, today: Today(picks: [], newSinceYesterday: 0, takenAt: .now))
     NextToReadEntry(date: .now, today: nil)
 }
 
@@ -322,6 +328,7 @@ extension View {
     NextToReadWidget()
 } timeline: {
     NextToReadEntry(date: .now, today: SampleDigestService.today)
+    NextToReadEntry(date: .now, today: Today(picks: [], newSinceYesterday: 0, takenAt: .now))
     NextToReadEntry(date: .now, today: nil)
 }
 

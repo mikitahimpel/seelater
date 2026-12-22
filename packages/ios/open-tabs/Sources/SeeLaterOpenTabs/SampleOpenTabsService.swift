@@ -1,5 +1,6 @@
 import Foundation
 import SeeLaterAPI
+import SeeLaterPlatform
 
 public actor SampleOpenTabsService: OpenTabsService {
     private var tabs: AllTabs
@@ -16,6 +17,7 @@ public actor SampleOpenTabsService: OpenTabsService {
     }
 
     public func all() async throws(OpenTabsFailure) -> AllTabs {
+        await NetworkDelay.wait()
         try check()
         return tabs
     }

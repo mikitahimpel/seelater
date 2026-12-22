@@ -27,6 +27,10 @@ public struct OpenTabsView: View {
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                 }
+                if showsPlaceholder {
+                    TabsPlaceholder()
+                        .transition(.identity)
+                }
                 ForEach(groups) { group in
                     section(group)
                 }
@@ -55,8 +59,9 @@ public struct OpenTabsView: View {
                 title: "Open now",
                 subtitle: subtitle,
                 accessory: {
-                    if !model.board.sections.isEmpty {
+                    if !model.board.sections.isEmpty || showsPlaceholder {
                         TabFilterChips(model: model)
+                            .loadingPlaceholder(showsPlaceholder)
                     }
                 }
             )
@@ -78,11 +83,15 @@ public struct OpenTabsView: View {
                 }
             }
             .task {
-                if !model.board.isLoaded {
+                if !model.hasReloaded {
                     await model.reload()
                 }
             }
         }
+    }
+
+    private var showsPlaceholder: Bool {
+        !model.board.isLoaded && model.failure == nil
     }
 
     private static let collapsedRowCount = 3
@@ -133,7 +142,7 @@ public struct OpenTabsView: View {
     private var subtitle: String? {
         let sections = model.board.sections
         guard !sections.isEmpty else {
-            return nil
+            return LoadingPlaceholderText.reservedSubtitle
         }
         let tabs = sections.reduce(0) { $0 + $1.rows.count }
         let tabsText = tabs == 1 ? "1 tab" : "\(tabs) tabs"
@@ -166,8 +175,6 @@ public struct OpenTabsView: View {
                     description: Text("Tabs open in Zen with the SeeLater extension, or in Safari "
                         + "on a Mac with the SeeLater agent, show up here.")
                 )
-            } else {
-                ProgressView()
             }
         }
     }

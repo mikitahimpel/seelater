@@ -1,8 +1,9 @@
 import Foundation
 import Observation
 import SeeLaterAPI
+import SeeLaterPlatform
 
-public struct AccountProfile: Sendable, Equatable {
+public struct AccountProfile: Sendable, Equatable, Codable {
     public var name: String?
     public var devices: [Device]
 
@@ -98,7 +99,8 @@ public struct SampleAccountProfileLoader: AccountProfileLoading {
     }
 
     public func load() async -> AccountProfile? {
-        result
+        await NetworkDelay.wait()
+        return result
     }
 }
 
@@ -106,16 +108,24 @@ public struct SampleAccountProfileLoader: AccountProfileLoading {
 @Observable
 public final class AccountProfileModel {
     public private(set) var profile: AccountProfile?
+    public private(set) var hasLoaded = false
 
     @ObservationIgnored private let loader: any AccountProfileLoading
+    @ObservationIgnored private let cache: ResponseCache
 
-    public init(loader: any AccountProfileLoading) {
+    private static let cacheKey = "account-profile"
+
+    public init(loader: any AccountProfileLoading, cache: ResponseCache = .none) {
         self.loader = loader
+        self.cache = cache
+        self.profile = cache.load(AccountProfile.self, named: Self.cacheKey)
     }
 
     public func load() async {
+        defer { hasLoaded = true }
         if let fresh = await loader.load() {
             profile = fresh
+            cache.save(fresh, named: Self.cacheKey)
         }
     }
 }

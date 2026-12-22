@@ -1,5 +1,6 @@
 import Foundation
 import SeeLaterAPI
+import SeeLaterPlatform
 
 public actor SampleLinksService: LinksService {
     private var links: [Link]
@@ -29,6 +30,7 @@ public actor SampleLinksService: LinksService {
     public func feedPage(_ feed: FeedKind, space: SpaceName?, cursor: String?)
         async throws(LinksFailure) -> LinksPage
     {
+        await NetworkDelay.wait()
         try check()
         if cursor == nil {
             deliverArrival()
@@ -40,6 +42,7 @@ public actor SampleLinksService: LinksService {
     }
 
     public func link(_ id: LinkID) async throws(LinksFailure) -> Link {
+        await NetworkDelay.wait()
         try check()
         guard let link = links.first(where: { $0.id == id }) else {
             throw .notFound
@@ -66,6 +69,7 @@ public actor SampleLinksService: LinksService {
     }
 
     public func spaces() async throws(LinksFailure) -> [SpaceSummary] {
+        await NetworkDelay.wait()
         try check()
         var counts: [String: SpaceSummary] = [:]
         for space in links.compactMap(\.space) {
@@ -113,6 +117,7 @@ public actor SampleLinksService: LinksService {
     }
 
     public func search(_ filters: SearchFilters) async throws(LinksFailure) -> [Link] {
+        await NetworkDelay.wait()
         try check()
         return links.filter { link in
             guard filters.accepts(link) else {

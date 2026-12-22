@@ -35,6 +35,10 @@ public struct TodayView<Detail: View>: View {
 
     private var list: some View {
         List {
+            if showsPlaceholder {
+                TodayPlaceholder()
+                    .transition(.identity)
+            }
             if let today = model.today, !today.isEmpty || today.finished > 0 {
                 content(today)
             }
@@ -48,7 +52,7 @@ public struct TodayView<Detail: View>: View {
         }
         .photosStyleHeader(
             title: TodayGreeting.text(at: Date()),
-            subtitle: model.today?.subtitle
+            subtitle: model.today?.subtitle ?? LoadingPlaceholderText.reservedSubtitle
         ) {
             if let showAccount {
                 AccountButton(action: showAccount)
@@ -62,6 +66,10 @@ public struct TodayView<Detail: View>: View {
                 await model.reload()
             }
         }
+    }
+
+    private var showsPlaceholder: Bool {
+        model.today == nil && !model.isLoaded && model.failure == nil
     }
 
     @ViewBuilder private func content(_ today: Today) -> some View {
@@ -199,8 +207,6 @@ public struct TodayView<Detail: View>: View {
                         + "there is time for it.")
                 }
                 .accessibilityIdentifier("today-empty")
-            } else {
-                ProgressView()
             }
         }
     }
