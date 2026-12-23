@@ -68,7 +68,9 @@ describe("FetchYoutubeContent.fetchYoutubeContent", () => {
         source: "metadata",
       });
       const requests = yield* FakeHttp.FakeHttp.use((http) => http.requests);
-      expect(requests.map((request) => request.url)).toEqual([oembed, watch]);
+      expect(
+        requests.filter((request) => request.method === "GET").map((request) => request.url),
+      ).toEqual([oembed, watch]);
     }).pipe(
       Effect.provide(
         FakeHttp.layer({
@@ -174,11 +176,36 @@ describe("FetchYoutubeContent.fetchYoutubeContent", () => {
         source: "metadata",
       });
       const requests = yield* FakeHttp.FakeHttp.use((http) => http.requests);
-      expect(requests.map((request) => request.url)).toEqual([playlistOembed]);
+      expect(
+        requests.filter((request) => request.method === "GET").map((request) => request.url),
+      ).toEqual([playlistOembed]);
     }).pipe(
       Effect.provide(
         FakeHttp.layer({ [playlistOembed]: { body: Fixtures.oembedPlaylist, contentType: json } }),
       ),
     ),
+  );
+});
+
+describe("FetchYoutubeContent.bestThumbnail", () => {
+  const variant = (name: string) => `https://i.ytimg.com/vi/${id}/${name}.jpg`;
+  const image = { body: "", contentType: "image/jpeg" };
+
+  const takes = (name: string, routes: Parameters<typeof FakeHttp.layer>[0]) =>
+    it.effect(`takes ${name} when it exists`, () =>
+      Effect.gen(function* () {
+        const found = yield* FetchYoutubeContent.bestThumbnail(id);
+        expect(found.url).toBe(variant(name));
+        expect(found.size).toEqual(Option.some({ width: 1280, height: 720 }));
+      }).pipe(Effect.provide(FakeHttp.layer(routes))),
+    );
+  takes("maxresdefault", { [variant("maxresdefault")]: image, [variant("hq720")]: image });
+  takes("hq720", { [variant("hq720")]: image });
+
+  it.effect("falls back to hqdefault when no larger one exists", () =>
+    Effect.gen(function* () {
+      const found = yield* FetchYoutubeContent.bestThumbnail(id);
+      expect(found).toEqual({ url: thumbnail, size: Option.none() });
+    }).pipe(Effect.provide(FakeHttp.layer({}))),
   );
 });

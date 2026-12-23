@@ -31,10 +31,9 @@ describe("FetchContent.fetchContent", () => {
       const content = yield* FetchContent.fetchContent(`https://youtu.be/${Fixtures.videoId}`);
       expect(content.source).toBe("description");
       const requests = yield* FakeHttp.FakeHttp.use((http) => http.requests);
-      expect(requests.map((request) => request.url)).toEqual([
-        oembed,
-        FetchYoutubeTranscript.watchUrl(Fixtures.videoId),
-      ]);
+      expect(
+        requests.filter((request) => request.method === "GET").map((request) => request.url),
+      ).toEqual([oembed, FetchYoutubeTranscript.watchUrl(Fixtures.videoId)]);
     }).pipe(Effect.provide(layer)),
   );
 
@@ -45,7 +44,9 @@ describe("FetchContent.fetchContent", () => {
       );
       expect(content.source).toBe("metadata");
       const requests = yield* FakeHttp.FakeHttp.use((http) => http.requests);
-      expect(requests.map((request) => request.url)).toEqual([playlistOembed]);
+      expect(
+        requests.filter((request) => request.method === "GET").map((request) => request.url),
+      ).toEqual([playlistOembed]);
     }).pipe(Effect.provide(layer)),
   );
 });

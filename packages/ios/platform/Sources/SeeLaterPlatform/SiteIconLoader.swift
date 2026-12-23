@@ -15,7 +15,7 @@ public actor SiteIconLoader {
         }
     }
 
-    static let maxPixelSize = 128
+    static let maxPixelSize = 256
     static let missLifetime: TimeInterval = 86_400
     static let maxConcurrentFetches = 6
     private static let timeout: TimeInterval = 8

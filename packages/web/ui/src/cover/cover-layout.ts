@@ -81,5 +81,5 @@ export const githubAvatar = (url: string): string | null => {
   const owner = parsed.pathname.split("/")[1];
   return owner === undefined || owner === "" || !/^[A-Za-z0-9-]+$/.test(owner)
     ? null
-    : `https://github.com/${owner}.png?size=160`;
+    : `https://github.com/${owner}.png?size=256`;
 };

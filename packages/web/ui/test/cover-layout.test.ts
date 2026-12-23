@@ -80,7 +80,7 @@ describe("room for a card picture", () => {
 describe("GitHub avatars", () => {
   it("come from the owner of a repository link", () => {
     expect(CoverLayout.githubAvatar("https://github.com/example-owner/repo")).toBe(
-      "https://github.com/example-owner.png?size=160",
+      "https://github.com/example-owner.png?size=256",
     );
   });
 

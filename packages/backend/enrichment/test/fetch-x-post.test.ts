@@ -53,7 +53,7 @@ describe("FetchXPost", () => {
     Effect.gen(function* () {
       const photos = yield* FetchXPost.fetchXPost(target);
       expect(photos.imageUrl).toEqual(
-        Option.some("https://pbs.twimg.com/media/Synthetic1.jpg?name=small"),
+        Option.some("https://pbs.twimg.com/media/Synthetic1.jpg?name=large"),
       );
     }).pipe(
       Effect.provide(

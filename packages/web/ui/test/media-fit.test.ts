@@ -91,6 +91,17 @@ describe("MediaFit", () => {
     expect(fit.attributes("data-fit")).toBe("cover");
   });
 
+  it("never blows a small picture up past 1.5 device pixels per image pixel", async () => {
+    const fit = mount(MediaFit, { props: { src } });
+    await load(fit, 600, 400);
+    expect(fit.attributes("data-capped")).toBe("");
+    expect(fit.find("[data-slot=media-fit-backdrop]").exists()).toBe(true);
+
+    await load(fit, 1600, 900);
+    expect(fit.attributes("data-capped")).toBeUndefined();
+    expect(fit.find("[data-slot=media-fit-backdrop]").exists()).toBe(false);
+  });
+
   it("obeys a fixed fit: a grid cell always fills, a capped box always shows the whole", async () => {
     const cell = mount(MediaFit, { props: { src, aspect: 9 / 16, fit: "cover" } });
     expect(cell.attributes("data-fit")).toBe("cover");

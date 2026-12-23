@@ -52,7 +52,9 @@ const row = (id: Link.LinkId) =>
   ).pipe(Effect.map(Option.getOrThrow));
 
 const requestedUrls = FakeHttp.FakeHttp.use((http) => http.requests).pipe(
-  Effect.map((requests) => requests.map((request) => request.url)),
+  Effect.map((requests) =>
+    requests.filter((request) => request.method === "GET").map((request) => request.url),
+  ),
 );
 
 const drained = Testing.TestEnrichmentQueue.use((queue) => queue.drain);
@@ -101,6 +103,33 @@ describe("backfillMetadata", () => {
         });
         expect(yield* requestedUrls).toEqual([oembed]);
       }).pipe(Effect.provide(EnrichmentTestLayer.layer(answeringOembed))),
+  );
+
+  it.effect("replaces a YouTube hqdefault with the sharpest thumbnail that exists", () =>
+    Effect.gen(function* () {
+      const id = yield* insertEnriched("hq", `https://www.youtube.com/watch?v=${videoId}`, {
+        imageUrl: thumbnail,
+        author: "Synthetic Channel",
+      });
+      expect(yield* BackfillMetadata.backfillMetadata(id)).toEqual({
+        _tag: "Backfilled",
+        filled: ["imageUrl"],
+      });
+      expect(yield* row(id)).toMatchObject({
+        imageUrl: `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`,
+        metadataVersion: EnrichPolicy.metadataVersion,
+      });
+    }).pipe(
+      Effect.provide(
+        EnrichmentTestLayer.layer({
+          ...answeringOembed,
+          [`https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`]: {
+            body: "",
+            contentType: "image/jpeg",
+          },
+        }),
+      ),
+    ),
   );
 
   it.effect("fills a page's og:image and author, and keeps a value already stored", () =>

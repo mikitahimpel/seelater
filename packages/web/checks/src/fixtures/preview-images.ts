@@ -146,7 +146,13 @@ export const forUrl = (url: string): string => {
 
 export const faviconShim = `(() => {
   const drawn = (value) =>
-    typeof value === "string" && value.endsWith("/favicon.ico") ? value + "?drawn" : value;
+    typeof value !== "string"
+      ? value
+      : value.endsWith("/apple-touch-icon.png")
+        ? value.replace("/apple-touch-icon.png", "/favicon.ico?drawn")
+        : value.endsWith("/favicon.ico")
+          ? value + "?drawn"
+          : value;
   const proto = HTMLImageElement.prototype;
   const src = Object.getOwnPropertyDescriptor(proto, "src");
   Object.defineProperty(proto, "src", {

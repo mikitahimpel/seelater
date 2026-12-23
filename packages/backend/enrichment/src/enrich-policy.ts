@@ -7,7 +7,7 @@ export interface Policy {
   readonly maxRequeues: number;
 }
 
-export const metadataVersion = 1;
+export const metadataVersion = 2;
 
 export const vectorVersion = 1;
 
@@ -20,3 +20,14 @@ export const defaultPolicy: Policy = {
 export const EnrichPolicy = Context.Reference<Policy>("@seelater/backend-enrichment/EnrichPolicy", {
   defaultValue: () => defaultPolicy,
 });
+
+export const replaceableImagePatterns = [
+  "https://i.ytimg.com/vi/%/hqdefault.jpg",
+  "https://pbs.twimg.com/media/%name=small",
+] as const;
+
+export const isReplaceableImage = (imageUrl: string): boolean =>
+  replaceableImagePatterns.some((pattern) => {
+    const [start = "", end = ""] = pattern.split("%");
+    return imageUrl.startsWith(start) && imageUrl.endsWith(end);
+  });

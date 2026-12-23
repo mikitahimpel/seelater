@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import MediaFit from "../media-fit/media-fit.vue";
+import * as MediaShape from "../media-fit/media-shape";
 import * as SiteCover from "../media-row/site-cover";
 import CoverWell from "./cover-well.vue";
 import * as CoverLayout from "./cover-layout";
@@ -59,14 +60,25 @@ const layout = computed(() => CoverLayout.layout(kind.value, pictureAspect.value
 const treatment = computed(() => layout.value.treatment);
 
 const host = computed(() => (props.url === undefined ? "" : SiteCover.host(props.url)));
-const iconFailed = ref(false);
+const iconStep = ref(0);
+const iconWidth = ref<number>();
 watch(
   () => props.url,
-  () => (iconFailed.value = false),
+  () => {
+    iconStep.value = 0;
+    iconWidth.value = undefined;
+  },
 );
 const icon = computed(() =>
-  props.url === undefined || iconFailed.value ? null : SiteCover.favicon(props.url),
+  props.url === undefined ? null : (SiteCover.siteIcons(props.url)[iconStep.value] ?? null),
 );
+const nextIcon = () => {
+  iconStep.value += 1;
+  iconWidth.value = undefined;
+};
+const onIconLoad = (event: Event) => {
+  iconWidth.value = (event.target as HTMLImageElement).naturalWidth;
+};
 
 const edge = computed(() => props.edgeColor ?? undefined);
 const surface = computed(() => (edge.value === undefined ? undefined : { background: edge.value }));
@@ -81,6 +93,12 @@ const shareStyle = computed(() => {
   return t._tag === "centred" || t._tag === "siteIcon"
     ? { width: `${t.share * 100}%`, height: `${t.share * 100}%` }
     : undefined;
+});
+const iconStyle = computed(() => {
+  const share = shareStyle.value;
+  if (share === undefined || iconWidth.value === undefined) return share;
+  const reach = `calc(${iconWidth.value * MediaShape.maxUpscale}px / var(--dpr))`;
+  return { ...share, maxWidth: reach, maxHeight: reach };
 });
 
 const onLoad = (event: Event) => {
@@ -164,9 +182,10 @@ const radius = {
         loading="lazy"
         decoding="async"
         referrerpolicy="no-referrer"
-        class="object-contain"
-        :style="shareStyle"
-        @error="iconFailed = true"
+        class="rounded-[22%] object-contain"
+        :style="iconStyle"
+        @load="onIconLoad"
+        @error="nextIcon"
       />
       <CoverWell v-else :seed="host" />
     </span>

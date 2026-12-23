@@ -46,7 +46,9 @@ const fetchMetadata = (url: string) =>
 
 export const isDue = (link: EnrichmentRepo.LinkToEnrich): boolean =>
   link.enrichedAt !== null &&
-  (link.imageUrl === null || link.author === null) &&
+  (link.imageUrl === null ||
+    link.author === null ||
+    EnrichPolicy.isReplaceableImage(link.imageUrl)) &&
   link.metadataVersion < EnrichPolicy.metadataVersion;
 
 export const backfillMetadata = (
@@ -89,7 +91,11 @@ export const backfillMetadata = (
       metadataVersion: EnrichPolicy.metadataVersion,
     });
     const filled: Array<"imageUrl" | "author"> = [];
-    if (link.imageUrl === null && imageUrl !== null) filled.push("imageUrl");
+    const imageChanged =
+      imageUrl !== null &&
+      (link.imageUrl === null || link.imageUrl !== imageUrl) &&
+      (link.imageUrl === null || EnrichPolicy.isReplaceableImage(link.imageUrl));
+    if (imageChanged) filled.push("imageUrl");
     if (link.author === null && author !== null) filled.push("author");
     if (filled.length > 0) yield* PublishLinkEvent.changed(id);
     return { _tag: "Backfilled", filled } as const;
