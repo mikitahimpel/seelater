@@ -2,8 +2,6 @@ import SwiftUI
 
 struct PictureInFrame: View {
     private static let iconCornerShare: CGFloat = 0.22
-    private static let backdropBlur: CGFloat = 24
-    private static let backdropDim: Double = 0.15
 
     let picture: CoverPicture
     let layout: CoverLayout
@@ -53,16 +51,7 @@ struct PictureInFrame: View {
     }
 
     private var letterboxed: some View {
-        ZStack {
-            Image(decorative: picture.image, scale: 1)
-                .resizable()
-                .scaledToFill()
-                .frame(width: frame.width, height: frame.height)
-                .blur(radius: Self.backdropBlur)
-                .brightness(-Self.backdropDim)
-                .clipped()
-            whole(picture.image, maxWidth: frame.width, maxHeight: frame.height)
-        }
+        whole(picture.image, maxWidth: frame.width, maxHeight: frame.height)
     }
 
     private func filled(_ size: CGSize) -> some View {
