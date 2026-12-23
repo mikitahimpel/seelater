@@ -2,6 +2,7 @@
 import { ChevronRight } from "@lucide/vue";
 import type { HTMLAttributes } from "vue";
 import { cn } from "../cn";
+import Skeleton from "../skeleton/skeleton.vue";
 
 const props = withDefaults(
   defineProps<{
@@ -50,7 +51,7 @@ defineSlots<{ actions?: () => unknown; leading?: () => unknown }>();
           data-slot="group-header-placeholder"
           aria-hidden="true"
           class="flex h-5 items-center"
-          ><span class="h-3 w-20 animate-pulse rounded-sm bg-hairline"
+          ><Skeleton class="w-20"
         /></span>
         <button
           v-else-if="collapsible"

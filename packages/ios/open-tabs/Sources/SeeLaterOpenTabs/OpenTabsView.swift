@@ -50,6 +50,7 @@ public struct OpenTabsView: View {
             .animation(.smooth(duration: 0.4), value: groups.map(\.id))
             .animation(.snappy(duration: 0.3), value: expanded)
             .animation(.smooth(duration: 0.3), value: model.visibleRows.map(\.id))
+            .skeletonHandoff(value: showsPlaceholder)
             .overlay { emptyState }
             .refreshable {
                 refreshes += 1
@@ -59,9 +60,10 @@ public struct OpenTabsView: View {
                 title: "Open now",
                 subtitle: subtitle,
                 accessory: {
-                    if !model.board.sections.isEmpty || showsPlaceholder {
+                    if showsPlaceholder {
+                        TabFilterChipsSkeleton()
+                    } else if !model.board.sections.isEmpty {
                         TabFilterChips(model: model)
-                            .loadingPlaceholder(showsPlaceholder)
                     }
                 }
             )

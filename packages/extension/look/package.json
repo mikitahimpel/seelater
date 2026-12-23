@@ -5,27 +5,35 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    "./seelater-mark.svg": "./src/seelater-mark.svg",
+    "./image-reveal": "./src/image-reveal.ts",
     "./seelater-mark-sm.svg": "./src/seelater-mark-sm.svg",
+    "./seelater-mark.svg": "./src/seelater-mark.svg",
+    "./skeleton-widths": "./src/skeleton-widths.ts",
+    "./skeleton.vue": "./src/skeleton.vue",
     "./tokens.css": "./src/tokens.css"
   },
   "scripts": {
     "lint": "oxlint .",
     "format:check": "oxfmt --check .",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "catalog:"
+    "@fontsource-variable/geist": "catalog:",
+    "vue": "catalog:"
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
     "@seelater/config-tsconfig": "workspace:*",
     "@seelater/config-vitest": "workspace:*",
     "@types/node": "catalog:",
+    "@vitejs/plugin-vue": "catalog:",
+    "@vue/test-utils": "catalog:",
+    "happy-dom": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
-    "typescript": "catalog:",
-    "vitest": "catalog:"
+    "typescript": "catalog:vue",
+    "vitest": "catalog:",
+    "vue-tsc": "catalog:"
   }
 }

@@ -39,7 +39,7 @@ class lists (caller's `class` wins).
 | headers | `section-header`, `section-nav`, `section-nav-item`, `page-header` |
 | card, dialog, dropdown-menu | `card-*`, `dialog-*`, `dropdown-menu-*` |
 | toast | `toaster`, `toast-message` (type); the app owns the list: `<Toaster :toasts @dismiss />` |
-| skeleton | `skeleton` (`shape`), `media-row-skeleton`, `compact-row-skeleton`, `list-row-skeleton`, `use-delayed-loading` (150 ms in, 300 ms minimum) |
+| skeleton | `skeleton` (`shape`, `lane`, `index`), `media-row-skeleton`, `compact-row-skeleton`, `list-row-skeleton`, `use-delayed-loading` (150 ms in, 300 ms minimum; `useRevealed` for the fade-in) |
 | empty-state, error-state | `empty-state`, `error-state` |
 | app shell | `app-frame`, `app-bar`, `app-bar-search`, `app-main`, `nav-bar`, `nav-tab`, `wordmark`, `logo-mark`, `centered-screen` |
 | logo | `seelater-mark.svg`, `seelater-mark-sm.svg` ([docs/design.md](../../../docs/design.md#logo)) |

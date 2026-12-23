@@ -144,6 +144,18 @@ const views: ReadonlyArray<View> = [
   },
 ];
 
+const shotOnly = [
+  { name: "today", path: "/today" },
+  { name: "search", path: "/links?q=garden" },
+] as const;
+
+const passes = viewports.flatMap((viewport) =>
+  (shots ? (["light", "dark"] as const) : (["light"] as const)).map((scheme) => ({
+    viewport,
+    scheme,
+  })),
+);
+
 const emptyViews = [
   { name: "inbox-empty", path: "/links", loaded: "[data-slot=start-saving]" },
   { name: "open-now-empty", path: "/open-now", loaded: "[data-slot=start-saving]" },
@@ -213,10 +225,11 @@ const main = async (appDir: string) => {
   const problems: Array<string> = [];
   try {
     browser = await chromium.launch();
-    for (const viewport of viewports) {
+    for (const { viewport, scheme } of passes) {
+      const suffix = scheme === "dark" ? "-dark" : "";
       const context = await CheckClock.newContext(browser, {
         viewport: { width: viewport.width, height: viewport.height },
-        colorScheme: "light",
+        colorScheme: scheme,
         deviceScaleFactor: shots ? 2 : 1,
       });
       const open = async (path: string, data: "seeded" | "empty") => {
@@ -262,14 +275,17 @@ const main = async (appDir: string) => {
         const before = await page.locator("body").evaluate(boxes, skeletonSelectors);
         if (shots) {
           await page.screenshot({
-            path: Path.join(shotsDir, `loading-${view.name}-${viewport.name}-skeleton.png`),
+            path: Path.join(
+              shotsDir,
+              `loading-${view.name}-${viewport.name}${suffix}-skeleton.png`,
+            ),
           });
         }
         const { cls, moved } = await settle(page, view.loaded);
         const after = await page.locator("body").evaluate(boxes, loadedSelectors);
         if (shots) {
           await page.screenshot({
-            path: Path.join(shotsDir, `loading-${view.name}-${viewport.name}-loaded.png`),
+            path: Path.join(shotsDir, `loading-${view.name}-${viewport.name}${suffix}-loaded.png`),
           });
         }
         if (shown) {
@@ -283,6 +299,24 @@ const main = async (appDir: string) => {
         if (cls > maxCls) found.push(`CLS ${cls.toFixed(4)} > ${maxCls}: ${moved.join("; ")}`);
         report(view.name, cls, found);
         await page.close();
+      }
+
+      if (shots) {
+        for (const view of shotOnly) {
+          const page = await open(view.path, "seeded");
+          await page
+            .locator("[data-state=loading]")
+            .first()
+            .waitFor({ timeout: apiDelay + 5000 });
+          await page.evaluate("document.fonts.ready");
+          await page.screenshot({
+            path: Path.join(
+              shotsDir,
+              `loading-${view.name}-${viewport.name}${suffix}-skeleton.png`,
+            ),
+          });
+          await page.close();
+        }
       }
 
       for (const view of emptyViews) {

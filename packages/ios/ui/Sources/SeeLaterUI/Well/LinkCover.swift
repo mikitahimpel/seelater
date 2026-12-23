@@ -83,12 +83,16 @@ public struct LinkCover: View {
                     }
                     .clipped()
                     .allowsHitTesting(false)
+            } else if !isResolved {
+                Rectangle().fill(SkeletonMetrics.fill)
+                    .skeleton()
             } else {
                 WellCanvas(seed: seed, steps: nil, pose: pose)
                     .animation(.spring(duration: 0.3, bounce: 0), value: pressed)
             }
         }
         .animation(fade, value: picture)
+        .animation(fade, value: isResolved)
         .task(id: [image, fallbackImage]) {
             await showPicture()
         }
@@ -118,6 +122,7 @@ public struct LinkCover: View {
     }
 
     @State private var isFromMemory = false
+    @State private var isResolved = true
 
     private func showPicture() async {
         let urls = Self.urls(image: image, fallback: fallbackImage)
@@ -135,9 +140,11 @@ public struct LinkCover: View {
             break
         }
         isFromMemory = false
+        isResolved = false
         picture = nil
         siteIcon = nil
         picture = await cache.picture(for: urls)
+        isResolved = true
     }
 
     private func showSiteIcon() async {

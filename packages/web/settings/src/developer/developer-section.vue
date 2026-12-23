@@ -6,7 +6,7 @@ import ListRow from "@seelater/web-ui/list-row";
 import ListRowSkeleton from "@seelater/web-ui/list-row-skeleton";
 import ListRowTitle from "@seelater/web-ui/list-row-title";
 import SectionHeader from "@seelater/web-ui/section-header";
-import { useDelayedLoading } from "@seelater/web-ui/use-delayed-loading";
+import { useDelayedLoading, useRevealed } from "@seelater/web-ui/use-delayed-loading";
 import * as Exit from "effect/Exit";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { computed, ref } from "vue";
@@ -17,6 +17,7 @@ import * as SettingsRows from "../settings-rows.ts";
 const registry = injectRegistry();
 const rows = useAtomValue(() => SettingsAtoms.rows);
 const loading = useDelayedLoading(() => AsyncResult.isInitial(rows.value));
+const revealed = useRevealed(loading);
 const retry = () => SettingsAtoms.refresh(registry);
 const count = computed(() =>
   AsyncResult.isSuccess(rows.value) ? { count: rows.value.value.tokens.length } : {},
@@ -50,7 +51,7 @@ const confirmRevoke = async () => {
       :data-state="loading ? 'loading' : undefined"
       :class="loading ? undefined : 'invisible'"
     >
-      <ListRowSkeleton v-for="n in 2" :key="n" as="li" trailing />
+      <ListRowSkeleton v-for="n in 2" :key="n" as="li" trailing :index="n" />
     </ul>
     <ErrorState
       v-else-if="AsyncResult.isFailure(rows)"
@@ -62,7 +63,7 @@ const confirmRevoke = async () => {
         <template #title><ListRowTitle muted>No tokens yet</ListRowTitle></template>
       </ListRow>
     </ul>
-    <ul v-else>
+    <ul v-else :class="revealed && 'content-in'">
       <ListRow v-for="row in rows.value.tokens" :key="row.token.id" as="li" data-test="token">
         <template #title>
           <ListRowTitle :muted="row.token.revokedAt !== null">{{

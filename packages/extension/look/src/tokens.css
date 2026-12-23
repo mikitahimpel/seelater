@@ -16,6 +16,7 @@
   --muted-foreground: #6b6b70;
   --hairline: #e4e4e7;
   --hairline-row: #ededf0;
+  --skeleton: rgba(116, 116, 128, 0.12);
   --signal: #b8612a;
   --destructive: #c42b2b;
   --destructive-foreground: #ffffff;
@@ -77,6 +78,7 @@
     --muted-foreground: #8f8f8f;
     --hairline: #2a2b31;
     --hairline-row: #1f2024;
+    --skeleton: rgba(118, 118, 128, 0.24);
     --signal: #d98a4e;
     --destructive: #ff6b6b;
     --destructive-foreground: #111111;
@@ -188,4 +190,33 @@ body {
   background: var(--sunken);
   border: 1px solid var(--sunken-border);
   box-shadow: var(--sunken-shadow);
+}
+
+.image-in {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.image-in[data-loaded] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .image-in {
+    transition: none;
+  }
+}
+@keyframes content-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.content-in {
+  animation: content-in 200ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .content-in {
+    animation: none;
+  }
 }

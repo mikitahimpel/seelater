@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import type { HTMLAttributes } from "vue";
+import { computed, type HTMLAttributes } from "vue";
 import { cn } from "../cn";
+import { type Lane, percent } from "./skeleton-widths";
 
 const props = withDefaults(
   defineProps<{
@@ -15,26 +16,41 @@ const props = withDefaults(
       | "chip"
       | "tag"
       | "icon";
+    lane?: Lane | undefined;
+    index?: number | undefined;
     class?: HTMLAttributes["class"];
   }>(),
-  { shape: "line" },
+  { shape: "line", lane: undefined, index: undefined },
 );
 
+const lanePadding = {
+  title: "py-[3px]",
+  meta: "py-[5px]",
+  summary: "py-1",
+  body: "py-1",
+} as const;
+
 const shapes = {
-  line: ["h-5 py-1", "rounded-sm"],
-  title: ["h-9 py-1.5", "rounded-sm"],
-  badge: ["h-5 w-16", "rounded-sm"],
-  prose: ["h-[25.6px] py-1.5", "rounded-sm"],
-  thumb: ["h-[62px] w-[110px] sm:h-[90px] sm:w-[160px]", "rounded-control"],
-  hero: [
-    "aspect-video max-h-[min(70vh,640px)] max-sm:-mx-4",
-    "rounded-surface max-sm:rounded-none",
-  ],
+  line: ["h-5 py-1", "rounded-full"],
+  title: ["h-9 py-2", "rounded-full"],
+  badge: ["h-5 w-16 py-1", "rounded-full"],
+  prose: ["h-[25.6px] py-1.5", "rounded-full"],
+  thumb: ["h-[62px] w-[110px] sm:h-[90px] sm:w-[160px]", "rounded-[14px] sm:rounded-[20px]"],
+  hero: ["aspect-video max-h-[min(70vh,640px)] max-sm:-mx-4", "rounded-[28px] max-sm:rounded-none"],
   control: ["h-control-md", "rounded-control"],
   chip: ["h-control-sm w-20", "rounded-control"],
   tag: ["h-6 w-14", "rounded-control"],
   icon: ["size-5", "rounded-[4px]"],
 } as const;
+
+const widthStyle = computed(() =>
+  props.lane === undefined || props.index === undefined
+    ? undefined
+    : { width: `${percent(props.lane, props.index)}%` },
+);
+const padding = computed(() =>
+  props.shape === "line" && props.lane !== undefined ? lanePadding[props.lane] : undefined,
+);
 </script>
 
 <template>
@@ -42,8 +58,9 @@ const shapes = {
     data-slot="skeleton"
     :data-shape="shape"
     aria-hidden="true"
-    :class="cn('shrink-0', shapes[shape][0], props.class)"
+    :class="cn('shrink-0', shapes[shape][0], padding, props.class)"
+    :style="widthStyle"
   >
-    <div :class="['size-full animate-pulse bg-hairline', shapes[shape][1]]" />
+    <div :class="['size-full animate-skeleton bg-skeleton', shapes[shape][1]]" />
   </div>
 </template>

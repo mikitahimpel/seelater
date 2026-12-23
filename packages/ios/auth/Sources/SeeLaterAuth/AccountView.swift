@@ -18,7 +18,6 @@ public struct AccountView<Settings: View>: View {
     @Environment(\.openURL) private var openURL
     @State private var confirmsSignOut = false
     @State private var showsClaudeSteps = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(
         account: AccountModel,
@@ -65,7 +64,7 @@ public struct AccountView<Settings: View>: View {
                 }
             }
         }
-        .loadingTransition(reduceMotion, value: showsPlaceholder)
+        .skeletonHandoff(value: showsPlaceholder)
         .task {
             await profile.load()
         }
@@ -96,10 +95,14 @@ public struct AccountView<Settings: View>: View {
             VStack(spacing: 12) {
                 avatar
                 VStack(spacing: 2) {
-                    Text(profile.profile?.name ?? (showsPlaceholder ? "Account name" : "Your account"))
-                        .font(.title2.bold())
-                        .loadingPlaceholder(showsPlaceholder)
-                        .accessibilityIdentifier("account-name")
+                    if showsPlaceholder {
+                        SkeletonLine(.cardTitle, width: 0.46, alignment: .center)
+                            .skeleton()
+                    } else {
+                        Text(profile.profile?.name ?? "Your account")
+                            .font(.title2.bold())
+                            .accessibilityIdentifier("account-name")
+                    }
                     Text("Signed in on this iPhone")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -114,15 +117,21 @@ public struct AccountView<Settings: View>: View {
 
     private var avatar: some View {
         ZStack {
-            Circle()
-                .fill(.fill.tertiary)
-            if let initials = profile.profile?.initials {
-                Text(initials)
-                    .font(.title.weight(.semibold))
-            } else if !showsPlaceholder {
-                Image(systemName: "person.fill")
-                    .font(.title)
-                    .foregroundStyle(.secondary)
+            if showsPlaceholder {
+                Circle()
+                    .fill(SkeletonMetrics.fill)
+                    .skeleton()
+            } else {
+                Circle()
+                    .fill(.fill.tertiary)
+                if let initials = profile.profile?.initials {
+                    Text(initials)
+                        .font(.title.weight(.semibold))
+                } else {
+                    Image(systemName: "person.fill")
+                        .font(.title)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         .frame(width: Self.avatarSide, height: Self.avatarSide)
@@ -160,20 +169,18 @@ public struct AccountView<Settings: View>: View {
             .accessibilityIdentifier("account-devices")
         } else if showsPlaceholder {
             Section("Devices") {
-                ForEach(0..<2, id: \.self) { _ in
-                    Label {
+                ForEach(0..<2, id: \.self) { index in
+                    HStack(spacing: 16) {
+                        SkeletonTile(radius: 8)
+                            .frame(width: 28, height: 28)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Device name")
-                            Text("This iPhone")
-                                .font(.subheadline)
+                            SkeletonLine(.body, width: SkeletonWidths.title(index + 3))
+                            SkeletonLine(.summary, width: SkeletonWidths.meta(index))
                         }
-                    } icon: {
-                        Image(systemName: "iphone")
-                            .frame(width: 28)
                     }
+                    .skeleton()
                 }
             }
-            .loadingPlaceholder()
         }
     }
 

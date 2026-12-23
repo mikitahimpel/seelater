@@ -8,6 +8,8 @@ import markUrl from "@seelater/ext-look/seelater-mark-sm.svg";
 import CoverFrame from "./cover-frame.vue";
 import * as CoverLayout from "./cover-layout.ts";
 import WellCover from "./well-cover.vue";
+import Skeleton from "@seelater/ext-look/skeleton.vue";
+import { reveal } from "@seelater/ext-look/image-reveal";
 import WellTick from "./well-tick.vue";
 import type * as PopupActions from "./popup-actions.ts";
 
@@ -578,6 +580,30 @@ const openSeeLater = () => {
       </ul>
     </section>
 
+    <section
+      v-else-if="view === null"
+      class="recent-section"
+      aria-label="Recent"
+      aria-busy="true"
+      v-bind="{ 'data-state': 'loading' }"
+    >
+      <div class="group-header">
+        <h2 aria-hidden="true"><Skeleton width="56px" /></h2>
+        <span class="rule" aria-hidden="true" />
+      </div>
+      <ul class="recent">
+        <li v-for="n in 4" :key="n">
+          <span class="row link">
+            <Skeleton shape="tile" :size="44" radius="22%" />
+            <span class="row-text">
+              <Skeleton lane="title" :index="n" />
+              <Skeleton lane="meta" :index="n" />
+            </span>
+          </span>
+        </li>
+      </ul>
+    </section>
+
     <section v-else-if="shown.length > 0" class="recent-section" aria-labelledby="recent-title">
       <div class="group-header">
         <h2 id="recent-title">{{ showingHits ? "Results" : "Recent" }}</h2>
@@ -592,7 +618,7 @@ const openSeeLater = () => {
           Open now ({{ openCount }})
         </button>
       </div>
-      <ul class="recent">
+      <ul class="recent content-in">
         <li v-for="link in shown" :key="link.id">
           <a
             v-if="link.post?.state === 'available'"
@@ -603,7 +629,8 @@ const openSeeLater = () => {
             <span class="thumb small">
               <img
                 v-if="usable(link.post.previewUrl)"
-                class="thumb-image"
+                class="thumb-image image-in"
+                @load="reveal"
                 :src="usable(link.post.previewUrl) ?? undefined"
                 alt=""
                 loading="lazy"
@@ -622,7 +649,8 @@ const openSeeLater = () => {
                 <span class="author">
                   <img
                     v-if="usable(link.post.avatarUrl)"
-                    class="avatar"
+                    class="avatar image-in"
+                    @load="reveal"
                     :src="usable(link.post.avatarUrl) ?? undefined"
                     alt=""
                     width="16"

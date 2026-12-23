@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { reveal } from "../image-reveal/reveal";
 import { computed, ref, watch } from "vue";
 import CoverWell from "../cover/cover-well.vue";
 import * as SiteCover from "../media-row/site-cover";
@@ -25,7 +26,8 @@ const icon = computed(() => (failed.value ? null : SiteCover.favicon(props.url))
     loading="lazy"
     decoding="async"
     referrerpolicy="no-referrer"
-    class="size-5 shrink-0 rounded-[4px] object-contain"
+    class="size-5 shrink-0 rounded-[4px] object-contain image-in"
+    @load="reveal"
     @error="failed = true"
   />
   <span

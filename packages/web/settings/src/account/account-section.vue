@@ -5,7 +5,7 @@ import ListRow from "@seelater/web-ui/list-row";
 import ListRowSkeleton from "@seelater/web-ui/list-row-skeleton";
 import ListRowTitle from "@seelater/web-ui/list-row-title";
 import SectionHeader from "@seelater/web-ui/section-header";
-import { useDelayedLoading } from "@seelater/web-ui/use-delayed-loading";
+import { useDelayedLoading, useRevealed } from "@seelater/web-ui/use-delayed-loading";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { computed } from "vue";
 import * as MembersAtoms from "../members/members-atoms.ts";
@@ -15,6 +15,7 @@ import SecuritySection from "../security/security-section.vue";
 const account = useAtomValue(() => MembersAtoms.account);
 const me = computed(() => (AsyncResult.isSuccess(account.value) ? account.value.value : undefined));
 const loading = useDelayedLoading(() => AsyncResult.isInitial(account.value));
+const revealed = useRevealed(loading);
 const registry = injectRegistry();
 const retry = () => registry.refresh(MembersAtoms.account);
 const notice = computed(() =>
@@ -38,7 +39,7 @@ const notice = computed(() =>
     >
       <ListRowSkeleton as="li" />
     </ul>
-    <ul v-else>
+    <ul v-else :class="revealed && 'content-in'">
       <ListRow as="li" data-test="profile">
         <template #title>
           <ListRowTitle v-bind="{ 'data-test': 'display-name' }">{{ me.displayName }}</ListRowTitle>

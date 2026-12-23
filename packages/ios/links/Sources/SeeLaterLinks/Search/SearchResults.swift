@@ -43,6 +43,7 @@ struct SearchResults: View {
         }
         .listStyle(.plain)
         .background(.background)
+        .skeletonHandoff(value: showsPlaceholder)
         .overlay { resultsState }
         .accessibilityIdentifier("search-results")
     }

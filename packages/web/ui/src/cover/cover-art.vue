@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 import MediaFit from "../media-fit/media-fit.vue";
 import * as SiteCover from "../media-row/site-cover";
+import { reveal } from "../image-reveal/reveal";
 import CoverWell from "./cover-well.vue";
 import * as CoverLayout from "./cover-layout";
 
@@ -84,6 +85,7 @@ const shareStyle = computed(() => {
 });
 
 const onLoad = (event: Event) => {
+  reveal(event);
   const image = event.target as HTMLImageElement;
   measured.value = { width: image.naturalWidth, height: image.naturalHeight };
 };
@@ -101,7 +103,7 @@ const radius = {
     :data-treatment="treatment._tag"
     :data-frame="frame"
     :class="[
-      'relative block size-full overflow-hidden bg-sunken after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border-[0.5px] after:border-foreground/10',
+      'relative block size-full overflow-hidden bg-skeleton after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border-[0.5px] after:border-foreground/10',
       radius[frame],
     ]"
   >
@@ -127,7 +129,7 @@ const radius = {
         loading="lazy"
         decoding="async"
         referrerpolicy="no-referrer"
-        class="absolute size-auto max-h-full max-w-full object-contain"
+        class="absolute size-auto max-h-full max-w-full object-contain image-in"
         :style="insetStyle"
         @load="onLoad"
         @error="failed = true"
@@ -145,7 +147,7 @@ const radius = {
         loading="lazy"
         decoding="async"
         referrerpolicy="no-referrer"
-        class="object-contain"
+        class="object-contain image-in"
         :style="shareStyle"
         @load="onLoad"
         @error="failed = true"
@@ -164,8 +166,9 @@ const radius = {
         loading="lazy"
         decoding="async"
         referrerpolicy="no-referrer"
-        class="object-contain"
+        class="object-contain image-in"
         :style="shareStyle"
+        @load="reveal"
         @error="iconFailed = true"
       />
       <CoverWell v-else :seed="host" />

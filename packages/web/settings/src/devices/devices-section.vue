@@ -11,7 +11,7 @@ import ListRowTitle from "@seelater/web-ui/list-row-title";
 import SegmentedControl from "@seelater/web-ui/segmented-control";
 import Skeleton from "@seelater/web-ui/skeleton";
 import SectionHeader from "@seelater/web-ui/section-header";
-import { useDelayedLoading } from "@seelater/web-ui/use-delayed-loading";
+import { useDelayedLoading, useRevealed } from "@seelater/web-ui/use-delayed-loading";
 import * as DateTime from "effect/DateTime";
 import * as Exit from "effect/Exit";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -30,6 +30,7 @@ defineProps<{
 const registry = injectRegistry();
 const rows = useAtomValue(() => SettingsAtoms.rows);
 const loading = useDelayedLoading(() => AsyncResult.isInitial(rows.value));
+const revealed = useRevealed(loading);
 const retry = () => SettingsAtoms.refresh(registry);
 const now = DateTime.nowUnsafe();
 const count = computed(() =>
@@ -120,7 +121,7 @@ const dismissCreated = () => {
       :data-state="loading ? 'loading' : undefined"
       :class="loading ? undefined : 'invisible'"
     >
-      <ListRowSkeleton v-for="n in 2" :key="n" as="li" trailing>
+      <ListRowSkeleton v-for="n in 2" :key="n" as="li" trailing :index="n">
         <div class="flex flex-col items-start gap-2">
           <Skeleton shape="chip" class="w-56" />
           <div>
@@ -140,7 +141,7 @@ const dismissCreated = () => {
         <template #title><ListRowTitle muted>No devices yet</ListRowTitle></template>
       </ListRow>
     </ul>
-    <ul v-else>
+    <ul v-else :class="revealed && 'content-in'">
       <ListRow v-for="row in rows.value.devices" :key="row.device.id" as="li" data-test="device">
         <template #title>
           <ListRowTitle v-bind="{ 'data-test': 'device-name' }">{{ row.device.name }}</ListRowTitle>

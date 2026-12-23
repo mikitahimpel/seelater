@@ -1,48 +1,64 @@
-import SeeLaterAPI
+import SeeLaterUI
 import SwiftUI
 
 struct TodayPlaceholder: View {
     private static let rowCount = 4
     private static let sideMargin: CGFloat = 20
-
-    private static let picks: [TodayPick] = (0...rowCount).map { index in
-        TodayPick(
-            id: LinkID("placeholder-\(index)"),
-            url: "https://site\(index).example/page",
-            title: "A saved page with a title long enough to fill two lines",
-            summary: "A short summary of what the page says, long enough for a few lines of text.",
-            site: "site\(index).example",
-            type: nil,
-            isNew: false,
-            imageURL: nil,
-            savedAt: Date(timeIntervalSince1970: 1_750_000_000)
-        )
-    }
+    private static let heroAspect: CGFloat = 1.6
+    private static let coverSide: CGFloat = 76
 
     var body: some View {
-        ForEach(Array(Self.picks.enumerated()), id: \.element.id) { index, pick in
-            Group {
-                if index == 0 {
-                    TodayLeadCard(pick: pick, isNewSinceYesterday: false)
-                } else {
-                    TodayRow(pick: pick, isNewSinceYesterday: false)
-                }
-            }
-            .redacted(reason: .placeholder)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-            .listRowInsets(insets(isLead: index == 0))
+        lead
+            .listRowInsets(insets(top: 8, bottom: 20))
             .listRowSeparator(.hidden)
+        ForEach(1...Self.rowCount, id: \.self) { index in
+            row(index)
+                .listRowInsets(insets(top: 10, bottom: 10))
+                .listRowSeparator(.hidden)
         }
     }
 
-    private func insets(isLead: Bool) -> EdgeInsets {
-        let vertical: (top: CGFloat, bottom: CGFloat) = isLead ? (8, 20) : (10, 10)
-        return EdgeInsets(
-            top: vertical.top,
-            leading: Self.sideMargin,
-            bottom: vertical.bottom,
-            trailing: Self.sideMargin
-        )
+    private var lead: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SkeletonCover(.hero)
+                .aspectRatio(Self.heroAspect, contentMode: .fit)
+                .frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: 6) {
+                SkeletonLine(.meta, width: SkeletonWidths.meta(0))
+                VStack(alignment: .leading, spacing: 0) {
+                    SkeletonLine(.cardTitle, width: SkeletonWidths.title(0))
+                    SkeletonLine(.cardTitle, width: SkeletonWidths.second(0))
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    SkeletonLine(.body, width: SkeletonWidths.summary(0))
+                    SkeletonLine(.body, width: SkeletonWidths.summary(1))
+                    SkeletonLine(.body, width: SkeletonWidths.second(2))
+                }
+            }
+            .frame(maxWidth: ReadingMeasure.maxWidth, alignment: .leading)
+            .padding(.horizontal, 4)
+        }
+        .skeleton()
+    }
+
+    private func row(_ index: Int) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            SkeletonCover(.thumbnail)
+                .frame(width: Self.coverSide, height: Self.coverSide)
+            VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 0) {
+                    SkeletonLine(.rowTitle, width: SkeletonWidths.title(index))
+                    SkeletonLine(.rowTitle, width: SkeletonWidths.second(index))
+                }
+                SkeletonLine(.meta, width: SkeletonWidths.meta(index))
+                    .padding(.top, 2)
+            }
+            .frame(maxWidth: ReadingMeasure.maxWidth, alignment: .leading)
+        }
+        .skeleton()
+    }
+
+    private func insets(top: CGFloat, bottom: CGFloat) -> EdgeInsets {
+        EdgeInsets(top: top, leading: Self.sideMargin, bottom: bottom, trailing: Self.sideMargin)
     }
 }
