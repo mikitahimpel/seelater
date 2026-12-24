@@ -17,7 +17,8 @@ struct TodayRow: View {
             : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
         layout {
             RemoteThumbnail(
-                url: pick.imageURL.flatMap(URL.init(string:)),
+                url: OwnerAvatar.url(forPage: pick.url) ?? pick.imageURL.flatMap(URL.init(string:)),
+                fallbackURL: pick.imageURL.flatMap(URL.init(string:)),
                 seed: pick.site,
                 side: Self.coverSide,
                 pageURL: pick.url

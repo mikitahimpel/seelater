@@ -336,11 +336,8 @@ enum FlatEdge {
         guard let bytes = rgbaSample(of: image, side: side) else {
             return nil
         }
-        let flatSides = sides(bytes, side: side).compactMap(flatColour)
-        guard flatSides.count >= minimumFlatSides,
-            let first = flatSides.first,
-            flatSides.allSatisfy({ isClose($0, first) })
-        else {
+        let flatSides = Self.agreeingFlatSides(sides(bytes, side: side).compactMap(flatColour))
+        guard flatSides.count >= minimumFlatSides else {
             return nil
         }
         let mean = (0..<3).map { channel in
@@ -368,6 +365,11 @@ enum FlatEdge {
     }
 
     private static let minimumFlatSides = 3
+
+    private static func agreeingFlatSides(_ flat: [[Double]]) -> [[Double]] {
+        let groups = flat.map { colour in flat.filter { isClose($0, colour) } }
+        return groups.max { $0.count < $1.count } ?? []
+    }
 
     private static func flatColour(_ pixels: [[Double]]) -> [Double]? {
         let count = Double(pixels.count)
@@ -417,9 +419,8 @@ enum Letterbox {
         let minimum = Int((Double(side) * minimumBarShare).rounded(.up))
         let rows = (top >= minimum ? top : 0, bottom >= minimum ? bottom : 0)
         let columns = (left >= minimum ? left : 0, right >= minimum ? right : 0)
-        guard rows.0 + rows.1 + columns.0 + columns.1 > 0, rows.0 + rows.1 < side,
-            columns.0 + columns.1 < side
-        else {
+        let barsOnOneAxis = (rows.0 + rows.1 == 0) != (columns.0 + columns.1 == 0)
+        guard barsOnOneAxis, rows.0 + rows.1 < side, columns.0 + columns.1 < side else {
             return image
         }
         let scaleX = Double(image.width) / Double(side)

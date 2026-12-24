@@ -1,5 +1,6 @@
 import Foundation
 import SeeLaterAPI
+import SeeLaterUI
 
 enum LinkDisplay {
     static func title(_ link: Link) -> String {
@@ -39,24 +40,8 @@ enum LinkDisplay {
         githubAvatarURL(link.url) ?? imageURL(link)
     }
 
-    private static let githubAvatarSide = 256
-    private static let githubReservedOwners: Set<String> = [
-        "about", "apps", "collections", "explore", "features", "issues", "login", "marketplace",
-        "new", "notifications", "orgs", "pricing", "pulls", "search", "settings", "sponsors",
-        "topics", "trending",
-    ]
-
     static func githubAvatarURL(_ link: String) -> URL? {
-        guard let url = URL(string: link), host(link) == "github.com" else {
-            return nil
-        }
-        let parts = url.path().split(separator: "/")
-        guard let owner = parts.first.map(String.init),
-            !githubReservedOwners.contains(owner.lowercased())
-        else {
-            return nil
-        }
-        return URL(string: "https://github.com/\(owner).png?size=\(githubAvatarSide)")
+        OwnerAvatar.url(forPage: link)
     }
 
     static func faviconURL(_ link: Link) -> URL? {
