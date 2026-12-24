@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { reveal } from "../image-reveal/reveal";
 import { computed, ref, watch } from "vue";
 import * as MediaShape from "./media-shape";
 
@@ -27,6 +28,7 @@ watch(
   },
 );
 const onLoad = (event: Event) => {
+  reveal(event);
   const image = event.target as HTMLImageElement;
   measured.value = MediaShape.ratio(image.naturalWidth, image.naturalHeight);
   natural.value = { width: image.naturalWidth, height: image.naturalHeight };
@@ -79,7 +81,8 @@ const hasImage = computed(() => typeof props.src === "string" && props.src !== "
       :loading="lazy ? 'lazy' : undefined"
       decoding="async"
       referrerpolicy="no-referrer"
-      class="media-backdrop absolute inset-0 size-full object-cover"
+      class="media-backdrop absolute inset-0 size-full object-cover image-in"
+      @load="reveal"
     />
     <span
       data-slot="media-fit-frame"
@@ -97,7 +100,7 @@ const hasImage = computed(() => typeof props.src === "string" && props.src !== "
         :loading="lazy ? 'lazy' : undefined"
         decoding="async"
         referrerpolicy="no-referrer"
-        class="block size-full object-cover object-[50%_30%]"
+        class="block size-full object-cover object-[50%_30%] image-in"
         @load="onLoad"
         @error="emit('error')"
       />

@@ -7,7 +7,7 @@ import ListRowTitle from "@seelater/web-ui/list-row-title";
 import SectionHeader from "@seelater/web-ui/section-header";
 import ListRowSkeleton from "@seelater/web-ui/list-row-skeleton";
 import StatusDot from "@seelater/web-ui/status-dot";
-import { useDelayedLoading } from "@seelater/web-ui/use-delayed-loading";
+import { useDelayedLoading, useRevealed } from "@seelater/web-ui/use-delayed-loading";
 import * as DateTime from "effect/DateTime";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { type Component, computed } from "vue";
@@ -44,6 +44,7 @@ const close = () => router.push(to());
 const registry = injectRegistry();
 const snapshot = useAtomValue(() => ConnectAtoms.snapshot);
 const loading = useDelayedLoading(() => AsyncResult.isInitial(snapshot.value));
+const revealed = useRevealed(loading);
 const retry = () => ConnectAtoms.refresh(registry);
 const now = computed(() => {
   void snapshot.value;
@@ -76,14 +77,21 @@ const count = computed(() => {
       :data-state="loading ? 'loading' : undefined"
       :class="loading ? undefined : 'invisible'"
     >
-      <ListRowSkeleton v-for="source in sources" :key="source.id" as="li" leading trailing />
+      <ListRowSkeleton
+        v-for="(source, n) in sources"
+        :key="source.id"
+        as="li"
+        leading
+        trailing
+        :index="n"
+      />
     </ul>
     <ErrorState
       v-else-if="AsyncResult.isFailure(snapshot)"
       title="Couldn't load your devices"
       @retry="retry"
     />
-    <ul v-else aria-label="Sources">
+    <ul v-else aria-label="Sources" :class="revealed && 'content-in'">
       <ListRow
         v-for="source in sources"
         :key="source.id"

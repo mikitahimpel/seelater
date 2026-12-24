@@ -22,7 +22,7 @@ import MediaRowTitle from "@seelater/web-ui/media-row-title";
 import MediaThumb from "@seelater/web-ui/media-thumb";
 import PageHeader from "@seelater/web-ui/page-header";
 import MediaRowSkeleton from "@seelater/web-ui/media-row-skeleton";
-import { useDelayedLoading } from "@seelater/web-ui/use-delayed-loading";
+import { useDelayedLoading, useRevealed } from "@seelater/web-ui/use-delayed-loading";
 import * as DateTime from "effect/DateTime";
 import * as Exit from "effect/Exit";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -146,6 +146,7 @@ const view = computed(() => {
 });
 
 const loading = useDelayedLoading(() => view.value.state === "loading");
+const revealed = useRevealed(loading);
 const skeletonRows = 6;
 const retry = () =>
   searching.value ? found.retry() : registry.refresh(LinksAtoms.feed(filters.value));
@@ -349,12 +350,12 @@ onMounted(() => listen({ run }));
 
     <div v-if="loading" class="flex flex-col gap-8" aria-busy="true" data-state="loading">
       <ul v-if="searching" class="flex flex-col">
-        <MediaRowSkeleton v-for="n in skeletonRows" :key="n" as="li" tags />
+        <MediaRowSkeleton v-for="n in skeletonRows" :key="n" as="li" tags :index="n" />
       </ul>
       <section v-else class="flex flex-col gap-2">
         <GroupHeader placeholder />
         <ul class="flex flex-col">
-          <MediaRowSkeleton v-for="n in skeletonRows" :key="n" as="li" tags />
+          <MediaRowSkeleton v-for="n in skeletonRows" :key="n" as="li" tags :index="n" />
         </ul>
       </section>
     </div>
@@ -391,6 +392,7 @@ onMounted(() => listen({ run }));
         v-if="searching"
         ref="list"
         class="flex flex-col"
+        :class="revealed && 'content-in'"
         aria-label="Results"
         data-slot="search-results"
       >
@@ -408,7 +410,7 @@ onMounted(() => listen({ run }));
           @open="opened"
         />
       </ul>
-      <div v-else ref="list" class="flex flex-col gap-8">
+      <div v-else ref="list" class="flex flex-col gap-8" :class="revealed && 'content-in'">
         <section
           v-for="group in groups"
           :key="group.key"

@@ -28,10 +28,14 @@ public struct LinkCover: View {
         self.fallbackImage = fallbackImage
         self.pageURL = pageURL
         self.frame = frame
-        if case .picture(let known) = CoverPictureCache.shared.resolution(for: Self.urls(
-            image: image, fallback: fallbackImage
-        )) {
+        let urls = Self.urls(image: image, fallback: fallbackImage)
+        switch CoverPictureCache.shared.resolution(for: urls) {
+        case .picture(let known):
             _picture = State(initialValue: known)
+        case .none:
+            break
+        case .unknown:
+            _isResolved = State(initialValue: urls.isEmpty)
         }
         if let pageURL {
             _siteIcon = State(initialValue: SiteIconCache.shared.icon(forPage: pageURL))
@@ -83,12 +87,16 @@ public struct LinkCover: View {
                     }
                     .clipped()
                     .allowsHitTesting(false)
+            } else if !isResolved {
+                Rectangle().fill(SkeletonMetrics.fill)
+                    .skeleton()
             } else {
                 WellCanvas(seed: seed, steps: nil, pose: pose)
                     .animation(.spring(duration: 0.3, bounce: 0), value: pressed)
             }
         }
         .animation(fade, value: picture)
+        .animation(fade, value: isResolved)
         .task(id: [image, fallbackImage]) {
             await showPicture()
         }
@@ -118,6 +126,7 @@ public struct LinkCover: View {
     }
 
     @State private var isFromMemory = false
+    @State private var isResolved = true
 
     private func showPicture() async {
         let urls = Self.urls(image: image, fallback: fallbackImage)
@@ -125,19 +134,23 @@ public struct LinkCover: View {
         switch cache.resolution(for: urls) {
         case .picture(let known):
             isFromMemory = true
+            isResolved = true
             picture = known
             return
         case .none:
             isFromMemory = true
+            isResolved = true
             picture = nil
             return
         case .unknown:
             break
         }
         isFromMemory = false
+        isResolved = false
         picture = nil
         siteIcon = nil
         picture = await cache.picture(for: urls)
+        isResolved = true
     }
 
     private func showSiteIcon() async {

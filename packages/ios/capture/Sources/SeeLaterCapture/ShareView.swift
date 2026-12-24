@@ -78,7 +78,7 @@ public struct ShareView: View {
     @ViewBuilder private var content: some View {
         switch phase {
         case .saving:
-            ProgressView("Saving…")
+            savingSkeleton
         case .saved(.uploading):
             message(
                 title: "Saved to SeeLater",
@@ -94,6 +94,16 @@ public struct ShareView: View {
         case .failed(let message):
             self.message(title: "Not saved", detail: message, systemImage: "exclamationmark.circle")
         }
+    }
+
+    private var savingSkeleton: some View {
+        VStack(spacing: 6) {
+            SkeletonLine(.sectionHeader, width: 0.5, alignment: .center)
+            SkeletonLine(.summary, width: 0.7, alignment: .center)
+        }
+        .skeleton()
+        .accessibilityLabel("Saving")
+        .accessibilityIdentifier("share-saving")
     }
 
     private func message(title: String, detail: String, systemImage: String) -> some View {

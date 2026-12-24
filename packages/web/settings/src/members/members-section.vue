@@ -9,7 +9,7 @@ import ListRow from "@seelater/web-ui/list-row";
 import ListRowSkeleton from "@seelater/web-ui/list-row-skeleton";
 import ListRowTitle from "@seelater/web-ui/list-row-title";
 import SectionHeader from "@seelater/web-ui/section-header";
-import { useDelayedLoading } from "@seelater/web-ui/use-delayed-loading";
+import { useDelayedLoading, useRevealed } from "@seelater/web-ui/use-delayed-loading";
 import * as DateTime from "effect/DateTime";
 import * as Exit from "effect/Exit";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -44,6 +44,7 @@ const loadFailed = computed(
     AsyncResult.isFailure(invites.value),
 );
 const loading = useDelayedLoading(() => !loaded.value && !loadFailed.value);
+const revealed = useRevealed(loading);
 const registry = injectRegistry();
 const retry = () => {
   registry.refresh(MembersAtoms.profile);
@@ -141,9 +142,9 @@ const dialog = computed(() => {
       :data-state="loading ? 'loading' : undefined"
       :class="loading ? undefined : 'invisible'"
     >
-      <ListRowSkeleton v-for="n in 2" :key="n" as="li" trailing />
+      <ListRowSkeleton v-for="n in 2" :key="n" as="li" trailing :index="n" />
     </ul>
-    <ul v-else>
+    <ul v-else :class="revealed && 'content-in'">
       <ListRow v-for="member in people" :key="member.id" as="li" data-test="member">
         <template #title>
           <ListRowTitle v-bind="{ 'data-test': 'member-name' }">{{

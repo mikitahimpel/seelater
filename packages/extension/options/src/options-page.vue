@@ -3,6 +3,7 @@ import type * as Device from "@seelater/contracts-domain/device";
 import * as PopupLink from "@seelater/ext-popup/popup-link";
 import { computed, nextTick, onMounted, ref } from "vue";
 import markUrl from "@seelater/ext-look/seelater-mark.svg";
+import Skeleton from "@seelater/ext-look/skeleton.vue";
 import type * as OptionsActions from "./options-actions.ts";
 import type * as OptionsView from "./options-view.ts";
 
@@ -184,7 +185,11 @@ const onModeKey = async (event: KeyboardEvent, index: number) => {
     </h1>
 
     <section class="card" aria-live="polite">
-      <p v-if="view === null" class="muted">Checking the connection…</p>
+      <div v-if="view === null" class="loading" role="status" aria-label="Checking the connection">
+        <Skeleton lane="title" :index="0" />
+        <Skeleton lane="summary" :index="1" />
+        <Skeleton shape="tile" :size="36" radius="8px" width="140px" />
+      </div>
 
       <template v-else-if="pairing">
         <h2>Approve this browser in SeeLater</h2>
@@ -514,6 +519,11 @@ h2 {
 }
 p {
   margin: 0;
+}
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 .muted {
   color: var(--muted-foreground);

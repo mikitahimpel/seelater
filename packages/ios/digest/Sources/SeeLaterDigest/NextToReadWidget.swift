@@ -93,8 +93,13 @@ public struct NextToReadView: View {
     }
 
     public var body: some View {
-        content
-            .redacted(reason: isPlaceholder ? .placeholder : [])
+        Group {
+            if isPlaceholder {
+                NextToReadSkeleton(family: family)
+            } else {
+                content
+            }
+        }
             .coverMotion(.still)
             .containerBackground(.background, for: .widget)
             .widgetURL(widgetURL)

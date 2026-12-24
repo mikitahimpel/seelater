@@ -17,7 +17,7 @@ import Skeleton from "@seelater/web-ui/skeleton";
 import SpaceChip from "@seelater/web-ui/space-chip";
 import TagChip from "@seelater/web-ui/tag-chip";
 import Toaster from "@seelater/web-ui/toaster";
-import { useDelayedLoading } from "@seelater/web-ui/use-delayed-loading";
+import { useDelayedLoading, useRevealed } from "@seelater/web-ui/use-delayed-loading";
 import * as DateTime from "effect/DateTime";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { computed, ref, watch } from "vue";
@@ -53,6 +53,7 @@ const view = computed(() =>
 );
 
 const loading = useDelayedLoading(() => view.value.state === "loading");
+const revealed = useRevealed(loading);
 const retry = () => registry.refresh(details());
 
 const back = LinkBack.from(router);
@@ -159,7 +160,12 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
       description="It may have been deleted."
     />
     <ErrorState v-else-if="view.state === 'error'" title="Couldn't load the link" @retry="retry" />
-    <article v-else class="flex max-w-3xl flex-col gap-6" data-slot="link-details">
+    <article
+      v-else
+      class="flex max-w-3xl flex-col gap-6"
+      :class="revealed && 'content-in'"
+      data-slot="link-details"
+    >
       <template v-for="post in [PostDisplay.available(view.link)]" :key="view.link.id">
         <PostCard v-if="post !== undefined" class="max-w-xl" data-slot="post">
           <PostByline

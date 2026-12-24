@@ -21,7 +21,7 @@ import Skeleton from "@seelater/web-ui/skeleton";
 import StackedIcons from "@seelater/web-ui/stacked-icons";
 import ToggleChip from "@seelater/web-ui/toggle-chip";
 import Toaster from "@seelater/web-ui/toaster";
-import { useDelayedLoading } from "@seelater/web-ui/use-delayed-loading";
+import { useDelayedLoading, useRevealed } from "@seelater/web-ui/use-delayed-loading";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import { RouterLink } from "vue-router";
@@ -65,6 +65,7 @@ const all = computed(() => success(view.value));
 const skeleton = useDelayedLoading(
   () => all.value === undefined && !AsyncResult.isFailure(view.value),
 );
+const faded = useRevealed(skeleton);
 const skeletonRows = 10;
 const sections = computed(() => success(shown.value) ?? []);
 
@@ -259,7 +260,7 @@ onMounted(() => listen({ enabled: () => !confirming.value, run }));
       <section class="flex flex-col gap-2">
         <GroupHeader placeholder collapsible />
         <ul class="flex flex-col">
-          <CompactRowSkeleton v-for="i in skeletonRows" :key="i" as="li" />
+          <CompactRowSkeleton v-for="i in skeletonRows" :key="i" as="li" :index="i" />
         </ul>
       </section>
     </div>
@@ -401,7 +402,10 @@ onMounted(() => listen({ enabled: () => !confirming.value, run }));
               </Button>
             </template>
           </Notice>
-          <ul v-if="isOpen(section.id)" :class="['flex flex-col', dropped && 'list-drop']">
+          <ul
+            v-if="isOpen(section.id)"
+            :class="['flex flex-col', dropped && 'list-drop', faded && 'content-in']"
+          >
             <template v-for="part in section.windows" :key="part.id">
               <CompactRowLabel
                 v-if="part.labeled"

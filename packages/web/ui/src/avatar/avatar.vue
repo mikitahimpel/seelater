@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { reveal } from "../image-reveal/reveal";
 import { computed, ref, watch } from "vue";
 
 const props = withDefaults(
@@ -46,7 +47,8 @@ const sizes = {
       loading="lazy"
       decoding="async"
       referrerpolicy="no-referrer"
-      class="size-full object-cover"
+      class="size-full object-cover image-in"
+      @load="reveal"
       @error="failed = true"
     />
     <span v-else aria-hidden="true">{{ initial }}</span>

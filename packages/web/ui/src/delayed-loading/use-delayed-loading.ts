@@ -42,3 +42,12 @@ export const useDelayedLoading = (
   onScopeDispose(cancel);
   return readonly(shown);
 };
+
+export const useRevealed = (skeleton: Readonly<Ref<boolean>>): Readonly<Ref<boolean>> => {
+  const revealed = ref(false);
+  watch(skeleton, (now, before) => {
+    if (before && !now) revealed.value = true;
+    else if (now) revealed.value = false;
+  });
+  return readonly(revealed);
+};

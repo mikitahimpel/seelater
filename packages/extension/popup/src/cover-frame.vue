@@ -2,6 +2,7 @@
 import type * as Link from "@seelater/contracts-domain/link";
 import { computed, ref } from "vue";
 import * as CoverLayout from "./cover-layout.ts";
+import { reveal } from "@seelater/ext-look/image-reveal";
 import WellCover from "./well-cover.vue";
 
 const props = defineProps<{
@@ -26,12 +27,13 @@ const size = computed(() => `${(picture.value?.scale ?? 1) * 100}%`);
   >
     <img
       v-if="picture"
-      :class="['picture', picture.mode]"
+      :class="['picture', 'image-in', picture.mode]"
       :src="picture.url"
       :style="picture.mode === 'fill' ? undefined : { width: size, height: size }"
       alt=""
       loading="lazy"
       referrerpolicy="no-referrer"
+      @load="reveal"
       @error="failed = picture.url"
     />
     <WellCover v-else :host="host" />
@@ -46,7 +48,7 @@ const size = computed(() => `${(picture.value?.scale ?? 1) * 100}%`);
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: var(--sunken);
+  background: var(--skeleton);
 }
 .frame-thumbnail {
   width: 44px;

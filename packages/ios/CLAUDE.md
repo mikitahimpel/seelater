@@ -80,9 +80,15 @@ Every service has a live version and an in-memory `Sample…` version (tests, pr
   purpose. New demo pictures must be CC0 or public domain.
 - **Loading never leaves a screen empty.** Models take a `ResponseCache` (`SeeLaterAPI`, last
   response per screen in Caches, per user, cleared on sign-out) and show it at once; with nothing
-  cached a screen draws sample rows of its real layout with `.loadingPlaceholder()` and reserves
-  its header subtitle (`LoadingPlaceholderText`). Views reload on `hasReloaded`, not `isLoaded`.
-  The placeholder leaves with `.transition(.identity)`; the real rows fade in (`wellDropIn`).
+  cached a screen draws a skeleton of its real layout and reserves its header subtitle
+  (`LoadingPlaceholderText`). Views reload on `hasReloaded`, not `isLoaded`.
+- **One skeleton style** (`SeeLaterUI/Skeleton.swift`): `SkeletonLine(style, width:)` (a capsule
+  sized from the real text style, so it follows Dynamic Type), `SkeletonTile`, `SkeletonCover(frame)`
+  (a plain tile with the real cover radius, never the well), widths from `SkeletonWidths`, and
+  `.skeleton()` on the group: `tertiarySystemFill`, 1.6 s ease-in-out breathing from the wall clock,
+  still under Reduce Motion. No `redacted`. A screen adds `.skeletonHandoff(value:)` so real content
+  fades in over 0.25 s; the skeleton leaves with `.transition(.identity)`. `LinkCover` shows the
+  tile until the picture is resolved, then fades. Web and the extension share the same tokens and timing.
 - Swift 6.2 language mode, strict concurrency: cross-actor types are `Sendable`, UI state is
   `@MainActor @Observable`. Typed throws for errors a caller handles.
 - No personal values (Team ID): identifiers come from the Info.plist `apps/ios/project.yml` writes.

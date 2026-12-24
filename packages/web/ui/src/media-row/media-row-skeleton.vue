@@ -2,7 +2,11 @@
 import Skeleton from "../skeleton/skeleton.vue";
 import MediaRow from "./media-row.vue";
 
-withDefaults(defineProps<{ as?: string; tags?: boolean }>(), { as: "div", tags: false });
+withDefaults(defineProps<{ as?: string; tags?: boolean; index?: number }>(), {
+  as: "div",
+  tags: false,
+  index: 0,
+});
 </script>
 
 <template>
@@ -13,9 +17,9 @@ withDefaults(defineProps<{ as?: string; tags?: boolean }>(), { as: "div", tags: 
     v-bind="{ 'aria-hidden': 'true' }"
   >
     <template #thumb><Skeleton shape="thumb" /></template>
-    <template #title><Skeleton class="w-3/5" /></template>
-    <template #meta><Skeleton class="w-2/5" /></template>
-    <template #summary><Skeleton class="w-4/5" /></template>
+    <template #title><Skeleton lane="title" :index="index" /></template>
+    <template #meta><Skeleton lane="meta" :index="index" /></template>
+    <template #summary><Skeleton lane="summary" :index="index" /></template>
     <template v-if="tags" #tags>
       <div class="flex gap-1"><Skeleton shape="tag" /><Skeleton shape="tag" /></div>
     </template>

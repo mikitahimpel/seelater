@@ -124,6 +124,7 @@ public struct InboxView: View {
         .listStyle(.plain)
         .animation(.default, value: model.feed.links.map(\.id))
         .overlay { emptyState }
+        .skeletonHandoff(value: showsPlaceholder)
         .wellRefresh { await model.reload() }
     }
 

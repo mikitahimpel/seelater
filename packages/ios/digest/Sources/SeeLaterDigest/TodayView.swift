@@ -46,6 +46,7 @@ public struct TodayView<Detail: View>: View {
         .listStyle(.plain)
         .contentMargins(.bottom, Self.bottomMargin, for: .scrollContent)
         .animation(.spring(duration: 0.4, bounce: 0), value: model.today?.picks.map(\.id))
+        .skeletonHandoff(value: showsPlaceholder)
         .overlay { emptyState }
         .noticeCapsule(undoNotice, identifier: "today-notice")
         .sensoryFeedback(.success, trigger: model.doneCount)
