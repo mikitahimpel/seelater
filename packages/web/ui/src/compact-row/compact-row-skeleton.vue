@@ -2,7 +2,7 @@
 import Skeleton from "../skeleton/skeleton.vue";
 import CompactRow from "./compact-row.vue";
 
-withDefaults(defineProps<{ as?: string }>(), { as: "div" });
+withDefaults(defineProps<{ as?: string; index?: number }>(), { as: "div", index: 0 });
 </script>
 
 <template>
@@ -13,7 +13,7 @@ withDefaults(defineProps<{ as?: string }>(), { as: "div" });
     v-bind="{ 'aria-hidden': 'true' }"
   >
     <template #leading><Skeleton shape="icon" /></template>
-    <template #title><Skeleton class="w-3/5" /></template>
-    <template #meta><Skeleton class="w-1/4" /></template>
+    <template #title><Skeleton lane="title" :index="index" /></template>
+    <template #meta><Skeleton lane="meta" :index="index" /></template>
   </CompactRow>
 </template>

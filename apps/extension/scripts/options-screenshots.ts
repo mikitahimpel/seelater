@@ -8,7 +8,7 @@ const appDir = Path.resolve(import.meta.dirname, "..");
 const outDir = Path.resolve(appDir, "../../docs/screenshots");
 const port = Number(process.env["SEELATER_OPTIONS_PREVIEW_PORT"] ?? 5192);
 
-const states = ["unpaired", "pairing", "paired", "error"] as const;
+const states = ["loading", "unpaired", "pairing", "paired", "error"] as const;
 const themes = ["dark", "light"] as const;
 const viewport = { width: 880, height: 560 };
 const narrow = 360;
@@ -36,7 +36,10 @@ try {
     for (const state of states) {
       const page = await context.newPage();
       await page.goto(`http://127.0.0.1:${port}/#${state}`);
-      await page.locator(".card h2").first().waitFor();
+      await page
+        .locator(state === "loading" ? ".loading" : ".card h2")
+        .first()
+        .waitFor();
       if (state === "pairing") {
         await page.locator("button[name=connect]").click();
         await page.locator(".code").waitFor();

@@ -20,6 +20,7 @@ const views = {
     },
     tabSync: { at: Date.now() - 3 * minute, tabs: 14 },
   },
+  loading: notPaired,
   error: { _tag: "Unreachable", webOrigin },
 } satisfies Record<string, OptionsView.View>;
 
@@ -28,7 +29,7 @@ export type State = keyof typeof views;
 export const states = Object.keys(views) as ReadonlyArray<State>;
 
 export const actions = (state: State): OptionsActions.Actions => ({
-  load: async () => views[state],
+  load: () => (state === "loading" ? new Promise(() => {}) : Promise.resolve(views[state])),
   connect: (_webOrigin, onCheck, signal) => {
     onCheck("k3Xf");
     return new Promise((_resolve, reject) => {

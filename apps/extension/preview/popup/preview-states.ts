@@ -241,6 +241,7 @@ const views = {
   },
   rejected: { ...base, connection: { _tag: "NotPaired", rejected: true }, saved: null, recent: [] },
   paired: { connection: connected, saved: null, recent, ...browsing, pageSpace: spaces[1] },
+  loading: savedView,
   saved: savedView,
   "saved-all": savedView,
   "open-now": savedView,
@@ -260,7 +261,7 @@ export const states = Object.keys(views) as ReadonlyArray<State>;
 
 export const actions = (state: State): PopupActions.Actions => ({
   page: async () => page,
-  load: async () => views[state],
+  load: () => (state === "loading" ? new Promise(() => {}) : Promise.resolve(views[state])),
   save: async () => ({
     _tag: "Saved",
     link: { ...savedPage, tags: [], imageUrl: null },

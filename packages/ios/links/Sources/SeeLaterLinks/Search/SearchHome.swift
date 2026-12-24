@@ -10,7 +10,6 @@ struct SearchHome: View {
 
     @Namespace private var rediscoverZoom
     @State private var arrivedAt = Date.distantPast
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let suggestions = model.searchSuggestions
@@ -31,7 +30,7 @@ struct SearchHome: View {
                 .scrollIndicators(.hidden)
             }
         }
-        .loadingTransition(reduceMotion, value: suggestions.isEmpty)
+        .skeletonHandoff(value: suggestions.isEmpty)
         .task {
             if !model.hasReloaded {
                 await model.reload()
@@ -55,22 +54,39 @@ struct SearchHome: View {
     private var placeholder: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                section("Browse by topic") {
+                skeletonSection(headerWidth: 0.42) {
                     ChipFlow(spacing: 8) {
-                        ForEach(["Design", "Reading", "Software", "Travel", "Recipes"], id: \.self) {
-                            SearchChip(title: $0) {}
+                        ForEach(Self.chipWidths, id: \.self) { width in
+                            Capsule()
+                                .fill(SkeletonMetrics.fill)
+                                .frame(width: width, height: Self.chipHeight)
                         }
                     }
                     .padding(.horizontal, Self.margin)
+                    .skeleton()
                 }
-                section("Recently saved") {
+                skeletonSection(headerWidth: 0.5) {
                     LinkCardsPlaceholder(margin: Self.margin)
                 }
             }
             .padding(.top, 8)
         }
         .scrollDisabled(true)
-        .loadingPlaceholder()
+    }
+
+    private static let chipHeight: CGFloat = 34
+    private static let chipWidths: [CGFloat] = [78, 104, 92, 84, 110]
+
+    private func skeletonSection<Content: View>(
+        headerWidth: CGFloat,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SkeletonLine(.sectionHeader, width: headerWidth)
+                .padding(.horizontal, Self.margin)
+                .skeleton()
+            content()
+        }
     }
 
     @ViewBuilder private var recent: some View {

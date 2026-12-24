@@ -4,7 +4,7 @@ import SwiftUI
 
 struct LinkCard: View {
     static let width: CGFloat = 156
-    private static let coverHeight: CGFloat = 116
+    static let coverHeight: CGFloat = 116
 
     let link: SeeLaterAPI.Link
     let identifier: String

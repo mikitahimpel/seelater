@@ -16,6 +16,7 @@
   --muted-foreground: #6b6b70;
   --hairline: #e4e4e7;
   --hairline-row: #ededf0;
+  --skeleton: rgba(116, 116, 128, 0.12);
   --signal: #c2570c;
   --well: #202126;
   --well-step-1: #1b1c20;
@@ -89,6 +90,7 @@
   --muted-foreground: #8f8f8f;
   --hairline: #1f1f21;
   --hairline-row: #161618;
+  --skeleton: rgba(118, 118, 128, 0.24);
   --signal: #ff8a3d;
   --destructive: #ff6b6b;
   --destructive-foreground: #111111;
@@ -177,6 +179,7 @@
   --color-foreground: var(--foreground);
   --color-hairline: var(--hairline);
   --color-hairline-row: var(--hairline-row);
+  --color-skeleton: var(--skeleton);
   --color-signal: var(--signal);
   --color-well: var(--well);
   --color-sunken: var(--sunken);
@@ -389,6 +392,45 @@
   100% {
     opacity: 0;
     transform: scale(1.8);
+  }
+}
+@keyframes skeleton-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+@keyframes content-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@utility animate-skeleton {
+  animation: skeleton-breathe 1.6s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility content-in {
+  animation: content-in 200ms ease-out both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility image-in {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+  &[data-loaded] {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 @keyframes list-drop {

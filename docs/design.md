@@ -299,6 +299,10 @@ Nothing moves when data arrives.
 - Images are sized before load; a shape known only after load changes how the picture sits, never
   the box.
 - Where the skeleton can't know the data (tab count, title lines), content replaces it in one frame.
+- One look on every platform: bars are capsules in `--skeleton` (iOS `tertiarySystemFill`), a plain
+  soft tile for covers with the real radius, widths varied per row by `lane` and `index`, one
+  `skeleton-breathe` pulse (1.6 s ease-in-out, opacity 1 to 0.5), still under reduced motion. Content
+  fades in over 200 ms (`content-in`, via `useRevealed`); remote pictures fade in on load (`image-in`).
 
 `pnpm --filter @seelater/web check:loading` (after a build; CI job `layout-audit`) opens Inbox, Open
 now, a link page and Settings sections with an api answering in 800 ms, at 1440 and 390, and fails

@@ -9,7 +9,7 @@ Prefix is `ext-`, not `extension-`.
 |---|---|
 | `capture/` | hotkey save, "Save all & close" and its page (`save-all-and-close-page.vue`, `-actions`) |
 | `popup/` | toolbar popup: logic (`popup-view`, `save-page`, `open-seelater`, `popup-link`), `popup-page.vue`, `popup-actions`; "Reconnect" when the api rejects the token |
-| `look/` | the look both pages share: `tokens.css` (with the Geist font) and the logo SVGs |
+| `look/` | the look both pages share: `tokens.css` (with the Geist font), the logo SVGs, `skeleton.vue` (loading placeholders) |
 | `options/` | pairing (`pair-extension`), token by hand (`save-config`), `options-view`, `options-actions` |
 | `tab-sync/` | tab snapshots: debounced 1.5 s, sent when the hash changed, every 5 min, retry alarm; private windows left out |
 | `device-commands/` | poll and run remote commands (`close-tab`, `open-url` via `OpenInSpace`); `device-mode` (`view` refuses all, acked `failed`) |

@@ -11,6 +11,7 @@ const outDir = Path.resolve(
 const port = Number(process.env["SEELATER_POPUP_PREVIEW_PORT"] ?? 5191);
 
 const states = [
+  "loading",
   "not-paired",
   "rejected",
   "paired",
@@ -46,7 +47,7 @@ try {
     for (const state of states) {
       const page = await context.newPage();
       await page.goto(`http://127.0.0.1:${port}/#${state}`);
-      await page.locator(".status").waitFor();
+      await page.locator(state === "loading" ? "[data-state=loading]" : ".status").waitFor();
       if (state === "saved-all") await page.locator("button[name=save-all]").click();
       if (state === "open-now") await page.locator("button[name=show-open]").click();
       if (state === "search") await page.locator("input[type=search]").fill("tools");

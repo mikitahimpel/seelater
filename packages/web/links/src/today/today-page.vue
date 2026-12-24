@@ -11,7 +11,7 @@ import Kbd from "@seelater/web-ui/kbd";
 import MediaRowSkeleton from "@seelater/web-ui/media-row-skeleton";
 import PageHeader from "@seelater/web-ui/page-header";
 import Toaster from "@seelater/web-ui/toaster";
-import { useDelayedLoading } from "@seelater/web-ui/use-delayed-loading";
+import { useDelayedLoading, useRevealed } from "@seelater/web-ui/use-delayed-loading";
 import * as DateTime from "effect/DateTime";
 import * as Exit from "effect/Exit";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -62,6 +62,7 @@ const view = computed(() => {
 });
 
 const loading = useDelayedLoading(() => view.value.state === "loading");
+const revealed = useRevealed(loading);
 const retry = () => {
   registry.refresh(TodayAtoms.digest);
 };
@@ -133,7 +134,7 @@ const spaceTo = (space: string) => ({ name: "links", query: { space } });
 
     <div v-if="loading" aria-busy="true" data-state="loading">
       <ul class="flex flex-col">
-        <MediaRowSkeleton v-for="n in TodayView.maxPicks" :key="n" as="li" tags />
+        <MediaRowSkeleton v-for="n in TodayView.maxPicks" :key="n" as="li" tags :index="n" />
       </ul>
     </div>
     <div v-else-if="view.state === 'loading'" aria-busy="true" />
@@ -159,7 +160,12 @@ const spaceTo = (space: string) => ({ name: "links", query: { space } });
       <p v-if="failed" role="alert" class="text-meta text-destructive">
         That didn't work. Try again.
       </p>
-      <ul class="flex flex-col" aria-label="Today's picks" data-slot="today-picks">
+      <ul
+        class="flex flex-col"
+        :class="revealed && 'content-in'"
+        aria-label="Today's picks"
+        data-slot="today-picks"
+      >
         <LinkRow
           v-for="link in links"
           :key="link.id"

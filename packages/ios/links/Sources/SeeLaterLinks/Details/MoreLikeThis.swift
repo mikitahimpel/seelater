@@ -9,7 +9,6 @@ struct MoreLikeThis: View {
 
     @State private var related: [SeeLaterAPI.Link]?
     @State private var arrivedAt = Date.distantPast
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -25,7 +24,7 @@ struct MoreLikeThis: View {
                 }
             }
         }
-        .loadingTransition(reduceMotion, value: related == nil)
+        .skeletonHandoff(value: related == nil)
         .animation(.spring(duration: 0.35, bounce: 0), value: related?.map(\.id))
         .task(id: "\(link.id.rawValue) \(link.tags)") {
             if related == nil {
