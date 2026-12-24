@@ -26,6 +26,19 @@ import Testing
         #expect((edge?.components?.first ?? 0) > 0.95)
     }
 
+    @Test func aCardWithAnAccentBarAtTheBottomStillHasAFlatWhiteEdge() {
+        let card = picture(width: 600, height: 300) { context in
+            context.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+            context.fill(CGRect(x: 0, y: 0, width: 600, height: 300))
+            context.setFillColor(CGColor(red: 0.1, green: 0.1, blue: 0.1, alpha: 1))
+            context.fill(CGRect(x: 60, y: 120, width: 300, height: 60))
+            context.setFillColor(CGColor(red: 0.2, green: 0.45, blue: 0.8, alpha: 1))
+            context.fill(CGRect(x: 0, y: 0, width: 600, height: 7))
+        }
+        let edge = FlatEdge.colour(of: card)
+        #expect((edge?.components?.first ?? 0) > 0.95)
+    }
+
     @Test func aPhotoHasNoFlatEdge() {
         let photo = picture(width: 400, height: 300) { context in
             for stripe in 0..<20 {
@@ -53,6 +66,22 @@ import Testing
         context.setFillColor(CGColor(red: 0.5, green: 0.6, blue: 0.5, alpha: 1))
         context.fill(CGRect(x: 0, y: bar, width: width, height: height - 2 * bar))
         return context.makeImage()!
+    }
+
+    @Test func aMarkOnBlackIsNotLetterboxBars() {
+        let context = CGContext(
+            data: nil, width: 960, height: 540, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        )!
+        context.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: 960, height: 540))
+        context.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+        context.fill(CGRect(x: 360, y: 230, width: 240, height: 80))
+        let image = context.makeImage()!
+        let trimmed = Letterbox.trimmed(image)
+        #expect(trimmed.width == image.width)
+        #expect(trimmed.height == image.height)
     }
 
     @Test func blackBarsAreCutAway() {

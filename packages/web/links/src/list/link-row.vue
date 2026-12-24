@@ -75,7 +75,7 @@ const summary = computed(() =>
         :avatar="
           post === undefined || image !== null
             ? undefined
-            : { src: PostDisplay.avatar(post.author, 'large'), name: post.author.name }
+            : { src: PostDisplay.avatar(post.author), name: post.author.name }
         "
       />
     </template>

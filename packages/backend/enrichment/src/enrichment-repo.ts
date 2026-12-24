@@ -8,6 +8,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
+import * as EnrichPolicy from "./enrich-policy.ts";
 
 export const LinkToEnrich = Schema.Struct({
   id: Link.LinkId,
@@ -167,7 +168,8 @@ export const make = Effect.gen(function* () {
       const user = yield* currentUser;
       const rows = yield* D1Database.query(PendingRow)(
         D1Database.sql`SELECT id FROM links WHERE user_id = ${user.id} AND enriched_at IS NOT NULL
-          AND (image_url IS NULL OR author IS NULL)
+          AND (image_url IS NULL OR author IS NULL OR image_url LIKE ${EnrichPolicy.replaceableImagePatterns[0]}
+            OR image_url LIKE ${EnrichPolicy.replaceableImagePatterns[1]})
           AND metadata_version < ${options.metadataVersion}
           AND enrichment_attempts < ${options.maxRequeues}
           ORDER BY random() LIMIT ${options.limit}`,
@@ -180,9 +182,19 @@ export const make = Effect.gen(function* () {
     saveMetadata: (id, m) =>
       Effect.flatMap(currentUser, (user) =>
         db.run(
-          D1Database.sql`UPDATE links SET cover_width = CASE WHEN image_url IS NULL THEN ${m.coverWidth} ELSE cover_width END,
-            cover_height = CASE WHEN image_url IS NULL THEN ${m.coverHeight} ELSE cover_height END,
-            image_url = COALESCE(image_url, ${m.imageUrl}),
+          D1Database.sql`UPDATE links SET
+            cover_width = CASE WHEN image_url IS NULL
+              OR (${m.imageUrl} IS NOT NULL AND (image_url LIKE ${EnrichPolicy.replaceableImagePatterns[0]}
+                OR image_url LIKE ${EnrichPolicy.replaceableImagePatterns[1]}))
+              THEN ${m.coverWidth} ELSE cover_width END,
+            cover_height = CASE WHEN image_url IS NULL
+              OR (${m.imageUrl} IS NOT NULL AND (image_url LIKE ${EnrichPolicy.replaceableImagePatterns[0]}
+                OR image_url LIKE ${EnrichPolicy.replaceableImagePatterns[1]}))
+              THEN ${m.coverHeight} ELSE cover_height END,
+            image_url = CASE WHEN image_url IS NULL
+              OR (${m.imageUrl} IS NOT NULL AND (image_url LIKE ${EnrichPolicy.replaceableImagePatterns[0]}
+                OR image_url LIKE ${EnrichPolicy.replaceableImagePatterns[1]}))
+              THEN ${m.imageUrl} ELSE image_url END,
             author = COALESCE(author, ${m.author}), metadata_version = ${m.metadataVersion},
             enrichment_attempts = 0
             WHERE id = ${id} AND user_id = ${user.id} AND enriched_at IS NOT NULL`,

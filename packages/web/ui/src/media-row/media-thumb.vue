@@ -34,11 +34,13 @@ const props = withDefaults(
 
 const hasSrc = computed(() => typeof props.src === "string" && props.src !== "");
 const repoAvatar = computed(() => {
-  if (hasSrc.value || props.url === undefined) return undefined;
+  if (props.url === undefined) return undefined;
   const src = CoverLayout.githubAvatar(props.url);
   return src === null ? undefined : { src, name: SiteCover.host(props.url) };
 });
-const owner = computed(() => props.avatar ?? repoAvatar.value);
+const owner = computed(() =>
+  props.avatar === undefined ? repoAvatar.value : hasSrc.value ? undefined : props.avatar,
+);
 </script>
 
 <template>
@@ -48,7 +50,7 @@ const owner = computed(() => props.avatar ?? repoAvatar.value);
     class="relative block h-[62px] w-[110px] sm:h-[90px] sm:w-[160px]"
   >
     <span
-      v-if="owner !== undefined && !hasSrc"
+      v-if="owner !== undefined"
       data-slot="media-cover-avatar"
       class="relative flex size-full items-center justify-center overflow-hidden rounded-[14px] bg-well after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border-[0.5px] after:border-foreground/10 sm:rounded-[20px]"
     >

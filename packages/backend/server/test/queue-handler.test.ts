@@ -94,7 +94,7 @@ describe("QueueHandler.layer", () => {
         value: {
           title: "A synthetic video",
           imageUrl: "https://i.ytimg.com/vi/aaaaaaaaaaa/hqdefault.jpg",
-          metadataVersion: 1,
+          metadataVersion: 2,
         },
       });
       const stream = yield* Testing.TestLinkEvents;

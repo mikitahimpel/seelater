@@ -101,3 +101,15 @@ export const getText = (
       while: (error) => error.isTransient,
     });
   });
+
+const probeTimeout = "5 seconds";
+
+export const exists = (url: string): Effect.Effect<boolean, never, HttpClient.HttpClient> =>
+  Effect.gen(function* () {
+    const client = HttpClient.filterStatusOk(yield* HttpClient.HttpClient);
+    return yield* client.head(url, { headers: { "user-agent": userAgent } }).pipe(
+      Effect.timeout(probeTimeout),
+      Effect.as(true),
+      Effect.orElseSucceed(() => false),
+    );
+  });

@@ -3,7 +3,7 @@ import SeeLaterAPI
 
 public struct TodayCovers: Sendable {
     static let folderName = "covers"
-    public static let maxPixelSize = 480
+    public static let maxPixelSize = 720
 
     let folder: URL
 
@@ -50,6 +50,6 @@ public struct TodayCovers: Sendable {
 
     private func fileURL(_ id: LinkID) -> URL {
         let safe = id.rawValue.map { $0.isLetter || $0.isNumber || $0 == "-" ? $0 : "_" }
-        return folder.appending(path: String(safe) + ".jpg")
+        return folder.appending(path: "\(String(safe))-\(Self.maxPixelSize).jpg")
     }
 }

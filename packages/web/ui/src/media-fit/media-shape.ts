@@ -28,3 +28,6 @@ export const fit = (ratio: number, box: number = wide): "cover" | "contain" => {
 
 export const box = (ratio: number | undefined): number =>
   ratio === undefined ? wide : Math.min(maxBoxRatio, ratio);
+
+export const maxUpscale = 1.5;
+export const sharpWidth = 1200;

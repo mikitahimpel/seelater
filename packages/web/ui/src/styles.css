@@ -500,6 +500,20 @@
 }
 
 :root {
+  --dpr: 1;
+}
+@media (min-resolution: 1.5dppx) {
+  :root {
+    --dpr: 2;
+  }
+}
+@media (min-resolution: 2.5dppx) {
+  :root {
+    --dpr: 3;
+  }
+}
+
+:root {
   --app-bar-height: calc(57px + env(safe-area-inset-top));
 }
 @media (width < 40rem) {

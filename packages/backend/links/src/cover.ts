@@ -3,6 +3,7 @@ import type * as Link from "@seelater/contracts-domain/link";
 const logoPath = /(?:^|[/_.-])(?:logo|icon|favicon|avatar|apple-touch-icon)(?:[/_.-]|$)/i;
 const cardPath = /(?:^|[/_.-])(?:og|opengraph|og-image|social|card|share)(?:[/_.-]|$)/i;
 const avatarHosts = new Set(["avatars.githubusercontent.com"]);
+const cardHosts = new Set(["opengraph.githubassets.com"]);
 const smallestPhotoSide = 400;
 const squareRatio = 1.15;
 
@@ -24,7 +25,7 @@ export const kindOf = (
   const path = pathOf(url);
   if (avatarHosts.has(hostOf(url))) return "logo";
   if (path.endsWith(".svg") || logoPath.test(path) || isSmallSquare(width, height)) return "logo";
-  if (cardPath.test(path)) return "card";
+  if (cardHosts.has(hostOf(url)) || cardPath.test(path)) return "card";
   return "photo";
 };
 

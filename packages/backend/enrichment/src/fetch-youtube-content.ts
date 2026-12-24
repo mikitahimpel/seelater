@@ -1,7 +1,7 @@
 import * as Effect from "effect/Effect";
 import type * as HttpClient from "effect/http/HttpClient";
 import * as Option from "effect/Option";
-import type * as ContentHttp from "./content-http.ts";
+import * as ContentHttp from "./content-http.ts";
 import * as ContentText from "./content-text.ts";
 import * as FetchYoutubeOembed from "./fetch-youtube-oembed.ts";
 import * as FetchYoutubeTranscript from "./fetch-youtube-transcript.ts";
@@ -29,6 +29,25 @@ export const pageUrl = (target: Target): string =>
 export const thumbnailUrl = (videoId: string): string =>
   `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
 
+const sharpThumbnails = ["maxresdefault", "hq720"] as const;
+const sharpThumbnailSize = { width: 1280, height: 720 } as const;
+
+export interface Thumbnail {
+  readonly url: string;
+  readonly size: Option.Option<{ readonly width: number; readonly height: number }>;
+}
+
+export const bestThumbnail = (
+  videoId: string,
+): Effect.Effect<Thumbnail, never, HttpClient.HttpClient> =>
+  Effect.gen(function* () {
+    for (const name of sharpThumbnails) {
+      const url = `https://i.ytimg.com/vi/${videoId}/${name}.jpg`;
+      if (yield* ContentHttp.exists(url)) return { url, size: Option.some(sharpThumbnailSize) };
+    }
+    return { url: thumbnailUrl(videoId), size: Option.none() };
+  });
+
 const transcript = (id: string) =>
   FetchYoutubeTranscript.fetchYoutubeTranscript(id).pipe(
     Effect.map(Option.some),
@@ -46,17 +65,19 @@ export const fetchYoutubeMetadata = (
   Effect.gen(function* () {
     const page = pageUrl(target);
     const oembed = yield* FetchYoutubeOembed.fetchYoutubeOembed(page);
+    const video = target._tag === "Video" ? yield* bestThumbnail(target.id) : undefined;
     return {
       title: Option.flatMap(oembed, (o) => o.title),
       description: Option.none(),
       author: Option.flatMap(oembed, (o) => o.authorName),
       imageUrl:
-        target._tag === "Video"
-          ? Option.some(thumbnailUrl(target.id))
+        video !== undefined
+          ? Option.some(video.url)
           : oembed.pipe(
               Option.flatMap((o) => o.thumbnailUrl),
               Option.flatMap((thumbnail) => ContentText.resolveImageUrl(thumbnail, page)),
             ),
+      ...(video !== undefined && Option.isSome(video.size) ? { imageSize: video.size } : {}),
       language: Option.none(),
       text: "",
       source: "metadata" as const,

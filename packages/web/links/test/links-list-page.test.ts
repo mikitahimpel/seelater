@@ -164,7 +164,7 @@ describe("inbox page", () => {
       expect.stringMatching(/^\d+(mo|y)$/),
     ]);
     const picture = meta.find("[data-slot=avatar] img");
-    expect(picture.attributes("src")).toContain("synthetic_normal.jpg");
+    expect(picture.attributes("src")).toContain("synthetic_200x200.jpg");
     expect(picture.attributes("referrerpolicy")).toBe("no-referrer");
     expect(picture.attributes("loading")).toBe("lazy");
     expect(meta.find("[data-slot=post-verified]").exists()).toBe(true);

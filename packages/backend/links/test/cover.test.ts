@@ -12,6 +12,7 @@ describe("cover kind", () => {
     ["https://example.com/photos/street.jpg", 1600, 900, "photo"],
     ["https://example.com/photos/street.jpg", null, null, "photo"],
     ["https://example.com/og/post-1.png", 1200, 630, "card"],
+    ["https://opengraph.githubassets.com/abc/owner/repo", 1200, 600, "card"],
     ["https://example.com/assets/logo.png", 512, 512, "logo"],
     ["https://example.com/mark.svg", null, null, "logo"],
     ["https://avatars.githubusercontent.com/u/1?v=4", 460, 460, "logo"],

@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 
 public enum ImageThumbnails {
     private static let timeout: TimeInterval = 15
-    private static let jpegQuality = 0.8
+    private static let jpegQuality = 0.9
 
     public static func fetch(_ url: URL, maxPixelSize: Int) async -> Data? {
         var request = URLRequest(url: url)

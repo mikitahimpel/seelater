@@ -84,11 +84,11 @@ describe("MediaThumb covers", () => {
     expect(wrapper.find("[data-slot=media-cover-avatar]").exists()).toBe(true);
   });
 
-  it("keeps the picture of a GitHub link that has one", () => {
+  it("shows the owner's avatar for a GitHub link even when it has a picture", () => {
     const wrapper = mount(MediaThumb, {
       props: { url: "https://github.com/example-owner/repo", src: picture },
     });
-    expect(wrapper.find("[data-slot=media-cover-avatar]").exists()).toBe(false);
+    expect(wrapper.find("[data-slot=media-cover-avatar]").exists()).toBe(true);
   });
 
   it("passes the cover kind on", () => {

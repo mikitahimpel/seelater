@@ -141,6 +141,7 @@ public struct NextToReadView: View {
                 .overlay {
                     Image(uiImage: image)
                         .resizable()
+                        .interpolation(.high)
                         .widgetAccentedRenderingMode(.fullColor)
                         .aspectRatio(image.size.width / image.size.height, contentMode: .fill)
                 }

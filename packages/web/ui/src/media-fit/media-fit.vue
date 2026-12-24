@@ -19,14 +19,19 @@ const emit = defineEmits<{
 }>();
 
 const measured = ref<number>();
+const natural = ref<{ readonly width: number; readonly height: number }>();
 watch(
   () => props.src,
-  () => (measured.value = undefined),
+  () => {
+    measured.value = undefined;
+    natural.value = undefined;
+  },
 );
 const onLoad = (event: Event) => {
   reveal(event);
   const image = event.target as HTMLImageElement;
   measured.value = MediaShape.ratio(image.naturalWidth, image.naturalHeight);
+  natural.value = { width: image.naturalWidth, height: image.naturalHeight };
   emit("load", { width: image.naturalWidth, height: image.naturalHeight });
 };
 
@@ -40,11 +45,23 @@ const frame = computed(() =>
       ? shape.value
       : undefined,
 );
-const frameStyle = computed(() =>
-  frame.value === undefined
-    ? undefined
-    : { width: `min(100cqw, 100cqh * ${frame.value})`, aspectRatio: String(frame.value) },
+const reach = (pixels: number) => `calc(${pixels * MediaShape.maxUpscale}px / var(--dpr))`;
+const small = computed(
+  () => natural.value !== undefined && natural.value.width < MediaShape.sharpWidth,
 );
+const frameStyle = computed(() => {
+  const picture = natural.value;
+  const cap = small.value && picture !== undefined ? reach(picture.width) : undefined;
+  if (frame.value !== undefined) {
+    return {
+      width: `min(100cqw, 100cqh * ${frame.value}${cap === undefined ? "" : `, ${cap}`})`,
+      aspectRatio: String(frame.value),
+    };
+  }
+  if (cap === undefined || picture === undefined) return undefined;
+  return { width: `min(100%, ${cap})`, height: `min(100%, ${reach(picture.height)})` };
+});
+const sized = computed(() => frame.value === undefined && !small.value);
 const hasImage = computed(() => typeof props.src === "string" && props.src !== "");
 </script>
 
@@ -52,10 +69,11 @@ const hasImage = computed(() => typeof props.src === "string" && props.src !== "
   <span
     data-slot="media-fit"
     :data-fit="frame === undefined ? 'cover' : 'contain'"
+    :data-capped="small ? '' : undefined"
     class="absolute inset-0 block overflow-hidden [container-type:size]"
   >
     <img
-      v-if="hasImage && frame !== undefined"
+      v-if="hasImage && (frame !== undefined || small)"
       data-slot="media-fit-backdrop"
       :src="src!"
       alt=""
@@ -71,7 +89,7 @@ const hasImage = computed(() => typeof props.src === "string" && props.src !== "
       :style="frameStyle"
       :class="[
         'absolute top-1/2 left-1/2 block -translate-x-1/2 -translate-y-1/2 overflow-hidden',
-        frame === undefined && 'size-full',
+        sized && 'size-full',
       ]"
     >
       <img

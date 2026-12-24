@@ -102,7 +102,7 @@ describe("enrichLink: a post on X", () => {
       const id = yield* save(postUrl);
       yield* EnrichLink.enrichLink(id);
       const link = yield* stored(id);
-      expect(link.imageUrl).toBe("https://pbs.twimg.com/media/Synthetic1.jpg?name=small");
+      expect(link.imageUrl).toBe("https://pbs.twimg.com/media/Synthetic1.jpg?name=large");
       expect(link.post).toMatchObject({ media: [{ kind: "photo" }, { kind: "photo" }] });
     }).pipe(
       Effect.provide(

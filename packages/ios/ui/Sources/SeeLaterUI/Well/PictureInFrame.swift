@@ -8,6 +8,8 @@ struct PictureInFrame: View {
     let frame: CGSize
     var siteIcon: CGImage?
 
+    @Environment(\.displayScale) private var scale
+
     var body: some View {
         ZStack {
             if let edge = picture.flatEdge, layout.treatment != .fill {
@@ -38,8 +40,21 @@ struct PictureInFrame: View {
         }
     }
 
-    private var fill: some View {
+    @ViewBuilder private var fill: some View {
         let size = CoverCrop.coveredSize(pictureAspect: picture.aspect, frame: frame)
+        let pixels = CGSize(width: picture.image.width, height: picture.image.height)
+        if CoverSharpness.needsLetterbox(covered: size, imagePixels: pixels, scale: scale) {
+            letterboxed
+        } else {
+            filled(size)
+        }
+    }
+
+    private var letterboxed: some View {
+        whole(picture.image, maxWidth: frame.width, maxHeight: frame.height)
+    }
+
+    private func filled(_ size: CGSize) -> some View {
         let origin = CoverCrop.origin(
             pictureAspect: picture.aspect, frame: frame, focus: picture.focus
         )
@@ -52,11 +67,12 @@ struct PictureInFrame: View {
     }
 
     private func whole(_ image: CGImage, maxWidth: CGFloat, maxHeight: CGFloat) -> some View {
-        Image(decorative: image, scale: 1)
+        let reach = CoverSharpness.reach(of: image, scale: scale)
+        return Image(decorative: image, scale: 1)
             .resizable()
             .interpolation(.high)
             .aspectRatio(CGFloat(image.width) / CGFloat(image.height), contentMode: .fit)
-            .frame(maxWidth: maxWidth, maxHeight: maxHeight)
+            .frame(maxWidth: min(maxWidth, reach.width), maxHeight: min(maxHeight, reach.height))
     }
 
     private func icon(_ image: CGImage, side: CGFloat) -> some View {

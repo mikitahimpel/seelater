@@ -134,21 +134,23 @@ describe("CompactRowThumb", () => {
 });
 
 describe("SiteIcon", () => {
-  it("is the site's favicon, and a small well when there is none", async () => {
+  it("is the site's touch icon, then its favicon, then a small well", async () => {
     const wrapper = mount(SiteIcon, { props: { url: "https://www.example.org/a/b" } });
     expect(wrapper.find("img").attributes()).toMatchObject({
-      src: "https://www.example.org/favicon.ico",
+      src: "https://www.example.org/apple-touch-icon.png",
       loading: "lazy",
       referrerpolicy: "no-referrer",
       alt: "",
     });
+    await wrapper.find("img").trigger("error");
+    expect(wrapper.find("img").attributes("src")).toBe("https://www.example.org/favicon.ico");
     await wrapper.find("img").trigger("error");
     expect(wrapper.find("img").exists()).toBe(false);
     expect(wrapper.find("[data-well]").exists()).toBe(true);
     expect(wrapper.find("[data-well]").text()).toBe("");
 
     await wrapper.setProps({ url: "https://example.com/" });
-    expect(wrapper.find("img").attributes("src")).toBe("https://example.com/favicon.ico");
+    expect(wrapper.find("img").attributes("src")).toBe("https://example.com/apple-touch-icon.png");
   });
 
   it("shows a neutral mark for something that is not a web page", () => {

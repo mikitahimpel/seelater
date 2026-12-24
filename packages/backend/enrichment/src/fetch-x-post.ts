@@ -41,7 +41,7 @@ export const title = (post: Link.Post): string => {
 const previewUrl = (url: string): string => {
   const parsed = new URL(url);
   if (parsed.hostname !== "pbs.twimg.com" || !parsed.pathname.startsWith("/media/")) return url;
-  parsed.search = "?name=small";
+  parsed.search = "?name=large";
   return parsed.href;
 };
 

@@ -21,11 +21,8 @@ const onImageHost = (url: string, path: string): URL | undefined => {
     : undefined;
 };
 
-export const avatar = (
-  author: Link.PostAuthor,
-  size: "small" | "large" = "small",
-): string | null => {
-  if (author.avatarUrl === null || size === "small") return author.avatarUrl;
+export const avatar = (author: Link.PostAuthor): string | null => {
+  if (author.avatarUrl === null) return null;
   const parsed = onImageHost(author.avatarUrl, "/profile_images/");
   if (parsed === undefined) return author.avatarUrl;
   parsed.pathname = parsed.pathname.replace(/_normal(\.[a-z0-9]+)?$/i, "_200x200$1");

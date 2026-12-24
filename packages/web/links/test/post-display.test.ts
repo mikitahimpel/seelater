@@ -28,9 +28,6 @@ describe("PostDisplay", () => {
   it("asks X's image host for the size it shows, and leaves other hosts alone", () => {
     const post = postOf({ media: [Fixtures.photo(1), Fixtures.video] });
     expect(PostDisplay.avatar(post.author)).toBe(
-      "https://pbs.twimg.com/profile_images/1000000000000000001/synthetic_normal.jpg",
-    );
-    expect(PostDisplay.avatar(post.author, "large")).toBe(
       "https://pbs.twimg.com/profile_images/1000000000000000001/synthetic_200x200.jpg",
     );
     expect(PostDisplay.media(post)).toEqual([
@@ -48,9 +45,7 @@ describe("PostDisplay", () => {
       author: { ...Fixtures.post().author, avatarUrl: "https://example.com/previews/avatar.svg" },
       media: [{ ...Fixtures.photo(1), url: "https://example.com/previews/photo.svg" }],
     });
-    expect(PostDisplay.avatar(elsewhere.author, "large")).toBe(
-      "https://example.com/previews/avatar.svg",
-    );
+    expect(PostDisplay.avatar(elsewhere.author)).toBe("https://example.com/previews/avatar.svg");
     expect(PostDisplay.media(elsewhere)[0]).toMatchObject({
       url: "https://example.com/previews/photo.svg",
       fullUrl: "https://example.com/previews/photo.svg",

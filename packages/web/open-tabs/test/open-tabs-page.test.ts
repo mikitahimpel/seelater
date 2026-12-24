@@ -152,11 +152,13 @@ describe("open-tabs-page", () => {
 
     const icon = first.find("img[data-slot=site-icon]");
     expect(icon.attributes()).toMatchObject({
-      src: "https://example.com/favicon.ico",
+      src: "https://example.com/apple-touch-icon.png",
       loading: "lazy",
       referrerpolicy: "no-referrer",
     });
     await icon.trigger("error");
+    expect(first.find("img").attributes("src")).toBe("https://example.com/favicon.ico");
+    await first.find("img").trigger("error");
     expect(first.find("img").exists()).toBe(false);
     expect(first.find("[data-slot=site-icon][data-well]").exists()).toBe(true);
   });

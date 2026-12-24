@@ -69,7 +69,9 @@ Every service has a live version and an in-memory `Sample…` version (tests, pr
   | none | the well | the well | the well |
 
   `Subject` (Vision saliency) and `CoverCrop` anchor the fill. Always a 0.5 pt rim at `.primary`
-  10%; never stretched, no letterbox bars, no blurred backdrops. A GitHub row's cover is its
+  10%; never stretched, no letterbox bars, no blurred backdrops. A picture that would need more than
+  1.5 device pixels per picture pixel (`CoverSharpness`) is shown whole at that size instead, on the
+  cover's flat fill. Pictures decode at 2400 px at most. `Letterbox` cuts bars on one axis only (a mark on black is a logo, not bars); `FlatEdge` takes the colour that three sides agree on (a card with an accent bar is still a card). Small frames of a repo show its owner's avatar (`OwnerAvatar`). A GitHub row's cover is its
   owner's avatar (`LinkDisplay.thumbnailURL`), falling back to `LinkCover(fallbackImage:)`.
   `-demo -cover-gallery` (debug) shows every sample picture in every frame;
   `-cover-gallery-folder <path>` adds real pictures from a folder kept out of git.
