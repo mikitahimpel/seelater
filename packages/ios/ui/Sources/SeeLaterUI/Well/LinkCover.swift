@@ -28,10 +28,14 @@ public struct LinkCover: View {
         self.fallbackImage = fallbackImage
         self.pageURL = pageURL
         self.frame = frame
-        if case .picture(let known) = CoverPictureCache.shared.resolution(for: Self.urls(
-            image: image, fallback: fallbackImage
-        )) {
+        let urls = Self.urls(image: image, fallback: fallbackImage)
+        switch CoverPictureCache.shared.resolution(for: urls) {
+        case .picture(let known):
             _picture = State(initialValue: known)
+        case .none:
+            break
+        case .unknown:
+            _isResolved = State(initialValue: urls.isEmpty)
         }
         if let pageURL {
             _siteIcon = State(initialValue: SiteIconCache.shared.icon(forPage: pageURL))
@@ -130,10 +134,12 @@ public struct LinkCover: View {
         switch cache.resolution(for: urls) {
         case .picture(let known):
             isFromMemory = true
+            isResolved = true
             picture = known
             return
         case .none:
             isFromMemory = true
+            isResolved = true
             picture = nil
             return
         case .unknown:

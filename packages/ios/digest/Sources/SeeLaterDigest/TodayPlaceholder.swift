@@ -4,7 +4,7 @@ import SwiftUI
 struct TodayPlaceholder: View {
     private static let rowCount = 4
     private static let sideMargin: CGFloat = 20
-    private static let heroAspect: CGFloat = 1.6
+    private static let heroAspect: CGFloat = 2
     private static let coverSide: CGFloat = 76
 
     var body: some View {
