@@ -35,5 +35,7 @@ upload fixes it; to get one before that, generate a key pair, put the public key
 
 ## Screenshots
 
-Real captures of the unpacked build against `pnpm dev:api`, composed at 1280x800: popup (light and
-dark) and options. Chrome 137+ ignores `--load-extension`: use Chrome for Testing.
+Real captures of the unpacked build (built with `STASH_WEB_ORIGIN=https://app.seelater.link`) against
+`pnpm dev:api` started with `STASH_WEB_ORIGIN` and `SEELATER_MCP_ORIGIN` set to that origin. Chrome for
+Testing reaches it through `--host-resolver-rules` and a local TLS proxy, so the popup and options show
+the production address. Chrome 137+ ignores `--load-extension`: use Chrome for Testing.
