@@ -56,6 +56,40 @@ const safariManifest: UserManifest = {
   icons,
 };
 
+const chromeManifest = (origin: string): UserManifest => ({
+  name: "SeeLater",
+  description: "Save links and open tabs to SeeLater.",
+  permissions: ["tabs", "tabGroups", "storage", "alarms"],
+  host_permissions: origin === "" ? ["https://*/*", "http://*/*"] : [`${origin}/*`],
+  action: {
+    default_title: "SeeLater",
+    default_icon: { 16: "icon/16.png", 32: "icon/32.png" },
+  },
+  icons,
+  commands: {
+    _execute_action: {
+      suggested_key: { default: "Alt+Shift+A" },
+      description: "Open the SeeLater popup",
+    },
+    "save-current-tab": {
+      suggested_key: { default: "Alt+Shift+S" },
+      description: "Save the current tab to SeeLater",
+    },
+    "save-all-and-close": {
+      suggested_key: { default: "Alt+Shift+W" },
+      description: "Save all tabs of this window to SeeLater and close them",
+    },
+  },
+  minimum_chrome_version: "116",
+});
+
+const manifestFor = (browser: string): UserManifest => {
+  if (browser === "safari") return safariManifest;
+  if (browser === "chrome")
+    return chromeManifest(BuildOrigin.normalize(process.env.STASH_WEB_ORIGIN));
+  return firefoxManifest;
+};
+
 export default defineConfig({
   modules: ["@wxt-dev/module-vue"],
   imports: false,
@@ -69,5 +103,5 @@ export default defineConfig({
       Object.assign(wxt.config.imports, { autoImport: false });
     },
   },
-  manifest: ({ browser }) => (browser === "safari" ? safariManifest : firefoxManifest),
+  manifest: ({ browser }) => manifestFor(browser),
 });

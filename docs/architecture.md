@@ -7,7 +7,7 @@ Claude through MCP.
 
 | Client | Does |
 |---|---|
-| Zen / Firefox extension | Popup saves the page (Undo), opens SeeLater and search, lists latest saves. Hotkey saves the tab; "Save all & close" saves a window or workspace. Saves and tab reports carry the tab's [space](#spaces). Reports open tabs on change (debounced 1.5 s, private windows excluded), runs remote commands when [mode](#device-mode) allows. Options page switches mode. Popup says Not connected on a rejected token, with Reconnect. |
+| Zen / Firefox / Chrome extension | Popup saves the page (Undo), opens SeeLater and search, lists latest saves. Hotkey saves the tab; "Save all & close" saves a window or workspace. Saves and tab reports carry the tab's [space](#spaces). Reports open tabs on change (debounced 1.5 s, private windows excluded), runs remote commands when [mode](#device-mode) allows. Options page switches mode. Popup says Not connected on a rejected token, with Reconnect. |
 | iPhone | `apps/ios` ([native.md](native.md)): web passkey sign-in, `ios` device, token in shared Keychain. Share extension and App Intent queue links in the App Group, upload via background `URLSession`. Safari Web Extension reports open tabs. Inbox, search, Open now, Today (`packages/ios/{links,open-tabs,digest}`), live through `GET /events` plus catch-up. Link screen edits title and tags, sends to a control-mode browser (`open-url`). Apple Shortcut POST is a fallback. `mac-agent` reads iPhone tabs from Safari's iCloud Tabs database on a Mac. |
 | Web app | Header field (⌘K): text filters the Inbox (semantic + keyword); one URL is looked up with `GET /links?url=` and shown or offered as save. `/save` page. Inbox (New, Seen, Done), tag/type/space filters. Open now: all devices' tabs, [silent devices](#silent-devices) under a banner. Settings `/settings/<section>`: Account, Devices & connections, Members (owner), Developer (API tokens). |
 | Claude (MCP) | Remote MCP connector. Link tools filter by space; `list_spaces`; `list_open_tabs` gives each device's mode; acting on a view-only device is refused (`close_tab_on_device` answers Conflict, `archive_tab` only saves). |
@@ -53,7 +53,7 @@ Claude ──OAuth──► apps/mcp (Worker) ─┘    └─ Queue ─► enri
 | Platform | Workers, D1, Vectorize, Queues, R2, KV, Cron, Service Bindings, Static Assets |
 | AI | Claude via `@effect/ai` Anthropic (`claude-haiku-5-5`); embeddings Workers AI `@cf/baai/bge-m3` |
 | Web | Vue 3, Vite, vue-router, Tailwind + shadcn-vue, `@effect/atom-vue`, `HttpApiClient` |
-| Extension | WXT (Firefox/Zen first) |
+| Extension | WXT (Firefox/Zen first, Chrome MV3) |
 | mac-agent | Node + Effect, reads `~/Library/Containers/com.apple.Safari/Data/Library/Safari/CloudTabs.db` (Full Disk Access), launchd |
 | Monorepo | pnpm workspaces + catalogs, Turborepo |
 | Lint / format / test | oxlint, oxfmt, `vue-tsc`; Vitest (Effect Layers) |

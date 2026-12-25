@@ -1,3 +1,4 @@
+import "./browser-global.ts";
 import * as Data from "effect/Data";
 import * as Effect from "effect/Effect";
 

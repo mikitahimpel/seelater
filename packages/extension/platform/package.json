@@ -3,13 +3,16 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/browser-global.ts"
+  ],
   "exports": {
     "./browser-action": "./src/browser-action.ts",
     "./browser-alarms": "./src/browser-alarms.ts",
     "./browser-clipboard": "./src/browser-clipboard.ts",
     "./browser-commands": "./src/browser-commands.ts",
     "./browser-error": "./src/browser-error.ts",
+    "./browser-global": "./src/browser-global.ts",
     "./browser-spaces": "./src/browser-spaces.ts",
     "./browser-storage": "./src/browser-storage.ts",
     "./browser-tabs": "./src/browser-tabs.ts",

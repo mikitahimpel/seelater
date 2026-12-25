@@ -2,7 +2,7 @@
 
 Root [CLAUDE.md](../../CLAUDE.md) and [packages/extension/CLAUDE.md](../../packages/extension/CLAUDE.md) first.
 
-WXT shell of the Zen / Firefox extension and its Safari build: manifest, background entrypoint,
+WXT shell of the Zen / Firefox extension, its Chrome build and its Safari build: manifest, background entrypoint,
 entrypoints mounting the popup, options and "Save all & close" pages, command bindings. Wires
 `packages/extension/*` to the live `@seelater/ext-platform` layers; no feature logic or pages.
 
@@ -14,7 +14,10 @@ entrypoints mounting the popup, options and "Save all & close" pages, command bi
 
 ## Rules
 
-- Firefox/Zen first; no Chrome-only manifest features.
+- Firefox/Zen first. Chrome (`build:chrome` → `.output/chrome-mv3/`) is MV3: its own manifest in
+  `wxt.config.ts` (`action`, `_execute_action`, service worker, `tabGroups`, no
+  `contextualIdentities`). It is the same code: `ext-platform/browser-global` aliases `chrome` as
+  `browser`, tab groups are spaces. `host_permissions` is the baked origin, else all http(s).
 - Safari build (`build:safari` → `.output/safari-mv2/`, run by `apps/ios`' `SeeLaterSafari` target):
   `wxt.config.ts` gives it its own manifest (no pages, hotkeys, toolbar button; `nativeMessaging`),
   each page's `index.html` excludes it (`<meta name="manifest.exclude" content="['safari']" />`),
@@ -43,6 +46,7 @@ entrypoints mounting the popup, options and "Save all & close" pages, command bi
 | Script | Does |
 |---|---|
 | `build` | Firefox zip in `.output/` |
+| `build:chrome` | Chrome zip in `.output/`; `build:chrome:unpacked`, `dev:chrome` |
 | `build:safari` | unpacked Safari build for `apps/ios` |
 | `package:xpi <out.xpi>` | the `.xpi` the web app serves; signed when the AMO key is in env (`scripts/package-xpi.ts`) |
 | `icons` | icons into `public/icon/` |
