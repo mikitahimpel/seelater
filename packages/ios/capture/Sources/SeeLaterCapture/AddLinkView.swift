@@ -167,7 +167,9 @@ public struct AddLinkView: View {
                 model.paste(pasted)
             }
         }
-        .labelStyle(.titleOnly)
+        .labelStyle(.titleAndIcon)
+        .buttonBorderShape(.capsule)
+        .tint(.primary)
         .accessibilityIdentifier("add-link-paste")
     }
 
