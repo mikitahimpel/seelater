@@ -103,7 +103,7 @@ describe("options page: actions", () => {
       }),
     );
     expect(opened?.url).toMatch(
-      /^https:\/\/seelater\.example\.com\/connect\/extension\?code=[\w-]{43}$/,
+      /^https:\/\/seelater\.example\.com\/connect\/extension\?code=[\w-]{43}&browser=zen$/,
     );
     expect(opened?.active).toBe(true);
     expect(checks).toEqual([new URL(opened?.url ?? "").searchParams.get("code")?.slice(0, 4)]);

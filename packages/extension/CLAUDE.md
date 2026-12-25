@@ -28,6 +28,8 @@ Prefix is `ext-`, not `extension-`.
 
 - `ext-platform/browser-global` (imported by `browser-error`) makes `browser` exist in Chrome;
   keep it in `sideEffects`.
+- `BrowserIdentity` names the browser (`zen`, `chrome`, `edge`, `brave`; Arc and Helium read as
+  Chrome). Pairing sends it as `&browser=` and the approve page registers a `zen` or `chromium` device.
 - Only `ext-platform` touches `browser`, `chrome`, `fetch` and runtime globals; browser
   differences live only there. Features use platform services.
 - A save and a tab report carry the tab's space from `SpaceOf`; never read workspaces or tab

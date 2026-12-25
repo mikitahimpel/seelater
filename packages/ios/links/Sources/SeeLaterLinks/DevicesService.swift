@@ -8,7 +8,7 @@ public protocol DevicesService: Sendable {
 
 public enum CommandTargets {
     public static func takesCommands(_ device: Device) -> Bool {
-        device.kind == .zen && device.mode == .control
+        (device.kind == .zen || device.kind == .chromium) && device.mode == .control
     }
 
     public static func of(_ devices: [Device]) -> [Device] {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useAtomSet } from "@effect/atom-vue";
 import { TriangleAlert } from "@lucide/vue";
-import type * as Device from "@seelater/contracts-domain/device";
+import * as Device from "@seelater/contracts-domain/device";
 import * as Pairing from "@seelater/contracts-domain/pairing";
 import Button from "@seelater/web-ui/button";
 import DeviceCode from "@seelater/web-ui/device-code";
@@ -19,12 +19,16 @@ import * as ConnectAtoms from "../connect-atoms.ts";
 import * as PairingCheck from "./pairing-check.ts";
 import GuideWait from "../guides/guide-wait.vue";
 
-const props = defineProps<{ code: string | undefined }>();
+const props = defineProps<{ code: string | undefined; browser?: string | undefined }>();
 
 const code = computed(() =>
   Schema.is(Pairing.PairingCode)(props.code) ? (props.code as Pairing.PairingCode) : undefined,
 );
-const name = ref("Zen");
+const browser = computed<Device.ExtensionBrowser>(() =>
+  Schema.is(Device.ExtensionBrowser)(props.browser) ? props.browser : "zen",
+);
+const browserName = computed(() => Device.browserNames[browser.value]);
+const name = ref(Device.browserNames[browser.value]);
 const trimmed = computed(() => name.value.trim());
 const valid = computed(() => trimmed.value.length > 0 && trimmed.value.length <= 100);
 const pending = ref(false);
@@ -36,7 +40,11 @@ const submit = async () => {
   if (code.value === undefined || !valid.value || pending.value) return;
   pending.value = true;
   error.value = undefined;
-  const exit = await approve({ code: code.value, name: trimmed.value });
+  const exit = await approve({
+    code: code.value,
+    name: trimmed.value,
+    kind: Device.kindOfBrowser(browser.value),
+  });
   pending.value = false;
   if (Exit.isSuccess(exit)) {
     device.value = exit.value;
@@ -51,7 +59,7 @@ const submit = async () => {
 <template>
   <div class="flex flex-col gap-6">
     <PageHeader
-      title="Connect Zen"
+      :title="`Connect ${browserName}`"
       subtitle="The extension asked to connect. Approve it only if you just chose Connect there."
     />
     <div v-if="code === undefined" role="alert">

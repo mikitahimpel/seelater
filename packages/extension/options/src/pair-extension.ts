@@ -1,4 +1,6 @@
 import * as Pairing from "@seelater/contracts-domain/pairing";
+import type * as Device from "@seelater/contracts-domain/device";
+import * as BrowserIdentity from "@seelater/ext-platform/browser-identity";
 import * as Tabs from "@seelater/ext-platform/browser-tabs";
 import * as ExtensionConfig from "@seelater/ext-platform/extension-config";
 import * as SeeLaterApiClient from "@seelater/ext-platform/seelater-api-client";
@@ -36,8 +38,11 @@ export const generateCode: Effect.Effect<Pairing.PairingCode> = Effect.sync(() =
 
 export const checkValue = (code: Pairing.PairingCode): string => code.slice(0, 4);
 
-export const approveUrl = (origin: string, code: Pairing.PairingCode): string =>
-  `${origin}/connect/extension?code=${encodeURIComponent(code)}`;
+export const approveUrl = (
+  origin: string,
+  code: Pairing.PairingCode,
+  browser: Device.ExtensionBrowser,
+): string => `${origin}/connect/extension?code=${encodeURIComponent(code)}&browser=${browser}`;
 
 class InvalidOrigin {
   readonly _tag = "InvalidOrigin";
@@ -52,8 +57,9 @@ export const pair = Effect.fnUntraced(function* (
   const code = yield* generateCode;
   onCheck(checkValue(code));
   const tabs = yield* Tabs.Tabs;
+  const browser = yield* (yield* BrowserIdentity.BrowserIdentity).current;
   const here = yield* tabs.current;
-  yield* tabs.open(approveUrl(origin, code));
+  yield* tabs.open(approveUrl(origin, code, browser));
   const apiBaseUrl = `${origin}/api`;
   const client = yield* SeeLaterApiClient.anonymous(apiBaseUrl);
   const created = yield* client.pairings.claim({ payload: { code } }).pipe(

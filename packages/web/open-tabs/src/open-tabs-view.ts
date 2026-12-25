@@ -1,5 +1,5 @@
 import type * as TabsGroup from "@seelater/contracts-api/tabs";
-import type * as Device from "@seelater/contracts-domain/device";
+import * as Device from "@seelater/contracts-domain/device";
 import type * as Link from "@seelater/contracts-domain/link";
 import type * as Space from "@seelater/contracts-domain/space";
 import type * as Tab from "@seelater/contracts-domain/tab";
@@ -101,10 +101,11 @@ export const synced = (reportedAt: DateTime.Utc | null, now: DateTime.Utc): stri
 };
 
 const takesCommands = (device: Device.Device): boolean =>
-  device.kind === "zen" && device.mode === "control";
+  Device.isBrowserExtension(device.kind) && device.mode === "control";
 
 const kindNames: Readonly<Record<Device.DeviceKind, string | null>> = {
   zen: "Zen",
+  chromium: null,
   ios: null,
   "mac-agent": null,
 };

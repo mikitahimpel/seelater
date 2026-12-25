@@ -14,7 +14,7 @@ export const layer = HttpApiBuilder.group(Api.SeeLaterApi, "pairings", (handlers
     >();
     return handlers
       .handle("approve", ({ payload }) =>
-        ApprovePairing.approvePairing(payload.code, payload.name).pipe(
+        ApprovePairing.approvePairing(payload.code, payload.name, payload.kind).pipe(
           Effect.provideContext(context),
           Effect.catchTag("DatabaseError", Effect.die),
         ),

@@ -130,7 +130,7 @@ public struct OpenTabsBoard: Sendable, Equatable {
     }
 
     static func closesOnDone(_ device: Device) -> Bool {
-        device.kind == .zen && device.mode == .control
+        (device.kind == .zen || device.kind == .chromium) && device.mode == .control
     }
 
     private func isHidden(_ url: Url, on deviceID: DeviceID) -> Bool {

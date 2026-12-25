@@ -24,7 +24,10 @@ const settle = async () => {
 
 const code = "c".repeat(43);
 
-const mountPage = async (props: { code: string | undefined }, api = fakeApi()) => {
+const mountPage = async (
+  props: { code: string | undefined; browser?: string },
+  api = fakeApi(),
+) => {
   registry = ApiTesting.makeRegistry(api.routes);
   const wrapper = mount(ConnectExtensionPage, {
     props,
@@ -42,7 +45,7 @@ describe("Connect extension page", () => {
     await settle();
 
     expect(wrapper.find("[data-test=check-code]").text()).toBe("cccc");
-    expect(api.calls).toEqual([`approve ${code} device-1 Work Zen`]);
+    expect(api.calls).toEqual([`approve ${code} device-1 Work Zen zen`]);
     expect(wrapper.find("[data-test=approved]").text()).toContain("Work Zen");
     expect(wrapper.find("[data-test=waiting]").exists()).toBe(true);
 
@@ -54,6 +57,20 @@ describe("Connect extension page", () => {
         ),
       { timeout: ConnectAtoms.pollMillis * 2 },
     );
+  });
+
+  it("names a Chromium browser as itself and registers a chromium device", async () => {
+    const { wrapper, api } = await mountPage({ code, browser: "chrome" });
+    expect(wrapper.text()).toContain("Connect Chrome");
+    expect((wrapper.find("input[name=name]").element as HTMLInputElement).value).toBe("Chrome");
+    await wrapper.find("form").trigger("submit");
+    await settle();
+    expect(api.calls).toEqual([`approve ${code} device-1 Chrome chromium`]);
+  });
+
+  it("falls back to Zen for an unknown browser", async () => {
+    const { wrapper } = await mountPage({ code, browser: "netscape" });
+    expect(wrapper.text()).toContain("Connect Zen");
   });
 
   it("says when the code was already approved", async () => {

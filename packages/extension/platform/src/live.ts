@@ -1,6 +1,7 @@
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import type * as HttpClient from "effect/http/HttpClient";
 import * as Layer from "effect/Layer";
+import * as BrowserIdentity from "./browser-identity.ts";
 import * as ExtensionConfig from "./extension-config.ts";
 import * as ExtensionPages from "./extension-pages.ts";
 import * as HostApp from "./host-app.ts";
@@ -29,6 +30,7 @@ export type Services =
   | Spaces.OpenInSpace
   | ToolbarAction.ToolbarAction
   | ExtensionPages.ExtensionPages
+  | BrowserIdentity.BrowserIdentity
   | HttpClient.HttpClient
   | ExtensionConfig.ExtensionConfig
   | SeeLaterApiClient.SeeLaterApiClient;
@@ -47,6 +49,7 @@ const browserLayer = Layer.mergeAll(
   Spaces.layerContainers,
   ToolbarAction.layer,
   ExtensionPages.layer,
+  BrowserIdentity.layer,
   layerHttpClient,
 );
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import * as AtomVue from "@effect/atom-vue";
 import { Ellipsis, MonitorUp, Pencil, Share2 } from "@lucide/vue";
-import type * as Device from "@seelater/contracts-domain/device";
+import * as Device from "@seelater/contracts-domain/device";
 import Button from "@seelater/web-ui/button";
 import DropdownMenu from "@seelater/web-ui/dropdown-menu";
 import DropdownMenuContent from "@seelater/web-ui/dropdown-menu-content";
@@ -20,7 +20,9 @@ const emit = defineEmits<{ edit: []; share: []; openOn: [device: Device.Device] 
 const devices = AtomVue.useAtomValue(() => LinksAtoms.devices);
 const targets = computed(() =>
   AsyncResult.isSuccess(devices.value)
-    ? devices.value.value.filter((device) => device.kind === "zen" && device.mode === "control")
+    ? devices.value.value.filter(
+        (device) => Device.isBrowserExtension(device.kind) && device.mode === "control",
+      )
     : [],
 );
 </script>

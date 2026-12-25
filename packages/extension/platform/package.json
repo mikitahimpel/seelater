@@ -12,6 +12,7 @@
     "./browser-clipboard": "./src/browser-clipboard.ts",
     "./browser-commands": "./src/browser-commands.ts",
     "./browser-error": "./src/browser-error.ts",
+    "./browser-identity": "./src/browser-identity.ts",
     "./browser-global": "./src/browser-global.ts",
     "./browser-spaces": "./src/browser-spaces.ts",
     "./browser-storage": "./src/browser-storage.ts",

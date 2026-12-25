@@ -72,7 +72,7 @@ describe("options page: pair with the web app", () => {
 
       const opened = (yield* (yield* Testing.TestTabs).all).at(-1)?.url ?? "";
       expect(opened).toMatch(
-        /^https:\/\/seelater\.example\.com\/connect\/extension\?code=[\w-]{43}$/,
+        /^https:\/\/seelater\.example\.com\/connect\/extension\?code=[\w-]{43}&browser=chrome$/,
       );
       const code = new URL(opened).searchParams.get("code");
       expect(checks).toEqual([code?.slice(0, 4)]);
@@ -101,7 +101,7 @@ describe("options page: pair with the web app", () => {
       const config = yield* Effect.flatMap(ExtensionConfig.ExtensionConfig, (it) => it.get);
       expect(config.apiBaseUrl.toString()).toBe("https://seelater.example.com/api");
       expect(Redacted.value(config.deviceToken)).toBe("stash_synthetic-paired-token");
-    }).pipe(Effect.provide(Testing.make({ handler: api.handler })));
+    }).pipe(Effect.provide(Testing.make({ handler: api.handler, browser: "chrome" })));
   });
 
   it.effect("gives up when nobody approves in time", () => {

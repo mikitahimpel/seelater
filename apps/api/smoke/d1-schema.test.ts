@@ -1046,6 +1046,50 @@ describe("migration 0029: device mode (#196)", () => {
   });
 });
 
+describe("the chromium device kind (0032)", () => {
+  it("keeps everything that references a device across the rebuild", () => {
+    const before = new DatabaseSync(":memory:", { enableForeignKeyConstraints: true });
+    for (const file of migrationFiles.filter((name) => prefix(name) < 32)) {
+      before.exec(Fs.readFileSync(`${migrationsDir}${file}`, "utf8"));
+    }
+    before.exec(`
+      INSERT INTO devices (id, user_id, name, kind) VALUES ('d1', 'owner', 'Synthetic Zen', 'zen');
+      INSERT INTO api_tokens (id, user_id, device_id, hash) VALUES ('t1', 'owner', 'd1', 'hash-1');
+      INSERT INTO open_tabs (device_id, user_id, url, last_seen_at)
+        VALUES ('d1', 'owner', 'https://example.com/', '2026-01-01T00:00:00.000Z');
+      INSERT INTO commands (id, device_id, user_id, kind, payload)
+        VALUES ('c1', 'd1', 'owner', 'close-tab', '{}');
+      INSERT INTO links (id, url, user_id, source_device_id)
+        VALUES ('l1', 'https://example.com/', 'owner', 'd1');
+      INSERT INTO device_pairings (code_hash, user_id, device_id, expires_at)
+        VALUES ('p1', 'owner', 'd1', '2026-01-01T00:10:00.000Z');
+    `);
+    before.exec(Fs.readFileSync(`${migrationsDir}0032-chromium-devices.sql`, "utf8"));
+    const count = (table: string) =>
+      before.prepare(`SELECT count(*) AS n FROM ${table}`).get()?.["n"];
+    expect([count("devices"), count("api_tokens"), count("open_tabs"), count("commands")]).toEqual([
+      1, 1, 1, 1,
+    ]);
+    expect(before.prepare("SELECT device_id FROM api_tokens").get()).toEqual({ device_id: "d1" });
+    expect(before.prepare("SELECT source_device_id FROM links").get()).toEqual({
+      source_device_id: "d1",
+    });
+    expect(before.prepare("SELECT device_id FROM device_pairings").get()).toEqual({
+      device_id: "d1",
+    });
+    before.exec(
+      "INSERT INTO devices (id, user_id, name, kind) VALUES ('d2', 'owner', 'Chrome', 'chromium')",
+    );
+    expect(() =>
+      before.exec("INSERT INTO devices (id, user_id, name, kind) VALUES ('d3', 'owner', 'x', 'y')"),
+    ).toThrow();
+    expect(before.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
+    expect(before.prepare("SELECT name FROM sqlite_schema WHERE name LIKE 'keep_%'").all()).toEqual(
+      [],
+    );
+  });
+});
+
 describe("the schema copy for tests", () => {
   it("is what the migrations create", () => {
     const rows = migrate()

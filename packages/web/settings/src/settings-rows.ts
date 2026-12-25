@@ -1,6 +1,6 @@
 import type * as TabsGroup from "@seelater/contracts-api/tabs";
 import type * as ApiToken from "@seelater/contracts-domain/api-token";
-import type * as Device from "@seelater/contracts-domain/device";
+import * as Device from "@seelater/contracts-domain/device";
 import type * as LinkEvent from "@seelater/contracts-domain/link-event";
 import * as DateTime from "effect/DateTime";
 
@@ -12,7 +12,7 @@ export const modeOptions: ReadonlyArray<{
   { value: "control", label: "Control browser" },
 ];
 
-export const hasMode = (kind: Device.DeviceKind): boolean => kind === "zen";
+export const hasMode = (kind: Device.DeviceKind): boolean => Device.isBrowserExtension(kind);
 
 export const modeHints: Readonly<Record<Device.DeviceMode, string>> = {
   view: "Shows its tabs. SeeLater changes nothing in it.",
@@ -84,6 +84,7 @@ export const make = (
 
 export const kindLabels: Readonly<Record<Device.DeviceKind, string>> = {
   zen: "Zen",
+  chromium: "Chromium",
   ios: "iPhone",
   "mac-agent": "Mac agent",
 };

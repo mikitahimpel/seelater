@@ -1,15 +1,20 @@
 import * as ApiToken from "@seelater/contracts-domain/api-token";
-import type * as Device from "@seelater/contracts-domain/device";
+import * as Device from "@seelater/contracts-domain/device";
 import * as DateTime from "effect/DateTime";
 
 export type Source = "iphone" | "extension" | "mac" | "claude";
 
 export const sources: ReadonlyArray<Source> = ["iphone", "extension", "mac", "claude"];
 
-export const deviceKind: Readonly<Record<Exclude<Source, "claude">, Device.DeviceKind>> = {
-  iphone: "ios",
-  extension: "zen",
-  mac: "mac-agent",
+export const isDeviceOf = (source: Exclude<Source, "claude">, kind: Device.DeviceKind): boolean => {
+  switch (source) {
+    case "iphone":
+      return kind === "ios";
+    case "extension":
+      return Device.isBrowserExtension(kind);
+    case "mac":
+      return kind === "mac-agent";
+  }
 };
 
 export interface LastSave {
@@ -59,9 +64,10 @@ export const status = (source: Source, snapshot: Snapshot): Status => {
       ? { _tag: "NotConnected" }
       : { _tag: "Connected", at: used.lastUsedAt, lastSave: null };
   }
-  const kind = deviceKind[source];
   const names = new Map(
-    snapshot.devices.filter((device) => device.kind === kind).map((device) => [device.id, device]),
+    snapshot.devices
+      .filter((device) => isDeviceOf(source, device.kind))
+      .map((device) => [device.id, device]),
   );
   const ours = snapshot.activity.filter(
     (activity) =>

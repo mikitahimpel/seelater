@@ -1,4 +1,4 @@
-import type * as Device from "@seelater/contracts-domain/device";
+import * as Device from "@seelater/contracts-domain/device";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
 
@@ -12,7 +12,7 @@ export const isSilent = (input: {
   readonly lastSeenAt: DateTime.Utc | null;
   readonly now: DateTime.Utc;
 }): boolean => {
-  if (input.kind !== "zen" || input.tabsTakenAt === null) return false;
+  if (!Device.isBrowserExtension(input.kind) || input.tabsTakenAt === null) return false;
   const lastSeenAt = input.lastSeenAt ?? input.tabsTakenAt;
   const silentSince = DateTime.addDuration(lastSeenAt, silentAfter);
   return DateTime.isGreaterThan(input.now, silentSince);

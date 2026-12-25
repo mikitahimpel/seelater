@@ -27,7 +27,7 @@ extension Device {
             "iphone"
         case .macAgent:
             "laptopcomputer"
-        case .zen:
+        case .zen, .chromium:
             "globe"
         case .unknown:
             "questionmark.circle"
@@ -43,7 +43,7 @@ extension Device {
             return "iPhone"
         case .macAgent:
             return "Mac"
-        case .zen:
+        case .zen, .chromium:
             return mode == .view ? "Browser · view only" : "Browser"
         case .unknown:
             return "Device"
