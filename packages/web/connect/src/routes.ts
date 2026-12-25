@@ -16,6 +16,7 @@ export const routes: ReadonlyArray<RouteRecordRaw> = [
     component: () => import("./pair/connect-extension-page.vue"),
     props: (route) => ({
       code: typeof route.query.code === "string" ? route.query.code : undefined,
+      browser: typeof route.query.browser === "string" ? route.query.browser : undefined,
     }),
   },
 ];

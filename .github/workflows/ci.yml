@@ -31,6 +31,15 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo run lint format:check typecheck test
       - run: pnpm --filter @seelater/extension build
+      # The Chrome Web Store zip; the origin is the repository variable SEELATER_WEB_ORIGIN.
+      - run: pnpm --filter @seelater/extension build:chrome
+        env:
+          STASH_WEB_ORIGIN: ${{ vars.SEELATER_WEB_ORIGIN }}
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: seelater-chrome-extension
+          path: apps/extension/.output/seelater-*-chrome.zip
       # The release commands of flake.nix build, and shellcheck passes on their scripts.
       - run: nix flake check
 

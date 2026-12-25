@@ -3837,6 +3837,7 @@
         "type": "string",
         "enum": [
           "zen",
+          "chromium",
           "ios",
           "mac-agent"
         ]
@@ -3849,6 +3850,16 @@
           },
           "name": {
             "$ref": "#/components/schemas/DeviceName"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExtensionKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -3856,6 +3867,13 @@
           "name"
         ],
         "additionalProperties": false
+      },
+      "ExtensionKind": {
+        "type": "string",
+        "enum": [
+          "zen",
+          "chromium"
+        ]
       },
       "Digest": {
         "type": "object",

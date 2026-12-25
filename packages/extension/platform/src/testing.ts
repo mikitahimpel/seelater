@@ -1,3 +1,4 @@
+import type * as Device from "@seelater/contracts-domain/device";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -16,6 +17,7 @@ import { HostApp } from "./host-app.ts";
 import * as SeeLaterApiClient from "./seelater-api-client.ts";
 import { ToolbarAction, type Badge } from "./browser-action.ts";
 import { Alarms, type Alarm } from "./browser-alarms.ts";
+import { BrowserIdentity } from "./browser-identity.ts";
 import { BrowserError } from "./browser-error.ts";
 import { Commands, type Command } from "./browser-commands.ts";
 import { Storage, type StorageChange } from "./browser-storage.ts";
@@ -412,6 +414,11 @@ export const layerExtensionPages: Layer.Layer<ExtensionPages | TestExtensionPage
     }),
   );
 
+export const layerBrowserIdentity = (
+  browser: Device.ExtensionBrowser = "zen",
+): Layer.Layer<BrowserIdentity> =>
+  Layer.succeed(BrowserIdentity)({ current: Effect.succeed(browser) });
+
 export const layerHttpClient = (
   handler: (request: HttpClientRequest.HttpClientRequest) => Effect.Effect<Response> = () =>
     Effect.succeed(new Response(null, { status: 404 })),
@@ -457,6 +464,7 @@ export interface Options {
   readonly workspaceTabIds?: ReadonlyArray<number>;
   readonly tabGroups?: ReadonlyArray<Spaces.TabGroup>;
   readonly containers?: ReadonlyArray<Spaces.Container>;
+  readonly browser?: Device.ExtensionBrowser;
   readonly handler?: (request: HttpClientRequest.HttpClientRequest) => Effect.Effect<Response>;
 }
 
@@ -497,6 +505,7 @@ export const make = (options: Options = {}): Layer.Layer<Live.Services | Control
         layerContainers(options.containers),
         layerToolbarAction,
         layerExtensionPages,
+        layerBrowserIdentity(options.browser),
         layerClipboard,
         layerHttpClient(options.handler),
       ),

@@ -64,8 +64,20 @@ export const createToken = ApiAtoms.mutation(["tokens"], (client, deviceId: Devi
 
 export const approveExtension = ApiAtoms.mutation(
   ["devices", "tokens"],
-  (client, input: { readonly code: Pairing.PairingCode; readonly name: string }) =>
-    client.pairings.approve({ payload: { code: input.code, name: input.name } }),
+  (
+    client,
+    input: {
+      readonly code: Pairing.PairingCode;
+      readonly name: string;
+      readonly kind?: Device.ExtensionKind;
+    },
+  ) =>
+    client.pairings.approve({
+      payload:
+        input.kind === undefined
+          ? { code: input.code, name: input.name }
+          : { code: input.code, name: input.name, kind: input.kind },
+    }),
 );
 
 export const clipboard: Atom.Writable<Layer.Layer<Clipboard.Clipboard>> = Atom.make(

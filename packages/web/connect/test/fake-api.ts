@@ -56,7 +56,7 @@ export const fakeApi = (mcpUrl: string | null = "https://mcp.example.com/mcp") =
       return ApiTesting.json({ ...token, token: `stash_synthetic_${token.id}` }, 201);
     },
     "POST /pairings": (request) => {
-      const { code, name } = body(request) as { code: string; name: string };
+      const { code, name, kind } = body(request) as { code: string; name: string; kind?: string };
       if (approved.has(code)) {
         return ApiTesting.json(
           { _tag: "Conflict", message: "This pairing code was already approved" },
@@ -67,12 +67,12 @@ export const fakeApi = (mcpUrl: string | null = "https://mcp.example.com/mcp") =
       const device = {
         id: `device-${devices.length + 1}`,
         name,
-        kind: "zen",
+        kind: kind ?? "zen",
         mode: "view",
         createdAt: "2026-01-01T00:00:00.000Z",
       };
       devices.push(device);
-      calls.push(`approve ${code} ${device.id} ${name}`);
+      calls.push(`approve ${code} ${device.id} ${name}${kind === undefined ? "" : ` ${kind}`}`);
       return ApiTesting.json(device, 201);
     },
     "GET /connect/info": () => ApiTesting.json({ mcpUrl }),

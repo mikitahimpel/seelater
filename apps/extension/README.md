@@ -18,6 +18,8 @@ The web app serves `/downloads/stash-extension.xpi`; its Connect page links to i
 ```sh
 pnpm --filter @seelater/extension build                       # .output/seelater-<version>-firefox.zip
 pnpm --filter @seelater/extension package:xpi -- <out.xpi>    # what the deploy runs
+pnpm --filter @seelater/extension build:chrome                # .output/seelater-<version>-chrome.zip
+pnpm --filter @seelater/extension dev:chrome                  # .output/chrome-mv3-dev/
 pnpm --filter @seelater/extension build:safari                # .output/safari-mv2/, for apps/ios
 STASH_WEB_ORIGIN=http://localhost:8791 pnpm --filter @seelater/extension build   # one-button connect
 pnpm --filter @seelater/extension dev                         # .output/firefox-mv2-dev/, 0.0.0.0:3000
@@ -30,6 +32,13 @@ pnpm --filter @seelater/extension dev                         # .output/firefox-
   messaging ([apps/ios/README.md](../ios/README.md)).
 - Where `web-ext` cannot start a browser (WSL, remote host), load
   `.output/firefox-mv2-dev/manifest.json` at `about:debugging`.
+
+## Chrome
+
+Chrome, Edge, Brave, Arc and Helium load `.output/chrome-mv3/` (`build:chrome:unpacked`) from
+`chrome://extensions` → Developer mode → Load unpacked. Branded Chrome 137+ ignores
+`--load-extension`; for automation use Chrome for Testing or Chromium. Publishing:
+[docs/chrome-web-store.md](../../docs/chrome-web-store.md).
 
 ## Setup and use
 

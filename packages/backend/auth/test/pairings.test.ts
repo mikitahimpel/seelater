@@ -41,6 +41,13 @@ describe("extension pairing", () => {
     }).pipe(Effect.provide(TestLayer)),
   );
 
+  it.effect("registers a chromium device when the extension says it is one", () =>
+    Effect.gen(function* () {
+      const device = yield* ApprovePairing.approvePairing(code, "Chrome", "chromium");
+      expect(device).toMatchObject({ name: "Chrome", kind: "chromium" });
+    }).pipe(Effect.provide(TestLayer)),
+  );
+
   it.effect("stores only the hash of the code", () =>
     Effect.gen(function* () {
       yield* ApprovePairing.approvePairing(code, "Synthetic Zen");

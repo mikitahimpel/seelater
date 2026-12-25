@@ -1,11 +1,4 @@
 export const schema = `
-CREATE TABLE devices (
-  id TEXT PRIMARY KEY,
-  name TEXT NOT NULL,
-  kind TEXT NOT NULL CHECK (kind IN ('zen', 'ios', 'mac-agent')),
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-, tabs_taken_at TEXT, last_save_at TEXT, last_save_link_id TEXT, user_id TEXT REFERENCES users (id) ON DELETE CASCADE, tabs_window_start INTEGER, tabs_window_count INTEGER NOT NULL DEFAULT 0, mode TEXT NOT NULL DEFAULT 'view' CHECK (mode IN ('view', 'control')));
-
 CREATE TABLE links (
   seq INTEGER PRIMARY KEY,
   id TEXT NOT NULL UNIQUE,
@@ -122,18 +115,6 @@ CREATE TABLE ai_usage (
   links INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (user_id, day)
 ) WITHOUT ROWID;
-
-CREATE TRIGGER devices_user_required_insert BEFORE INSERT ON devices
-WHEN new.user_id IS NULL BEGIN
-  SELECT RAISE(ABORT, 'devices.user_id is required');
-END;
-
-CREATE TRIGGER devices_user_required_update BEFORE UPDATE OF user_id ON devices
-WHEN new.user_id IS NULL BEGIN
-  SELECT RAISE(ABORT, 'devices.user_id is required');
-END;
-
-CREATE INDEX devices_user_id_idx ON devices (user_id, created_at);
 
 CREATE TRIGGER links_user_required_insert BEFORE INSERT ON links
 WHEN new.user_id IS NULL BEGIN
@@ -345,4 +326,30 @@ CREATE TABLE google_app_handoffs (
 ) WITHOUT ROWID;
 
 CREATE INDEX google_app_handoffs_user_id_idx ON google_app_handoffs (user_id);
+
+CREATE TABLE "devices" (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('zen', 'chromium', 'ios', 'mac-agent')),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  tabs_taken_at TEXT,
+  last_save_at TEXT,
+  last_save_link_id TEXT,
+  user_id TEXT REFERENCES users (id) ON DELETE CASCADE,
+  tabs_window_start INTEGER,
+  tabs_window_count INTEGER NOT NULL DEFAULT 0,
+  mode TEXT NOT NULL DEFAULT 'view' CHECK (mode IN ('view', 'control'))
+);
+
+CREATE TRIGGER devices_user_required_insert BEFORE INSERT ON devices
+WHEN new.user_id IS NULL BEGIN
+  SELECT RAISE(ABORT, 'devices.user_id is required');
+END;
+
+CREATE TRIGGER devices_user_required_update BEFORE UPDATE OF user_id ON devices
+WHEN new.user_id IS NULL BEGIN
+  SELECT RAISE(ABORT, 'devices.user_id is required');
+END;
+
+CREATE INDEX devices_user_id_idx ON devices (user_id, created_at);
 `;

@@ -9,6 +9,7 @@ import * as Security from "./security.ts";
 export const ApprovePairing = Schema.Struct({
   code: Pairing.PairingCode,
   name: Device.DeviceName,
+  kind: Schema.optional(Device.ExtensionKind),
 }).annotate({ identifier: "ApprovePairing" });
 export type ApprovePairing = typeof ApprovePairing.Type;
 

@@ -12,13 +12,14 @@ export const hashCode = (code: Pairing.PairingCode) => ApiTokenSecret.hash(Redac
 export const approvePairing = Effect.fn("approvePairing")(function* (
   code: Pairing.PairingCode,
   name: string,
+  kind: Device.ExtensionKind = "zen",
 ) {
   const pairings = yield* PairingsRepo.PairingsRepo;
   const now = yield* DateTime.now;
   const device: Device.Device = {
     id: Device.DeviceId.make(crypto.randomUUID()),
     name,
-    kind: "zen",
+    kind,
     mode: "view",
     createdAt: now,
   };

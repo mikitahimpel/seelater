@@ -154,6 +154,7 @@ public struct UnderstoodSearch: Sendable, Equatable {
         case .macAgent: ["mac", "macbook", "imac", "мак"]
         case .ios: ["iphone", "phone", "ios", "айфон", "телефон"]
         case .zen: ["browser", "zen", "firefox", "браузер"]
+        case .chromium: ["browser", "chrome", "edge", "brave", "chromium", "браузер"]
         case .unknown: []
         }
         return words.contains { word in cues.contains { SearchPhrase.isCue(word, $0) } }

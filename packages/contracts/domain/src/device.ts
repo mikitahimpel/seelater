@@ -7,10 +7,33 @@ export const DeviceId = Schema.String.pipe(
 ).annotate({ identifier: "DeviceId" });
 export type DeviceId = typeof DeviceId.Type;
 
-export const DeviceKind = Schema.Literals(["zen", "ios", "mac-agent"]).annotate({
+export const DeviceKind = Schema.Literals(["zen", "chromium", "ios", "mac-agent"]).annotate({
   identifier: "DeviceKind",
 });
 export type DeviceKind = typeof DeviceKind.Type;
+
+export const ExtensionKind = Schema.Literals(["zen", "chromium"]).annotate({
+  identifier: "ExtensionKind",
+});
+export type ExtensionKind = typeof ExtensionKind.Type;
+
+export const isBrowserExtension = (kind: DeviceKind): kind is ExtensionKind =>
+  kind === "zen" || kind === "chromium";
+
+export const ExtensionBrowser = Schema.Literals(["zen", "chrome", "edge", "brave"]).annotate({
+  identifier: "ExtensionBrowser",
+});
+export type ExtensionBrowser = typeof ExtensionBrowser.Type;
+
+export const kindOfBrowser = (browser: ExtensionBrowser): ExtensionKind =>
+  browser === "zen" ? "zen" : "chromium";
+
+export const browserNames: Readonly<Record<ExtensionBrowser, string>> = {
+  zen: "Zen",
+  chrome: "Chrome",
+  edge: "Edge",
+  brave: "Brave",
+};
 
 export const DeviceName = Schema.String.pipe(
   Schema.check(Schema.isNonEmpty(), Schema.isMaxLength(100), Schema.isTrimmed()),

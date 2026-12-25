@@ -1046,6 +1046,153 @@ describe("migration 0029: device mode (#196)", () => {
   });
 });
 
+describe("the chromium device kind (0032)", () => {
+  const kinds = ["zen", "ios", "mac-agent"] as const;
+  const users = ["owner", "u2", "u3"] as const;
+  const tables = [
+    "users",
+    "devices",
+    "open_tabs",
+    "commands",
+    "api_tokens",
+    "device_pairings",
+    "links",
+    "tags",
+    "link_tags",
+  ] as const;
+
+  const seed = (db: DatabaseSync): void => {
+    db.exec(`
+      INSERT INTO users (id, display_name, role) VALUES ('u2', 'Member two', 'member');
+      INSERT INTO users (id, display_name, role) VALUES ('u3', 'Member three', 'member');
+      INSERT INTO tags (id, name) VALUES (1, 'alpha'), (2, 'beta');
+    `);
+    let n = 0;
+    for (const user of users) {
+      for (const kind of kinds) {
+        n += 1;
+        const id = `${user}-${kind}`;
+        db.exec(`
+          INSERT INTO devices (id, user_id, name, kind, mode, tabs_taken_at, last_save_at,
+            last_save_link_id, tabs_window_start, tabs_window_count, created_at)
+          VALUES ('${id}', '${user}', 'Device ${n}', '${kind}', '${n % 2 === 0 ? "control" : "view"}',
+            '2026-02-0${n}T10:00:00.000Z', '2026-02-0${n}T11:00:00.000Z', 'link-${id}', ${n}, ${n},
+            '2026-01-0${n}T09:00:00.000Z');
+          INSERT INTO open_tabs (device_id, user_id, url, title, opened_at, last_seen_at,
+            last_active_at, window_id, window_name, favicon_url, space_name, space_color)
+          VALUES
+            ('${id}', '${user}', 'https://example.com/${id}/1', 'Tab 1', '2026-02-01T00:00:00.000Z',
+              '2026-02-02T00:00:00.000Z', '2026-02-03T00:00:00.000Z', 'w1', 'Window', 'https://example.com/f.ico',
+              'Learning', 'green'),
+            ('${id}', '${user}', 'https://example.com/${id}/2', NULL, NULL, '2026-02-02T00:00:00.000Z',
+              NULL, NULL, NULL, NULL, NULL, NULL);
+          INSERT INTO commands (id, device_id, user_id, kind, payload, status, created_at, completed_at)
+          VALUES
+            ('cmd-${id}-1', '${id}', '${user}', 'close-tab', '{"tabId":${n}}', 'pending',
+              '2026-02-01T00:00:00.000Z', NULL),
+            ('cmd-${id}-2', '${id}', '${user}', 'open-url', '{"url":"https://example.com/"}', 'done',
+              '2026-02-01T00:00:00.000Z', '2026-02-01T00:01:00.000Z');
+          INSERT INTO api_tokens (id, user_id, device_id, name, hash, created_at, revoked_at, last_used_at)
+          VALUES
+            ('tok-${id}-1', '${user}', '${id}', NULL, 'hash-${id}-1', '2026-02-01T00:00:00.000Z',
+              NULL, '2026-02-05T00:00:00.000Z'),
+            ('tok-${id}-2', '${user}', '${id}', NULL, 'hash-${id}-2', '2026-02-01T00:00:00.000Z',
+              '2026-02-06T00:00:00.000Z', NULL);
+          INSERT INTO device_pairings (code_hash, user_id, device_id, expires_at, claimed_at)
+          VALUES ('pair-${id}', '${user}', '${id}', '2026-02-01T00:10:00.000Z',
+            ${n % 2 === 0 ? "'2026-02-01T00:01:00.000Z'" : "NULL"});
+          INSERT INTO links (id, user_id, url, canonical_url, title, summary, text, status, type,
+            language, source_device_id, enriched_at, image_url, author, space, space_key,
+            space_color, cover_width, cover_height)
+          VALUES ('link-${id}', '${user}', 'https://example.com/${id}', 'https://example.com/${id}',
+            'Title ${n}', 'Summary about ${id}', 'Body text ${n}', 'seen', 'article', 'en', '${id}',
+            '2026-02-0${n}T12:00:00.000Z', 'https://example.com/${id}.jpg', 'Author', 'Learning',
+            'learning', 'green', 800, 600);
+          INSERT INTO link_tags (link_id, tag_id, user_id) VALUES ('link-${id}', ${(n % 2) + 1}, '${user}');
+        `);
+      }
+      db.exec(`
+        INSERT INTO links (id, user_id, url, title, summary)
+        VALUES ('link-${user}-nosource', '${user}', 'https://example.com/${user}/none', 'None', 'No source');
+      `);
+    }
+    db.exec(
+      "INSERT INTO api_tokens (id, user_id, device_id, name, hash) VALUES ('tok-claude', 'owner', NULL, 'Claude', 'hash-claude')",
+    );
+    db.exec(
+      "INSERT INTO device_pairings (code_hash, user_id, device_id, expires_at) VALUES ('pair-orphan', 'owner', NULL, '2026-02-01T00:10:00.000Z')",
+    );
+    for (const [index, row] of db.prepare("SELECT seq FROM links ORDER BY seq").all().entries()) {
+      db.exec(
+        `UPDATE links SET updated_at = '2026-03-${String(index + 1).padStart(2, "0")}T00:00:00.000Z' WHERE seq = ${String(row["seq"])}`,
+      );
+    }
+  };
+
+  const rows = (db: DatabaseSync, table: string) =>
+    db.prepare(`SELECT * FROM ${table} ORDER BY 1, 2`).all();
+
+  const objects = (db: DatabaseSync) =>
+    db
+      .prepare(
+        `SELECT type, name, tbl_name, sql FROM sqlite_schema
+         WHERE sql IS NOT NULL AND tbl_name NOT IN ('devices') AND tbl_name NOT LIKE 'keep_%'
+           AND NOT (type = 'index' AND tbl_name = 'devices')
+         ORDER BY name`,
+      )
+      .all();
+
+  const search = (db: DatabaseSync) =>
+    db.prepare("SELECT rowid FROM links_fts WHERE links_fts MATCH 'summary' ORDER BY rowid").all();
+
+  it("keeps every row of every table that references a device, column for column", () => {
+    const db = new DatabaseSync(":memory:", { enableForeignKeyConstraints: true });
+    for (const file of migrationFiles.filter((name) => prefix(name) < 32)) {
+      db.exec(Fs.readFileSync(`${migrationsDir}${file}`, "utf8"));
+    }
+    seed(db);
+    const before = Object.fromEntries(tables.map((table) => [table, rows(db, table)]));
+    const schemaBefore = objects(db);
+    const searchBefore = search(db);
+    expect(before["devices"]?.length).toBe(9);
+    expect(before["open_tabs"]?.length).toBe(18);
+    expect(searchBefore.length).toBeGreaterThan(0);
+
+    db.exec(Fs.readFileSync(`${migrationsDir}0032-chromium-devices.sql`, "utf8"));
+
+    for (const table of tables) expect(rows(db, table), table).toEqual(before[table]);
+    expect(objects(db)).toEqual(schemaBefore);
+    expect(search(db)).toEqual(searchBefore);
+    expect(db.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
+    expect(db.prepare("SELECT name FROM sqlite_schema WHERE name LIKE 'keep_%'").all()).toEqual([]);
+  });
+
+  it("registers chromium devices and still cascades from the rebuilt table", () => {
+    const db = migrate();
+    db.exec(`
+      INSERT INTO devices (id, user_id, name, kind) VALUES ('d-chrome', 'owner', 'Chrome', 'chromium');
+      INSERT INTO api_tokens (id, user_id, device_id, hash) VALUES ('t', 'owner', 'd-chrome', 'h');
+      INSERT INTO links (id, user_id, url, source_device_id)
+        VALUES ('l', 'owner', 'https://example.com/', 'd-chrome');
+    `);
+    expect(() =>
+      db.exec("INSERT INTO devices (id, user_id, name, kind) VALUES ('d-x', 'owner', 'x', 'y')"),
+    ).toThrow();
+    db.exec("DELETE FROM devices WHERE id = 'd-chrome'");
+    expect(db.prepare("SELECT count(*) AS n FROM api_tokens").get()).toEqual({ n: 0 });
+    expect(db.prepare("SELECT source_device_id FROM links").get()).toEqual({
+      source_device_id: null,
+    });
+  });
+
+  it("leaves no copy of user data behind", () => {
+    const names = migrate()
+      .prepare("SELECT name FROM sqlite_schema WHERE name LIKE 'keep_%'")
+      .all();
+    expect(names).toEqual([]);
+  });
+});
+
 describe("the schema copy for tests", () => {
   it("is what the migrations create", () => {
     const rows = migrate()
