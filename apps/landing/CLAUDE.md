@@ -51,10 +51,16 @@ copy. The rules:
 - The logo is the small mark of the web kit (`packages/web/ui/src/logo/stash-mark-sm.svg`), copied
   as `public/favicon.svg` and inline in the header with its ids prefixed `landing-mark-`.
 
-- **Screenshots.** `public/screens/*.webp` are the iPhone app's Inbox, Open now and Search, light and
-  dark, taken in the simulator with `-demo` (Search with the plain-words phrase "tools I saved last
-  week"), the status bar set to 9:41, scaled to 640 px wide. Each `<picture>` picks the dark one
-  under `prefers-color-scheme: dark`. Refresh them when those screens change.
+- **Screenshots.** `public/screens/*.webp` are the iPhone app's Inbox, Today, Add (the sheet with
+  the live preview of a pasted `https://example.com`), Open now and Search, light and dark, taken
+  in the simulator (iPhone 17 Pro) with `-demo -still` (Search with the plain-words phrase "tools
+  I saved last week"), the status bar set to 9:41 (`xcrun simctl status_bar`), scaled to 640 px
+  wide with ffmpeg. The hero trio is Inbox, Today, Add; Open now and Search sit beside their
+  scenes. Each `<picture>` picks the dark one under `prefers-color-scheme: dark`. Refresh them
+  when those screens change, and wait until the covers have loaded: never shoot a placeholder.
+- **Rebuilt fragments** copy the app's rows: a 22% radius square cover, a copper dot before an
+  unread title, title, two-line summary, `site · age`, a chevron; a large title with its count;
+  pill search field; chips with a ×. Change them together with the screenshots.
 - **Covers.** `public/covers/*.webp` are 120 px squares of the demo photos the iPhone app's `-demo`
   links carry (`apps/ios/DemoPictures`, all CC0, credits in
   its `CREDITS.md`), so the rebuilt rows match the screenshots. A cover is decoration: empty `alt`

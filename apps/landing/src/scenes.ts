@@ -60,57 +60,74 @@ const nextFrame = (): Promise<void> =>
 type Source = "iphone" | "mac" | "zen" | "web";
 type StreamItem = {
   readonly title: string;
+  readonly summary: string;
   readonly host: string;
   readonly source: Source;
-  readonly label: string;
   readonly cover?: string;
 };
 
 const STREAM: ReadonlyArray<StreamItem> = [
-  { title: "Why we left the cloud", host: "example.org", source: "zen", label: "Zen" },
+  {
+    title: "Why we left the cloud",
+    summary: "What a small team saved by running its own servers.",
+    host: "example.org",
+    source: "zen",
+  },
   {
     title: "How tides really work",
+    summary: "The moon explains less than you think.",
     host: "video.example.org",
     source: "iphone",
-    label: "iPhone",
     cover: "lighthouse",
   },
   {
     title: "The case for boring tech",
+    summary: "Choose the tool that will still be there next year.",
     host: "example.net",
     source: "web",
-    label: "Web",
     cover: "quiet-desk",
   },
   {
     title: "Lisbon in four days",
+    summary: "Trams, tiles and where to eat after nine.",
     host: "travel.example.com",
     source: "mac",
-    label: "Mac",
     cover: "tram",
   },
   {
     title: "A small guide to kerning",
+    summary: "Spacing letters by eye, with a few rules of thumb.",
     host: "docs.example.com",
     source: "zen",
-    label: "Zen",
     cover: "slow-software",
   },
-  { title: "Open source at a small scale", host: "github.com", source: "iphone", label: "iPhone" },
-  { title: "Why sleep is a feature", host: "example.com", source: "mac", label: "Mac" },
+  {
+    title: "Open source at a small scale",
+    summary: "Keeping a project alive with an hour a week.",
+    host: "example.org",
+    source: "iphone",
+  },
+  {
+    title: "Why sleep is a feature",
+    summary: "Eight hours, treated as part of the work.",
+    host: "example.com",
+    source: "mac",
+  },
   {
     title: "Notes from a slow week",
+    summary: "What changed when the calendar was left empty.",
     host: "example.net",
     source: "web",
-    label: "Web",
     cover: "notebook",
   },
 ];
 
+const CHEVRON = `<svg class="chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" /></svg>`;
+
 const coverMarkup = (picture: string | undefined): string =>
   picture === undefined
     ? `<svg class="cover" aria-hidden="true"><use href="#cover"></use></svg>`
-    : `<img class="cover" src="/covers/${picture}.webp" width="44" height="44" alt="" aria-hidden="true" />`;
+    : `<img class="cover" src="/covers/${picture}.webp" width="56" height="56" alt="" aria-hidden="true" />`;
 
 const inboxScene = ({ stage }: SceneContext): Scene => {
   const rows = must<HTMLOListElement>(stage, "[data-rows]");
@@ -127,9 +144,10 @@ const inboxScene = ({ stage }: SceneContext): Scene => {
     const row = document.createElement("li");
     row.className = "row is-new";
     row.style.setProperty("--n", "-1");
-    row.innerHTML = `${coverMarkup(item.cover)}<div><p class="row-title"></p><p class="row-meta"></p></div>`;
+    row.innerHTML = `${coverMarkup(item.cover)}<div><p class="row-title"></p><p class="row-summary"></p><p class="row-meta"></p></div>${CHEVRON}`;
     must<HTMLElement>(row, ".row-title").textContent = item.title;
-    must<HTMLElement>(row, ".row-meta").textContent = `${item.host} · ${item.label} · just now`;
+    must<HTMLElement>(row, ".row-summary").textContent = item.summary;
+    must<HTMLElement>(row, ".row-meta").textContent = `${item.host} · just now`;
     rows.append(row);
     await nextFrame();
     for (const existing of rows.querySelectorAll<HTMLElement>(".row")) {
