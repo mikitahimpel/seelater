@@ -28,7 +28,7 @@ public struct TodayView<Detail: View>: View {
 
     public var body: some View {
         NavigationStack(path: $path) {
-            stackDestinations(AnyView(list))
+            stackDestinations(AnyView(list.headerLeaves(whilePushed: !path.isEmpty)))
         }
         .hidesTabBar(whilePushed: !path.isEmpty)
     }

@@ -12,6 +12,7 @@ struct TodayLeadCard: View {
                 url: pick.imageURL.flatMap(URL.init(string:)), seed: pick.site, frame: .hero
             )
             .frame(maxWidth: .infinity)
+            .zoomSource(pick.id, in: zoom, cornerRadius: ZoomSourceRadius.hero)
             VStack(alignment: .leading, spacing: 6) {
                 TodayMeta(pick: pick, isNewSinceYesterday: isNewSinceYesterday)
                 Text(pick.title)
@@ -26,7 +27,6 @@ struct TodayLeadCard: View {
             .padding(.horizontal, 4)
         }
         .contentShape(.rect)
-        .zoomSource(pick.id, in: zoom)
         .accessibilityElement(children: .combine)
     }
 }

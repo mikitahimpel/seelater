@@ -45,6 +45,19 @@ import Testing
         #expect(abs(box.width - 0.17) < 0.03)
     }
 
+    @Test func theContentBoxKeepsAMarkAtTheTopOfTheImageAtTheTop() {
+        let drawing = picture(width: 600, height: 800) { context in
+            context.setFillColor(CGColor(red: 0.1, green: 0.1, blue: 0.1, alpha: 1))
+            context.fill(CGRect(x: 200, y: 720, width: 200, height: 50))
+            context.fill(CGRect(x: 290, y: 100, width: 20, height: 500))
+        }
+        let box = ContentExtent.box(of: drawing, against: white)
+        #expect(box.minY < 0.1)
+        #expect(box.maxY > 0.8)
+        let cut = ContentExtent.crop(drawing, to: box)
+        #expect((cut?.height ?? 0) >= 700)
+    }
+
     @Test func aLogoIsCutToItsMarkWithAMargin() {
         let image = logo()
         let box = ContentExtent.box(of: image, against: white)

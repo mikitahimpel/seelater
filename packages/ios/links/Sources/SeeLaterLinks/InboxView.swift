@@ -55,6 +55,7 @@ public struct InboxView: View {
                 }
             }
             .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: mode)
+            .headerLeaves(whilePushed: !path.isEmpty)
             .photosStyleHeader(
                 title: model.feed.kind.title,
                 subtitle: subtitle,

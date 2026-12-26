@@ -124,6 +124,7 @@ enum CoverSamples {
         ("wordmark-black-on-white", CGSize(width: 800, height: 800), wordmark(ink: 0, paper: 1)),
         ("wordmark-white-on-black", CGSize(width: 800, height: 800), wordmark(ink: 1, paper: 0)),
         ("tiny-favicon", CGSize(width: 32, height: 32), logoOnWhite),
+        ("tall-drawing-caption-top", CGSize(width: 900, height: 1200), captionedDrawing),
     ]
 
     private static func photo(subjectX: CGFloat, subjectY: CGFloat = 0.55) -> Drawing {
@@ -171,6 +172,18 @@ enum CoverSamples {
             context.fill(CGRect(x: 0, y: size.height - 16, width: size.width * 0.7, height: 16))
             UIColor(red: 0.3, green: 0.5, blue: 0.8, alpha: 1).setFill()
             context.fill(CGRect(x: size.width * 0.7, y: size.height - 16, width: size.width * 0.3, height: 16))
+        }
+    }
+
+    private static let captionedDrawing: Drawing = { context, size in
+        UIColor(red: 0.94, green: 0.937, blue: 0.925, alpha: 1).setFill()
+        context.fill(CGRect(origin: .zero, size: size))
+        UIColor(white: 0.12, alpha: 1).setFill()
+        context.fill(CGRect(x: 340, y: 50, width: 220, height: 56))
+        for x in [380.0, 520.0] {
+            context.fill(CGRect(x: x, y: 230, width: 5, height: 820))
+            context.fill(CGRect(x: x - 10, y: 230, width: 25, height: 5))
+            context.fill(CGRect(x: x - 10, y: 1045, width: 25, height: 5))
         }
     }
 

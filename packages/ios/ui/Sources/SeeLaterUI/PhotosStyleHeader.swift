@@ -36,6 +36,7 @@ private struct PhotosStyleHeader<Trailing: View, Accessory: View>: ViewModifier 
     let accessory: Accessory
 
     @Environment(\.headerBanner) private var banner
+    @Environment(\.headerLeaves) private var leaves
 
     func body(content: Content) -> some View {
         content
@@ -47,6 +48,7 @@ private struct PhotosStyleHeader<Trailing: View, Accessory: View>: ViewModifier 
             .scrollEdgeEffectStyle(.soft, for: .bottom)
             .safeAreaBar(edge: .top, spacing: 0) {
                 header
+                    .opacity(leaves ? 0 : 1)
             }
     }
 
@@ -143,4 +145,13 @@ extension ButtonStyle where Self == HeaderGlassButtonStyle {
 
 extension EnvironmentValues {
     @Entry public var headerBanner: AnyView?
+    @Entry var headerLeaves = false
+}
+
+extension View {
+    /// A pushed detail brings its own navigation bar. Without this the root's title and buttons
+    /// stay visible under the detail's Back button for the length of the zoom.
+    public func headerLeaves(whilePushed isPushed: Bool) -> some View {
+        environment(\.headerLeaves, isPushed)
+    }
 }
