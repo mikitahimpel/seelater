@@ -23,11 +23,11 @@ struct TodayRow: View {
                 side: Self.coverSide,
                 pageURL: pick.url
             )
+            .zoomSource(pick.id, in: zoom, cornerRadius: ZoomSourceRadius.thumbnail)
             text
             Spacer(minLength: 0)
         }
         .contentShape(.rect)
-        .zoomSource(pick.id, in: zoom)
         .accessibilityElement(children: .combine)
     }
 

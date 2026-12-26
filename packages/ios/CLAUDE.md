@@ -51,6 +51,9 @@ Every service has a live version and an in-memory `Sample…` version (tests, pr
   blur, hidden while the cover rests (`scrollEdgeEffectHidden`). A link's page shows its cover as a rounded card below the bar.
 - A stack showing link screens registers `LinkRoute` through `linkDestinations` (Today:
   `LinkStackDestinations`) on a value path. A custom bottom bar is a `safeAreaBar`.
+- A root screen that pushes link screens marks the cover (not the whole card) as the zoom source,
+  clipped to the cover's radius, and passes `.headerLeaves(whilePushed: !path.isEmpty)` so its
+  title hides while the detail's own bar shows.
 - **A link's picture** is one framework in `SeeLaterUI` (`Well/CoverLayout.swift`), never decided per
   screen. `CoverPictureRules` accepts a picture only if at least 200 px wide and at most 3:1 after
   `Letterbox` cuts black bars; else the well. `CoverPicture` classifies it once into `CoverKind`:

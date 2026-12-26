@@ -317,9 +317,8 @@ enum ContentExtent {
         guard maxX >= minX, maxY >= minY else {
             return .zero
         }
-        let top = side - 1 - maxY
         return CGRect(
-            x: Double(minX) / Double(side), y: Double(top) / Double(side),
+            x: Double(minX) / Double(side), y: Double(minY) / Double(side),
             width: Double(maxX - minX + 1) / Double(side),
             height: Double(maxY - minY + 1) / Double(side)
         )
