@@ -597,23 +597,46 @@ h3 {
   padding: 8px 20px 12px;
 }
 
+/* The app's header: a large title with its count under it. */
 .panel-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  display: grid;
+  gap: 2px;
   padding: 14px 0 12px;
-  border-bottom: 1px solid var(--line);
-  font-size: 14px;
 }
 
 .panel-head b {
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
 }
 
 .panel-head span {
   color: var(--muted);
   font-size: 13px;
+}
+
+.search-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  margin-bottom: 4px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.search-pill svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
 }
 
 .row-title {
@@ -623,17 +646,51 @@ h3 {
   letter-spacing: -0.01em;
 }
 
-.row-meta {
+.row-summary {
+  display: -webkit-box;
   margin-top: 2px;
+  overflow: hidden;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
+.row-meta {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12.5px;
+  opacity: 0.8;
+}
+
+/* The app's unread mark: a copper dot before the title. */
+.unread {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: 0.08em;
+}
+
+.chevron {
+  width: 7px;
+  height: 12px;
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A link's picture, as in the app: a square with a radius of 22% of its side. */
 .cover {
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 56px;
   flex: none;
-  border-radius: 11px;
+  border-radius: 22%;
   object-fit: cover;
   outline: 0.5px solid color-mix(in srgb, var(--fg) 12%, transparent);
   outline-offset: -0.5px;
@@ -700,7 +757,7 @@ h3 {
 }
 
 .rows {
-  --row-h: 72px;
+  --row-h: 96px;
   position: relative;
   height: calc(var(--row-h) * 5);
   margin-top: 4px;
@@ -711,7 +768,7 @@ h3 {
   position: absolute;
   inset: 0 0 auto 0;
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-columns: 56px minmax(0, 1fr) 8px;
   align-items: center;
   gap: 14px;
   height: var(--row-h);
@@ -757,7 +814,7 @@ h3 {
 
 .done-row {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
   padding: 18px 0 10px;
@@ -897,7 +954,7 @@ h3 {
   margin: 12px 0;
   padding: 0 14px;
   border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border-radius: 999px;
   background: var(--bg);
   font-size: 15px;
 }
@@ -945,6 +1002,12 @@ mark {
   padding-bottom: 10px;
 }
 
+.chip::after {
+  content: "×";
+  margin-left: 8px;
+  color: var(--muted);
+}
+
 .chip {
   padding: 4px 12px;
   border: 1px solid var(--line-strong);
@@ -960,7 +1023,7 @@ mark {
 
 .result {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-columns: 56px minmax(0, 1fr);
   align-items: center;
   gap: 14px;
   padding: 12px 0;

@@ -37,7 +37,7 @@
       <defs>
         <!-- A link's cover: the well in small, each step turned a little further. -->
         <symbol id="cover" viewBox="0 0 64 64">
-          <rect width="64" height="64" rx="15" fill="#18191c" />
+          <rect width="64" height="64" rx="14" fill="#18191c" />
           <rect
             x="9"
             y="9"
@@ -218,34 +218,34 @@
                 src="/screens/inbox-light.webp"
                 width="640"
                 height="1391"
-                alt="The Inbox on iPhone: saved links, each with a summary, its site and when it was saved."
+                alt="The Inbox on iPhone: saved links with a picture, a summary, the site and when each was saved."
               />
             </picture>
             <figcaption>Inbox</figcaption>
           </figure>
           <figure class="phone phone-mid" style="--dy: 40px; --rot: 0deg">
             <picture>
-              <source srcset="/screens/open-now-dark.webp" media="(prefers-color-scheme: dark)" />
+              <source srcset="/screens/today-dark.webp" media="(prefers-color-scheme: dark)" />
               <img
-                src="/screens/open-now-light.webp"
+                src="/screens/today-light.webp"
                 width="640"
                 height="1391"
-                alt="Open now on iPhone: 64 tabs on two devices, grouped by device."
+                alt="Today on iPhone: a short pick from the week’s digest and the Inbox, with the first link shown large and two more below."
               />
             </picture>
-            <figcaption>Open now</figcaption>
+            <figcaption>Today</figcaption>
           </figure>
           <figure class="phone phone-side" style="--dy: 90px; --rot: 4deg">
             <picture>
-              <source srcset="/screens/search-dark.webp" media="(prefers-color-scheme: dark)" />
+              <source srcset="/screens/add-dark.webp" media="(prefers-color-scheme: dark)" />
               <img
-                src="/screens/search-light.webp"
+                src="/screens/add-light.webp"
                 width="640"
                 height="1391"
-                alt="Search on iPhone: tools I saved last week, understood as the topic software and the past 7 days, with four results."
+                alt="The Add sheet on iPhone: a pasted link already shows its title and picture before it is saved."
               />
             </picture>
-            <figcaption>Search</figcaption>
+            <figcaption>Add</figcaption>
           </figure>
         </div>
       </section>
@@ -269,69 +269,106 @@
           </ul>
           <div class="panel">
             <div class="panel-head"><b>Inbox</b><span data-count>11 links</span></div>
+            <div class="search-pill">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="7" cy="7" r="4.5" />
+                <path d="M10.5 10.5L14 14" />
+              </svg>
+              Search
+            </div>
             <ol class="rows" data-rows>
               <li class="row" style="--n: 0">
                 <img
                   class="cover"
                   src="/covers/slow-software.webp"
-                  width="44"
-                  height="44"
+                  width="56"
+                  height="56"
                   alt=""
                   aria-hidden="true"
                 />
                 <div>
-                  <p class="row-title">In praise of slow software</p>
-                  <p class="row-meta">example.com · iPhone · just now</p>
+                  <p class="row-title">
+                    <i class="unread" aria-hidden="true"></i>In praise of slow software
+                  </p>
+                  <p class="row-summary">
+                    Why tools that take a moment to think often age better than the ones that rush.
+                  </p>
+                  <p class="row-meta">example.com · 12 minutes ago</p>
                 </div>
+                <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true">
+                  <path d="M1 1l6 6-6 6" />
+                </svg>
               </li>
               <li class="row" style="--n: 1">
                 <img
                   class="cover"
                   src="/covers/garden-cities.webp"
-                  width="44"
-                  height="44"
+                  width="56"
+                  height="56"
                   alt=""
                   aria-hidden="true"
                 />
                 <div>
-                  <p class="row-title">Garden cities, a hundred years on</p>
-                  <p class="row-meta">video.example.org · Mac · 2 hours ago</p>
+                  <p class="row-title">
+                    <i class="unread" aria-hidden="true"></i>Garden cities, a hundred years on
+                  </p>
+                  <p class="row-summary">
+                    A walk through three planned towns and what their streets got right.
+                  </p>
+                  <p class="row-meta">video.example.org · 2 hours ago</p>
                 </div>
+                <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true">
+                  <path d="M1 1l6 6-6 6" />
+                </svg>
               </li>
               <li class="row" style="--n: 2">
-                <svg class="cover" style="--r: -8deg" aria-hidden="true"><use href="#cover" /></svg>
+                <svg class="cover" aria-hidden="true"><use href="#cover" /></svg>
                 <div>
                   <p class="row-title">tidy-tabs: close what you finished</p>
-                  <p class="row-meta">github.com · Zen · 5 hours ago</p>
+                  <p class="row-summary">
+                    A small command-line tool that groups open tabs by site and age.
+                  </p>
+                  <p class="row-meta">github.com · 5 hours ago</p>
                 </div>
+                <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true">
+                  <path d="M1 1l6 6-6 6" />
+                </svg>
               </li>
               <li class="row" style="--n: 3">
                 <img
                   class="cover"
                   src="/covers/sourdough.webp"
-                  width="44"
-                  height="44"
+                  width="56"
+                  height="56"
                   alt=""
                   aria-hidden="true"
                 />
                 <div>
                   <p class="row-title">A sourdough schedule for people with jobs</p>
-                  <p class="row-meta">example.com · iPhone · yesterday</p>
+                  <p class="row-summary">Feed at night, shape in the morning, bake after work.</p>
+                  <p class="row-meta">example.com · yesterday</p>
                 </div>
+                <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true">
+                  <path d="M1 1l6 6-6 6" />
+                </svg>
               </li>
               <li class="row" style="--n: 4">
                 <img
                   class="cover"
                   src="/covers/tools.webp"
-                  width="44"
-                  height="44"
+                  width="56"
+                  height="56"
                   alt=""
                   aria-hidden="true"
                 />
                 <div>
                   <p class="row-title">Tools that last</p>
-                  <p class="row-meta">example.net · Web · yesterday</p>
+                  <p class="row-summary">What a hammer and a text editor have in common.</p>
+                  <p class="row-meta">example.net · yesterday</p>
                 </div>
+                <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true">
+                  <path d="M1 1l6 6-6 6" />
+                </svg>
               </li>
             </ol>
           </div>
@@ -346,8 +383,8 @@
               <img
                 class="cover"
                 src="/covers/slow-software.webp"
-                width="44"
-                height="44"
+                width="56"
+                height="56"
                 alt=""
                 aria-hidden="true"
               />
@@ -460,13 +497,14 @@
                 <img
                   class="cover"
                   src="/covers/quiet-desk.webp"
-                  width="44"
-                  height="44"
+                  width="56"
+                  height="56"
                   alt=""
                   aria-hidden="true"
                 />
                 <div>
                   <p class="row-title">Notes on interface motion</p>
+                  <p class="row-summary">How small movements make an interface feel finished.</p>
                   <p class="row-meta">example.com · 3 days ago</p>
                 </div>
               </li>
@@ -474,13 +512,14 @@
                 <img
                   class="cover"
                   src="/covers/notebook.webp"
-                  width="44"
-                  height="44"
+                  width="56"
+                  height="56"
                   alt=""
                   aria-hidden="true"
                 />
                 <div>
                   <p class="row-title">A field guide to type scales</p>
+                  <p class="row-summary">Choosing sizes that stay in proportion on every screen.</p>
                   <p class="row-meta">docs.example.com · 4 days ago</p>
                 </div>
               </li>
@@ -488,13 +527,14 @@
                 <img
                   class="cover"
                   src="/covers/tools.webp"
-                  width="44"
-                  height="44"
+                  width="56"
+                  height="56"
                   alt=""
                   aria-hidden="true"
                 />
                 <div>
                   <p class="row-title">Designing for the long term</p>
+                  <p class="row-summary">What still works ten years after the launch.</p>
                   <p class="row-meta">example.net · 6 days ago</p>
                 </div>
               </li>
@@ -508,7 +548,7 @@
                 width="640"
                 height="1391"
                 loading="lazy"
-                alt="Search on iPhone: tools I saved last week, understood as software and the past 7 days."
+                alt="Search on iPhone: tools I saved last week, understood as the topic software and the past 7 days, with four results."
               />
             </picture>
           </figure>
