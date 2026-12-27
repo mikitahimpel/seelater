@@ -1,0 +1,77 @@
+import XCTest
+
+@MainActor
+final class SeeLaterDetailBarUITests: XCTestCase {
+    private static let launchTimeout: TimeInterval = 30
+    private static let stepTimeout: TimeInterval = 10
+    private static let backSwipeCycles = 4
+
+    override func setUp() async throws {
+        continueAfterFailure = false
+    }
+
+    func testTodayKeepsItsButtonsAfterACancelledBackSwipe() {
+        let app = launchDemo()
+        let pick = element(app, "today-link-4")
+        XCTAssertTrue(pick.waitForExistence(timeout: Self.launchTimeout))
+        pick.tap()
+        assertDetailButtons(app)
+
+        cancelBackSwipe(app)
+        assertDetailButtons(app)
+
+        completeBackSwipe(app)
+        XCTAssertTrue(pick.waitForExistence(timeout: Self.stepTimeout))
+        XCTAssertTrue(pick.isHittable, "Today is back after the swipe")
+    }
+
+    func testInboxKeepsItsButtonsAcrossRepeatedBackSwipes() {
+        let app = launchDemo()
+        element(app, "tab-inbox").tap()
+        let link = element(app, "link-link-1")
+        XCTAssertTrue(link.waitForExistence(timeout: Self.launchTimeout))
+
+        for _ in 0..<Self.backSwipeCycles {
+            link.tap()
+            assertDetailButtons(app)
+            cancelBackSwipe(app)
+            assertDetailButtons(app)
+            completeBackSwipe(app)
+            XCTAssertTrue(link.waitForExistence(timeout: Self.stepTimeout))
+        }
+    }
+
+    private func assertDetailButtons(_ app: XCUIApplication, line: UInt = #line) {
+        let more = element(app, "detail-more")
+        XCTAssertTrue(more.waitForExistence(timeout: Self.stepTimeout), "no ... menu", line: line)
+        XCTAssertTrue(more.isHittable, "the ... menu is not hittable", line: line)
+        let back = app.navigationBars.buttons.firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: Self.stepTimeout), "no Back", line: line)
+        XCTAssertTrue(back.isHittable, "Back is not hittable", line: line)
+    }
+
+    private func cancelBackSwipe(_ app: XCUIApplication) {
+        dragFromLeftEdge(app, to: 0.25)
+    }
+
+    private func completeBackSwipe(_ app: XCUIApplication) {
+        dragFromLeftEdge(app, to: 0.9)
+    }
+
+    private func dragFromLeftEdge(_ app: XCUIApplication, to fraction: CGFloat) {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: 0.5))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: fraction, dy: 0.5))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.4)
+    }
+
+    private func launchDemo() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-demo", "-still"]
+        app.launch()
+        return app
+    }
+
+    private func element(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+}
