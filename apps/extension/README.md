@@ -7,7 +7,7 @@ The Zen / Firefox extension, built with [WXT](https://wxt.dev). Rules: [CLAUDE.m
 The web app serves `/downloads/stash-extension.xpi`; its Connect page links to it.
 
 - Zen and release Firefox accept only Mozilla-signed add-ons. The deploy signs the `.xpi` as an
-  unlisted AMO add-on when `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET` (`AMO` item, `Stash` vault,
+  unlisted AMO add-on when `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET` (`AMO` item, `SeeLater` vault,
   see `.env.example`) are in env.
 - Unsigned: only Developer Edition or Nightly with `xpinstall.signatures.required=false`; in Zen
   use `about:debugging` → "This Firefox" → "Load Temporary Add-on…".

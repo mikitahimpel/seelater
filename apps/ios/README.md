@@ -59,7 +59,7 @@ xcrun xcresulttool export attachments --path build/SeeLaterUITests.xcresult --ou
 - The scheme runs `pnpm codegen` as a pre-action; `SeeLaterSafari` runs the extension build in a
   pre-build script. Clean `apps/ios/build` after the extension's files change (`cp -R`, no delete).
 - Apps hold no unit tests (`pnpm check:app-tests`): library tests go in `packages/ios/<package>/Tests`.
-- `APPLE_TEAM_ID` (`pass://Stash/Apple/APPLE_TEAM_ID`) is needed for signing only. Never commit it.
+- `APPLE_TEAM_ID` (`pass://SeeLater/Apple/APPLE_TEAM_ID`) is needed for signing only. Never commit it.
 - The Worker serves `/.well-known/apple-app-site-association` from `APPLE_TEAM_ID`
   ([docs/deploy.md](../../docs/deploy.md)); passkeys need it.
 

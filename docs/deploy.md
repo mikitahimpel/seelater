@@ -7,13 +7,13 @@ stays attached ([Former domain](#former-domain)). Other stages stay on `*.worker
 
 ## Credentials
 
-Proton Pass vault `Stash` only (root `CLAUDE.md` → Secrets). Copy [`.env.example`](../.env.example)
+Proton Pass vault `SeeLater` only (root `CLAUDE.md` → Secrets). Copy [`.env.example`](../.env.example)
 to `.env` (gitignored, references only):
 
 ```sh
-CLOUDFLARE_API_TOKEN=pass://Stash/Cloudflare/api_token
-CLOUDFLARE_ACCOUNT_ID=pass://Stash/Cloudflare/account_id
-ANTHROPIC_API_KEY=pass://Stash/Anthropic/api_key
+CLOUDFLARE_API_TOKEN=pass://SeeLater/Cloudflare/api_token
+CLOUDFLARE_ACCOUNT_ID=pass://SeeLater/Cloudflare/account_id
+ANTHROPIC_API_KEY=pass://SeeLater/Anthropic/api_key
 ```
 
 That is all `prod` needs. Optional:

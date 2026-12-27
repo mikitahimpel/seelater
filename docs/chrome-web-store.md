@@ -31,7 +31,7 @@ of the CI run). Nothing uploads it for you.
 Pairing and the api use a device token, not cookies or an OAuth redirect, so the extension ID
 never has to be known. If one is needed later (for example `externally_connectable`), the first
 upload fixes it; to get one before that, generate a key pair, put the public key in the manifest
-`key`, and keep the private key in Proton Pass (`Stash` vault). Never commit it.
+`key`, and keep the private key in Proton Pass (`SeeLater` vault). Never commit it.
 
 ## Screenshots
 
