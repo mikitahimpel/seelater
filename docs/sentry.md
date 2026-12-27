@@ -4,17 +4,15 @@ Crashes, memory kills (watchdog terminations), app hangs and memory-pressure bre
 iPhone app and its Share, Safari and widget extensions, tagged `target`. Code:
 `packages/ios/crash-reporting` (`SeeLaterCrashReporting`). Off without a DSN.
 
-## What the owner creates in Sentry
+## Setup
 
-1. A project of platform **Apple → iOS** (Cocoa), in the organization of your choice.
-2. From the project's settings (Client Keys): the **DSN**. Store it in Proton Pass item `Sentry`,
-   field `dsn`.
-3. An **auth token** for dSYM upload: an organization token, or a personal token with scopes
-   `project:releases` and `org:read`. Store it in item `Sentry`, field `auth_token`.
-4. The **organization slug** and **project slug** (the URL: `sentry.io/organizations/<org>/projects/<project>`).
-   They are not secrets; put them in your own `.env` as `SENTRY_ORG` and `SENTRY_PROJECT`. Never
-   commit them.
-5. Uncomment the `SENTRY_*` lines in `.env` (references in `.env.example`).
+The Proton Pass item `Sentry` in vault `SeeLater` holds `dsn`, `auth_token`, `org` and `project`;
+`.env.example` references them. The Sentry project is of platform **Apple → iOS**. The auth token
+must be an **organization token** (it carries the region), with the `project:releases` scope.
+
+The organization is in Sentry's EU region. Nothing extra is needed: `sentry-cli` authenticates
+with the organization token at `sentry.io`, and Sentry's chunk-upload answer sends the files to
+`de.sentry.io` (checked with the real token). A personal token has no region and would not work.
 
 ## How it behaves
 
