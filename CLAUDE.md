@@ -129,27 +129,27 @@ migrate have no platform package: Node APIs stay at their edges behind services.
 
 ## Secrets
 
-- Secrets live in Proton Pass vault **`Stash`**, one item per service, fields named after the env
-  var. A reference is `pass://Stash/<item title>/<field>`, case-sensitive and exact.
+- Secrets live in Proton Pass vault **`SeeLater`**, one item per service, fields named after the env
+  var. A reference is `pass://SeeLater/<item title>/<field>`, case-sensitive and exact.
 - Root `.env.example` holds the references; copy it to the gitignored `.env`. Both hold only
   `pass://` references.
 
   | Env var | Reference | Status |
   |---|---|---|
-  | `ANTHROPIC_API_KEY` | `pass://Stash/Anthropic/api_key` | item exists |
-  | `CLOUDFLARE_ACCOUNT_ID` | `pass://Stash/Cloudflare/account_id` | item exists |
-  | `CLOUDFLARE_API_TOKEN` | `pass://Stash/Cloudflare/api_token` | item exists |
-  | `SESSION_SECRET` | `pass://Stash/app/session_secret` | planned |
-  | `STASH_API_URL` | `pass://Stash/migrate/api_url` | planned |
-  | `STASH_API_TOKEN` | `pass://Stash/migrate/api_token` | planned |
-  | `GOOGLE_CLIENT_ID` | `pass://Stash/Google/CLIENT_ID` | item exists (Sign in with Google) |
-  | `GOOGLE_CLIENT_SECRET` | `pass://Stash/Google/CLIENT_SECRET` | item exists (Sign in with Google) |
-  | `APPLE_TEAM_ID` | `pass://Stash/Apple/APPLE_TEAM_ID` | item exists (iPhone signing, apple-app-site-association) |
-  | `ASC_KEY_ID` | `pass://Stash/Apple/ASC_KEY_ID` | planned field (App Store Connect key, `release-ios`) |
-  | `ASC_ISSUER_ID` | `pass://Stash/Apple/ASC_ISSUER_ID` | planned field |
-  | `ASC_KEY_P8` | `pass://Stash/Apple/ASC_KEY_P8` | planned field (the `.p8` contents) |
-  | `WEB_EXT_API_KEY` | `pass://Stash/AMO/jwt_issuer` | planned (extension signing) |
-  | `WEB_EXT_API_SECRET` | `pass://Stash/AMO/jwt_secret` | planned (extension signing) |
+  | `ANTHROPIC_API_KEY` | `pass://SeeLater/Anthropic/api_key` | item exists |
+  | `CLOUDFLARE_ACCOUNT_ID` | `pass://SeeLater/Cloudflare/account_id` | item exists |
+  | `CLOUDFLARE_API_TOKEN` | `pass://SeeLater/Cloudflare/api_token` | item exists |
+  | `SESSION_SECRET` | `pass://SeeLater/app/session_secret` | planned |
+  | `STASH_API_URL` | `pass://SeeLater/migrate/api_url` | planned |
+  | `STASH_API_TOKEN` | `pass://SeeLater/migrate/api_token` | planned |
+  | `GOOGLE_CLIENT_ID` | `pass://SeeLater/Google/CLIENT_ID` | item exists (Sign in with Google) |
+  | `GOOGLE_CLIENT_SECRET` | `pass://SeeLater/Google/CLIENT_SECRET` | item exists (Sign in with Google) |
+  | `APPLE_TEAM_ID` | `pass://SeeLater/Apple/APPLE_TEAM_ID` | item exists (iPhone signing, apple-app-site-association) |
+  | `ASC_KEY_ID` | `pass://SeeLater/Apple/ASC_KEY_ID` | planned field (App Store Connect key, `release-ios`) |
+  | `ASC_ISSUER_ID` | `pass://SeeLater/Apple/ASC_ISSUER_ID` | planned field |
+  | `ASC_KEY_P8` | `pass://SeeLater/Apple/ASC_KEY_P8` | planned field (the `.p8` contents) |
+  | `WEB_EXT_API_KEY` | `pass://SeeLater/AMO/jwt_issuer` | planned (extension signing) |
+  | `WEB_EXT_API_SECRET` | `pass://SeeLater/AMO/jwt_secret` | planned (extension signing) |
 
 - A deploy needs `Anthropic` and `Cloudflare` ([docs/deploy.md](docs/deploy.md)). None of their
   values may appear in a committed file.
