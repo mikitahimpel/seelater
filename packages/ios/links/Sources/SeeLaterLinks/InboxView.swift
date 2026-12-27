@@ -55,7 +55,6 @@ public struct InboxView: View {
                 }
             }
             .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: mode)
-            .headerLeaves(whilePushed: !path.isEmpty)
             .photosStyleHeader(
                 title: model.feed.kind.title,
                 subtitle: subtitle,
@@ -91,6 +90,7 @@ public struct InboxView: View {
         }
         .sensoryFeedback(.selection, trigger: chipTaps)
         .sensoryFeedback(.impact(flexibility: .soft), trigger: isSearching)
+        .headerLeaves(whilePushed: !path.isEmpty)
         .hidesTabBar(whilePushed: !path.isEmpty)
         .linkBrowser()
     }

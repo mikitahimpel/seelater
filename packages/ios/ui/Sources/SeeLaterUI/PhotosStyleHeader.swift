@@ -42,7 +42,7 @@ private struct PhotosStyleHeader<Trailing: View, Accessory: View>: ViewModifier 
         content
             .navigationTitle(title)
             #if os(iOS)
-            .toolbarVisibility(.hidden, for: .navigationBar)
+            .toolbarVisibility(leaves ? .automatic : .hidden, for: .navigationBar)
             #endif
             .scrollEdgeEffectStyle(.soft, for: .top)
             .scrollEdgeEffectStyle(.soft, for: .bottom)
@@ -150,7 +150,11 @@ extension EnvironmentValues {
 
 extension View {
     /// A pushed detail brings its own navigation bar. Without this the root's title and buttons
-    /// stay visible under the detail's Back button for the length of the zoom.
+    /// stay visible under the detail's Back button for the length of the zoom. It also stops the
+    /// root asking for a hidden bar while a detail is pushed: a cancelled interactive dismiss would
+    /// leave the detail without its Back and ... buttons. Apply it outside the root screen (on the
+    /// stack or the list that holds `photosStyleHeader`), since the header reads it from the
+    /// environment.
     public func headerLeaves(whilePushed isPushed: Bool) -> some View {
         environment(\.headerLeaves, isPushed)
     }
