@@ -28,6 +28,10 @@ struct CoverPicture: Equatable, @unchecked Sendable {
         CGFloat(image.width) / CGFloat(image.height)
     }
 
+    var decodedBytes: Int {
+        image.bytesPerRow * image.height
+    }
+
     enum Fetched {
         case picture(CoverPicture)
         case rejected

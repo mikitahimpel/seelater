@@ -91,6 +91,33 @@ private actor Downloads {
         }
     }
 
+    @Test func largePicturesAreEvictedByTheirDecodedSize() async {
+        let side = 1024
+        let context = CGContext(
+            data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        )!
+        let big = CoverPicture(image: context.makeImage()!, kind: .photo)
+        let budget = big.decodedBytes * 4
+        let urls = (0..<40).map { URL(string: "https://example.com/\($0).jpg")! }
+        let answers = Dictionary(uniqueKeysWithValues: urls.map { ($0, CoverPicture.Fetched.picture(big)) })
+        let downloads = Downloads(answers)
+        let cache = CoverPictureCache(countLimit: 150, byteLimit: budget) {
+            await downloads.answer($0)
+        }
+        for url in urls {
+            _ = await cache.picture(for: [url])
+        }
+        let kept = urls.filter {
+            if case .picture = cache.resolution(for: [$0]) { return true }
+            return false
+        }
+        #expect(kept.count <= 5)
+        #expect(kept.contains(urls.last!))
+        #expect(!kept.contains(urls.first!))
+    }
+
     @Test func siteIconsAreKeptByPage() {
         let cache = SiteIconCache()
         let context = CGContext(

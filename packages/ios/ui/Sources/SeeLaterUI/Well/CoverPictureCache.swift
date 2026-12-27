@@ -11,6 +11,9 @@ final class CoverPictureCache: @unchecked Sendable {
     }
 
     private static let defaultCountLimit = 150
+    /// Decoded pictures are 4 bytes a pixel and up to 2400 px wide, so the count alone lets the
+    /// cache grow past a gigabyte over a long session; the byte budget is what evicts.
+    static let defaultByteLimit = 96 * 1024 * 1024
 
     private final class Entry {
         let picture: CoverPicture?
@@ -25,12 +28,14 @@ final class CoverPictureCache: @unchecked Sendable {
 
     init(
         countLimit: Int = defaultCountLimit,
+        byteLimit: Int = defaultByteLimit,
         fetch: @escaping @Sendable (URL) async -> CoverPicture.Fetched = {
             await CoverPicture.fetch($0)
         }
     ) {
         self.fetch = fetch
         entries.countLimit = countLimit
+        entries.totalCostLimit = byteLimit
     }
 
     func resolution(for urls: [URL]) -> Resolution {
@@ -55,7 +60,9 @@ final class CoverPictureCache: @unchecked Sendable {
             }
             switch await fetch(url) {
             case .picture(let picture):
-                entries.setObject(Entry(picture: picture), forKey: url as NSURL)
+                entries.setObject(
+                    Entry(picture: picture), forKey: url as NSURL, cost: picture.decodedBytes
+                )
                 return picture
             case .rejected:
                 entries.setObject(Entry(picture: nil), forKey: url as NSURL)
