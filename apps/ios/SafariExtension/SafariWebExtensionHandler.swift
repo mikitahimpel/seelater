@@ -1,8 +1,14 @@
 import Foundation
 import SeeLaterAuth
+import SeeLaterCrashReporting
 import SeeLaterPlatform
 
 final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
+    override init() {
+        CrashReporting.start(.safari)
+        super.init()
+    }
+
     func beginRequest(with context: NSExtensionContext) {
         let message = WebExtensionRequest.message(in: context)
         WebExtensionRequest.reply(Self.answer(to: message), to: context)

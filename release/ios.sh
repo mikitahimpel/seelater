@@ -39,6 +39,11 @@ if [[ "$asc_values" != "0" && "$asc_values" != "3" ]]; then
   die "set all of ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8, or none"
 fi
 
+# Like the App Store Connect key below, the token leaves the environment before xcodebuild, which
+# writes its whole environment into the build log.
+sentry_token="${SENTRY_AUTH_TOKEN:-}"
+unset SENTRY_AUTH_TOKEN
+
 say "Commit"
 sha="$(resolve_commit "$ref")"
 require_green_ci "$sha"
@@ -91,6 +96,19 @@ say "Archive $version ($build_number)"
   "${auth[@]}" \
   CURRENT_PROJECT_VERSION="$build_number" \
   archive
+
+say "Debug symbols for Sentry"
+if [[ -n "$sentry_token" && -n "${SENTRY_ORG:-}" && -n "${SENTRY_PROJECT:-}" ]]; then
+  if SENTRY_AUTH_TOKEN="$sentry_token" sentry-cli debug-files upload \
+    --org "$SENTRY_ORG" --project "$SENTRY_PROJECT" \
+    "$output/SeeLater.xcarchive/dSYMs"; then
+    echo "dSYMs uploaded"
+  else
+    echo "warning: the dSYM upload failed; crashes of this build will not be symbolicated" >&2
+  fi
+else
+  echo "Skipped: set SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT to upload dSYMs."
+fi
 
 export_options="$release_checkout/apps/ios/ExportOptions.plist"
 if [[ "$upload" == "0" ]]; then

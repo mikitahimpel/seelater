@@ -76,6 +76,9 @@ and a commit whose CI has not passed. The build number is the commit count of ma
 `MARKETING_VERSION` in `project.yml`. Signs with `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` when
 set, else the Apple account in Xcode. Output: `apps/ios/build/releases/<build>/`.
 
+With `SENTRY_DSN` set the build reports crashes, hangs and memory kills; with `SENTRY_AUTH_TOKEN`,
+`SENTRY_ORG` and `SENTRY_PROJECT` it also uploads the dSYMs ([docs/sentry.md](../../docs/sentry.md)).
+
 Apple Developer prerequisites: App IDs for the app and share extension (App Groups, Keychain
 Sharing; the app also Associated Domains), Safari extension (Keychain Sharing), widget (App Groups),
 and an App Store Connect record.

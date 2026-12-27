@@ -13,6 +13,7 @@ Swift packages, outside pnpm and turbo; build and test on a Mac with `swift test
 | `links/` | `SeeLaterLinks` | links and devices services, feed, live updates, inbox, search, details |
 | `open-tabs/` | `SeeLaterOpenTabs` | open-tabs service, board, tab groups, site grouping |
 | `digest/` | `SeeLaterDigest` | Today, evening reminder, widget |
+| `crash-reporting/` | `SeeLaterCrashReporting` | Sentry start, `CrashScrubber` (nothing the user saved leaves the phone), [docs/sentry.md](../../docs/sentry.md) |
 | `ui/` | `SeeLaterUI` | shared views and brand (`BrandPalette`, `PhotosStyleHeader`, `FloatingGlassBar`, ...); `Well/` link covers |
 
 Every service has a live version and an in-memory `Sample…` version (tests, previews, `-demo`).
@@ -22,7 +23,9 @@ Every service has a live version and an in-memory `Sample…` version (tests, pr
 - Through `Package.swift` path dependencies, never relative paths into another package. No cycles:
   `ui` and `platform` depend on nothing; `auth`, `capture`, `links`, `open-tabs`, `digest` on
   `api`, `platform`, `ui`. Nothing from `apps/ios`.
-- Apple frameworks only; no third-party packages without a strong reason.
+- Apple frameworks only; no third-party packages without a strong reason. The one: `sentry-cocoa`,
+  pinned exactly, only in `crash-reporting` (a crash on a user's phone is invisible otherwise). That
+  package depends on nothing of ours; `apps/ios` starts it first thing in each target.
 
 ## Platform
 

@@ -10,3 +10,7 @@ dist/
 .DS_Store
 # migration dumps and other personal data
 data/
+# SwiftPM build output of packages/ios
+.build/
+.swiftpm/
+Package.resolved

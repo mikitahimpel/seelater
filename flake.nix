@@ -46,7 +46,10 @@
 
       allReleaseCommands = pkgs: {
         deploy = releaseCommand pkgs "deploy" ./release/deploy.sh [ ];
-        release-ios = releaseCommand pkgs "release-ios" ./release/ios.sh [ (xcodegen pkgs) ];
+        release-ios = releaseCommand pkgs "release-ios" ./release/ios.sh [
+          (xcodegen pkgs)
+          pkgs.sentry-cli
+        ];
       };
 
       releaseCommands =
