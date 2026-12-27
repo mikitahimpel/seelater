@@ -148,6 +148,8 @@ migrate have no platform package: Node APIs stay at their edges behind services.
   | `ASC_KEY_ID` | `pass://SeeLater/Apple/ASC_KEY_ID` | planned field (App Store Connect key, `release-ios`) |
   | `ASC_ISSUER_ID` | `pass://SeeLater/Apple/ASC_ISSUER_ID` | planned field |
   | `ASC_KEY_P8` | `pass://SeeLater/Apple/ASC_KEY_P8` | planned field (the `.p8` contents) |
+  | `SENTRY_DSN` | `pass://SeeLater/Sentry/dsn` | planned (iPhone crash reporting, `docs/sentry.md`) |
+  | `SENTRY_AUTH_TOKEN` | `pass://SeeLater/Sentry/auth_token` | planned (dSYM upload, `release-ios`) |
   | `WEB_EXT_API_KEY` | `pass://SeeLater/AMO/jwt_issuer` | planned (extension signing) |
   | `WEB_EXT_API_SECRET` | `pass://SeeLater/AMO/jwt_secret` | planned (extension signing) |
 

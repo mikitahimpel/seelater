@@ -1,5 +1,6 @@
 import SeeLaterAuth
 import SeeLaterCapture
+import SeeLaterCrashReporting
 import SeeLaterDigest
 import SeeLaterLinks
 import SeeLaterOpenTabs
@@ -20,6 +21,9 @@ struct SeeLaterApp: App {
     static let sharePreviewArgument = "-share-preview"
     static let stillArgument = "-still"
     static let signInDemoArgument = "-sign-in-demo"
+
+    // Stored properties initialise in declaration order: this runs before the model below is made.
+    private let crashReporting: Void = CrashReporting.start(.app)
 
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model = AppModel.make()

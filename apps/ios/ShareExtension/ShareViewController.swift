@@ -1,5 +1,6 @@
 import Observation
 import SeeLaterCapture
+import SeeLaterCrashReporting
 import SeeLaterPlatform
 import SwiftUI
 import UIKit
@@ -9,6 +10,16 @@ final class ShareViewController: UIViewController {
 
     private let state = ShareState()
     private var finished = false
+
+    override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
+        CrashReporting.start(.share)
+        super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
+    }
+
+    required init?(coder: NSCoder) {
+        CrashReporting.start(.share)
+        super.init(coder: coder)
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()

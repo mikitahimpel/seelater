@@ -15,7 +15,11 @@ settings:
     CURRENT_PROJECT_VERSION: "2"
     TARGETED_DEVICE_FAMILY: "1,2"
     ENABLE_USER_SCRIPT_SANDBOXING: YES
+    # Read from the environment by xcodegen; empty keeps Sentry off (docs/sentry.md).
+    SENTRY_DSN: ${SENTRY_DSN}
 packages:
+  SeeLaterCrashReporting:
+    path: ../../packages/ios/crash-reporting
   SeeLaterAPI:
     path: ../../packages/ios/api
   SeeLaterPlatform:
@@ -46,6 +50,7 @@ targets:
       - target: SeeLaterShare
       - target: SeeLaterSafari
       - target: SeeLaterWidget
+      - package: SeeLaterCrashReporting
       - package: SeeLaterAPI
       - package: SeeLaterPlatform
       - package: SeeLaterAuth
@@ -80,6 +85,7 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         SeeLaterHost: $(SEELATER_HOST)
+        SeeLaterSentryDSN: $(SENTRY_DSN)
         SeeLaterAppGroup: group.$(SEELATER_BUNDLE_ID)
         SeeLaterKeychainGroup: $(AppIdentifierPrefix)$(SEELATER_BUNDLE_ID).shared
         CFBundleURLTypes:
@@ -106,6 +112,7 @@ targets:
       - ShareExtension
       - Shared
     dependencies:
+      - package: SeeLaterCrashReporting
       - package: SeeLaterAPI
       - package: SeeLaterPlatform
       - package: SeeLaterAuth
@@ -130,6 +137,7 @@ targets:
               NSExtensionActivationSupportsWebURLWithMaxCount: 1
               NSExtensionActivationSupportsText: true
         SeeLaterHost: $(SEELATER_HOST)
+        SeeLaterSentryDSN: $(SENTRY_DSN)
         SeeLaterAppGroup: group.$(SEELATER_BUNDLE_ID)
         SeeLaterKeychainGroup: $(AppIdentifierPrefix)$(SEELATER_BUNDLE_ID).shared
     entitlements:
@@ -147,6 +155,7 @@ targets:
         excludes:
           - "*.sh"
     dependencies:
+      - package: SeeLaterCrashReporting
       - package: SeeLaterPlatform
       - package: SeeLaterAuth
     preBuildScripts:
@@ -169,6 +178,7 @@ targets:
           NSExtensionPointIdentifier: com.apple.Safari.web-extension
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
         SeeLaterHost: $(SEELATER_HOST)
+        SeeLaterSentryDSN: $(SENTRY_DSN)
         SeeLaterAppGroup: group.$(SEELATER_BUNDLE_ID)
         SeeLaterKeychainGroup: $(AppIdentifierPrefix)$(SEELATER_BUNDLE_ID).shared
     entitlements:
@@ -182,6 +192,7 @@ targets:
     sources:
       - Widget
     dependencies:
+      - package: SeeLaterCrashReporting
       - package: SeeLaterDigest
       - sdk: WidgetKit.framework
       - sdk: SwiftUI.framework
@@ -199,6 +210,7 @@ targets:
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
         SeeLaterHost: $(SEELATER_HOST)
+        SeeLaterSentryDSN: $(SENTRY_DSN)
         SeeLaterAppGroup: group.$(SEELATER_BUNDLE_ID)
         SeeLaterKeychainGroup: $(AppIdentifierPrefix)$(SEELATER_BUNDLE_ID).shared
     entitlements:
