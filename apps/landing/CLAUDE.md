@@ -46,6 +46,10 @@ copy. The rules:
   `done` (a link sinks into the well and comes out), `tabs` (80 tabs settle into groups), `search`
   (a phrase is typed and understood), `claude` (a question, a tool call, an answer). They use
   rebuilt UI fragments with invented data (`example.com` and friends), next to the real screenshots.
+- **Scene frames.** Every scene sits in an app window (`.window`: title bar, optional sidebar,
+  `--window` a step lighter than the page); Claude is a window on a flat desk with a menu bar, no
+  Dock. A selected state is a fill and weight, never an orange outline; copper stays a small dot.
+  Scattered tabs stay inside `.groups` and the group titles fade while they do.
 - **Well motion language** follows the iPhone app (`packages/ios/CLAUDE.md`): things sink into the
   well when done, come out when opened, the rings ripple and turn like a dial.
 - The logo is the small mark of the web kit (`packages/web/ui/src/logo/stash-mark-sm.svg`), copied

@@ -21,6 +21,8 @@ const STREAM_INTERVAL_MS = 1700;
 const INBOX_ROWS = 5;
 const TAB_STAGGER_MS = 7;
 const TYPE_DELAY_MS = 38;
+// Scattered tabs keep this far (px) from the edge of the groups area.
+const SCATTER_MARGIN = 6;
 
 const sleep = (ms: number, signal: AbortSignal): Promise<void> =>
   new Promise((resolve, reject) => {
@@ -134,6 +136,7 @@ const inboxScene = ({ stage }: SceneContext): Scene => {
   const count = must<HTMLElement>(stage, "[data-count]");
   const finished = rows.innerHTML;
   const finishedCount = count.textContent;
+  const sideCount = must<HTMLElement>(stage, "[data-side]");
   const sources = [...stage.querySelectorAll<HTMLElement>("[data-src]")];
   let links = 11;
 
@@ -161,6 +164,7 @@ const inboxScene = ({ stage }: SceneContext): Scene => {
     row.classList.remove("is-new");
     links += 1;
     count.textContent = `${links} links`;
+    sideCount.textContent = String(links);
     setTimeout(() => source?.classList.remove("on"), 900);
   };
 
@@ -177,6 +181,7 @@ const inboxScene = ({ stage }: SceneContext): Scene => {
     reset() {
       rows.innerHTML = finished;
       count.textContent = finishedCount;
+      sideCount.textContent = "11";
       links = 11;
       for (const source of sources) source.classList.remove("on");
     },
@@ -277,22 +282,25 @@ const doneScene = ({ stage, wells }: SceneContext): Scene => {
 
 const tabsScene = ({ stage }: SceneContext): Scene => {
   const groups = must<HTMLElement>(stage, ".groups");
-  const panel = must<HTMLElement>(stage, ".tabs-panel");
   const caption = must<HTMLElement>(stage, "[data-caption]");
   const pills = [...stage.querySelectorAll<HTMLElement>(".pills i")];
   const finishedCaption = caption.textContent;
   const random = mulberry32(7);
 
+  // Scattered tabs stay inside the groups area, and the group titles step aside, so nothing
+  // covers them.
   const scatter = (): void => {
-    const bounds = panel.getBoundingClientRect();
+    const bounds = groups.getBoundingClientRect();
     const rects = pills.map((pill) => pill.getBoundingClientRect());
-    groups.classList.add("is-snapping");
+    groups.classList.add("is-snapping", "is-scattered");
     pills.forEach((pill, index) => {
       const rect = rects[index];
       if (rect === undefined) return;
-      const x = bounds.left + 16 + random() * (bounds.width - 32);
-      const y = bounds.top + 52 + random() * (bounds.height - 68);
-      const turn = Math.round((random() - 0.5) * 50);
+      const x =
+        bounds.left + SCATTER_MARGIN + random() * (bounds.width - rect.width - 2 * SCATTER_MARGIN);
+      const y =
+        bounds.top + SCATTER_MARGIN + random() * (bounds.height - rect.height - 2 * SCATTER_MARGIN);
+      const turn = Math.round((random() - 0.5) * 30);
       pill.style.transform = `translate(${x - rect.left}px, ${y - rect.top}px) rotate(${turn}deg)`;
       pill.style.transitionDelay = "0ms";
     });
@@ -300,7 +308,7 @@ const tabsScene = ({ stage }: SceneContext): Scene => {
 
   const gather = async (): Promise<void> => {
     await nextFrame();
-    groups.classList.remove("is-snapping");
+    groups.classList.remove("is-snapping", "is-scattered");
     pills.forEach((pill, index) => {
       pill.style.transitionDelay = `${index * TAB_STAGGER_MS}ms`;
       pill.style.transform = "";
@@ -308,7 +316,7 @@ const tabsScene = ({ stage }: SceneContext): Scene => {
   };
 
   const clear = (): void => {
-    groups.classList.remove("is-snapping");
+    groups.classList.remove("is-snapping", "is-scattered");
     for (const pill of pills) {
       pill.style.transform = "";
       pill.style.transitionDelay = "";
@@ -347,6 +355,7 @@ const searchScene = ({ stage }: SceneContext): Scene => {
     async play(signal) {
       for (;;) {
         stage.classList.add("playing");
+        stage.classList.remove("answered");
         typed.textContent = "";
         await sleep(700, signal);
         for (const character of QUERY) {
@@ -355,6 +364,7 @@ const searchScene = ({ stage }: SceneContext): Scene => {
         }
         typed.innerHTML = finished;
         await sleep(350, signal);
+        stage.classList.add("answered");
         for (const step of steps) {
           step.classList.add("in");
           await sleep(step.dataset["s"] === "1" ? 520 : 120, signal);
@@ -365,7 +375,7 @@ const searchScene = ({ stage }: SceneContext): Scene => {
       }
     },
     reset() {
-      stage.classList.remove("playing");
+      stage.classList.remove("playing", "answered");
       typed.innerHTML = finished;
       for (const step of steps) step.classList.remove("in");
     },
