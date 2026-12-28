@@ -16,13 +16,18 @@ public enum LinkText {
         guard !trimmed.isEmpty else {
             return nil
         }
-        if let url = firstWebURL(in: trimmed) {
+        // The data detector would pick http or https for a bare address by OS version.
+        if let url = bareAddress(trimmed) {
             return url
         }
-        guard !trimmed.contains(where: \.isWhitespace), !trimmed.contains("://") else {
+        return firstWebURL(in: trimmed)
+    }
+
+    private static func bareAddress(_ text: String) -> URL? {
+        guard !text.contains(where: \.isWhitespace), !text.contains("://") else {
             return nil
         }
-        guard let url = URL(string: "https://\(trimmed)"), isBareAddress(url) else {
+        guard let url = URL(string: "https://\(text)"), isBareAddress(url) else {
             return nil
         }
         return url
