@@ -75,7 +75,12 @@ struct TodayModelTests {
         let model = TodayModel(service: SampleDigestService(), undoWindow: .milliseconds(30))
         await model.reload()
         await model.markDone(try #require(model.today?.picks.first))
-        try await Task.sleep(for: .milliseconds(120))
+        #expect(model.notice != nil)
+        // A loaded CI runner can start the expiry task late, so wait for it rather than a fixed time.
+        let deadline = ContinuousClock.now + .seconds(5)
+        while model.notice != nil, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(20))
+        }
         #expect(model.notice == nil)
     }
 
