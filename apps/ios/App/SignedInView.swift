@@ -57,11 +57,10 @@ struct SignedInView<Account: View>: View {
                     detail: { pick in
                         LinkScreen(link: pick.link, model: session.links)
                     },
-                    stackDestinations: { stack in
-                        AnyView(stack.modifier(LinkStackDestinations(model: session.links)))
-                    }
-                )
-                .environment(\.headerBanner, todayCard)
+                    destinations: LinkStackDestinations(model: session.links)
+                ) {
+                    todayCard
+                }
                 .tabBarFollows(tabBar)
             }
             Tab("Inbox", systemImage: "tray", value: AppRouter.Screen.inbox) {
@@ -113,11 +112,8 @@ struct SignedInView<Account: View>: View {
         }
     }
 
-    private var todayCard: AnyView? {
-        guard session.claudeOnboarding.isOffered else {
-            return nil
-        }
-        return AnyView(
+    @ViewBuilder private var todayCard: some View {
+        if session.claudeOnboarding.isOffered {
             ClaudeOnboardingCard(
                 show: {
                     session.claudeOnboarding.finish()
@@ -126,7 +122,7 @@ struct SignedInView<Account: View>: View {
                 dismiss: { session.claudeOnboarding.finish() }
             )
             .transition(.move(edge: .top).combined(with: .opacity))
-        )
+        }
     }
 
     private var accountSheet: some View {

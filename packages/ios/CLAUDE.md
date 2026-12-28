@@ -15,7 +15,7 @@ CI runs `swift test` for every package (job `swift-tests`, runner `xcode-27`, th
 | `open-tabs/` | `SeeLaterOpenTabs` | open-tabs service, board, tab groups, site grouping |
 | `digest/` | `SeeLaterDigest` | Today, evening reminder, widget |
 | `crash-reporting/` | `SeeLaterCrashReporting` | Sentry start, `CrashScrubber` (nothing the user saved leaves the phone), [docs/sentry.md](../../docs/sentry.md) |
-| `ui/` | `SeeLaterUI` | shared views and brand (`BrandPalette`, `PhotosStyleHeader`, `FloatingGlassBar`, ...); `Well/` link covers |
+| `ui/` | `SeeLaterUI` | shared views and brand (`BrandPalette`, `rootNavigationTitle`, `FloatingGlassBar`, ...); `Well/` link covers |
 
 Every service has a live version and an in-memory `Sample…` version (tests, previews, `-demo`).
 
@@ -47,22 +47,19 @@ Every service has a live version and an in-memory `Sample…` version (tests, pr
   gradients, no system blue; the one accent is copper (`Color.copper`), used rarely. A missing
   picture gets `LinkCover`, never a symbol. A tappable thing is a button or link with a button
   style, never plain text. The sign-in screen is dark in both modes.
-- A root screen's header is `.photosStyleHeader(title:subtitle:trailing:accessory:)`: hidden
-  navigation bar, a `safeAreaBar` with the system's soft scroll edge effect under it; filters and
-  search go in the accessory (`showsTitle: false` hides the title row while searching, as in the App
-  Store). No hand-made scrim, solid bar, hard line or collapsing title.
+- A root screen's header is the system navigation bar: `.rootNavigationTitle(_:subtitle:)` (large
+  title on the bar's row, `navigationSubtitle` under it), buttons as `ToolbarItem`s
+  (`accountToolbarButton`), search as `.searchable` in the bar's drawer, a filter row as a
+  `safeAreaBar(edge: .top)` under the bar, a banner as the list's first row. Never hide the bar or
+  draw a header of our own: the bar hands its title and items to a pushed screen within the
+  transition, including interactive and cancelled ones, and a hand-made header cannot follow it.
 - A screen whose content runs under the bar (a link's cover) keeps only the system's soft edge
   blur, hidden while the cover rests (`scrollEdgeEffectHidden`). A link's page shows its cover as a rounded card below the bar.
 - A stack showing link screens registers `LinkRoute` through `linkDestinations` (Today:
   `LinkStackDestinations`) on a value path. A custom bottom bar is a `safeAreaBar`.
 - A root screen that pushes link screens marks the cover (not the whole card) as the zoom source,
-  clipped to the cover's radius, and passes `.headerLeaves(whilePushed: !path.isEmpty)` so its
-  title hides while the detail's own bar shows. Put it outside the screen that has
-  `photosStyleHeader` (on the stack; the header reads it from the environment). The header hides
-  the system bar unless a detail is on screen, and follows the root's appear and disappear (the
-  pop starting, a swipe cancelled), never the path, which only empties once the pop has ended: so
-  the header and the detail's Back and ... buttons switch with the transition. A bar the root
-  keeps hidden would stay hidden on the detail after a cancelled swipe back.
+  clipped to the cover's radius. Destinations are typed (`navigationDestination(for:)`), never
+  `AnyView`; Today takes the links package's `LinkStackDestinations` as a `ViewModifier`.
 - **A link's picture** is one framework in `SeeLaterUI` (`Well/CoverLayout.swift`), never decided per
   screen. `CoverPictureRules` accepts a picture only if at least 200 px wide and at most 3:1 after
   `Letterbox` cuts black bars; else the well. `CoverPicture` classifies it once into `CoverKind`:
