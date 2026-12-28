@@ -59,8 +59,10 @@ Every service has a live version and an in-memory `Sample…` version (tests, pr
   clipped to the cover's radius, and passes `.headerLeaves(whilePushed: !path.isEmpty)` so its
   title hides while the detail's own bar shows. Put it outside the screen that has
   `photosStyleHeader` (on the stack; the header reads it from the environment). The header hides
-  the system bar only while nothing is pushed: a bar the root hides stays hidden on the detail
-  after a cancelled swipe back.
+  the system bar unless a detail is on screen, and follows the root's appear and disappear (the
+  pop starting, a swipe cancelled), never the path, which only empties once the pop has ended: so
+  the header and the detail's Back and ... buttons switch with the transition. A bar the root
+  keeps hidden would stay hidden on the detail after a cancelled swipe back.
 - **A link's picture** is one framework in `SeeLaterUI` (`Well/CoverLayout.swift`), never decided per
   screen. `CoverPictureRules` accepts a picture only if at least 200 px wide and at most 3:1 after
   `Letterbox` cuts black bars; else the well. `CoverPicture` classifies it once into `CoverKind`:

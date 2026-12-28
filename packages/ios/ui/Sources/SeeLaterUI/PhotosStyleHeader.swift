@@ -37,18 +37,33 @@ private struct PhotosStyleHeader<Trailing: View, Accessory: View>: ViewModifier 
 
     @Environment(\.headerBanner) private var banner
     @Environment(\.headerLeaves) private var leaves
+    /// The stack's path only empties once a pop has finished, but the root appears as the pop
+    /// begins (Back, swipe or zoom dismiss) and disappears again if a swipe is cancelled. Following
+    /// those moves makes the header and the system bar switch with the transition.
+    @State private var isReturning = false
+
+    private var showsSystemBar: Bool {
+        leaves && !isReturning
+    }
 
     func body(content: Content) -> some View {
         content
             .navigationTitle(title)
             #if os(iOS)
-            .toolbarVisibility(leaves ? .automatic : .hidden, for: .navigationBar)
+            .toolbarVisibility(showsSystemBar ? .automatic : .hidden, for: .navigationBar)
             #endif
             .scrollEdgeEffectStyle(.soft, for: .top)
             .scrollEdgeEffectStyle(.soft, for: .bottom)
             .safeAreaBar(edge: .top, spacing: 0) {
                 header
-                    .opacity(leaves ? 0 : 1)
+                    .opacity(showsSystemBar ? 0 : 1)
+            }
+            .onAppear { isReturning = true }
+            .onDisappear { isReturning = false }
+            .onChange(of: leaves) { _, pushed in
+                if pushed {
+                    isReturning = false
+                }
             }
     }
 
@@ -151,10 +166,11 @@ extension EnvironmentValues {
 extension View {
     /// A pushed detail brings its own navigation bar. Without this the root's title and buttons
     /// stay visible under the detail's Back button for the length of the zoom. It also stops the
-    /// root asking for a hidden bar while a detail is pushed: a cancelled interactive dismiss would
-    /// leave the detail without its Back and ... buttons. Apply it outside the root screen (on the
-    /// stack or the list that holds `photosStyleHeader`), since the header reads it from the
-    /// environment.
+    /// root asking for a hidden bar while a detail is on screen: a cancelled interactive dismiss
+    /// would leave the detail without its Back and ... buttons. The header takes the bar back as
+    /// soon as the root starts to reappear, not when the path empties. Apply it outside the root
+    /// screen (on the stack or the list that holds `photosStyleHeader`), since the header reads it
+    /// from the environment.
     public func headerLeaves(whilePushed isPushed: Bool) -> some View {
         environment(\.headerLeaves, isPushed)
     }
