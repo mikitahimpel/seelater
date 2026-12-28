@@ -262,148 +262,237 @@
         </div>
         <div class="stage stage-inbox rise" data-scene="inbox">
           <ul class="sources" aria-label="Where links come from">
-            <li data-src="iphone"><span class="dot"></span><b>iPhone</b><em>Share sheet</em></li>
-            <li data-src="mac"><span class="dot"></span><b>Mac</b><em>Safari tabs</em></li>
-            <li data-src="zen"><span class="dot"></span><b>Zen</b><em>Hotkey</em></li>
-            <li data-src="web"><span class="dot"></span><b>Web</b><em>Paste a link</em></li>
+            <li data-src="iphone">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <rect x="6" y="2.5" width="8" height="15" rx="2" />
+                <path d="M9 15h2" /></svg
+              ><span><b>iPhone</b><em>Share sheet</em></span
+              ><i class="dot" aria-hidden="true"></i>
+            </li>
+            <li data-src="mac">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <rect x="3.5" y="4.5" width="13" height="9" rx="1.5" />
+                <path d="M2 16h16" /></svg
+              ><span><b>Mac</b><em>Safari tabs</em></span
+              ><i class="dot" aria-hidden="true"></i>
+            </li>
+            <li data-src="zen">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <rect x="2.5" y="4" width="15" height="12" rx="2" />
+                <path d="M2.5 7.5h15" /></svg
+              ><span><b>Zen</b><em>Hotkey</em></span
+              ><i class="dot" aria-hidden="true"></i>
+            </li>
+            <li data-src="web">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="10" cy="10" r="7" />
+                <path d="M3 10h14M10 3c2.4 2.2 2.4 11.8 0 14M10 3c-2.4 2.2-2.4 11.8 0 14" /></svg
+              ><span><b>Web</b><em>Paste a link</em></span
+              ><i class="dot" aria-hidden="true"></i>
+            </li>
           </ul>
-          <div class="panel">
-            <div class="panel-head"><b>Inbox</b><span data-count>11 links</span></div>
-            <div class="search-pill">
-              <svg viewBox="0 0 16 16" aria-hidden="true">
-                <circle cx="7" cy="7" r="4.5" />
-                <path d="M10.5 10.5L14 14" />
-              </svg>
-              Search
+          <div class="window">
+            <div class="window-bar">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <b>SeeLater</b>
             </div>
-            <ol class="rows" data-rows>
-              <li class="row" style="--n: 0">
-                <img
-                  class="cover"
-                  src="/covers/slow-software.webp"
-                  width="56"
-                  height="56"
-                  alt=""
-                  aria-hidden="true"
-                />
-                <div>
-                  <p class="row-title">
-                    <i class="unread" aria-hidden="true"></i>In praise of slow software
-                  </p>
-                  <p class="row-summary">
-                    Why tools that take a moment to think often age better than the ones that rush.
-                  </p>
-                  <p class="row-meta">example.com · 12 minutes ago</p>
+            <div class="window-body">
+              <nav class="side" aria-hidden="true">
+                <p class="side-item"><span>Today</span></p>
+                <p class="side-item is-current"><span>Inbox</span><small data-side>11</small></p>
+                <p class="side-item"><span>Open now</span><small>80</small></p>
+                <p class="side-item"><span>Done</span></p>
+                <p class="side-item"><span>Search</span></p>
+              </nav>
+              <div class="window-main">
+                <div class="panel-head"><b>Inbox</b><span data-count>11 links</span></div>
+                <div class="search-pill">
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <circle cx="7" cy="7" r="4.5" />
+                    <path d="M10.5 10.5L14 14" />
+                  </svg>
+                  Search
                 </div>
-                <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true">
-                  <path d="M1 1l6 6-6 6" />
-                </svg>
-              </li>
-              <li class="row" style="--n: 1">
-                <img
-                  class="cover"
-                  src="/covers/garden-cities.webp"
-                  width="56"
-                  height="56"
-                  alt=""
-                  aria-hidden="true"
-                />
-                <div>
-                  <p class="row-title">
-                    <i class="unread" aria-hidden="true"></i>Garden cities, a hundred years on
-                  </p>
-                  <p class="row-summary">
-                    A walk through three planned towns and what their streets got right.
-                  </p>
-                  <p class="row-meta">video.example.org · 2 hours ago</p>
-                </div>
-                <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true">
-                  <path d="M1 1l6 6-6 6" />
-                </svg>
-              </li>
-              <li class="row" style="--n: 2">
-                <svg class="cover" aria-hidden="true"><use href="#cover" /></svg>
-                <div>
-                  <p class="row-title">tidy-tabs: close what you finished</p>
-                  <p class="row-summary">
-                    A small command-line tool that groups open tabs by site and age.
-                  </p>
-                  <p class="row-meta">github.com · 5 hours ago</p>
-                </div>
-                <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true">
-                  <path d="M1 1l6 6-6 6" />
-                </svg>
-              </li>
-              <li class="row" style="--n: 3">
-                <img
-                  class="cover"
-                  src="/covers/sourdough.webp"
-                  width="56"
-                  height="56"
-                  alt=""
-                  aria-hidden="true"
-                />
-                <div>
-                  <p class="row-title">A sourdough schedule for people with jobs</p>
-                  <p class="row-summary">Feed at night, shape in the morning, bake after work.</p>
-                  <p class="row-meta">example.com · yesterday</p>
-                </div>
-                <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true">
-                  <path d="M1 1l6 6-6 6" />
-                </svg>
-              </li>
-              <li class="row" style="--n: 4">
-                <img
-                  class="cover"
-                  src="/covers/tools.webp"
-                  width="56"
-                  height="56"
-                  alt=""
-                  aria-hidden="true"
-                />
-                <div>
-                  <p class="row-title">Tools that last</p>
-                  <p class="row-summary">What a hammer and a text editor have in common.</p>
-                  <p class="row-meta">example.net · yesterday</p>
-                </div>
-                <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true">
-                  <path d="M1 1l6 6-6 6" />
-                </svg>
-              </li>
-            </ol>
+                <ol class="rows" data-rows>
+                  <li class="row" style="--n: 0">
+                    <img
+                      class="cover"
+                      src="/covers/slow-software.webp"
+                      width="56"
+                      height="56"
+                      alt=""
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p class="row-title">
+                        <i class="unread" aria-hidden="true"></i>In praise of slow software
+                      </p>
+                      <p class="row-summary">
+                        Why tools that take a moment to think often age better than the ones that
+                        rush.
+                      </p>
+                      <p class="row-meta">example.com · 12 minutes ago</p>
+                    </div>
+                    <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true">
+                      <path d="M1 1l6 6-6 6" />
+                    </svg>
+                  </li>
+                  <li class="row" style="--n: 1">
+                    <img
+                      class="cover"
+                      src="/covers/garden-cities.webp"
+                      width="56"
+                      height="56"
+                      alt=""
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p class="row-title">
+                        <i class="unread" aria-hidden="true"></i>Garden cities, a hundred years on
+                      </p>
+                      <p class="row-summary">
+                        A walk through three planned towns and what their streets got right.
+                      </p>
+                      <p class="row-meta">video.example.org · 2 hours ago</p>
+                    </div>
+                    <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true">
+                      <path d="M1 1l6 6-6 6" />
+                    </svg>
+                  </li>
+                  <li class="row" style="--n: 2">
+                    <svg class="cover" aria-hidden="true"><use href="#cover" /></svg>
+                    <div>
+                      <p class="row-title">tidy-tabs: close what you finished</p>
+                      <p class="row-summary">
+                        A small command-line tool that groups open tabs by site and age.
+                      </p>
+                      <p class="row-meta">github.com · 5 hours ago</p>
+                    </div>
+                    <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true">
+                      <path d="M1 1l6 6-6 6" />
+                    </svg>
+                  </li>
+                  <li class="row" style="--n: 3">
+                    <img
+                      class="cover"
+                      src="/covers/sourdough.webp"
+                      width="56"
+                      height="56"
+                      alt=""
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p class="row-title">A sourdough schedule for people with jobs</p>
+                      <p class="row-summary">
+                        Feed at night, shape in the morning, bake after work.
+                      </p>
+                      <p class="row-meta">example.com · yesterday</p>
+                    </div>
+                    <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true">
+                      <path d="M1 1l6 6-6 6" />
+                    </svg>
+                  </li>
+                  <li class="row" style="--n: 4">
+                    <img
+                      class="cover"
+                      src="/covers/tools.webp"
+                      width="56"
+                      height="56"
+                      alt=""
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p class="row-title">Tools that last</p>
+                      <p class="row-summary">What a hammer and a text editor have in common.</p>
+                      <p class="row-meta">example.net · yesterday</p>
+                    </div>
+                    <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true">
+                      <path d="M1 1l6 6-6 6" />
+                    </svg>
+                  </li>
+                </ol>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       <section id="done" class="section split split-reverse" aria-labelledby="done-title">
         <div class="stage stage-done rise" data-scene="done">
-          <div class="panel done-panel">
-            <div class="panel-head"><b>Inbox</b><span data-count>12 links</span></div>
-            <div class="done-row" data-done-row>
-              <img
-                class="cover"
-                src="/covers/slow-software.webp"
-                width="56"
-                height="56"
-                alt=""
-                aria-hidden="true"
-              />
-              <div>
-                <p class="row-title">In praise of slow software</p>
-                <p class="row-meta">example.com · 4 min</p>
+          <div class="window">
+            <div class="window-bar">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <b>SeeLater</b>
+            </div>
+            <div class="window-main">
+              <div class="panel-head"><b>Inbox</b><span data-count>12 links</span></div>
+              <div class="done-list">
+                <div class="done-row" data-done-row>
+                  <img
+                    class="cover"
+                    src="/covers/slow-software.webp"
+                    width="56"
+                    height="56"
+                    alt=""
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p class="row-title">In praise of slow software</p>
+                    <p class="row-meta">example.com · 4 min</p>
+                  </div>
+                  <button class="done-button" type="button" data-done>
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
+                    Done
+                  </button>
+                </div>
+                <div class="done-row">
+                  <img
+                    class="cover"
+                    src="/covers/garden-cities.webp"
+                    width="56"
+                    height="56"
+                    alt=""
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p class="row-title">Garden cities, a hundred years on</p>
+                    <p class="row-meta">video.example.org · 9 min</p>
+                  </div>
+                  <span class="done-button" aria-hidden="true">
+                    <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg>
+                    Done
+                  </span>
+                </div>
+                <div class="done-row">
+                  <img
+                    class="cover"
+                    src="/covers/sourdough.webp"
+                    width="56"
+                    height="56"
+                    alt=""
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p class="row-title">A sourdough schedule for people with jobs</p>
+                    <p class="row-meta">example.com · 6 min</p>
+                  </div>
+                  <span class="done-button" aria-hidden="true">
+                    <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg>
+                    Done
+                  </span>
+                </div>
               </div>
-              <button class="done-button" type="button" data-done>
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
-                Done
-              </button>
             </div>
-          </div>
-          <div class="well-stage done-well" aria-hidden="true">
-            <div class="well-static">
-              <i style="--i: 0"></i><i style="--i: 1"></i><i style="--i: 2"></i
-              ><i style="--i: 3"></i><i style="--i: 4"></i><i class="core"></i>
+            <div class="window-foot">
+              <div class="well-stage done-well" aria-hidden="true">
+                <div class="well-static">
+                  <i style="--i: 0"></i><i style="--i: 1"></i><i style="--i: 2"></i
+                  ><i style="--i: 3"></i><i style="--i: 4"></i><i class="core"></i>
+                </div>
+                <canvas class="well-canvas"></canvas>
+              </div>
+              <p>Done links rest in the well. Search, the digest and Claude still find them.</p>
             </div>
-            <canvas class="well-canvas"></canvas>
           </div>
         </div>
         <div class="split-copy rise">
@@ -427,36 +516,42 @@
           </p>
         </div>
         <div class="stage stage-tabs rise" data-scene="tabs">
-          <div class="panel tabs-panel">
-            <div class="panel-head"><b>Open now</b><span data-caption>4 groups</span></div>
-            <div class="groups">
-              <div class="group">
-                <p class="group-head"><b>Interface design</b><span>29</span></p>
-                <div class="pills">
-                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
-                  ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
-                  ><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <div class="window tabs-panel">
+            <div class="window-bar">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <b>Open now</b>
+            </div>
+            <div class="window-main">
+              <div class="panel-head"><b>Open now</b><span data-caption>4 groups</span></div>
+              <div class="groups">
+                <div class="group">
+                  <p class="group-head"><b>Interface design</b><span>29</span></p>
+                  <div class="pills">
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+                    ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+                    ><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  </div>
                 </div>
-              </div>
-              <div class="group">
-                <p class="group-head"><b>Trip to Lisbon</b><span>21</span></p>
-                <div class="pills">
-                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
-                  ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                <div class="group">
+                  <p class="group-head"><b>Trip to Lisbon</b><span>21</span></p>
+                  <div class="pills">
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+                    ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  </div>
                 </div>
-              </div>
-              <div class="group">
-                <p class="group-head"><b>Work: billing</b><span>18</span></p>
-                <div class="pills">
-                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
-                  ><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                <div class="group">
+                  <p class="group-head"><b>Work: billing</b><span>18</span></p>
+                  <div class="pills">
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+                    ><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  </div>
                 </div>
-              </div>
-              <div class="group">
-                <p class="group-head"><b>Everything else</b><span>12</span></p>
-                <div class="pills">
-                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
-                  ><i></i>
+                <div class="group">
+                  <p class="group-head"><b>Everything else</b><span>12</span></p>
+                  <div class="pills">
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+                    ><i></i>
+                  </div>
                 </div>
               </div>
             </div>
@@ -478,67 +573,137 @@
 
       <section id="search" class="section split split-reverse" aria-labelledby="search-title">
         <div class="stage stage-search rise" data-scene="search">
-          <div class="panel">
-            <div class="field">
-              <svg viewBox="0 0 16 16" aria-hidden="true">
-                <circle cx="7" cy="7" r="4.5" />
-                <path d="M10.5 10.5L14 14" />
-              </svg>
-              <span class="typed" data-typed
-                >what did I save about <mark>design</mark> <mark>last week</mark></span
-              ><span class="caret" aria-hidden="true"></span>
+          <div class="window">
+            <div class="window-bar">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <b>Search</b>
             </div>
-            <div class="chips" data-s="1">
-              <span class="chip">design</span><span class="chip">past 7 days</span>
-              <small>understood on this device</small>
+            <div class="window-main">
+              <div class="field">
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <circle cx="7" cy="7" r="4.5" />
+                  <path d="M10.5 10.5L14 14" />
+                </svg>
+                <span class="typed" data-typed
+                  >what did I save about <mark>design</mark> <mark>last week</mark></span
+                ><span class="caret" aria-hidden="true"></span>
+              </div>
+              <div class="chips" data-s="1">
+                <span class="chip">design</span><span class="chip">past 7 days</span>
+                <small>understood on this device</small>
+              </div>
+              <div class="results-area">
+                <div class="recent" aria-hidden="true">
+                  <p>Recent searches</p>
+                  <ul>
+                    <li>
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <circle cx="8" cy="8" r="6" />
+                        <path d="M8 4.5V8l2.2 1.5" /></svg
+                      >tools I saved last week
+                    </li>
+                    <li>
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <circle cx="8" cy="8" r="6" />
+                        <path d="M8 4.5V8l2.2 1.5" /></svg
+                      >Lisbon tabs
+                    </li>
+                    <li>
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <circle cx="8" cy="8" r="6" />
+                        <path d="M8 4.5V8l2.2 1.5" /></svg
+                      >sourdough schedule
+                    </li>
+                    <li>
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <circle cx="8" cy="8" r="6" />
+                        <path d="M8 4.5V8l2.2 1.5" /></svg
+                      >articles about kerning
+                    </li>
+                  </ul>
+                </div>
+                <ol class="results">
+                  <li class="result" data-s="2">
+                    <img
+                      class="cover"
+                      src="/covers/quiet-desk.webp"
+                      width="56"
+                      height="56"
+                      alt=""
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p class="row-title">Notes on interface motion</p>
+                      <p class="row-summary">
+                        How small movements make an interface feel finished.
+                      </p>
+                      <p class="row-meta">example.com · 3 days ago</p>
+                    </div>
+                    <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true">
+                      <path d="M1 1l6 6-6 6" />
+                    </svg>
+                  </li>
+                  <li class="result" data-s="3">
+                    <img
+                      class="cover"
+                      src="/covers/notebook.webp"
+                      width="56"
+                      height="56"
+                      alt=""
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p class="row-title">A field guide to type scales</p>
+                      <p class="row-summary">
+                        Choosing sizes that stay in proportion on every screen.
+                      </p>
+                      <p class="row-meta">docs.example.com · 4 days ago</p>
+                    </div>
+                    <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true">
+                      <path d="M1 1l6 6-6 6" />
+                    </svg>
+                  </li>
+                  <li class="result" data-s="4">
+                    <img
+                      class="cover"
+                      src="/covers/tools.webp"
+                      width="56"
+                      height="56"
+                      alt=""
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p class="row-title">Designing for the long term</p>
+                      <p class="row-summary">What still works ten years after the launch.</p>
+                      <p class="row-meta">example.net · 6 days ago</p>
+                    </div>
+                    <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true">
+                      <path d="M1 1l6 6-6 6" />
+                    </svg>
+                  </li>
+                  <li class="result" data-s="5">
+                    <img
+                      class="cover"
+                      src="/covers/slow-software.webp"
+                      width="56"
+                      height="56"
+                      alt=""
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p class="row-title">In praise of slow software</p>
+                      <p class="row-summary">
+                        Why tools that take a moment to think often age better.
+                      </p>
+                      <p class="row-meta">example.com · 6 days ago</p>
+                    </div>
+                    <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true">
+                      <path d="M1 1l6 6-6 6" />
+                    </svg>
+                  </li>
+                </ol>
+              </div>
             </div>
-            <ol class="results">
-              <li class="result" data-s="2">
-                <img
-                  class="cover"
-                  src="/covers/quiet-desk.webp"
-                  width="56"
-                  height="56"
-                  alt=""
-                  aria-hidden="true"
-                />
-                <div>
-                  <p class="row-title">Notes on interface motion</p>
-                  <p class="row-summary">How small movements make an interface feel finished.</p>
-                  <p class="row-meta">example.com · 3 days ago</p>
-                </div>
-              </li>
-              <li class="result" data-s="3">
-                <img
-                  class="cover"
-                  src="/covers/notebook.webp"
-                  width="56"
-                  height="56"
-                  alt=""
-                  aria-hidden="true"
-                />
-                <div>
-                  <p class="row-title">A field guide to type scales</p>
-                  <p class="row-summary">Choosing sizes that stay in proportion on every screen.</p>
-                  <p class="row-meta">docs.example.com · 4 days ago</p>
-                </div>
-              </li>
-              <li class="result" data-s="4">
-                <img
-                  class="cover"
-                  src="/covers/tools.webp"
-                  width="56"
-                  height="56"
-                  alt=""
-                  aria-hidden="true"
-                />
-                <div>
-                  <p class="row-title">Designing for the long term</p>
-                  <p class="row-summary">What still works ten years after the launch.</p>
-                  <p class="row-meta">example.net · 6 days ago</p>
-                </div>
-              </li>
-            </ol>
           </div>
           <figure class="phone phone-solo">
             <picture>
@@ -575,22 +740,80 @@
           </p>
         </div>
         <div class="stage stage-claude rise" data-scene="claude">
-          <div class="chat">
-            <div class="chat-bar">
-              <span>Claude</span><span class="chat-url">app.seelater.link/mcp</span>
-            </div>
-            <p class="bubble" data-s="1">What did I save about design last week?</p>
-            <p class="tool" data-s="2">
-              <span class="tool-state" aria-hidden="true"></span><code>search_links</code
-              ><span class="tool-note">3 links</span>
+          <div class="desk">
+            <p class="menubar" aria-hidden="true">
+              <b>Claude</b><span>File</span><span>Edit</span><span>View</span><em>Mon 9:41</em>
             </p>
-            <div class="answer" data-s="3">
-              <p>Three things, all from the past 7 days:</p>
-              <ul>
-                <li><b>Notes on interface motion</b> on example.com</li>
-                <li><b>A field guide to type scales</b> on docs.example.com</li>
-                <li><b>Designing for the long term</b> on example.net</li>
-              </ul>
+            <div class="window chat">
+              <div class="window-bar">
+                <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+                <b>Claude</b><span class="chat-url">app.seelater.link/mcp</span>
+              </div>
+              <div class="chat-body">
+                <p class="bubble" data-s="1">What did I save about design last week?</p>
+                <p class="tool" data-s="2">
+                  <span class="tool-state" aria-hidden="true"></span><code>search_links</code
+                  ><span class="tool-note">3 links</span>
+                </p>
+                <div class="answer" data-s="3">
+                  <p>Three links from the past 7 days, newest first:</p>
+                  <ul class="linked">
+                    <li>
+                      <img
+                        class="cover"
+                        src="/covers/quiet-desk.webp"
+                        width="56"
+                        height="56"
+                        alt=""
+                        aria-hidden="true"
+                      />
+                      <span
+                        ><b>Notes on interface motion</b
+                        ><small>example.com · 3 days ago</small></span
+                      >
+                      <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true">
+                        <path d="M3 9l6-6M4 3h5v5" />
+                      </svg>
+                    </li>
+                    <li>
+                      <img
+                        class="cover"
+                        src="/covers/notebook.webp"
+                        width="56"
+                        height="56"
+                        alt=""
+                        aria-hidden="true"
+                      />
+                      <span
+                        ><b>A field guide to type scales</b
+                        ><small>docs.example.com · 4 days ago</small></span
+                      >
+                      <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true">
+                        <path d="M3 9l6-6M4 3h5v5" />
+                      </svg>
+                    </li>
+                    <li>
+                      <img
+                        class="cover"
+                        src="/covers/tools.webp"
+                        width="56"
+                        height="56"
+                        alt=""
+                        aria-hidden="true"
+                      />
+                      <span
+                        ><b>Designing for the long term</b
+                        ><small>example.net · 6 days ago</small></span
+                      >
+                      <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true">
+                        <path d="M3 9l6-6M4 3h5v5" />
+                      </svg>
+                    </li>
+                  </ul>
+                  <p>The first two are still unread in your Inbox.</p>
+                </div>
+              </div>
+              <p class="composer" aria-hidden="true">Reply to Claude</p>
             </div>
           </div>
         </div>
