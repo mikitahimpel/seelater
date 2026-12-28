@@ -1,8 +1,8 @@
 name: Re-run jobs that never got a runner
 
 # The macOS `xcode-27` image is sometimes not assigned for 15 minutes, and GitHub then cancels the
-# queued job without running a step. Re-run such a CI run once; a job that ran and failed stays
-# failed.
+# queued job without running a step. Re-run such a CI run, up to three times; a job that ran and
+# failed stays failed.
 on:
   workflow_run:
     workflows: [CI]
@@ -14,7 +14,7 @@ permissions:
 jobs:
   rerun:
     if: >-
-      github.event.workflow_run.run_attempt == 1 &&
+      github.event.workflow_run.run_attempt < 4 &&
       contains(fromJSON('["failure", "cancelled"]'), github.event.workflow_run.conclusion)
     runs-on: ubuntu-latest
     steps:
