@@ -70,3 +70,43 @@ jobs:
       # turns into its summary, and a link saved on another device appears on top, with no reload,
       # no request and no shift (CLS at most 0.01).
       - run: pnpm --filter @seelater/web check:live-updates
+
+  # The Swift packages' unit tests (packages/ios, outside pnpm and turbo), on the Xcode version of
+  # flake.nix. `xcode-27` is GitHub's macOS image with Xcode 27.x installed side by side.
+  swift-tests:
+    runs-on: xcode-27
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select the Xcode of flake.nix
+        run: |
+          version="$(sed -n -E 's/^ *xcodeVersion = "([^"]+)";$/\1/p' flake.nix)"
+          sudo xcode-select -s "/Applications/Xcode_${version}.app"
+          xcodebuild -version
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: corepack enable
+      - uses: actions/cache@v4
+        with:
+          path: ~/Library/pnpm/store
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-store-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      # The generated client in packages/ios/api.
+      - run: pnpm codegen
+      # One package at a time; every package runs even after a failure, then the job fails.
+      - name: swift test, per package
+        run: |
+          failed=()
+          for package in packages/ios/*/; do
+            echo "::group::${package}"
+            swift test --package-path "$package" || failed+=("$package")
+            echo "::endgroup::"
+          done
+          if [ "${#failed[@]}" -gt 0 ]; then
+            echo "failed: ${failed[*]}"
+            exit 1
+          fi

@@ -3,6 +3,7 @@
 Root [CLAUDE.md](../../CLAUDE.md) first. The composing app is `apps/ios` ([README](../../apps/ios/README.md)).
 
 Swift packages, outside pnpm and turbo; build and test on a Mac with `swift test` and `xcodebuild`.
+CI runs `swift test` for every package (job `swift-tests`, runner `xcode-27`, the Xcode of `flake.nix`).
 
 | Dir | Module | Contents |
 |---|---|---|
