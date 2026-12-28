@@ -2,10 +2,13 @@ import SeeLaterAPI
 import SeeLaterUI
 import SwiftUI
 
-public struct TodayView<Detail: View>: View {
+/// Today's stack. `destinations` registers the screens a pushed link can open in turn (the app
+/// passes the links package's), and `banner` is an optional card above the picks.
+public struct TodayView<Detail: View, Destinations: ViewModifier, Banner: View>: View {
     let model: TodayModel
     let detail: ((TodayPick) -> Detail)?
-    let stackDestinations: (AnyView) -> AnyView
+    let destinations: Destinations
+    let banner: Banner
 
     @Environment(\.openURL) private var openURL
     @Environment(\.showAccount) private var showAccount
@@ -16,11 +19,13 @@ public struct TodayView<Detail: View>: View {
     public init(
         model: TodayModel,
         detail: @escaping (TodayPick) -> Detail,
-        stackDestinations: @escaping (AnyView) -> AnyView = { $0 }
+        destinations: Destinations,
+        @ViewBuilder banner: () -> Banner
     ) {
         self.model = model
         self.detail = detail
-        self.stackDestinations = stackDestinations
+        self.destinations = destinations
+        self.banner = banner()
     }
 
     private static var sideMargin: CGFloat { 20 }
@@ -28,13 +33,17 @@ public struct TodayView<Detail: View>: View {
 
     public var body: some View {
         NavigationStack(path: $path) {
-            stackDestinations(AnyView(list.headerLeaves(whilePushed: !path.isEmpty)))
+            list
+                .modifier(destinations)
         }
         .hidesTabBar(whilePushed: !path.isEmpty)
     }
 
     private var list: some View {
         List {
+            banner
+                .listRowInsets(rowInsets(top: 4, bottom: 12))
+                .listRowSeparator(.hidden)
             if showsPlaceholder {
                 TodayPlaceholder()
                     .transition(.identity)
@@ -54,14 +63,11 @@ public struct TodayView<Detail: View>: View {
         .wellRefresh { [model] in
             await model.reload()
         }
-        .photosStyleHeader(
-            title: TodayGreeting.text(at: Date()),
+        .rootNavigationTitle(
+            TodayGreeting.text(at: Date()),
             subtitle: model.today?.subtitle ?? LoadingPlaceholderText.reservedSubtitle
-        ) {
-            if let showAccount {
-                AccountButton(action: showAccount)
-            }
-        }
+        )
+        .accountToolbarButton(showAccount)
         .navigationDestination(for: TodayPick.self) { pick in
             detailScreen(pick)
         }
@@ -240,11 +246,12 @@ public struct TodayView<Detail: View>: View {
     }
 }
 
-extension TodayView where Detail == EmptyView {
+extension TodayView where Detail == EmptyView, Destinations == EmptyModifier, Banner == EmptyView {
     public init(model: TodayModel) {
         self.model = model
         self.detail = nil
-        self.stackDestinations = { $0 }
+        self.destinations = EmptyModifier()
+        self.banner = EmptyView()
     }
 }
 

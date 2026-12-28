@@ -15,7 +15,7 @@ public struct InboxView: View {
 
     @Namespace private var covers
     @Environment(\.showAccount) private var showAccount
-    @FocusState private var isSearchFocused: Bool
+    @State private var isSearchPresented = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var chipTaps = 0
     @State private var path = NavigationPath()
@@ -32,7 +32,7 @@ public struct InboxView: View {
         if !trimmedQuery.isEmpty {
             return .searchResults
         }
-        return isSearchFocused ? .searchHome : .inbox
+        return isSearchPresented ? .searchHome : .inbox
     }
 
     private var isSearching: Bool {
@@ -55,23 +55,25 @@ public struct InboxView: View {
                 }
             }
             .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: mode)
-            .photosStyleHeader(
-                title: model.feed.kind.title,
-                subtitle: subtitle,
-                showsTitle: !isSearching
-            ) {
-                feedMenu
+            .rootNavigationTitle(model.feed.kind.title, subtitle: subtitle)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    feedMenu
+                }
                 if let showAccount {
-                    AccountButton(action: showAccount)
+                    ToolbarItem(placement: .primaryAction) {
+                        AccountButton(action: showAccount)
+                    }
                 }
-            } accessory: {
-                SearchField(
-                    text: $model.query,
-                    isFocused: $isSearchFocused,
-                    isSearching: isSearching
-                ) {
-                    model.rememberSearch(model.query)
-                }
+            }
+            .searchable(
+                text: $model.query,
+                isPresented: $isSearchPresented,
+                placement: searchPlacement,
+                prompt: "Search"
+            )
+            .onSubmit(of: .search) {
+                model.rememberSearch(model.query)
             }
             .linkDestinations(model: model, zoom: covers)
             .linkNotices(model)
@@ -90,9 +92,16 @@ public struct InboxView: View {
         }
         .sensoryFeedback(.selection, trigger: chipTaps)
         .sensoryFeedback(.impact(flexibility: .soft), trigger: isSearching)
-        .headerLeaves(whilePushed: !path.isEmpty)
         .hidesTabBar(whilePushed: !path.isEmpty)
         .linkBrowser()
+    }
+
+    private var searchPlacement: SearchFieldPlacement {
+        #if os(iOS)
+        .navigationBarDrawer(displayMode: .automatic)
+        #else
+        .automatic
+        #endif
     }
 
     private func search(_ term: String) {
@@ -133,7 +142,7 @@ public struct InboxView: View {
         !model.feed.isLoaded && model.failure == nil
     }
 
-    private var subtitle: String? {
+    private var subtitle: String {
         guard model.feed.isLoaded else {
             return model.feed.space ?? LoadingPlaceholderText.reservedSubtitle
         }

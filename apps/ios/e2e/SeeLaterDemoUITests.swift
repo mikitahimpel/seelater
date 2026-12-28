@@ -50,9 +50,8 @@ final class SeeLaterDemoUITests: XCTestCase {
             keepScreenshot(app, "open-now-\(name)")
 
             element(app, "tab-inbox").tap()
-            let field = element(app, "search-field")
-            XCTAssertTrue(field.waitForExistence(timeout: Self.stepTimeout))
             XCTAssertTrue(firstLink.waitForExistence(timeout: Self.stepTimeout))
+            let field = revealSearch(app, above: firstLink)
             XCTAssertFalse(element(app, "search-home").exists)
             keepScreenshot(app, "inbox-search-field-\(name)")
             field.tap()
@@ -63,7 +62,7 @@ final class SeeLaterDemoUITests: XCTestCase {
             XCTAssertTrue(element(app, "link-link-2").waitForExistence(timeout: Self.stepTimeout))
             keepScreenshot(app, "search-\(name)")
 
-            element(app, "search-clear").tap()
+            field.buttons["Clear text"].tap()
             field.typeText("software I saved in the past week on my laptop")
             let chips = element(app, "understood-chips")
             XCTAssertTrue(chips.waitForExistence(timeout: Self.stepTimeout))
@@ -77,7 +76,7 @@ final class SeeLaterDemoUITests: XCTestCase {
             waitForExpectations(timeout: Self.stepTimeout)
             keepScreenshot(app, "search-phrase-chip-removed-\(name)")
 
-            element(app, "search-cancel").tap()
+            app.buttons["Close"].firstMatch.tap()
             XCTAssertTrue(firstLink.waitForExistence(timeout: Self.stepTimeout))
             XCTAssertFalse(element(app, "search-results").exists)
 
@@ -449,6 +448,18 @@ final class SeeLaterDemoUITests: XCTestCase {
         let card = element(app, identifier)
         XCTAssertTrue(card.waitForExistence(timeout: Self.stepTimeout), "\(identifier) is missing")
         card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
+    }
+
+    /// Inbox's search sits in the navigation bar's drawer, which the system tucks away once the
+    /// list has moved (after a pop, for one); pulling the list down shows it again.
+    private func revealSearch(_ app: XCUIApplication, above row: XCUIElement) -> XCUIElement {
+        let field = app.searchFields.firstMatch
+        let isShown = field.waitForExistence(timeout: Self.revealTimeout)
+        if !isShown {
+            row.swipeDown()
+        }
+        XCTAssertTrue(field.waitForExistence(timeout: Self.stepTimeout), "no search field")
+        return field
     }
 
     private func keepScreenshot(_ app: XCUIApplication, _ name: String) {

@@ -56,17 +56,10 @@ public struct OpenTabsView: View {
                 refreshes += 1
                 await model.reload()
             }
-            .photosStyleHeader(
-                title: "Open now",
-                subtitle: subtitle,
-                accessory: {
-                    if showsPlaceholder {
-                        TabFilterChipsSkeleton()
-                    } else if !model.board.sections.isEmpty {
-                        TabFilterChips(model: model)
-                    }
-                }
-            )
+            .rootNavigationTitle("Open now", subtitle: subtitle)
+            .safeAreaBar(edge: .top, spacing: 0) {
+                filters
+            }
             .openTabsNotice(model)
             .sensoryFeedback(.selection, trigger: model.groupBy)
             .sensoryFeedback(.selection, trigger: model.filter)
@@ -141,7 +134,20 @@ public struct OpenTabsView: View {
         model.board.sections.first { $0.device.id == row.deviceID }?.device.name
     }
 
-    private var subtitle: String? {
+    private static var filtersPadding: CGFloat { 8 }
+
+    @ViewBuilder private var filters: some View {
+        if showsPlaceholder {
+            TabFilterChipsSkeleton()
+                .padding(.horizontal, TabFilterChips.sideMargin)
+                .padding(.vertical, Self.filtersPadding)
+        } else if !model.board.sections.isEmpty {
+            TabFilterChips(model: model)
+                .padding(.vertical, Self.filtersPadding)
+        }
+    }
+
+    private var subtitle: String {
         let sections = model.board.sections
         guard !sections.isEmpty else {
             return LoadingPlaceholderText.reservedSubtitle

@@ -66,6 +66,40 @@ final class SeeLaterDetailBarUITests: XCTestCase {
         }
     }
 
+    func testEveryRootKeepsItsTitleAndButtonsInTheNavigationBar() {
+        let app = launchDemo()
+        XCTAssertTrue(element(app, "today-link-4").waitForExistence(timeout: Self.launchTimeout))
+        assertRootHeader(app)
+
+        element(app, "tab-inbox").tap()
+        let inbox = app.navigationBars["Inbox"]
+        XCTAssertTrue(inbox.waitForExistence(timeout: Self.stepTimeout))
+        XCTAssertTrue(inbox.buttons["Show"].exists, "the feed menu is not in the bar")
+        assertRootHeader(app)
+
+        element(app, "tab-open-now").tap()
+        XCTAssertTrue(app.navigationBars["Open now"].waitForExistence(timeout: Self.stepTimeout))
+    }
+
+    func testInboxHeaderIsBackAfterTheBackButtonAndAZoomDismiss() {
+        let app = launchDemo()
+        element(app, "tab-inbox").tap()
+        let link = element(app, "link-link-1")
+        XCTAssertTrue(link.waitForExistence(timeout: Self.launchTimeout))
+
+        link.tap()
+        assertDetailButtons(app)
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(link.waitForExistence(timeout: Self.stepTimeout))
+        assertRootHeader(app)
+
+        link.tap()
+        assertDetailButtons(app)
+        pullDownToDismiss(app)
+        XCTAssertTrue(link.waitForExistence(timeout: Self.stepTimeout))
+        assertRootHeader(app)
+    }
+
     private func assertDetailButtons(_ app: XCUIApplication, line: UInt = #line) {
         let more = element(app, "detail-more")
         XCTAssertTrue(more.waitForExistence(timeout: Self.stepTimeout), "no ... menu", line: line)
@@ -75,8 +109,11 @@ final class SeeLaterDetailBarUITests: XCTestCase {
         XCTAssertTrue(back.isHittable, "Back is not hittable", line: line)
     }
 
+    /// The root's title and buttons belong to the system navigation bar, which carries them
+    /// through every push and pop. A header drawn outside the bar has to be hidden and shown by
+    /// hand, and snaps in or out on the first frame of the transition.
     private func assertRootHeader(_ app: XCUIApplication, line: UInt = #line) {
-        let account = app.buttons["Account"]
+        let account = app.navigationBars.buttons["Account"]
         XCTAssertTrue(account.waitForExistence(timeout: Self.stepTimeout), "no header", line: line)
         XCTAssertTrue(account.isHittable, "the header is not back", line: line)
     }
