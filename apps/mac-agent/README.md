@@ -13,7 +13,7 @@ curl -fsSL 'https://<seelater>/downloads/install-mac-agent.sh' | STASH_URL='http
 curl -fsSL 'https://<seelater>/downloads/install-mac-agent.sh' | bash -s -- --uninstall
 ```
 
-Without `STASH_DEVICE_TOKEN=…` it asks for the token. Needs Node 24+. It downloads the bundle to
+Without `STASH_DEVICE_TOKEN=…` it asks for the token. Needs Node 26+. It downloads the bundle to
 `~/Library/Application Support/stash-mac-agent/`, writes a launchd plist (token inside, mode 600),
 starts it and prints the Node binary to give Full Disk Access.
 

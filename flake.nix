@@ -33,8 +33,8 @@
             pkgs.gh
             pkgs.jq
             pkgs.curl
-            pkgs.nodejs_24
-            pkgs.corepack_24
+            pkgs.nodejs_26
+            pkgs.corepack
           ]
           ++ extraInputs;
           runtimeEnv = {
@@ -76,8 +76,8 @@
       devShells = forEachSystem (pkgs: {
         default = pkgs.mkShellNoCC {
           packages = [
-            pkgs.nodejs_24
-            pkgs.corepack_24
+            pkgs.nodejs_26
+            pkgs.corepack
             pkgs.gh
             pkgs.jq
           ]
