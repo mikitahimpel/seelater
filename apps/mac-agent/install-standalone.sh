@@ -75,7 +75,7 @@ case "${1:-}" in
   *) die "unknown argument: $1 (use --print or --uninstall)" ;;
 esac
 
-[[ -n "$NODE_BIN" ]] || die "Node.js not found. Install Node 24 or newer (brew install node), then run this again."
+[[ -n "$NODE_BIN" ]] || die "Node.js not found. Install Node 26 or newer (brew install node), then run this again."
 [[ "$STASH_URL" =~ ^https?:// ]] || die "set STASH_URL to your SeeLater address, for example https://seelater.example.com"
 if [[ -z "${STASH_DEVICE_TOKEN:-}" ]]; then
   tty="${STASH_TOKEN_TTY:-/dev/tty}"
@@ -95,7 +95,7 @@ fi
 
 [[ "$(uname -s)" == "Darwin" ]] || die "launchd needs macOS; use --print to only render the plist"
 major="$("$NODE_BIN" -p 'process.versions.node.split(".")[0]')"
-[[ "$major" -ge 24 ]] || die "Node $major is too old. Install Node 24 or newer (brew install node)."
+[[ "$major" -ge 26 ]] || die "Node $major is too old. Install Node 26 or newer (brew install node)."
 
 mkdir -p "$AGENT_HOME" "$LOG_DIR" "$LAUNCH_AGENTS_DIR"
 curl -fsSL "$STASH_URL/downloads/stash-mac-agent.mjs" -o "$AGENT.download"

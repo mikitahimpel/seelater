@@ -4,7 +4,7 @@ export default defineConfig({
   logLevel: "warn",
   build: {
     ssr: "src/main.ts",
-    target: "node24",
+    target: "node26",
     outDir: "dist",
     emptyOutDir: true,
     minify: false,

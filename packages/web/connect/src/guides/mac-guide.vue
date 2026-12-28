@@ -35,7 +35,7 @@ const done = (created: Device.Device, createdToken: Redacted.Redacted<string> | 
       />
       <Step :number="2" title="Install the agent">
         <p class="text-body text-muted-foreground">
-          The Mac needs Node 24 or newer (<span class="text-foreground">brew install node</span>)
+          The Mac needs Node 26 or newer (<span class="text-foreground">brew install node</span>)
           and Safari tabs syncing in iCloud. Paste this in Terminal:
         </p>
         <template v-if="token !== undefined">

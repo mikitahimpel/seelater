@@ -405,10 +405,15 @@ export const make = Effect.gen(function* () {
       query(
         SpaceRow,
         D1Database.statement(
-          `SELECT space AS name, space_color AS color, COUNT(*) AS linkCount,
-              MAX(COALESCE(updated_at, created_at)) AS latest
-            FROM links WHERE user_id = ? AND space_key IS NOT NULL
-            GROUP BY space_key ORDER BY linkCount DESC, space_key`,
+          `SELECT name, color, linkCount FROM (
+              SELECT space AS name, space_color AS color, space_key,
+                COUNT(*) OVER (PARTITION BY space_key) AS linkCount,
+                ROW_NUMBER() OVER (
+                  PARTITION BY space_key
+                  ORDER BY COALESCE(updated_at, created_at) DESC, seq DESC
+                ) AS latestRank
+              FROM links WHERE user_id = ? AND space_key IS NOT NULL
+            ) WHERE latestRank = 1 ORDER BY linkCount DESC, space_key`,
           user.id,
         ),
       ).pipe(
