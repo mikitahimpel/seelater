@@ -138,7 +138,9 @@ const walk = async (browser: Browser): Promise<ReadonlyArray<Row>> => {
     await page.waitForLoadState("networkidle");
     if (cpu !== 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate: cpu });
 
+    let switches = 0;
     const go = async (step: string, tab: Tab): Promise<Switch> => {
+      switches += 1;
       const body = page.locator("body");
       await body.evaluate(arm, { title: tab.title, rows: tab.rows });
       requests.length = 0;
@@ -156,7 +158,10 @@ const walk = async (browser: Browser): Promise<ReadonlyArray<Row>> => {
         const { profile } = await cdp.send("Profiler.stop");
         Fs.mkdirSync(profileDir, { recursive: true });
         Fs.writeFileSync(
-          Path.join(profileDir, `${step.replaceAll(/[^a-z0-9]+/gi, "-")}.cpuprofile`),
+          Path.join(
+            profileDir,
+            `${String(switches).padStart(2, "0")}-${step.replaceAll(/[^a-z0-9]+/gi, "-")}.cpuprofile`,
+          ),
           JSON.stringify(profile),
         );
       }

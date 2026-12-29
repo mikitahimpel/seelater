@@ -53,6 +53,22 @@ describe("groupByDay", () => {
     expect(groups.map((group) => group.label)).toEqual(["Сегодня", "вт, 20 окт."]);
   });
 
+  it("keys days in the zone across a daylight-saving change", () => {
+    const warsaw = DateTime.zoneMakeNamedUnsafe("Europe/Warsaw");
+    expect(LinkDays.lastDays(now, warsaw, 4)).toEqual([
+      "2026-10-24",
+      "2026-10-25",
+      "2026-10-26",
+      "2026-10-27",
+    ]);
+    expect(LinkDays.dayKey(DateTime.makeUnsafe("2026-10-26T23:30:00.000Z"), warsaw)).toBe(
+      "2026-10-27",
+    );
+    expect(LinkDays.dayKey(DateTime.makeUnsafe("2026-10-24T21:59:00.000Z"), warsaw)).toBe(
+      "2026-10-24",
+    );
+  });
+
   it("returns no groups for no links", () => {
     expect(LinkDays.groupByDay([], now, utc, Translator.english)).toEqual([]);
   });
