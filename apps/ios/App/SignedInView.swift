@@ -130,6 +130,7 @@ struct SignedInView<Account: View>: View {
             account()
                 .navigationTitle("Account")
                 .navigationBarTitleDisplayMode(.inline)
+                .scrollEdgeEffectStyle(.soft, for: .top)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Close", systemImage: "xmark", role: .close) {

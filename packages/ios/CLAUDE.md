@@ -53,6 +53,9 @@ Every service has a live version and an in-memory `Sample…` version (tests, pr
   `safeAreaBar(edge: .top)` under the bar, a banner as the list's first row. Never hide the bar or
   draw a header of our own: the bar hands its title and items to a pushed screen within the
   transition, including interactive and cancelled ones, and a hand-made header cannot follow it.
+- Content scrolling under a bar fades into its blur with `.scrollEdgeEffectStyle(.soft, for: .top)`,
+  never the hard edge: `rootNavigationTitle` sets it for root screens (and the `safeAreaBar` under
+  them); a sheet's `NavigationStack` (Account) sets it itself.
 - A screen whose content runs under the bar (a link's cover) keeps only the system's soft edge
   blur, hidden while the cover rests (`scrollEdgeEffectHidden`). A link's page shows its cover as a rounded card below the bar.
 - A stack showing link screens registers `LinkRoute` through `linkDestinations` (Today:
