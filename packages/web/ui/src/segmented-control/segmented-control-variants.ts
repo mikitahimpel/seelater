@@ -2,7 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { controlSizes, controlSurfaces } from "../control/control-variants";
 
 export const segmentedControlVariants = cva(
-  `inline-flex shrink-0 items-stretch rounded-control ${controlSurfaces.sunken}`,
+  `inline-flex shrink-0 items-stretch rounded-pill ${controlSurfaces.sunken}`,
   {
     variants: {
       size: {
@@ -15,7 +15,7 @@ export const segmentedControlVariants = cva(
 );
 
 export const segmentedControlItemVariants = cva(
-  "relative hit-area -my-px inline-flex items-center justify-center whitespace-nowrap rounded-control px-3 text-label transition-colors first:-ml-px last:-mr-px",
+  "relative hit-area -my-px inline-flex items-center justify-center whitespace-nowrap rounded-full px-3 text-label transition-colors first:-ml-px last:-mr-px",
   {
     variants: {
       active: {
@@ -27,6 +27,6 @@ export const segmentedControlItemVariants = cva(
   },
 );
 
-export const segmentedControlThumb = `pointer-events-none absolute inset-[3px] rounded-[5px] ${controlSurfaces.raised}`;
+export const segmentedControlThumb = `pointer-events-none absolute inset-[3px] rounded-full ${controlSurfaces.raised}`;
 
 export type SegmentedControlVariants = VariantProps<typeof segmentedControlVariants>;

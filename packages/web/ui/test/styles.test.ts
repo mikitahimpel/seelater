@@ -29,6 +29,7 @@ describe("Tailwind preset", () => {
       "h-control-md",
       "h-control-lg",
       "rounded-control",
+      "rounded-pill",
       "rounded-surface",
       "text-label",
       "text-meta",
@@ -38,6 +39,7 @@ describe("Tailwind preset", () => {
     expect(css).toMatch(/\.h-control-md\s*{\s*height: 36px/);
     expect(css).toMatch(/\.h-control-lg\s*{\s*height: 44px/);
     expect(css).toMatch(/\.rounded-control\s*{\s*border-radius: 8px/);
+    expect(css).toMatch(/\.rounded-pill\s*{\s*border-radius: var\(--sl-radius-control\)/);
     expect(css).toMatch(/\.rounded-surface\s*{\s*border-radius: 12px/);
     expect(css).toMatch(
       /\.text-label\s*{[^}]*font-size: 14px[^}]*font-weight: var\(--tw-font-weight, 500\)/,
@@ -72,11 +74,13 @@ describe("Tailwind preset", () => {
       "tactile-key",
     ]);
 
-    expect(css).toMatch(/\.tactile-raised\s*{[^}]*linear-gradient\(180deg, var\(--raised-from\)/);
+    expect(css).toMatch(/\.tactile-raised\s*{[^}]*background: var\(--raised-from\)/);
+    expect(css).not.toMatch(/\.tactile-(raised|primary|key)\s*{[^}]*linear-gradient/);
+    expect(css).toMatch(/--raised-from: var\(--sl-color-fill-quaternary\)/);
     expect(css).toMatch(
       /\.tactile-raised\s*{[\s\S]*?&:active:not\(:disabled\)|\.tactile-raised:active/,
     );
-    expect(css).toMatch(/\.tactile-key\s*{[^}]*border-bottom-width: 2\.5px/);
+    expect(css).toMatch(/\.tactile-raised\s*{[\s\S]*?transform: scale\(var\(--sl-press-scale\)\)/);
   });
 
   it("uses the system's fonts from the shared tokens and downloads none", async () => {

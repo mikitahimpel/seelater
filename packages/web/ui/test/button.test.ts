@@ -37,7 +37,7 @@ describe("Button", () => {
   ] as const)("takes its %s height from the control tokens", (size, expected) => {
     const wrapper = mount(Button, { props: { size }, slots: { default: "Go" } });
     expect(wrapper.classes()).toContain(expected);
-    expect(wrapper.classes()).toContain("rounded-control");
+    expect(wrapper.classes()).toContain("rounded-pill");
     expect(wrapper.classes()).toContain("hit-area");
   });
 

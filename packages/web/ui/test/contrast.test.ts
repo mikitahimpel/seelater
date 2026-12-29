@@ -20,12 +20,24 @@ const declarations = (selector: ":root" | ".dark"): ReadonlyMap<string, string> 
 
 const isColorName = (name: string): name is DesignTokens.ColorName => name in DesignTokens.colors;
 
+const hexChannel = (channel: number): string => Math.round(channel).toString(16).padStart(2, "0");
+
+// A translucent fill as drawn on the page.
+const overPage = (rgba: string, scheme: DesignTokens.Scheme): string => {
+  const page = DesignTokens.colors.background[scheme];
+  const [r = 0, g = 0, b = 0, alpha = 1] = (rgba.match(/[\d.]+/g) ?? []).map(Number);
+  const mix = (value: number, i: number) =>
+    hexChannel(value * alpha + Number.parseInt(page.slice(i, i + 2), 16) * (1 - alpha));
+  return `#${mix(r, 1)}${mix(g, 3)}${mix(b, 5)}`;
+};
+
 // A kit colour is its own #rrggbb, or an alias of a shared token resolved for the scheme.
 const resolve = (value: string, scheme: DesignTokens.Scheme): string | undefined => {
   if (/^#[0-9a-f]{6}$/i.test(value)) return value;
   const shared = /^var\(--sl-color-([\w-]+)\)$/.exec(value)?.[1];
   if (shared === undefined || !isColorName(shared)) return undefined;
-  return DesignTokens.colors[shared][scheme];
+  const color = DesignTokens.colors[shared][scheme];
+  return color.startsWith("rgba") ? overPage(color, scheme) : color;
 };
 
 const tokens = (selector: ":root" | ".dark"): ReadonlyMap<string, string> => {

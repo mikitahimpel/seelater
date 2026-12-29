@@ -27,7 +27,7 @@ describe("Input", () => {
 
     expect(wrapper.attributes("data-slot")).toBe("input");
     expect(wrapper.classes()).toEqual(
-      expect.arrayContaining(["h-control-lg", "tactile-sunken", "rounded-control", "max-w-80"]),
+      expect.arrayContaining(["h-control-lg", "tactile-sunken", "rounded-pill", "max-w-80"]),
     );
     expect(wrapper.find("input").attributes("aria-label")).toBe("Name");
     expect(wrapper.attributes("aria-label")).toBeUndefined();

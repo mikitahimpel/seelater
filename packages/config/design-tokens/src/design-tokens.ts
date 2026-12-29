@@ -20,7 +20,7 @@ export const colors = {
   label: both("#000000", "#ffffff"),
   // iOS draws secondary text at 60% alpha, which is 3.4:1 on white; these solid greys keep
   // the same look at 4.5:1 or more on every background above.
-  "label-secondary": both("#6c6c70", "#98989f"),
+  "label-secondary": both("#66666b", "#98989f"),
   "label-tertiary": both("#aeaeb2", "#636366"),
   separator: both("#d1d1d6", "#38383a"),
   "separator-row": both("#e5e5ea", "#2c2c2e"),
