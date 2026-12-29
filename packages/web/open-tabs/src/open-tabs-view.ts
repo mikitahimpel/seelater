@@ -3,6 +3,7 @@ import * as Device from "@seelater/contracts-domain/device";
 import type * as Link from "@seelater/contracts-domain/link";
 import type * as Space from "@seelater/contracts-domain/space";
 import type * as Tab from "@seelater/contracts-domain/tab";
+import type * as Translator from "@seelater/web-i18n/translator";
 import * as DateTime from "effect/DateTime";
 
 export interface Hidden {
@@ -67,37 +68,55 @@ export const day = 24 * hour;
 
 export const staleAfterDays = 7;
 
-const span = (ms: number): string | null =>
+const span = (ms: number, translator: Translator.Translator): string | null =>
   ms < minute
     ? null
     : ms < hour
-      ? `${Math.floor(ms / minute)} min`
+      ? translator.t("tabs.span.minutes", { count: Math.floor(ms / minute) })
       : ms < day
-        ? `${Math.floor(ms / hour)} h`
-        : `${Math.floor(ms / day)} d`;
+        ? translator.t("tabs.span.hours", { count: Math.floor(ms / hour) })
+        : translator.t("tabs.span.days", { count: Math.floor(ms / day) });
 
 const since = (at: DateTime.Utc, now: DateTime.Utc): number =>
   Math.max(0, DateTime.toEpochMillis(now) - DateTime.toEpochMillis(at));
 
-export const age = (openedAt: DateTime.Utc | null, now: DateTime.Utc): Age => {
+export const age = (
+  openedAt: DateTime.Utc | null,
+  now: DateTime.Utc,
+  translator: Translator.Translator,
+): Age => {
   if (openedAt === null) return { label: null, ms: null, stale: false };
   const ms = since(openedAt, now);
-  return { label: `open ${span(ms) ?? "just now"}`, ms, stale: ms >= staleAfterDays * day };
+  const open = span(ms, translator);
+  const label =
+    open === null
+      ? translator.t("tabs.age.openNow")
+      : translator.t("tabs.age.open", { span: open });
+  return { label, ms, stale: ms >= staleAfterDays * day };
 };
 
 export const active = (
   lastActiveAt: DateTime.Utc | undefined,
   now: DateTime.Utc,
+  translator: Translator.Translator,
 ): string | null => {
   if (lastActiveAt === undefined) return null;
-  const ago = span(since(lastActiveAt, now));
-  return ago === null ? "active now" : `active ${ago} ago`;
+  const ago = span(since(lastActiveAt, now), translator);
+  return ago === null
+    ? translator.t("tabs.active.now")
+    : translator.t("tabs.active.ago", { span: ago });
 };
 
-export const synced = (reportedAt: DateTime.Utc | null, now: DateTime.Utc): string => {
-  if (reportedAt === null) return "never synced";
-  const ago = span(since(reportedAt, now));
-  return ago === null ? "synced just now" : `synced ${ago} ago`;
+export const synced = (
+  reportedAt: DateTime.Utc | null,
+  now: DateTime.Utc,
+  translator: Translator.Translator,
+): string => {
+  if (reportedAt === null) return translator.t("tabs.synced.never");
+  const ago = span(since(reportedAt, now), translator);
+  return ago === null
+    ? translator.t("tabs.synced.now")
+    : translator.t("tabs.synced.ago", { span: ago });
 };
 
 const takesCommands = (device: Device.Device): boolean =>
@@ -110,17 +129,24 @@ const kindNames: Readonly<Record<Device.DeviceKind, string | null>> = {
   "mac-agent": null,
 };
 
-export const shortDate = (at: DateTime.Utc): string =>
-  DateTime.format(at, { locale: "en-GB", day: "numeric", month: "short" });
+export const shortDate = (at: DateTime.Utc, translator: Translator.Translator): string =>
+  DateTime.format(at, { locale: translator.language, day: "numeric", month: "short" });
 
-export const silenceBanner = (device: Device.Device, since: DateTime.Utc): string =>
-  `${deviceTitle(device)} hasn't reported since ${shortDate(since)}. Its tabs may be out of date.`;
+export const silenceBanner = (
+  device: Device.Device,
+  since: DateTime.Utc,
+  translator: Translator.Translator,
+): string =>
+  translator.t("tabs.silent", {
+    device: deviceTitle(device, translator),
+    date: shortDate(since, translator),
+  });
 
-export const deviceTitle = (device: Device.Device): string => {
+export const deviceTitle = (device: Device.Device, translator: Translator.Translator): string => {
   const kind = kindNames[device.kind];
   return kind === null || device.name.toLowerCase().includes(kind.toLowerCase())
     ? device.name
-    : `${kind} on ${device.name}`;
+    : translator.t("tabs.deviceOn", { kind, device: device.name });
 };
 
 const host = (url: string): string => {
@@ -197,6 +223,7 @@ export const group = (
     readonly hidden: ReadonlyArray<Hidden>;
     readonly saved?: SavedOverlay;
     readonly now: DateTime.Utc;
+    readonly translator: Translator.Translator;
   },
 ): ReadonlyArray<DeviceGroup> => {
   const overlay = options.saved ?? noOverlay;
@@ -236,9 +263,9 @@ export const group = (
                 host: host(tab.url),
                 title: tab.title,
                 age: isSilent
-                  ? { ...age(tab.openedAt, options.now), stale: false }
-                  : age(tab.openedAt, options.now),
-                active: active(tab.lastActiveAt, options.now),
+                  ? { ...age(tab.openedAt, options.now, options.translator), stale: false }
+                  : age(tab.openedAt, options.now, options.translator),
+                active: active(tab.lastActiveAt, options.now, options.translator),
                 windowId: partOf(tab)?.id ?? null,
                 space: tab.space ?? null,
                 topic: tab.topic ?? null,
@@ -284,23 +311,28 @@ export interface Section {
   readonly windows: ReadonlyArray<WindowPart>;
 }
 
-export const plural = (count: number, one: string, many: string): string =>
-  `${count} ${count === 1 ? one : many}`;
+const tabCount = (count: number, translator: Translator.Translator): string =>
+  translator.t("tabs.count", { count });
 
 const oldestFirst = (a: TabRow, b: TabRow) => (b.age.ms ?? 0) - (a.age.ms ?? 0);
 
-const one = (id: string, tabs: ReadonlyArray<TabRow>): ReadonlyArray<WindowPart> => [
-  { id, title: "", labeled: false, count: plural(tabs.length, "tab", "tabs"), tabs },
+const one = (
+  id: string,
+  tabs: ReadonlyArray<TabRow>,
+  translator: Translator.Translator,
+): ReadonlyArray<WindowPart> => [
+  { id, title: "", labeled: false, count: tabCount(tabs.length, translator), tabs },
 ];
 
 export const windowParts = (
   group: DeviceGroup,
   tabs: ReadonlyArray<TabRow>,
+  translator: Translator.Translator,
 ): ReadonlyArray<WindowPart> => {
   const byWindow = Map.groupBy(tabs, (tab) => tab.windowId ?? "");
   const only = group.windows.find((window) => window.id === tabs[0]?.windowId);
   if (byWindow.size <= 1 && only?.space !== true) {
-    return one(`${group.device.id}#${tabs[0]?.windowId ?? ""}`, tabs);
+    return one(`${group.device.id}#${tabs[0]?.windowId ?? ""}`, tabs, translator);
   }
   let windowCount = 0;
   const known = group.windows.map((window) => ({
@@ -317,9 +349,9 @@ export const windowParts = (
     if (rows === undefined) continue;
     parts.push({
       id: `${group.device.id}#${window.id}`,
-      title: window.name ?? `Window ${window.number}`,
+      title: window.name ?? translator.t("tabs.window", { number: window.number }),
       labeled: window.space || parts.length > 0,
-      count: plural(rows.length, "tab", "tabs"),
+      count: tabCount(rows.length, translator),
       tabs: rows,
     });
   }
@@ -327,9 +359,9 @@ export const windowParts = (
   if (loose !== undefined) {
     parts.push({
       id: `${group.device.id}#`,
-      title: "Other tabs",
+      title: translator.t("tabs.otherTabs"),
       labeled: parts.length > 0,
-      count: plural(loose.length, "tab", "tabs"),
+      count: tabCount(loose.length, translator),
       tabs: loose,
     });
   }
@@ -339,6 +371,7 @@ export const windowParts = (
 export const sections = (
   groups: ReadonlyArray<DeviceGroup>,
   now: DateTime.Utc,
+  translator: Translator.Translator,
 ): ReadonlyArray<Section> => {
   const stale = groups
     .flatMap((group) => group.tabs.filter((tab) => tab.age.stale))
@@ -348,15 +381,19 @@ export const sections = (
       const parts = windowParts(
         group,
         group.tabs.filter((tab) => !tab.age.stale),
+        translator,
       );
       const tabs = parts.flatMap((part) => part.tabs);
       return {
         id: group.device.id as string,
         kind: "device" as const,
-        title: deviceTitle(group.device),
-        count: plural(tabs.length, "tab", "tabs"),
-        note: synced(group.reportedAt, now),
-        banner: group.silentSince === null ? null : silenceBanner(group.device, group.silentSince),
+        title: deviceTitle(group.device, translator),
+        count: tabCount(tabs.length, translator),
+        note: synced(group.reportedAt, now, translator),
+        banner:
+          group.silentSince === null
+            ? null
+            : silenceBanner(group.device, group.silentSince, translator),
         tabs,
         windows: parts,
       };
@@ -364,12 +401,12 @@ export const sections = (
     {
       id: staleId,
       kind: "stale",
-      title: "Stale",
-      count: plural(stale.length, "tab", "tabs"),
-      note: `open longer than ${staleAfterDays} days`,
+      title: translator.t("tabs.stale.title"),
+      count: tabCount(stale.length, translator),
+      note: translator.t("tabs.stale.note", { days: staleAfterDays }),
       banner: null,
       tabs: stale,
-      windows: one(staleId, stale),
+      windows: one(staleId, stale, translator),
     },
   ];
   return all.filter((section) => section.tabs.length > 0);
@@ -405,7 +442,10 @@ const devicesNote = (tabs: ReadonlyArray<TabRow>): string => {
     : `${names.slice(0, 2).join(", ")} +${names.length - 2}`;
 };
 
-export const topicSections = (groups: ReadonlyArray<DeviceGroup>): ReadonlyArray<Section> => {
+export const topicSections = (
+  groups: ReadonlyArray<DeviceGroup>,
+  translator: Translator.Translator,
+): ReadonlyArray<Section> => {
   const tabs = groups.flatMap((group) => group.tabs);
   const byTopic = Map.groupBy(tabs, topicOf);
   const named: Array<Section> = [];
@@ -420,14 +460,14 @@ export const topicSections = (groups: ReadonlyArray<DeviceGroup>): ReadonlyArray
       id: `topic:${name}`,
       kind: "topic",
       title: name,
-      count: plural(ordered.length, "tab", "tabs"),
+      count: tabCount(ordered.length, translator),
       note: devicesNote(ordered),
       banner: null,
       tabs: ordered,
-      windows: one(`topic:${name}`, ordered),
+      windows: one(`topic:${name}`, ordered, translator),
     });
   }
-  named.sort((a, b) => b.tabs.length - a.tabs.length || a.title.localeCompare(b.title));
+  named.sort((a, b) => b.tabs.length - a.tabs.length || translator.compare(a.title, b.title));
   if (single.length === 0) return named;
   const rest = single.toSorted(oldestFirst);
   return [
@@ -435,12 +475,12 @@ export const topicSections = (groups: ReadonlyArray<DeviceGroup>): ReadonlyArray
     {
       id: otherId,
       kind: "other",
-      title: "Other",
-      count: plural(rest.length, "tab", "tabs"),
-      note: "sites with one tab",
+      title: translator.t("tabs.other.title"),
+      count: tabCount(rest.length, translator),
+      note: translator.t("tabs.other.note"),
       banner: null,
       tabs: rest,
-      windows: one(otherId, rest),
+      windows: one(otherId, rest, translator),
     },
   ];
 };
@@ -448,12 +488,15 @@ export const topicSections = (groups: ReadonlyArray<DeviceGroup>): ReadonlyArray
 export const closable = (tabs: ReadonlyArray<TabRow>): ReadonlyArray<TabRow> =>
   tabs.filter((tab) => tab.controlled && !tab.silent);
 
-export const summary = (groups: ReadonlyArray<DeviceGroup>): string => {
+export const summary = (
+  groups: ReadonlyArray<DeviceGroup>,
+  translator: Translator.Translator,
+): string => {
   const tabs = groups.flatMap((group) => group.tabs);
   if (tabs.length === 0) return "";
   const stale = tabs.filter((tab) => tab.age.stale).length;
   return [
-    `${plural(tabs.length, "tab", "tabs")} open`,
-    ...(stale > 0 ? [`${stale} older than a week`] : []),
+    translator.t("tabs.summary.open", { count: tabs.length }),
+    ...(stale > 0 ? [translator.t("tabs.summary.stale", { count: stale })] : []),
   ].join(" · ");
 };

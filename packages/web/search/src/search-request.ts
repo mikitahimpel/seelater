@@ -3,6 +3,7 @@ import * as Device from "@seelater/contracts-domain/device";
 import * as Link from "@seelater/contracts-domain/link";
 import * as Space from "@seelater/contracts-domain/space";
 import * as Tag from "@seelater/contracts-domain/tag";
+import type * as Catalogs from "@seelater/web-i18n/catalogs";
 import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";
 
@@ -32,29 +33,32 @@ export const emptyForm: Form = {
 
 export const modes: ReadonlyArray<{
   readonly value: SearchGroup.SearchMode;
-  readonly label: string;
+  readonly label: Catalogs.MessageKey;
 }> = [
-  { value: "hybrid", label: "Hybrid" },
-  { value: "semantic", label: "Meaning" },
-  { value: "keyword", label: "Keywords" },
+  { value: "hybrid", label: "search.mode.hybrid" },
+  { value: "semantic", label: "search.mode.semantic" },
+  { value: "keyword", label: "search.mode.keyword" },
 ];
 
 export const matchesWords = (mode: SearchGroup.SearchMode): boolean => mode !== "semantic";
 
 export const types: ReadonlyArray<Link.LinkType> = Link.LinkType.literals;
 
-export const typeLabels: Readonly<Record<Link.LinkType, string>> = {
-  article: "Article",
-  video: "Video",
-  tool: "Tool",
-  repo: "Repo",
-  other: "Other",
+export const typeLabels: Readonly<Record<Link.LinkType, Catalogs.MessageKey>> = {
+  article: "search.type.article",
+  video: "search.type.video",
+  tool: "search.type.tool",
+  repo: "search.type.repo",
+  other: "search.type.other",
 };
 
-export const ranges: ReadonlyArray<{ readonly value: Range; readonly label: string }> = [
-  { value: "week", label: "Past week" },
-  { value: "month", label: "Past month" },
-  { value: "year", label: "Past year" },
+export const ranges: ReadonlyArray<{
+  readonly value: Range;
+  readonly label: Catalogs.MessageKey;
+}> = [
+  { value: "week", label: "search.range.week" },
+  { value: "month", label: "search.range.month" },
+  { value: "year", label: "search.range.year" },
 ];
 
 const rangeDays: Readonly<Record<Range, number>> = { week: 7, month: 30, year: 365 };

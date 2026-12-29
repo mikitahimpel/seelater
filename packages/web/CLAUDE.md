@@ -51,7 +51,9 @@ Root [CLAUDE.md](../../CLAUDE.md) first. Deployable: `apps/web`.
   uses `GET /links?updatedSince=`. `check:live-updates` checks it.
 - **Every word on screen comes from the catalog.** `useI18n()` (`@seelater/web-i18n/i18n`) gives
   `t(key, values)` (ICU messages: `{count, plural, one {# link} other {# links}}`), `number`,
-  `date`, `relative`, `list`; pure view code takes a `Translator` instead of returning English.
+  `date`, `relative`, `list`; pure view code takes a `Translator` instead of returning English,
+  and an atom that builds words reads `@seelater/web-i18n/translator-atom` (the shell keeps it
+  current, so the atom follows a language change).
   Keys are `<package>.<area>.<name>` in `packages/web/i18n/messages/en.json`, the source; every
   other `messages/<language>.json` has exactly its keys, placeholders and the plural forms its
   language needs (`test/catalogs.test.ts`). A new language is one new file. Brand and product names

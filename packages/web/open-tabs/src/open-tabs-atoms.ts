@@ -6,6 +6,9 @@ import * as ApiAtoms from "@seelater/web-api-client/api-atoms";
 import * as LinkPatches from "@seelater/web-api-client/link-patches";
 import { SeeLaterApiClient } from "@seelater/web-api-client/seelater-api-client";
 import * as TabPatches from "@seelater/web-api-client/tab-patches";
+import type * as Catalogs from "@seelater/web-i18n/catalogs";
+import type * as Translator from "@seelater/web-i18n/translator";
+import * as TranslatorAtom from "@seelater/web-i18n/translator-atom";
 import * as WebPlatform from "@seelater/web-platform/live";
 import type { ToastMessage } from "@seelater/web-ui/toast-message";
 import * as Cause from "effect/Cause";
@@ -87,7 +90,12 @@ export const view: Atom.Atom<
   AsyncResult.AsyncResult<ReadonlyArray<OpenTabsView.DeviceGroup>, unknown>
 > = Atom.make((get) =>
   AsyncResult.map(get(live), (all) =>
-    OpenTabsView.group(all, { hidden: get(hidden), saved: get(saved), now: get(now) }),
+    OpenTabsView.group(all, {
+      hidden: get(hidden),
+      saved: get(saved),
+      now: get(now),
+      translator: get(TranslatorAtom.current),
+    }),
   ),
 );
 
@@ -105,9 +113,10 @@ export const sections: Atom.Atom<
   AsyncResult.map(get(view), (groups) => {
     const searched = OpenTabsView.search(groups, get(query));
     const shown = get(olderOnly) ? OpenTabsView.onlyOlder(searched) : searched;
+    const translator = get(TranslatorAtom.current);
     return get(grouping) === "topic"
-      ? OpenTabsView.topicSections(shown)
-      : OpenTabsView.sections(shown, get(now));
+      ? OpenTabsView.topicSections(shown, translator)
+      : OpenTabsView.sections(shown, get(now), translator);
   }),
 );
 
@@ -141,8 +150,8 @@ const closeFailure = (cause: Cause.Cause<unknown>): string | undefined => {
 };
 
 interface DelayedTabAction<A> {
-  readonly toastTitle: (tab: OpenTabsView.TabRow) => string;
-  readonly failureTitle: string;
+  readonly toastTitle: (tab: OpenTabsView.TabRow, translator: Translator.Translator) => string;
+  readonly failureTitle: Catalogs.MessageKey;
   readonly hides: (tab: OpenTabsView.TabRow) => boolean;
   readonly invalidates: ApiAtoms.Keys;
   readonly send: (client: ApiAtoms.Client, tab: OpenTabsView.TabRow) => Effect.Effect<A, unknown>;
@@ -154,6 +163,7 @@ const delayed = <A>(action: DelayedTabAction<A>) =>
       (tab, get) =>
         Effect.gen(function* () {
           const registry = get.registry;
+          const translator = registry.get(TranslatorAtom.current);
           const entry: OpenTabsView.Hidden = {
             deviceId: tab.deviceId,
             url: tab.url,
@@ -166,9 +176,9 @@ const delayed = <A>(action: DelayedTabAction<A>) =>
           const delay = registry.get(closeDelay);
           const undone = yield* Deferred.make<void>();
           const id = toast(registry, {
-            title: action.toastTitle(tab),
+            title: action.toastTitle(tab, translator),
             description: tab.title ?? tab.url,
-            action: "Undo",
+            action: translator.t("tabs.toast.undo"),
             duration: Duration.toMillis(delay),
           });
           let pending = pendingCloses.get(registry);
@@ -189,7 +199,7 @@ const delayed = <A>(action: DelayedTabAction<A>) =>
               Effect.sync(() => {
                 show();
                 toast(registry, {
-                  title: action.failureTitle,
+                  title: translator.t(action.failureTitle),
                   description: closeFailure(cause) ?? tab.title ?? tab.url,
                   variant: "destructive",
                 });
@@ -202,8 +212,8 @@ const delayed = <A>(action: DelayedTabAction<A>) =>
     .pipe(Atom.keepAlive);
 
 export const closeOnDevice = delayed({
-  toastTitle: (tab) => `Closing on ${tab.deviceName}`,
-  failureTitle: "Couldn't close the tab",
+  toastTitle: (tab, translator) => translator.t("tabs.toast.closingOn", { device: tab.deviceName }),
+  failureTitle: "tabs.toast.closeFailed",
   hides: () => true,
   invalidates: ["tabs"],
   send: (client, tab) =>
@@ -214,8 +224,11 @@ export const closeOnDevice = delayed({
 });
 
 export const markDone = delayed({
-  toastTitle: (tab) => (tab.controlled ? `Marking done on ${tab.deviceName}` : "Marking done"),
-  failureTitle: "Couldn't mark the tab done",
+  toastTitle: (tab, translator) =>
+    tab.controlled
+      ? translator.t("tabs.toast.doneOn", { device: tab.deviceName })
+      : translator.t("tabs.toast.done"),
+  failureTitle: "tabs.toast.doneFailed",
   hides: (tab) => tab.controlled,
   invalidates: ["tabs", "links"],
   send: (client, tab) =>
@@ -234,6 +247,7 @@ export const closeGroup = SeeLaterApiClient.runtime
     (all, get) =>
       Effect.gen(function* () {
         const registry = get.registry;
+        const translator = registry.get(TranslatorAtom.current);
         const tabs = OpenTabsView.closable(all);
         if (tabs.length === 0) return 0;
         const since = yield* DateTime.now;
@@ -249,8 +263,8 @@ export const closeGroup = SeeLaterApiClient.runtime
         const delay = registry.get(closeDelay);
         const undone = yield* Deferred.make<void>();
         const id = toast(registry, {
-          title: `Closing ${tabs.length} ${tabs.length === 1 ? "tab" : "tabs"}`,
-          action: "Undo",
+          title: translator.t("tabs.toast.closing", { count: tabs.length }),
+          action: translator.t("tabs.toast.undo"),
           duration: Duration.toMillis(delay),
         });
         let pending = pendingCloses.get(registry);
@@ -280,7 +294,10 @@ export const closeGroup = SeeLaterApiClient.runtime
           Effect.onError(() =>
             Effect.sync(() => {
               show();
-              toast(registry, { title: "Couldn't close the tabs", variant: "destructive" });
+              toast(registry, {
+                title: translator.t("tabs.toast.closeAllFailed"),
+                variant: "destructive",
+              });
             }),
           ),
         );
@@ -330,6 +347,7 @@ export const save = SeeLaterApiClient.runtime.fn<ReadonlyArray<OpenTabsView.TabR
   (tabs, get) =>
     Effect.gen(function* () {
       const registry = get.registry;
+      const translator = registry.get(TranslatorAtom.current);
       const fresh = new Map<string, OpenTabsView.TabRow>();
       for (const tab of tabs) {
         const key = OpenTabsView.pageKey(tab.url);
@@ -350,10 +368,7 @@ export const save = SeeLaterApiClient.runtime.fn<ReadonlyArray<OpenTabsView.TabR
         Effect.onError(() =>
           Effect.sync(() =>
             toast(registry, {
-              title:
-                wanted.length === 1
-                  ? "Couldn't save the tab"
-                  : `Couldn't save ${wanted.length} tabs`,
+              title: translator.t("tabs.toast.saveFailed", { count: wanted.length }),
               ...(wanted.length === 1 ? { description: wanted[0]!.title ?? wanted[0]!.url } : {}),
               variant: "destructive",
             }),
@@ -376,12 +391,15 @@ export const save = SeeLaterApiClient.runtime.fn<ReadonlyArray<OpenTabsView.TabR
           key: OpenTabsView.pageKey(wanted[index]!.url),
         }));
         const id = toast(registry, {
-          title: `Saved ${wanted.length} tabs`,
+          title: translator.t("tabs.toast.saved", { count: wanted.length }),
           ...(left > 0
-            ? { description: `${left} more are not saved yet: save again for the rest.` }
+            ? { description: translator.t("tabs.toast.savedLeft", { count: left }) }
             : {}),
           ...(created.length > 0
-            ? { action: "Undo", duration: Duration.toMillis(registry.get(closeDelay)) }
+            ? {
+                action: translator.t("tabs.toast.undo"),
+                duration: Duration.toMillis(registry.get(closeDelay)),
+              }
             : {}),
         });
         if (created.length > 0) createdBySave.set(id, created);
@@ -400,10 +418,18 @@ const clipboardRuntime = Atom.runtime((get) => get(clipboard));
 export const copy = clipboardRuntime.fn((url: string, get) =>
   Effect.flatMap(Clipboard.Clipboard, (clipboard) => clipboard.writeString(url)).pipe(
     Effect.matchEffect({
-      onSuccess: () => Effect.sync(() => toast(get.registry, { title: "Link copied" })),
+      onSuccess: () =>
+        Effect.sync(() =>
+          toast(get.registry, {
+            title: get.registry.get(TranslatorAtom.current).t("tabs.toast.copied"),
+          }),
+        ),
       onFailure: () =>
         Effect.sync(() =>
-          toast(get.registry, { title: "Couldn't copy the link", variant: "destructive" }),
+          toast(get.registry, {
+            title: get.registry.get(TranslatorAtom.current).t("tabs.toast.copyFailed"),
+            variant: "destructive",
+          }),
         ),
     }),
   ),

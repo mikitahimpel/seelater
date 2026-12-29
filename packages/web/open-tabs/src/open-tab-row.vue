@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import { ArrowUpRight, Bookmark, BookmarkCheck, Copy, Ellipsis } from "@lucide/vue";
 import Badge from "@seelater/web-ui/badge";
 import Button from "@seelater/web-ui/button";
@@ -16,6 +17,8 @@ import * as SiteTitle from "@seelater/web-ui/site-title";
 import { computed, useTemplateRef } from "vue";
 import { RouterLink } from "vue-router";
 import type * as OpenTabsView from "./open-tabs-view.ts";
+
+const i18n = useI18n();
 
 const props = defineProps<{
   tab: OpenTabsView.TabRow;
@@ -67,7 +70,7 @@ const onTitleClick = (event: MouseEvent) => {
       <CheckToggle
         v-if="picking"
         :checked="picked"
-        :label="`Select ${title}`"
+        :label="i18n.t('tabs.row.select', { title })"
         @update:checked="emit('pick')"
       />
       <SiteIcon v-else :url="tab.url" />
@@ -107,10 +110,10 @@ const onTitleClick = (event: MouseEvent) => {
         <RouterLink
           :to="{ name: 'link-details', params: { id: tab.saved.id } }"
           data-slot="open-tab-saved"
-          title="Saved in SeeLater: open the link"
+          :title="i18n.t('tabs.row.savedTitle')"
           v-bind="{ onClick: (event: MouseEvent) => event.stopPropagation() }"
         >
-          <BookmarkCheck aria-hidden="true" />Saved
+          <BookmarkCheck aria-hidden="true" />{{ i18n.t("tabs.row.saved") }}
         </RouterLink>
       </Badge>
     </template>
@@ -119,11 +122,13 @@ const onTitleClick = (event: MouseEvent) => {
         <button
           type="button"
           data-action="save"
-          aria-label="Save to SeeLater"
-          title="Save to SeeLater"
+          :aria-label="i18n.t('tabs.saveToSeeLater')"
+          :title="i18n.t('tabs.saveToSeeLater')"
           @click.stop="emit('save')"
         >
-          <Bookmark aria-hidden="true" /><span class="max-sm:hidden">Save</span>
+          <Bookmark aria-hidden="true" /><span class="max-sm:hidden">{{
+            i18n.t("tabs.row.save")
+          }}</span>
           <Kbd class="max-sm:hidden">S</Kbd>
         </button>
       </Button>
@@ -131,8 +136,8 @@ const onTitleClick = (event: MouseEvent) => {
         <button
           type="button"
           data-action="copy"
-          aria-label="Copy link"
-          title="Copy link"
+          :aria-label="i18n.t('tabs.row.copy')"
+          :title="i18n.t('tabs.row.copy')"
           @click.stop="emit('copy')"
         >
           <Copy aria-hidden="true" />
@@ -144,8 +149,8 @@ const onTitleClick = (event: MouseEvent) => {
           target="_blank"
           rel="noopener noreferrer"
           data-action="open"
-          aria-label="Open here"
-          title="Open here"
+          :aria-label="i18n.t('tabs.row.openHere')"
+          :title="i18n.t('tabs.row.openHere')"
           v-bind="{ onClick: (event: MouseEvent) => event.stopPropagation() }"
         >
           <ArrowUpRight aria-hidden="true" />
@@ -157,8 +162,8 @@ const onTitleClick = (event: MouseEvent) => {
             <button
               type="button"
               data-action="more"
-              aria-label="More actions"
-              title="More actions"
+              :aria-label="i18n.t('tabs.row.more')"
+              :title="i18n.t('tabs.row.more')"
               v-bind="{ onClick: (event: MouseEvent) => event.stopPropagation() }"
             >
               <Ellipsis aria-hidden="true" />
@@ -167,7 +172,9 @@ const onTitleClick = (event: MouseEvent) => {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem data-action="done" :disabled="tab.silent" @select="emit('done')">
-            <span class="flex-1">{{ tab.controlled ? "Done: save and close" : "Done: save" }}</span
+            <span class="flex-1">{{
+              i18n.t(tab.controlled ? "tabs.row.doneAndClose" : "tabs.row.done")
+            }}</span
             ><Kbd>E</Kbd>
           </DropdownMenuItem>
           <DropdownMenuItem
@@ -176,7 +183,7 @@ const onTitleClick = (event: MouseEvent) => {
             :disabled="tab.silent"
             @select="emit('close')"
           >
-            <span class="flex-1">Close on {{ tab.deviceName }}</span
+            <span class="flex-1">{{ i18n.t("tabs.row.closeOn", { device: tab.deviceName }) }}</span
             ><Kbd>W</Kbd>
           </DropdownMenuItem>
         </DropdownMenuContent>

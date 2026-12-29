@@ -4,6 +4,9 @@ import * as LinkEvent from "@seelater/contracts-domain/link-event";
 import * as LinkPatches from "@seelater/web-api-client/link-patches";
 import * as TabPatches from "@seelater/web-api-client/tab-patches";
 import * as ApiTesting from "@seelater/web-api-client/testing";
+import * as Catalogs from "@seelater/web-i18n/catalogs";
+import * as Translator from "@seelater/web-i18n/translator";
+import * as TranslatorAtom from "@seelater/web-i18n/translator-atom";
 import * as PlatformTesting from "@seelater/web-platform/testing";
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import * as Duration from "effect/Duration";
@@ -79,6 +82,24 @@ describe("view", () => {
         ["Device laptop", 1],
         ["Device phone", 1],
       ]);
+    }),
+  );
+});
+
+describe("sections", () => {
+  it.effect("name the groups in the current language, and again when it changes", () =>
+    Effect.gen(function* () {
+      const reg = use({ "GET /tabs": () => ApiTesting.json(laptop()) });
+      yield* loaded(reg);
+      const counts = () => {
+        const sections = reg.get(OpenTabsAtoms.sections);
+        return AsyncResult.isSuccess(sections) ? sections.value.map((part) => part.count) : [];
+      };
+      expect(counts()).toEqual(["2 tabs"]);
+
+      const ru = yield* Effect.promise(() => Catalogs.load("ru"));
+      reg.set(TranslatorAtom.current, Translator.make("ru", ru));
+      expect(counts()).toEqual(["2 вкладки"]);
     }),
   );
 });

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import * as AtomVue from "@effect/atom-vue";
 import { CloudOff } from "@lucide/vue";
 import StartSavingCard from "@seelater/web-settings/start-saving-card";
@@ -32,6 +33,8 @@ import * as OpenTabsAtoms from "./open-tabs-atoms.ts";
 import * as OpenTabsKeys from "./open-tabs-keys.ts";
 import * as OpenTabsView from "./open-tabs-view.ts";
 
+const i18n = useI18n();
+
 const registry = AtomVue.injectRegistry();
 const view = AtomVue.useAtomValue(() => OpenTabsAtoms.view);
 const shown = AtomVue.useAtomValue(() => OpenTabsAtoms.sections);
@@ -41,10 +44,10 @@ const [grouping, setGrouping] = AtomVue.useAtom(() => OpenTabsAtoms.grouping);
 const [olderOnly, setOlderOnly] = AtomVue.useAtom(() => OpenTabsAtoms.olderOnly);
 const closeGroup = AtomVue.useAtomSet(() => OpenTabsAtoms.closeGroup);
 const undoSave = AtomVue.useAtomSet(() => OpenTabsAtoms.undoSave);
-const groupings: ReadonlyArray<SegmentedControlOption<OpenTabsAtoms.Grouping>> = [
-  { value: "device", label: "Device" },
-  { value: "topic", label: "Topic" },
-];
+const groupings = computed((): ReadonlyArray<SegmentedControlOption<OpenTabsAtoms.Grouping>> => [
+  { value: "device", label: i18n.t("tabs.groupBy.device") },
+  { value: "topic", label: i18n.t("tabs.groupBy.topic") },
+]);
 const toasts = AtomVue.useAtomValue(() => OpenTabsAtoms.toasts);
 const hiddenTabs = AtomVue.useAtomValue(() => OpenTabsAtoms.hidden);
 const markDone = AtomVue.useAtomSet(() => OpenTabsAtoms.markDone);
@@ -125,7 +128,9 @@ const stale = computed(
 );
 const staleUnsaved = computed(() => stale.value.filter((tab) => tab.saved === null));
 
-const subtitle = computed(() => (all.value === undefined ? "" : OpenTabsView.summary(all.value)));
+const subtitle = computed(() =>
+  all.value === undefined ? "" : OpenTabsView.summary(all.value, i18n),
+);
 
 const selected = ref<string | null>(null);
 const selectedIndex = computed(() => rows.value.findIndex((tab) => tab.key === selected.value));
@@ -240,10 +245,10 @@ onMounted(() => listen({ enabled: () => !confirming.value, run }));
 
 <template>
   <section class="flex flex-col gap-6">
-    <PageHeader title="Open now" :subtitle="subtitle">
+    <PageHeader :title="i18n.t('tabs.title')" :subtitle="subtitle">
       <template #actions>
         <Button as-child variant="primary" class="max-sm:w-full">
-          <RouterLink :to="{ name: 'settings-devices' }">Add device</RouterLink>
+          <RouterLink :to="{ name: 'settings-devices' }">{{ i18n.t("tabs.addDevice") }}</RouterLink>
         </Button>
       </template>
     </PageHeader>
@@ -266,7 +271,7 @@ onMounted(() => listen({ enabled: () => !confirming.value, run }));
     </div>
     <ErrorState
       v-else-if="all === undefined && AsyncResult.isFailure(view)"
-      title="Couldn't load open tabs"
+      :title="i18n.t('tabs.loadFailed')"
       @retry="retry"
     />
     <div v-else-if="all === undefined" aria-busy="true" />
@@ -277,12 +282,12 @@ onMounted(() => listen({ enabled: () => !confirming.value, run }));
           size="sm"
           class="min-w-0 flex-1 sm:w-72 sm:flex-none"
           :model-value="query"
-          v-bind="{ placeholder: 'Filter tabs', 'aria-label': 'Filter tabs' }"
+          v-bind="{ placeholder: i18n.t('tabs.filter'), 'aria-label': i18n.t('tabs.filter') }"
           @update:model-value="setQuery"
         />
-        <ActionBar v-if="picking" label="Selected tabs" class="ml-auto">
+        <ActionBar v-if="picking" :label="i18n.t('tabs.picked.label')" class="ml-auto">
           <span class="text-meta text-muted-foreground tabular-nums" data-slot="picked-count">
-            {{ picked.size }} selected
+            {{ i18n.t("tabs.picked.count", { count: picked.size }) }}
           </span>
           <Button as-child variant="secondary" size="sm">
             <button
@@ -291,45 +296,57 @@ onMounted(() => listen({ enabled: () => !confirming.value, run }));
               :disabled="pickedTabs.every((tab) => tab.saved !== null)"
               @click="savePicked"
             >
-              Save to SeeLater
+              {{ i18n.t("tabs.saveToSeeLater") }}
             </button>
           </Button>
           <Button as-child variant="ghost" size="sm">
-            <button type="button" data-action="done-picking" @click="stopPicking">Done</button>
+            <button type="button" data-action="done-picking" @click="stopPicking">
+              {{ i18n.t("tabs.donePicking") }}
+            </button>
           </Button>
         </ActionBar>
         <Button v-else-if="rows.length > 0" as-child variant="ghost" size="sm" class="ml-auto">
-          <button type="button" data-action="pick" @click="startPicking">Select</button>
+          <button type="button" data-action="pick" @click="startPicking">
+            {{ i18n.t("tabs.pick") }}
+          </button>
         </Button>
       </div>
 
-      <ScrollRow v-bind="{ role: 'group', 'aria-label': 'Open now view' }">
+      <ScrollRow v-bind="{ role: 'group', 'aria-label': i18n.t('tabs.view') }">
         <SegmentedControl
           :model-value="grouping"
           size="sm"
-          label="Group by"
+          :label="i18n.t('tabs.groupBy')"
           :options="groupings"
           @update:model-value="setGrouping"
         />
         <ToggleChip :pressed="olderOnly" data-filter="older" @update:pressed="setOlderOnly">
-          Older than 2 weeks
+          {{ i18n.t("tabs.olderOnly") }}
         </ToggleChip>
       </ScrollRow>
 
       <EmptyState
         v-if="sections.length === 0"
         data-state="empty"
-        :title="query.trim() === '' && total === 0 ? 'No open tabs' : 'No matching tabs'"
+        :title="
+          i18n.t(
+            query.trim() === '' && total === 0
+              ? 'tabs.empty.none.title'
+              : 'tabs.empty.filtered.title',
+          )
+        "
         :description="
-          query.trim() === '' && total === 0
-            ? 'Every device reported an empty window.'
-            : 'Nothing open matches this filter.'
+          i18n.t(
+            query.trim() === '' && total === 0
+              ? 'tabs.empty.none.description'
+              : 'tabs.empty.filtered.description',
+          )
         "
       >
         <template v-if="query.trim() !== ''" #action>
           <Button as-child>
             <button type="button" data-action="clear-filter" @click="setQuery('')">
-              Clear filter
+              {{ i18n.t("tabs.clearFilter") }}
             </button>
           </Button>
         </template>
@@ -362,7 +379,7 @@ onMounted(() => listen({ enabled: () => !confirming.value, run }));
                 size="sm"
               >
                 <button type="button" data-action="save-group" @click="save(section.tabs)">
-                  Save all
+                  {{ i18n.t("tabs.saveAll") }}
                 </button>
               </Button>
               <Button
@@ -372,19 +389,19 @@ onMounted(() => listen({ enabled: () => !confirming.value, run }));
                 size="sm"
               >
                 <button type="button" data-action="close-group" @click="closeGroup(section.tabs)">
-                  Close all
+                  {{ i18n.t("tabs.closeAll") }}
                 </button>
               </Button>
             </template>
             <template v-else-if="section.kind === 'stale'" #actions>
               <Button v-if="staleUnsaved.length > 0" as-child variant="ghost" size="sm">
                 <button type="button" data-action="save-stale" @click="save(stale)">
-                  Save all
+                  {{ i18n.t("tabs.saveAll") }}
                 </button>
               </Button>
               <Button as-child variant="ghost" size="sm">
                 <button type="button" data-action="done-all" @click="confirming = true">
-                  Done all {{ section.tabs.length }}
+                  {{ i18n.t("tabs.doneAll", { count: section.tabs.length }) }}
                 </button>
               </Button>
             </template>
@@ -397,7 +414,7 @@ onMounted(() => listen({ enabled: () => !confirming.value, run }));
                 <RouterLink
                   :to="{ name: 'settings-devices', query: { guide: 'extension' } }"
                   data-action="reconnect"
-                  >Reconnect</RouterLink
+                  >{{ i18n.t("tabs.reconnect") }}</RouterLink
                 >
               </Button>
             </template>
@@ -441,16 +458,20 @@ onMounted(() => listen({ enabled: () => !confirming.value, run }));
 
       <footer
         class="hidden flex-wrap gap-x-4 gap-y-2 text-meta text-muted-foreground sm:flex"
-        aria-label="Shortcuts"
+        :aria-label="i18n.t('tabs.shortcuts')"
       >
-        <span class="flex items-center gap-1"><Kbd>↑</Kbd><Kbd>↓</Kbd> select</span>
-        <span class="flex items-center gap-1"><Kbd>↵</Kbd> open</span>
-        <span class="flex items-center gap-1"><Kbd>S</Kbd> save</span>
-        <span class="flex items-center gap-1"><Kbd>C</Kbd> copy link</span>
-        <span class="flex items-center gap-1"><Kbd>X</Kbd> pick</span>
-        <span class="flex items-center gap-1"><Kbd>E</Kbd> done</span>
-        <span class="flex items-center gap-1"><Kbd>W</Kbd> close on device</span>
-        <span class="flex items-center gap-1"><Kbd>⇧</Kbd><Kbd>W</Kbd> close group</span>
+        <span class="flex items-center gap-1"
+          ><Kbd>↑</Kbd><Kbd>↓</Kbd> {{ i18n.t("tabs.keys.select") }}</span
+        >
+        <span class="flex items-center gap-1"><Kbd>↵</Kbd> {{ i18n.t("tabs.keys.open") }}</span>
+        <span class="flex items-center gap-1"><Kbd>S</Kbd> {{ i18n.t("tabs.keys.save") }}</span>
+        <span class="flex items-center gap-1"><Kbd>C</Kbd> {{ i18n.t("tabs.keys.copy") }}</span>
+        <span class="flex items-center gap-1"><Kbd>X</Kbd> {{ i18n.t("tabs.keys.pick") }}</span>
+        <span class="flex items-center gap-1"><Kbd>E</Kbd> {{ i18n.t("tabs.keys.done") }}</span>
+        <span class="flex items-center gap-1"><Kbd>W</Kbd> {{ i18n.t("tabs.keys.close") }}</span>
+        <span class="flex items-center gap-1"
+          ><Kbd>⇧</Kbd><Kbd>W</Kbd> {{ i18n.t("tabs.keys.closeGroup") }}</span
+        >
       </footer>
     </template>
 

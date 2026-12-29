@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as SearchIntent from "../src/search-intent.ts";
+import * as Translator from "@seelater/web-i18n/translator";
 
 const known: SearchIntent.Known = {
   devices: [
@@ -83,7 +84,7 @@ describe("search intent", () => {
 
   it("lists chips in a fixed order with their names", () => {
     const intent = SearchIntent.parse("rust last week on the Mac unread", known);
-    expect(SearchIntent.chips(intent, known)).toEqual([
+    expect(SearchIntent.chips(intent, known, Translator.english)).toEqual([
       { kind: "status", label: "New" },
       { kind: "device", label: "Work Mac" },
       { kind: "range", label: "Past week" },

@@ -16,7 +16,7 @@ const key: InjectionKey<I18n> = Symbol("@seelater/web-i18n");
 
 export const make = (
   initial: Translator.Translator,
-  onChange: (language: string) => void = () => {},
+  onChange: (translator: Translator.Translator) => void = () => {},
 ): I18n => {
   const current = shallowRef(initial);
   const i18n: I18n = {
@@ -33,7 +33,7 @@ export const make = (
     setLanguage: async (language) => {
       const messages = await Catalogs.load(language);
       current.value = Translator.make(language, messages);
-      onChange(language);
+      onChange(current.value);
     },
     install: (app) => {
       app.provide(key, i18n);
@@ -45,7 +45,7 @@ export const make = (
 /** Starts in the matched language, its catalog loaded before the first render. */
 export const start = async (
   preferred: ReadonlyArray<string>,
-  onChange?: (language: string) => void,
+  onChange?: (translator: Translator.Translator) => void,
 ): Promise<I18n> => {
   const language = Catalogs.match(preferred);
   const messages = await Catalogs.load(language);

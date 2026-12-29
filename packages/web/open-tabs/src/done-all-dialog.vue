@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import Button from "@seelater/web-ui/button";
 import Dialog from "@seelater/web-ui/dialog";
 import DialogClose from "@seelater/web-ui/dialog-close";
@@ -9,6 +10,8 @@ import DialogHeader from "@seelater/web-ui/dialog-header";
 import DialogTitle from "@seelater/web-ui/dialog-title";
 import * as OpenTabsView from "./open-tabs-view.ts";
 
+const i18n = useI18n();
+
 defineProps<{ open: boolean; count: number }>();
 const emit = defineEmits<{ confirm: []; cancel: [] }>();
 </script>
@@ -17,19 +20,18 @@ const emit = defineEmits<{ confirm: []; cancel: [] }>();
   <Dialog :open="open" @update:open="(next) => next || emit('cancel')">
     <DialogContent v-bind="{ role: 'alertdialog' }">
       <DialogHeader>
-        <DialogTitle>Mark {{ count }} {{ count === 1 ? "tab" : "tabs" }} done?</DialogTitle>
+        <DialogTitle>{{ i18n.t("tabs.doneAll.title", { count }) }}</DialogTitle>
         <DialogDescription>
-          Open longer than {{ OpenTabsView.staleAfterDays }} days. Saved as done links, and closed
-          on the devices that let SeeLater control their browser.
+          {{ i18n.t("tabs.doneAll.description", { days: OpenTabsView.staleAfterDays }) }}
         </DialogDescription>
       </DialogHeader>
       <DialogFooter>
         <DialogClose as-child>
-          <Button data-action="cancel-done-all">Cancel</Button>
+          <Button data-action="cancel-done-all">{{ i18n.t("tabs.doneAll.cancel") }}</Button>
         </DialogClose>
         <Button as-child variant="primary">
           <button type="button" data-action="confirm-done-all" @click="emit('confirm')">
-            Mark {{ count }} done
+            {{ i18n.t("tabs.doneAll.confirm", { count }) }}
           </button>
         </Button>
       </DialogFooter>

@@ -11,8 +11,6 @@ const manifest = JSON.parse(Fs.readFileSync(Path.join(appDir, "package.json"), "
 // Packages whose templates still carry English, each until its strings move to the catalog.
 const pending: ReadonlySet<string> = new Set([
   "@seelater/web-connect",
-  "@seelater/web-open-tabs",
-  "@seelater/web-search",
   "@seelater/web-settings",
   "@seelater/web-ui",
 ]);

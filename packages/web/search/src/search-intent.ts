@@ -1,4 +1,6 @@
 import type * as Link from "@seelater/contracts-domain/link";
+import type * as Catalogs from "@seelater/web-i18n/catalogs";
+import type * as Translator from "@seelater/web-i18n/translator";
 import type * as SearchRequest from "./search-request.ts";
 
 export interface Known {
@@ -140,32 +142,39 @@ export const parse = (text: string, known: Known): Intent => {
   return { ...intent, q: rest };
 };
 
-const statusLabels: Readonly<Record<Link.LinkStatus, string>> = {
-  new: "New",
-  seen: "Seen",
-  done: "Done",
+export const statusLabels: Readonly<Record<Link.LinkStatus, Catalogs.MessageKey>> = {
+  new: "search.status.new",
+  seen: "search.status.seen",
+  done: "search.status.done",
 };
 
-const rangeLabels: Readonly<Record<SearchRequest.Range, string>> = {
-  week: "Past week",
-  month: "Past month",
-  year: "Past year",
+const rangeLabels: Readonly<Record<SearchRequest.Range, Catalogs.MessageKey>> = {
+  week: "search.range.week",
+  month: "search.range.month",
+  year: "search.range.year",
 };
 
 export const chips = (
   state: Pick<Intent, "status" | "device" | "range" | "space" | "tag">,
   known: Known,
+  translator: Translator.Translator,
 ): ReadonlyArray<Chip> => [
-  ...(state.status === "" ? [] : [{ kind: "status" as const, label: statusLabels[state.status] }]),
+  ...(state.status === ""
+    ? []
+    : [{ kind: "status" as const, label: translator.t(statusLabels[state.status]) }]),
   ...(state.device === ""
     ? []
     : [
         {
           kind: "device" as const,
-          label: known.devices.find((device) => device.id === state.device)?.name ?? "Device",
+          label:
+            known.devices.find((device) => device.id === state.device)?.name ??
+            translator.t("search.device"),
         },
       ]),
-  ...(state.range === "" ? [] : [{ kind: "range" as const, label: rangeLabels[state.range] }]),
+  ...(state.range === ""
+    ? []
+    : [{ kind: "range" as const, label: translator.t(rangeLabels[state.range]) }]),
   ...(state.space === "" ? [] : [{ kind: "space" as const, label: state.space }]),
   ...(state.tag === "" ? [] : [{ kind: "tag" as const, label: state.tag }]),
 ];

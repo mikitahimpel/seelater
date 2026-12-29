@@ -6,6 +6,7 @@ import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vitest";
 import * as OpenTabsView from "../src/open-tabs-view.ts";
 import * as Fixtures from "./fixtures.ts";
+import * as Translator from "@seelater/web-i18n/translator";
 
 const at = (iso: string) => DateTime.makeUnsafe(iso);
 const now = at("2026-01-10T12:00:00.000Z");
@@ -19,6 +20,7 @@ const opts = (
   hidden,
   saved: { index, deleted },
   now,
+  translator: Translator.english,
 });
 
 describe("age", () => {
@@ -30,29 +32,45 @@ describe("age", () => {
     ["2026-01-03T12:00:00.000Z", "open 7 d", true],
     ["2026-01-10T12:05:00.000Z", "open just now", false],
   ])("labels a tab opened at %s as %s (stale: %s)", (openedAt, label, stale) => {
-    expect(OpenTabsView.age(at(openedAt), now)).toMatchObject({ label, stale });
+    expect(OpenTabsView.age(at(openedAt), now, Translator.english)).toMatchObject({ label, stale });
   });
 
   it("says nothing without openedAt: the sync time is not the tab's", () => {
-    expect(OpenTabsView.age(null, now)).toEqual({ label: null, ms: null, stale: false });
+    expect(OpenTabsView.age(null, now, Translator.english)).toEqual({
+      label: null,
+      ms: null,
+      stale: false,
+    });
   });
 });
 
 describe("active", () => {
   it("says when a tab was last the active one, when the device knows", () => {
-    expect(OpenTabsView.active(at("2026-01-10T11:59:30.000Z"), now)).toBe("active now");
-    expect(OpenTabsView.active(at("2026-01-10T11:48:00.000Z"), now)).toBe("active 12 min ago");
-    expect(OpenTabsView.active(at("2026-01-08T12:00:00.000Z"), now)).toBe("active 2 d ago");
-    expect(OpenTabsView.active(undefined, now)).toBeNull();
+    expect(OpenTabsView.active(at("2026-01-10T11:59:30.000Z"), now, Translator.english)).toBe(
+      "active now",
+    );
+    expect(OpenTabsView.active(at("2026-01-10T11:48:00.000Z"), now, Translator.english)).toBe(
+      "active 12 min ago",
+    );
+    expect(OpenTabsView.active(at("2026-01-08T12:00:00.000Z"), now, Translator.english)).toBe(
+      "active 2 d ago",
+    );
+    expect(OpenTabsView.active(undefined, now, Translator.english)).toBeNull();
   });
 });
 
 describe("synced", () => {
   it("says when a device last reported", () => {
-    expect(OpenTabsView.synced(at("2026-01-10T11:59:40.000Z"), now)).toBe("synced just now");
-    expect(OpenTabsView.synced(at("2026-01-10T11:55:00.000Z"), now)).toBe("synced 5 min ago");
-    expect(OpenTabsView.synced(at("2026-01-08T11:00:00.000Z"), now)).toBe("synced 2 d ago");
-    expect(OpenTabsView.synced(null, now)).toBe("never synced");
+    expect(OpenTabsView.synced(at("2026-01-10T11:59:40.000Z"), now, Translator.english)).toBe(
+      "synced just now",
+    );
+    expect(OpenTabsView.synced(at("2026-01-10T11:55:00.000Z"), now, Translator.english)).toBe(
+      "synced 5 min ago",
+    );
+    expect(OpenTabsView.synced(at("2026-01-08T11:00:00.000Z"), now, Translator.english)).toBe(
+      "synced 2 d ago",
+    );
+    expect(OpenTabsView.synced(null, now, Translator.english)).toBe("never synced");
   });
 });
 
@@ -61,11 +79,17 @@ describe("deviceTitle", () => {
     ({ id: "d", name, kind, createdAt: now }) as unknown as Device.Device;
 
   it("names the browser and the device, once", () => {
-    expect(OpenTabsView.deviceTitle(device("Work laptop", "zen"))).toBe("Zen on Work laptop");
-    expect(OpenTabsView.deviceTitle(device("Zen", "zen"))).toBe("Zen");
-    expect(OpenTabsView.deviceTitle(device("My zen browser", "zen"))).toBe("My zen browser");
-    expect(OpenTabsView.deviceTitle(device("iPhone", "ios"))).toBe("iPhone");
-    expect(OpenTabsView.deviceTitle(device("Mac mini", "mac-agent"))).toBe("Mac mini");
+    expect(OpenTabsView.deviceTitle(device("Work laptop", "zen"), Translator.english)).toBe(
+      "Zen on Work laptop",
+    );
+    expect(OpenTabsView.deviceTitle(device("Zen", "zen"), Translator.english)).toBe("Zen");
+    expect(OpenTabsView.deviceTitle(device("My zen browser", "zen"), Translator.english)).toBe(
+      "My zen browser",
+    );
+    expect(OpenTabsView.deviceTitle(device("iPhone", "ios"), Translator.english)).toBe("iPhone");
+    expect(OpenTabsView.deviceTitle(device("Mac mini", "mac-agent"), Translator.english)).toBe(
+      "Mac mini",
+    );
   });
 });
 
@@ -172,12 +196,14 @@ describe("group", () => {
     expect(groups[1]).toMatchObject({ silentSince: null });
     expect(groups[1]?.tabs.map((tab) => [tab.silent, tab.age.stale])).toEqual([[false, true]]);
 
-    const sections = OpenTabsView.sections(groups, now);
+    const sections = OpenTabsView.sections(groups, now, Translator.english);
     expect(sections.map((section) => [section.id, section.banner])).toEqual([
       ["laptop", "Zen on Device laptop hasn't reported since 22 Nov. Its tabs may be out of date."],
       ["stale", null],
     ]);
-    expect(OpenTabsView.summary(groups)).toBe("2 tabs open · 1 older than a week");
+    expect(OpenTabsView.summary(groups, Translator.english)).toBe(
+      "2 tabs open · 1 older than a week",
+    );
   });
 
   it("marks a tab saved as the api says, exactly by url, unless the link was deleted since", () => {
@@ -273,7 +299,7 @@ describe("search, sections and summary", () => {
     sections.map((section) => [section.id, section.tabs.map((tab) => tab.title)]);
 
   it("groups by device in the browser's order, then the stale tabs of every device, oldest first", () => {
-    const sections = OpenTabsView.sections(groups, now);
+    const sections = OpenTabsView.sections(groups, now, Translator.english);
     expect(titles(sections)).toEqual([
       ["laptop", ["Example week"]],
       ["phone", ["Example www", "Example unknown"]],
@@ -299,16 +325,22 @@ describe("search, sections and summary", () => {
   });
 
   it("leaves out groups without tabs", () => {
-    expect(OpenTabsView.sections(OpenTabsView.search(groups, "zzz"), now)).toEqual([]);
-    expect(titles(OpenTabsView.sections(OpenTabsView.search(groups, "older"), now))).toEqual([
-      ["stale", ["Example older"]],
-    ]);
+    expect(
+      OpenTabsView.sections(OpenTabsView.search(groups, "zzz"), now, Translator.english),
+    ).toEqual([]);
+    expect(
+      titles(OpenTabsView.sections(OpenTabsView.search(groups, "older"), now, Translator.english)),
+    ).toEqual([["stale", ["Example older"]]]);
   });
 
   it("sums the page up in one line", () => {
-    expect(OpenTabsView.summary(groups)).toBe("5 tabs open · 2 older than a week");
-    expect(OpenTabsView.summary(OpenTabsView.search(groups, "www"))).toBe("1 tab open");
-    expect(OpenTabsView.summary(OpenTabsView.search(groups, "zzz"))).toBe("");
+    expect(OpenTabsView.summary(groups, Translator.english)).toBe(
+      "5 tabs open · 2 older than a week",
+    );
+    expect(OpenTabsView.summary(OpenTabsView.search(groups, "www"), Translator.english)).toBe(
+      "1 tab open",
+    );
+    expect(OpenTabsView.summary(OpenTabsView.search(groups, "zzz"), Translator.english)).toBe("");
   });
 });
 
@@ -323,7 +355,7 @@ describe("windows", () => {
       Fixtures.deviceTabs("phone", [Fixtures.tab("x"), Fixtures.tab("y")]),
     ),
   );
-  const sections = OpenTabsView.sections(OpenTabsView.group(all, opts()), now);
+  const sections = OpenTabsView.sections(OpenTabsView.group(all, opts()), now, Translator.english);
 
   it("splits a device with several windows, named by the space or numbered, in the device's order", () => {
     expect(
@@ -362,7 +394,7 @@ describe("spaces", () => {
     ),
   );
   const groups = OpenTabsView.group(all, opts());
-  const sections = OpenTabsView.sections(groups, now);
+  const sections = OpenTabsView.sections(groups, now, Translator.english);
 
   it("groups a device's tabs by space when they have one, else by window", () => {
     expect(
@@ -388,7 +420,11 @@ describe("spaces", () => {
     const one = decode(
       Fixtures.allTabs(Fixtures.deviceTabs("laptop", [spaceTab("a", "1", { name: "Learning" })])),
     );
-    const [section] = OpenTabsView.sections(OpenTabsView.group(one, opts()), now);
+    const [section] = OpenTabsView.sections(
+      OpenTabsView.group(one, opts()),
+      now,
+      Translator.english,
+    );
     expect(section?.windows.map((part) => [part.title, part.labeled])).toEqual([
       ["Learning", true],
     ]);
