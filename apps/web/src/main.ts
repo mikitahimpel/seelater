@@ -24,7 +24,7 @@ router.afterEach((to) => {
 });
 
 const app = createApp(AppLayout).provide(AtomVue.registryKey, registry).use(router);
-void Promise.all([AppI18n.start(), router.isReady()]).then(([i18n]) => {
+void Promise.all([AppI18n.start(registry), router.isReady()]).then(([i18n]) => {
   app.use(i18n).mount("#app");
   AppPrefetch.preloadWhenIdle(Auth.isPublic(router.currentRoute.value) ? undefined : registry);
 });

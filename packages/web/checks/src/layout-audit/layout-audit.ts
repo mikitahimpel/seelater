@@ -41,7 +41,7 @@ const views: ReadonlyArray<View> = [
     path: "/links",
     data: "seeded",
     prepare: async (page) => {
-      await page.getByRole("combobox", { name: "Search or save a link" }).fill("economics");
+      await page.locator("[data-slot=search-box] [role=combobox]").fill("economics");
       await page.locator("[data-slot=search-results] [data-slot=link-row]").first().waitFor();
     },
   },
@@ -52,7 +52,7 @@ const views: ReadonlyArray<View> = [
     recentSearches: true,
     prepare: async (page) => {
       await page.locator("[data-slot=link-day]").first().waitFor();
-      await page.getByRole("combobox", { name: "Search or save a link" }).focus();
+      await page.locator("[data-slot=search-box] [role=combobox]").focus();
       await page.locator("[data-recent]").first().waitFor();
     },
   },
@@ -62,7 +62,7 @@ const views: ReadonlyArray<View> = [
     data: "seeded",
     prepare: async (page) => {
       await page.locator("[data-slot=link-day]").first().waitFor();
-      const field = page.getByRole("combobox", { name: "Search or save a link" });
+      const field = page.locator("[data-slot=search-box] [role=combobox]");
       await field.fill("https://example.com/new-article");
       await page.locator("[data-link=save]").waitFor();
     },
@@ -73,7 +73,7 @@ const views: ReadonlyArray<View> = [
     data: "seeded",
     prepare: async (page) => {
       await page.locator("[data-slot=link-day]").first().waitFor();
-      const field = page.getByRole("combobox", { name: "Search or save a link" });
+      const field = page.locator("[data-slot=search-box] [role=combobox]");
       await field.fill("https://example.com/economics/rates");
       // The line ends in "…" while the link is looked up, in every language.
       await page.locator("[data-slot=saved-line]").filter({ hasNotText: "…" }).waitFor();

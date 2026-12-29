@@ -86,7 +86,8 @@ const views: ReadonlyArray<View> = [
     tabs: "many",
     prepare: async (page) => {
       await page.locator("[data-section]").first().waitFor();
-      await page.getByRole("radio", { name: "Topic" }).click();
+      // The Group by control on Open now: Device, then Topic.
+      await page.locator("[data-slot=segmented-control] [role=radio]").nth(1).click();
       await page.locator("[data-section^='topic:']").first().waitFor();
     },
   },
@@ -147,7 +148,7 @@ const views: ReadonlyArray<View> = [
     clip: "[data-slot=app-bar]",
     prepare: async (page) => {
       await page.locator("[data-slot=link-day]").first().waitFor();
-      await page.getByRole("combobox", { name: "Search or save a link" }).focus();
+      await page.locator("[data-slot=search-box] [role=combobox]").focus();
     },
   },
   {
@@ -167,7 +168,7 @@ const views: ReadonlyArray<View> = [
     path: "/links",
     signedIn: true,
     prepare: async (page) => {
-      await page.getByRole("combobox", { name: "Search or save a link" }).fill("economics");
+      await page.locator("[data-slot=search-box] [role=combobox]").fill("economics");
       await page.locator("[data-slot=search-results] [data-slot=link-row]").first().waitFor();
     },
   },
@@ -179,7 +180,7 @@ const views: ReadonlyArray<View> = [
     recentSearches: true,
     prepare: async (page) => {
       await page.locator("[data-slot=link-day]").first().waitFor();
-      await page.getByRole("combobox", { name: "Search or save a link" }).focus();
+      await page.locator("[data-slot=search-box] [role=combobox]").focus();
       await page.locator("[data-recent]").first().waitFor();
     },
   },
@@ -210,7 +211,7 @@ const views: ReadonlyArray<View> = [
     recentSearches: true,
     prepare: async (page) => {
       await page.locator("[data-slot=link-day]").first().waitFor();
-      await page.getByRole("combobox", { name: "Search or save a link" }).focus();
+      await page.locator("[data-slot=search-box] [role=combobox]").focus();
       await page.locator("[data-topic]").first().waitFor();
     },
   },
@@ -236,7 +237,7 @@ const views: ReadonlyArray<View> = [
     window: true,
     prepare: async (page) => {
       await page.locator("[data-slot=link-day]").first().waitFor();
-      const field = page.getByRole("combobox", { name: "Search or save a link" });
+      const field = page.locator("[data-slot=search-box] [role=combobox]");
       await field.fill("https://example.com/new-article");
       await page.locator("[data-link=save]").waitFor();
     },
@@ -249,7 +250,7 @@ const views: ReadonlyArray<View> = [
     window: true,
     prepare: async (page) => {
       await page.locator("[data-slot=link-day]").first().waitFor();
-      const field = page.getByRole("combobox", { name: "Search or save a link" });
+      const field = page.locator("[data-slot=search-box] [role=combobox]");
       await field.fill("https://example.com/economics/rates");
       await page.locator("[data-link=saved]").waitFor();
       // The line ends in "…" while the link is looked up, in every language.

@@ -60,7 +60,7 @@ describe("Translator", () => {
 describe("I18n", () => {
   it("switches language with its catalog and reports the change", async () => {
     const changes: Array<string> = [];
-    const i18n = await I18n.start(["en-US"], (language) => changes.push(language));
+    const i18n = await I18n.start(["en-US"], (translator) => changes.push(translator.language));
     expect(i18n.language).toBe("en");
     expect(i18n.t("shell.nav.inbox")).toBe("Inbox");
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import { injectRegistry, useAtomSet, useAtomValue } from "@effect/atom-vue";
 import { Check, Clock, Hash, History, Plus, Sparkles, X } from "@lucide/vue";
 import type * as Link from "@seelater/contracts-domain/link";
@@ -19,6 +20,8 @@ import * as SearchAtoms from "./search-atoms.ts";
 import * as SearchHome from "./search-home.ts";
 import * as SearchIntent from "./search-intent.ts";
 import * as SearchRoute from "./search-route.ts";
+
+const i18n = useI18n();
 
 const props = defineProps<{
   save: (url: Link.Url) => Promise<boolean>;
@@ -131,6 +134,7 @@ const chipsNow = computed(() =>
       tag: onResults.value ? String(route.query["tag"] ?? "") : "",
     },
     known.value,
+    i18n,
   ),
 );
 
@@ -153,19 +157,19 @@ const sections = computed(() =>
   [
     {
       kind: "topic" as const,
-      title: "Topics",
+      title: i18n.t("search.topics"),
       icon: Hash,
       items: homeItems.value.filter((item) => item.kind === "topic"),
     },
     {
       kind: "saved" as const,
-      title: "Recently saved",
+      title: i18n.t("search.recentlySaved"),
       icon: History,
       items: homeItems.value.filter((item) => item.kind === "saved"),
     },
     {
       kind: "rediscover" as const,
-      title: "Rediscover",
+      title: i18n.t("search.rediscover"),
       icon: Sparkles,
       items: homeItems.value.filter((item) => item.kind === "rediscover"),
     },
@@ -272,7 +276,7 @@ const actOnLink = async (url: Link.Url, event?: Event) => {
     const ok = await props.save(url);
     if (ok) return;
     if (text.value === "") text.value = url;
-    problem.value = "Couldn't save that link. Try again.";
+    problem.value = i18n.t("search.saveFailed");
   } finally {
     acting = false;
   }
@@ -326,7 +330,7 @@ const onBlur = () => {
     <FieldPopup
       :id="listId"
       :open="open"
-      :label="linkSuggestion === undefined ? 'Search suggestions' : 'Link'"
+      :label="i18n.t(linkSuggestion === undefined ? 'search.suggestions' : 'search.link')"
     >
       <SearchField
         :model-value="text"
@@ -334,13 +338,13 @@ const onBlur = () => {
         size="sm"
         v-bind="{
           role: 'combobox',
-          'aria-label': 'Search or save a link',
+          'aria-label': i18n.t('search.field'),
           'aria-keyshortcuts': 'Meta+K Control+K /',
           'aria-autocomplete': 'list',
           'aria-expanded': open,
           'aria-controls': listId,
           'aria-activedescendant': activeOption,
-          placeholder: 'Search or paste a link',
+          placeholder: i18n.t('search.placeholder'),
           autocomplete: 'off',
           enterkeyhint: linkSuggestion?.kind === 'save' ? 'done' : 'search',
           onKeydown,
@@ -354,28 +358,30 @@ const onBlur = () => {
           v-if="linkSuggestion?.kind === 'save'"
           :id="optionId(0)"
           active
-          :label="`Save link ${linkSuggestion.label}`"
+          :label="i18n.t('search.saveLink', { site: linkSuggestion.label })"
           v-bind="{ 'data-link': 'save' }"
           @pick="actOnLink(linkSuggestion.url)"
         >
           <template #icon><Plus aria-hidden="true" /></template>
-          Save {{ linkSuggestion.label }}
+          {{ i18n.t("search.save", { site: linkSuggestion.label }) }}
           <template #note><Kbd>↵</Kbd></template>
         </FieldPopupItem>
         <FieldPopupItem
           v-else-if="linkSuggestion?.kind === 'saved'"
           :id="optionId(0)"
           active
-          :label="`Already saved: ${linkSuggestion.label}`"
+          :label="i18n.t('search.alreadySavedLabel', { title: linkSuggestion.label })"
           v-bind="{ 'data-link': 'saved' }"
           @pick="actOnLink(linkSuggestion.link.url)"
         >
           <template #icon><Check aria-hidden="true" /></template>
           {{ linkSuggestion.label }}
-          <template #note>Already saved</template>
+          <template #note>{{ i18n.t("search.alreadySaved") }}</template>
         </FieldPopupItem>
         <template v-else-if="showsHome && focused">
-          <FieldPopupHeading v-if="suggestions.length > 0">Recent</FieldPopupHeading>
+          <FieldPopupHeading v-if="suggestions.length > 0">{{
+            i18n.t("search.recent")
+          }}</FieldPopupHeading>
           <FieldPopupItem
             v-for="(item, index) in suggestions"
             :id="optionId(index)"
@@ -392,8 +398,8 @@ const onBlur = () => {
                   type="button"
                   tabindex="-1"
                   data-action="forget"
-                  :aria-label="`Remove ${item.query} from recent searches`"
-                  title="Remove"
+                  :aria-label="i18n.t('search.forget', { query: item.query })"
+                  :title="i18n.t('search.forgetTitle')"
                   @click="forget(item.query)"
                 >
                   <X aria-hidden="true" />

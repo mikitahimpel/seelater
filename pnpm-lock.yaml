@@ -2416,6 +2416,9 @@ importers:
 
   packages/web/i18n:
     dependencies:
+      effect:
+        specifier: 'catalog:'
+        version: 4.0.6
       intl-messageformat:
         specifier: 'catalog:'
         version: 12.2.1
@@ -2553,6 +2556,9 @@ importers:
       '@seelater/web-api-client':
         specifier: workspace:*
         version: link:../api-client
+      '@seelater/web-i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@seelater/web-platform':
         specifier: workspace:*
         version: link:../platform
@@ -2660,6 +2666,9 @@ importers:
       '@seelater/web-api-client':
         specifier: workspace:*
         version: link:../api-client
+      '@seelater/web-i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@seelater/web-platform':
         specifier: workspace:*
         version: link:../platform

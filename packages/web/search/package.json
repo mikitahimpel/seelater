@@ -27,6 +27,7 @@
     "@seelater/contracts-api": "workspace:*",
     "@seelater/contracts-domain": "workspace:*",
     "@seelater/web-api-client": "workspace:*",
+    "@seelater/web-i18n": "workspace:*",
     "@seelater/web-platform": "workspace:*",
     "@seelater/web-ui": "workspace:*",
     "effect": "catalog:",

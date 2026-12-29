@@ -7,7 +7,8 @@
   "exports": {
     "./catalogs": "./src/catalogs.ts",
     "./translator": "./src/translator.ts",
-    "./i18n": "./src/i18n.ts"
+    "./i18n": "./src/i18n.ts",
+    "./translator-atom": "./src/translator-atom.ts"
   },
   "scripts": {
     "lint": "oxlint .",
@@ -16,6 +17,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "effect": "catalog:",
     "intl-messageformat": "catalog:",
     "vue": "catalog:"
   },
