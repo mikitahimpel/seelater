@@ -1,4 +1,8 @@
-const app: ReadonlyArray<string> = ["**/*", "../../packages/web/*/src/**"];
+const app: ReadonlyArray<string> = [
+  "**/*",
+  "../../packages/web/*/src/**",
+  "../../packages/config/design-tokens/tokens.css",
+];
 
 const downloads: ReadonlyArray<string> = [
   "../extension/entrypoints/**",

@@ -104,7 +104,7 @@ const googleText = computed(() => {
 </script>
 
 <template>
-  <CenteredScreen dark>
+  <CenteredScreen>
     <SignInMark />
     <Wordmark as="h1" size="xl"><span>SeeLater</span></Wordmark>
 

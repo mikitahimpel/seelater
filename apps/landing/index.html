@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#0c0c0d" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f7f7f8" media="(prefers-color-scheme: light)" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <title>SeeLater: links and open tabs from every device in one place</title>
     <meta
       name="description"
@@ -29,6 +29,26 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://seelater.link/og.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // The theme before the first paint: the stored choice (System, Light, Dark), else the
+      // system's. src/theme.ts keeps it in step afterwards. Blocked storage means System.
+      (() => {
+        let choice = "system";
+        try {
+          const stored = localStorage.getItem("seelater:theme");
+          if (stored === "light" || stored === "dark") choice = stored;
+        } catch {}
+        const systemDark = matchMedia("(prefers-color-scheme: dark)").matches;
+        const dark = choice === "dark" || (choice === "system" && systemDark);
+        const root = document.documentElement;
+        root.dataset.theme = dark ? "dark" : "light";
+        root.dataset.themeChoice = choice;
+        if (choice === "system") return;
+        for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+          meta.content = dark ? "#000000" : "#ffffff";
+        }
+      })();
+    </script>
     <link rel="stylesheet" href="/src/landing.css" />
     <script type="module" src="/src/main.ts"></script>
   </head>
@@ -172,6 +192,35 @@
           <a href="#claude">Claude</a>
           <a href="#privacy">Privacy</a>
         </nav>
+        <div class="theme-switch" role="radiogroup" aria-label="Theme">
+          <button
+            type="button"
+            role="radio"
+            data-choice="system"
+            aria-label="System"
+            title="System"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect width="20" height="14" x="2" y="3" rx="2" />
+              <path d="M8 21h8M12 17v4" />
+            </svg>
+          </button>
+          <button type="button" role="radio" data-choice="light" aria-label="Light" title="Light">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+              />
+            </svg>
+          </button>
+          <button type="button" role="radio" data-choice="dark" aria-label="Dark" title="Dark">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"
+              />
+            </svg>
+          </button>
+        </div>
         <a class="button button-small button-primary" href="https://app.seelater.link"
           >Open SeeLater</a
         >
@@ -213,7 +262,11 @@
         <div class="phones">
           <figure class="phone phone-side" style="--dy: 90px; --rot: -4deg">
             <picture>
-              <source srcset="/screens/inbox-dark.webp" media="(prefers-color-scheme: dark)" />
+              <source
+                srcset="/screens/inbox-dark.webp"
+                data-scheme="dark"
+                media="(prefers-color-scheme: dark)"
+              />
               <img
                 src="/screens/inbox-light.webp"
                 width="640"
@@ -225,7 +278,11 @@
           </figure>
           <figure class="phone phone-mid" style="--dy: 40px; --rot: 0deg">
             <picture>
-              <source srcset="/screens/today-dark.webp" media="(prefers-color-scheme: dark)" />
+              <source
+                srcset="/screens/today-dark.webp"
+                data-scheme="dark"
+                media="(prefers-color-scheme: dark)"
+              />
               <img
                 src="/screens/today-light.webp"
                 width="640"
@@ -237,7 +294,11 @@
           </figure>
           <figure class="phone phone-side" style="--dy: 90px; --rot: 4deg">
             <picture>
-              <source srcset="/screens/add-dark.webp" media="(prefers-color-scheme: dark)" />
+              <source
+                srcset="/screens/add-dark.webp"
+                data-scheme="dark"
+                media="(prefers-color-scheme: dark)"
+              />
               <img
                 src="/screens/add-light.webp"
                 width="640"
@@ -558,7 +619,11 @@
           </div>
           <figure class="phone phone-solo">
             <picture>
-              <source srcset="/screens/open-now-dark.webp" media="(prefers-color-scheme: dark)" />
+              <source
+                srcset="/screens/open-now-dark.webp"
+                data-scheme="dark"
+                media="(prefers-color-scheme: dark)"
+              />
               <img
                 src="/screens/open-now-light.webp"
                 width="640"
@@ -707,7 +772,11 @@
           </div>
           <figure class="phone phone-solo">
             <picture>
-              <source srcset="/screens/search-dark.webp" media="(prefers-color-scheme: dark)" />
+              <source
+                srcset="/screens/search-dark.webp"
+                data-scheme="dark"
+                media="(prefers-color-scheme: dark)"
+              />
               <img
                 src="/screens/search-light.webp"
                 width="640"

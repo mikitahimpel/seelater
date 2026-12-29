@@ -56,6 +56,8 @@
     "./section-header": "./src/section-header/section-header.vue",
     "./segmented-control": "./src/segmented-control/segmented-control.vue",
     "./segmented-control-option": "./src/segmented-control/segmented-control-option.ts",
+    "./theme-switch": "./src/theme-switch/theme-switch.vue",
+    "./theme-choice": "./src/theme-switch/theme-choice.ts",
     "./text-link": "./src/text-link/text-link.vue",
     "./toggle-chip": "./src/toggle-chip/toggle-chip.vue",
     "./control-variants": "./src/control/control-variants.ts",
@@ -102,6 +104,7 @@
     "./seelater-mark.svg": "./src/logo/seelater-mark.svg",
     "./seelater-mark-sm.svg": "./src/logo/seelater-mark-sm.svg",
     "./centered-screen": "./src/app-shell/centered-screen.vue",
+    "./public-bar": "./src/app-shell/public-bar.vue",
     "./device-code": "./src/device-code/device-code.vue",
     "./avatar-button": "./src/avatar/avatar-button.vue",
     "./avatar": "./src/avatar/avatar.vue",
@@ -129,9 +132,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "catalog:",
-    "@fontsource-variable/geist-mono": "catalog:",
     "@lucide/vue": "catalog:",
+    "@seelater/config-design-tokens": "workspace:*",
     "class-variance-authority": "catalog:",
     "clsx": "catalog:",
     "reka-ui": "catalog:",

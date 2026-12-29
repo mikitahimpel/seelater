@@ -73,6 +73,9 @@ nix run .#release-ios                                                      # Tes
   `migrate-*`, `mac-agent-*`, `config-*`. oxlint's `no-restricted-imports` enforces it.
 - Import only what `package.json` declares, by name through `exports`; never by relative path
   into another package.
+- **One look.** Colours (light and dark), radii, type scale, spacing and motion for the web app
+  and the landing live in `@seelater/config-design-tokens` (`--sl-*` CSS properties, values from
+  the iPhone app; its README maps them). Change a value there, not in a context's stylesheet.
 - **Contracts first.** A cross-context feature starts with a change in `packages/contracts`;
   each context then implements its side. Share nothing else; duplicating small logic is preferred.
 

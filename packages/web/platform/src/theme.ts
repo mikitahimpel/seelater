@@ -6,6 +6,7 @@ import * as Queue from "effect/Queue";
 import type * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
+import * as ViewTransition from "./view-transition.ts";
 
 export type Preference = "system" | "light" | "dark";
 
@@ -86,6 +87,39 @@ export const make = (
     };
   });
 
+interface ThemeTransition {
+  readonly finished?: Promise<unknown>;
+}
+
+interface Startable {
+  readonly startViewTransition?: (update: () => void) => ThemeTransition | undefined;
+}
+
+const showScheme = (root: HTMLElement, scheme: Scheme): void => {
+  root.dataset["theme"] = scheme;
+  root.classList.toggle("dark", scheme === "dark");
+};
+
+// apps/web/index.html sets the same attributes before the first paint, so the first apply finds
+// them in place. A later change is one crossfade (styles.css sets its length), none when the
+// browser can't or the user asked for reduced motion.
+const applyToDocument = (scheme: Scheme): void => {
+  const root = document.documentElement;
+  const shown =
+    root.dataset["theme"] === scheme && root.classList.contains("dark") === (scheme === "dark");
+  if (shown) return;
+  if (!ViewTransition.supported()) {
+    showScheme(root, scheme);
+    return;
+  }
+  root.dataset["themeSwitching"] = "";
+  const transition = (document as Startable).startViewTransition?.(() => showScheme(root, scheme));
+  const finished = transition?.finished ?? Promise.resolve();
+  void finished.finally(() => {
+    delete root.dataset["themeSwitching"];
+  });
+};
+
 const darkQuery = "(prefers-color-scheme: dark)";
 
 const schemeOf = (query: { readonly matches: boolean }): Scheme =>
@@ -101,10 +135,7 @@ export const browserHost: Host = {
       () => Effect.sync(() => query.removeEventListener("change", emit)),
     );
   }),
-  apply: (scheme) =>
-    Effect.sync(() => {
-      document.documentElement.classList.toggle("dark", scheme === "dark");
-    }),
+  apply: (scheme) => Effect.sync(() => applyToDocument(scheme)),
 };
 
 export const layer: Layer.Layer<Theme, never, KeyValueStore.KeyValueStore> = Layer.effect(Theme)(

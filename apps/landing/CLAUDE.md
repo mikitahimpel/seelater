@@ -7,24 +7,32 @@ Read the root [CLAUDE.md](../../CLAUDE.md) first.
 The public landing page of SeeLater at the apex `seelater.link`: one `index.html`, its stylesheet
 `src/landing.css`, a few TypeScript modules in `src/`, the favicon and the product screenshots in
 `public/`. The build (`vite build`) ships about 12 KB of JavaScript and 20 KB of CSS, no cookies, no
-analytics and no third-party origin: the scripts are bundled from this app and the Geist fonts from
-`@fontsource-variable/*`. It is deployed as an assets-only Worker (`Landing` in the root
+analytics and no third-party origin: the scripts are bundled from this app, the type is the
+system's (SF on Apple devices), and one small inline script in `<head>` sets the theme. It is
+deployed as an assets-only Worker (`Landing` in the root
 `alchemy.run.ts`, see [docs/deploy.md](../../docs/deploy.md#the-landing-page)). The web app it links
 to is `https://app.seelater.link`.
 
 ## May depend on
 
-- `@stash/config-*` (dev tooling) and third-party packages from the catalog.
+- `@seelater/config-*` (dev tooling and `@seelater/config-design-tokens`, the shared colours,
+  radii, type and motion) and third-party packages from the catalog.
 
 It shares no code with any context: copy (a colour token, an icon) instead of importing.
 oxlint enforces this.
 
 ## Design: a page that moves
 
-The page follows the product's tokens (docs/design.md, "Tokens": the light and dark colours, Geist
-and Geist Mono), dark by default and light under `prefers-color-scheme: light`, both designed. The
-bar is craft (the product itself moving on screen, scroll-driven reveals, springs), not a look to
-copy. The rules:
+The page takes its colours, fonts and motion from `@seelater/config-design-tokens` (the iPhone
+app's values; `--sl-*`, mapped to the page's own names at the top of `src/landing.css`), light and
+dark both designed. The bar is craft (the product itself moving on screen, scroll-driven reveals,
+springs), not a look to copy. The rules:
+
+- **Theme.** System / Light / Dark (`.theme-switch` in the header, `src/theme.ts`), stored in
+  `localStorage` (`seelater:theme`, this origin only, no cookie). The inline script in `<head>`
+  sets `data-theme` and `data-theme-choice` on `<html>` before the first paint; the control's
+  thumb follows `data-theme-choice` in CSS. Switching is one view-transition crossfade
+  (`--sl-duration-theme`), none under reduced motion. Never add a second inline script.
 
 - **Light comes from the well's core only.** The well is the mark: steps of rounded squares, each
   turned 7°, falling to a warm lit core, drawn live on a canvas (`src/well.ts`). No purple or blue
@@ -60,7 +68,8 @@ copy. The rules:
   in the simulator (iPhone 17 Pro) with `-demo -still` (Search with the plain-words phrase "tools
   I saved last week"), the status bar set to 9:41 (`xcrun simctl status_bar`), scaled to 640 px
   wide with ffmpeg. The hero trio is Inbox, Today, Add; Open now and Search sit beside their
-  scenes. Each `<picture>` picks the dark one under `prefers-color-scheme: dark`. Refresh them
+  scenes. Each `<picture>`'s dark `<source data-scheme="dark">` follows the system, and
+  `src/theme.ts` points its `media` at the chosen theme. Refresh them
   when those screens change, and wait until the covers have loaded: never shoot a placeholder.
 - **Rebuilt fragments** copy the app's rows: a 22% radius square cover, a copper dot before an
   unread title, title, two-line summary, `site · age`, a chevron; a large title with its count;

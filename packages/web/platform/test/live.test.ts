@@ -46,7 +46,11 @@ describe("live layer", () => {
       Object.assign(new EventTarget(), {
         visibilityState: "hidden",
         documentElement: {
-          classList: { toggle: (name: string, force: boolean) => force && !!classes.add(name) },
+          dataset: {},
+          classList: {
+            contains: (name: string) => classes.has(name),
+            toggle: (name: string, force: boolean) => force && !!classes.add(name),
+          },
         },
       }),
     );

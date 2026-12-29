@@ -34,7 +34,7 @@ describe("brand icons", () => {
       readonly theme_color: string;
       readonly icons: ReadonlyArray<{ readonly src: string; readonly sizes: string }>;
     };
-    expect(manifest.theme_color).toBe("#0c0c0d");
+    expect(manifest.theme_color).toBe("#000000");
     expect(manifest.icons.map((icon) => icon.sizes)).toEqual(["192x192", "512x512", "512x512"]);
     for (const icon of manifest.icons) {
       const size = Number(icon.sizes.split("x")[0]);
@@ -54,6 +54,8 @@ describe("brand icons", () => {
       "/icons/apple-touch-icon.png",
     ]);
     for (const href of hrefs) expect(existsSync(publicFile(href)), href).toBe(true);
-    expect(html).toContain('<meta name="theme-color" content="#0c0c0d" />');
+    expect(html).toContain(
+      `<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />`,
+    );
   });
 });

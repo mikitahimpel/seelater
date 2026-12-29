@@ -2,19 +2,43 @@
 /// <reference types="node" />
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import * as DesignTokens from "@seelater/config-design-tokens/design-tokens";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync(fileURLToPath(new URL("../src/styles.css", import.meta.url)), "utf8");
 
-const tokens = (selector: ":root" | ".dark"): ReadonlyMap<string, string> => {
+const declarations = (selector: ":root" | ".dark"): ReadonlyMap<string, string> => {
   const block = new RegExp(`^${selector.replace(".", "\\.")} \\{([^}]*)\\}`, "m").exec(css)?.[1];
   if (block === undefined) throw new Error(`no ${selector} block in styles.css`);
   return new Map(
-    [...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6});/gi)].map(([, name, hex]) => [
+    [...block.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [
       name ?? "",
-      hex ?? "",
+      value?.trim() ?? "",
     ]),
   );
+};
+
+const isColorName = (name: string): name is DesignTokens.ColorName => name in DesignTokens.colors;
+
+// A kit colour is its own #rrggbb, or an alias of a shared token resolved for the scheme.
+const resolve = (value: string, scheme: DesignTokens.Scheme): string | undefined => {
+  if (/^#[0-9a-f]{6}$/i.test(value)) return value;
+  const shared = /^var\(--sl-color-([\w-]+)\)$/.exec(value)?.[1];
+  if (shared === undefined || !isColorName(shared)) return undefined;
+  return DesignTokens.colors[shared][scheme];
+};
+
+const tokens = (selector: ":root" | ".dark"): ReadonlyMap<string, string> => {
+  const scheme: DesignTokens.Scheme = selector === ".dark" ? "dark" : "light";
+  const merged = new Map(declarations(":root"));
+  if (selector === ".dark")
+    for (const [name, value] of declarations(".dark")) merged.set(name, value);
+  const resolved = new Map<string, string>();
+  for (const [name, value] of merged) {
+    const hex = resolve(value, scheme);
+    if (hex !== undefined) resolved.set(name, hex);
+  }
+  return resolved;
 };
 
 const luminance = (hex: string): number => {

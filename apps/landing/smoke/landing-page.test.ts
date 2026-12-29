@@ -14,6 +14,10 @@ const sources = readdirSync(new URL("src/", appRoot))
 const SIGN_IN = "https://app.seelater.link";
 const TRACKERS = /googletagmanager|google-analytics|plausible|umami|segment|cloudflareinsights/i;
 
+const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
+  ([, source]) => source ?? "",
+);
+
 const attributes = (name: string): Array<string> =>
   [...html.matchAll(new RegExp(`\\s${name}="([^"]*)"`, "g"))].map((match) => match[1] ?? "");
 
@@ -42,15 +46,36 @@ describe("landing page", () => {
 
   it("ships only its own scripts, and no tracking", () => {
     const scripts = [...html.matchAll(/<script\b[^>]*>/gi)].map(([tag]) => tag);
-    expect(scripts.length).toBeGreaterThan(0);
-    for (const tag of scripts) {
+    const modules = scripts.filter((tag) => tag !== "<script>");
+    expect(modules.length).toBeGreaterThan(0);
+    for (const tag of modules) {
       expect(tag).toMatch(/type="module"/);
       expect(tag).toMatch(/src="\/src\/[\w-]+\.ts"/);
     }
-    expect(html).not.toMatch(/<script\b(?![^>]*\ssrc=)/i);
+    for (const source of inlineScripts) {
+      expect(source).not.toMatch(/document\.cookie|https?:\/\/|\bfetch\(|XMLHttpRequest/);
+    }
     for (const value of [...attributes("src"), ...attributes("href")]) {
       expect(value).not.toMatch(TRACKERS);
     }
+  });
+
+  it("sets the theme in <head> before the first paint, from one inline script", () => {
+    expect(inlineScripts).toHaveLength(1);
+    const [source = ""] = inlineScripts;
+    const head = html.slice(0, html.indexOf("</head>"));
+    expect(head).toContain(source);
+    expect(head.indexOf(source)).toBeLessThan(head.indexOf('rel="stylesheet"'));
+    expect(source).toContain("localStorage.getItem");
+    expect(source).toMatch(/try\s*\{/);
+    expect(source).toContain("dataset.theme");
+  });
+
+  it("offers System, Light and Dark as one labelled radio group", () => {
+    const group = html.match(/<div class="theme-switch"[^>]*>([\s\S]*?)<\/div>/);
+    expect(group?.[0]).toMatch(/role="radiogroup"[^>]*aria-label="Theme"/);
+    const choices = [...(group?.[1] ?? "").matchAll(/data-choice="(\w+)"\s+aria-label="(\w+)"/g)];
+    expect(choices.map(([, choice]) => choice)).toEqual(["system", "light", "dark"]);
   });
 
   it("keeps its scripts free of cookies, other origins and network calls", () => {

@@ -637,17 +637,21 @@ describe("shortcuts", () => {
 });
 
 describe("theme switch", () => {
-  it("picks system, light or dark from the account menu", async () => {
+  it("picks system, light or dark from the header", async () => {
     const { wrapper, registry } = await mountApp("/links");
+    const group = wrapper.find("header [role=radiogroup][aria-label=Theme]");
+    const options = group.findAll("[role=radio]");
+    expect(options.map((option) => option.attributes("aria-label"))).toEqual([
+      "System",
+      "Light",
+      "Dark",
+    ]);
     for (const [preference, label, scheme] of [
       ["light", "Light", "light"],
       ["dark", "Dark", "dark"],
       ["system", "System", "light"],
     ] as const) {
-      await openAccountMenu(wrapper);
-      const options = body(wrapper).findAll("[data-test=theme] [role=menuitemradio]");
-      expect(options.map((option) => option.text())).toEqual(["System", "Light", "Dark"]);
-      await options.find((option) => option.text() === label)?.trigger("click");
+      await group.find(`[role=radio][aria-label=${label}]`).trigger("click");
       await vi.waitFor(() =>
         expect(registry.get(ThemeAtoms.state)).toMatchObject({
           _tag: "Success",
@@ -655,7 +659,25 @@ describe("theme switch", () => {
         }),
       );
       await flushPromises();
+      expect(group.find("[aria-checked=true]").attributes("aria-label")).toBe(label);
     }
+  });
+
+  it("moves the choice with the arrow keys", async () => {
+    const { wrapper, registry } = await mountApp("/links");
+    const group = wrapper.find("header [role=radiogroup][aria-label=Theme]");
+    await group.find("[role=radio][aria-label=System]").trigger("keydown", { key: "ArrowRight" });
+    await vi.waitFor(() =>
+      expect(registry.get(ThemeAtoms.state)).toMatchObject({
+        _tag: "Success",
+        value: { preference: "light" },
+      }),
+    );
+  });
+
+  it("is on the sign-in page too", async () => {
+    const { wrapper } = await mountApp("/login");
+    expect(wrapper.find("[role=radiogroup][aria-label=Theme]").exists()).toBe(true);
   });
 });
 
@@ -694,7 +716,16 @@ describe("header controls", () => {
     const { wrapper } = await mountApp("/links");
     const header = wrapper.find("header");
     const names = header.findAll("button, a").map(accessibleName);
-    expect(names).toEqual(["SeeLater", "Today", "Inbox", "Open now", "Account"]);
+    expect(names).toEqual([
+      "SeeLater",
+      "Today",
+      "Inbox",
+      "Open now",
+      "System",
+      "Light",
+      "Dark",
+      "Account",
+    ]);
     expect(header.findAll("input")).toHaveLength(1);
     expect(header.find("input[type=search]").attributes("aria-keyshortcuts")).toBe(
       "Meta+K Control+K /",
@@ -702,14 +733,14 @@ describe("header controls", () => {
     const order = [...header.element.querySelectorAll("nav, form[role=search], button")].map(
       (el) => el.tagName,
     );
-    expect(order).toEqual(["NAV", "FORM", "BUTTON"]);
+    expect(order).toEqual(["NAV", "FORM", "BUTTON", "BUTTON", "BUTTON", "BUTTON"]);
   });
 
-  it("holds Settings, the theme, the sync status and Sign out in the account menu", async () => {
+  it("holds Settings, the sync status and Sign out in the account menu", async () => {
     const { wrapper } = await mountApp("/links");
     await openAccountMenu(wrapper);
     const menu = body(wrapper).find("[role=menu]");
-    expect(menu.findAll("[data-test=theme] [role=menuitemradio]")).toHaveLength(3);
+    expect(menu.findAll("[data-test=theme]")).toHaveLength(0);
     expect(menu.findAll("[data-test=language] [role=menuitemradio]")).toHaveLength(
       Catalogs.languages.length,
     );

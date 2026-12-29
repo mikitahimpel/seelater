@@ -18,7 +18,7 @@
   },
   "devDependencies": {
     "@fontsource-variable/geist": "catalog:",
-    "@fontsource-variable/geist-mono": "catalog:",
+    "@seelater/config-design-tokens": "workspace:*",
     "@seelater/config-tsconfig": "workspace:*",
     "@seelater/config-vitest": "workspace:*",
     "@types/node": "catalog:",

@@ -248,7 +248,10 @@ export default Alchemy.Stack(
       outdir: "dist",
       ...named("landing"),
       ...(Option.isSome(landingDomain) ? { domain: landingDomain.value } : {}),
-      memo: { include: ["**/*"], lockfile: true },
+      memo: {
+        include: ["**/*", "../../packages/config/design-tokens/tokens.css"],
+        lockfile: true,
+      },
       dev: { host: webHost, port: landingPort },
     });
 
