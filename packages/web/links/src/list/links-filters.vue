@@ -85,7 +85,7 @@ const spaceOptions = computed(() =>
         data-clear="tag"
         @update:pressed="update({ tag: undefined })"
       >
-        #{{ filters.tag }}
+        {{ filters.tag }}
         <span class="sr-only">{{ i18n.t("links.filters.clearTag") }}</span>
       </ToggleChip>
     </div>

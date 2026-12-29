@@ -271,7 +271,7 @@ describe("SearchBox", () => {
       await input.trigger("focus");
       await flushPromises();
       const labels = (selector: string) => wrapper.findAll(selector).map((item) => item.text());
-      expect(labels("[data-topic]")).toEqual(["#rust", "#economics", "#history"]);
+      expect(labels("[data-topic]")).toEqual(["rust", "economics", "history"]);
       expect(labels("[data-saved]")).toEqual([
         "Article new-1",
         "Article new-2",

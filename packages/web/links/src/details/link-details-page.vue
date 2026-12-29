@@ -342,7 +342,7 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
               name: 'links',
               query: LinksAtoms.toQuery({ ...LinksAtoms.defaultFilters, tag }),
             }"
-            >#{{ tag }}</RouterLink
+            >{{ tag }}</RouterLink
           >
         </TagChip>
       </div>

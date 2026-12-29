@@ -66,7 +66,7 @@ watch(
   <div ref="line" data-slot="tag-line" class="flex h-6 min-w-0 items-center gap-1 overflow-hidden">
     <template v-for="tag in shown" :key="tag">
       <slot name="tag" :tag="tag">
-        <TagChip>#{{ tag }}</TagChip>
+        <TagChip>{{ tag }}</TagChip>
       </slot>
     </template>
     <TagChip v-if="more > 0" data-slot="more-tags">+{{ more }}</TagChip>

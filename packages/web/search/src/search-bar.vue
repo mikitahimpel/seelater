@@ -84,7 +84,7 @@ const summary = computed(() => {
         data-clear="tag"
         @update:pressed="update({ tag: '' })"
       >
-        #{{ form.tag }}
+        {{ form.tag }}
         <span class="sr-only">(clear tag filter)</span>
       </ToggleChip>
       <ToggleChip

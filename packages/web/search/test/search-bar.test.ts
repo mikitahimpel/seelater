@@ -92,7 +92,7 @@ describe("SearchBar", () => {
   it("shows the tag as a chip that clears it", async () => {
     const { wrapper, changes } = mountBar({ tag: "go" });
     const chip = wrapper.find("[data-clear=tag]");
-    expect(chip.text()).toContain("#go");
+    expect(chip.text()).toContain("go");
     await chip.trigger("click");
     expect(changes.map((form) => form.tag)).toEqual([""]);
   });

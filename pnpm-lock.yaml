@@ -2358,6 +2358,9 @@ importers:
       '@seelater/web-api-client':
         specifier: workspace:*
         version: link:../api-client
+      '@seelater/web-i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@seelater/web-platform':
         specifier: workspace:*
         version: link:../platform
