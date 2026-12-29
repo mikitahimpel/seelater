@@ -63,10 +63,10 @@
   --key-border: transparent;
   --key-shadow: none;
 
-  --row-selected-from: #ffffff;
-  --row-selected-to: #fcfcfd;
-  --row-selected-border: #e4e4e7;
-  --row-selected-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --row-selected-from: var(--sl-color-fill-quaternary);
+  --row-selected-to: var(--sl-color-fill-quaternary);
+  --row-selected-border: transparent;
+  --row-selected-shadow: none;
 
   --link-underline: #c4c4c8;
   --overlay: var(--sl-color-overlay);
@@ -84,11 +84,6 @@
 }
 
 .dark {
-  --row-selected-from: #1a1a1c;
-  --row-selected-to: #171719;
-  --row-selected-border: #0b0b0c;
-  --row-selected-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 3px rgba(0, 0, 0, 0.35);
-
   --link-underline: #3a3a3c;
   --popover-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.45);
 
@@ -164,16 +159,18 @@
   --radius-md: var(--radius-control);
   --radius-lg: var(--radius-control);
   --radius-xl: var(--radius-surface);
-  --text-title: 28px;
-  --text-title--line-height: 36px;
-  --text-title--letter-spacing: -0.02em;
-  --text-title--font-weight: 600;
+  --text-large-title: var(--sl-text-large-title-size);
+  --text-large-title--line-height: var(--sl-text-large-title-line);
+  --text-large-title--font-weight: var(--sl-text-large-title-weight);
+  --text-title: var(--sl-text-title-size);
+  --text-title--line-height: var(--sl-text-title-line);
+  --text-title--font-weight: var(--sl-text-title-weight);
   --text-label: 14px;
   --text-label--line-height: 20px;
   --text-label--font-weight: 500;
-  --text-row-title: 15px;
-  --text-row-title--line-height: 20px;
-  --text-row-title--font-weight: 600;
+  --text-row-title: var(--sl-text-row-title-size);
+  --text-row-title--line-height: var(--sl-text-row-title-line);
+  --text-row-title--font-weight: var(--sl-text-row-title-weight);
   --text-body: 14px;
   --text-body--line-height: 20px;
   --text-prose: 16px;
@@ -483,7 +480,7 @@
 }
 
 @utility tactile-row-selected {
-  background: linear-gradient(180deg, var(--row-selected-from), var(--row-selected-to));
+  background: var(--row-selected-from);
   border: 1px solid var(--row-selected-border);
   border-radius: var(--radius-control);
   box-shadow: var(--row-selected-shadow);
