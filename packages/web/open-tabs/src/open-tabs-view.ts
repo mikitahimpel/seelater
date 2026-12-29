@@ -129,8 +129,11 @@ const kindNames: Readonly<Record<Device.DeviceKind, string | null>> = {
   "mac-agent": null,
 };
 
+// English dates here read day first ("22 Nov", docs/design.md); other languages use their own.
+const dateLocale = (language: string): string => (language === "en" ? "en-GB" : language);
+
 export const shortDate = (at: DateTime.Utc, translator: Translator.Translator): string =>
-  DateTime.format(at, { locale: translator.language, day: "numeric", month: "short" });
+  DateTime.format(at, { locale: dateLocale(translator.language), day: "numeric", month: "short" });
 
 export const silenceBanner = (
   device: Device.Device,
