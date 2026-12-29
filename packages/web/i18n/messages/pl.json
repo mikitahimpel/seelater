@@ -192,5 +192,22 @@
   "links.save.notSaved": "Nie zapisano",
   "links.save.rateLimited": "Zbyt wiele zapisów naraz. Odczekaj minutę i spróbuj ponownie.",
   "links.save.failed": "SeeLater nie mógł zapisać tego linku. Spróbuj ponownie.",
-  "links.save.undoFailed": "Nie udało się usunąć linku. Spróbuj ponownie."
+  "links.save.undoFailed": "Nie udało się usunąć linku. Spróbuj ponownie.",
+  "connect.claudeCard.label": "SeeLater w Claude",
+  "connect.claudeCard.title": "Używaj SeeLater w Claude",
+  "connect.claudeCard.description": "Pytaj o zapisane linki i otwarte karty w czacie.",
+  "connect.claudeCard.copyStep": "Skopiuj adres konektora",
+  "connect.claudeCard.address": "Adres konektora",
+  "connect.claudeCard.addStep": "Dodaj go do Claude",
+  "connect.claudeCard.addDetail": "Settings → Connectors → Add custom connector: wklej adres i wybierz Add.",
+  "connect.claudeCard.askStep": "Zaloguj się i pytaj",
+  "connect.claudeCard.question.housing": "„Co zapisałem o mieszkaniach w zeszłym miesiącu?”",
+  "connect.claudeCard.question.save": "„Zapisz https://example.com w SeeLater.”",
+  "connect.claudeCard.question.tabs": "„Które karty mam otwarte od tygodni?”",
+  "connect.claudeCard.openGuide": "Otwórz przewodnik",
+  "connect.claudeCard.notNow": "Nie teraz",
+  "connect.copy.action": "Kopiuj",
+  "connect.copy.copied": "Skopiowano",
+  "connect.copy.label": "Kopiuj: {label}",
+  "connect.copy.failed": "Nie udało się skopiować. Zaznacz tekst i skopiuj go ręcznie."
 }

@@ -113,7 +113,7 @@ describe("link details page", () => {
     expect(wrapper.find("[data-slot=link-summary]").text()).toBe("A summary of article a.");
     expect(wrapper.find("[data-slot=link-kind]").text()).toBe("Article · New");
     const tags = wrapper.findAll("[data-slot=tag-chip]");
-    expect(tags.map((tag) => tag.text())).toEqual(["#economics", "#video"]);
+    expect(tags.map((tag) => tag.text())).toEqual(["economics", "video"]);
     expect(tags[0]!.attributes("href")).toBe("/links?tag=economics");
     expect(wrapper.find("[data-slot=media-hero]").attributes("data-empty")).toBe("");
     expect(wrapper.find("[data-slot=media-hero-play]").exists()).toBe(false);

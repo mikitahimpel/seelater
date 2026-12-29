@@ -118,11 +118,7 @@ const indexOf = (kind: HomeItem["kind"], position: number): number =>
   homeItems.value.findIndex((item) => item.kind === kind) + position;
 const titleOf = (link: Link.Link): string => link.title ?? LinkQuery.label(link.url);
 const itemLabel = (item: HomeItem): string =>
-  item.kind === "recent"
-    ? item.query
-    : item.kind === "topic"
-      ? `#${item.name}`
-      : titleOf(item.link);
+  item.kind === "recent" ? item.query : item.kind === "topic" ? item.name : titleOf(item.link);
 
 const state = computed(() => SearchRoute.fromQuery(onResults.value ? route.query : {}));
 const chipsNow = computed(() =>

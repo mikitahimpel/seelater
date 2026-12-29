@@ -158,7 +158,7 @@ const summary = computed(() =>
           <template #tag="{ tag }">
             <TagChip as-child>
               <RouterLink :to="tagTo(tag)" replace data-filter="tag" @click.stop>
-                #{{ tag }}
+                {{ tag }}
               </RouterLink>
             </TagChip>
           </template>

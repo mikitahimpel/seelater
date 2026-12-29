@@ -192,5 +192,22 @@
   "links.save.notSaved": "Not saved",
   "links.save.rateLimited": "Too many saves at once. Wait a minute and try again.",
   "links.save.failed": "SeeLater could not save this link. Try again.",
-  "links.save.undoFailed": "Couldn't remove the link. Try again."
+  "links.save.undoFailed": "Couldn't remove the link. Try again.",
+  "connect.claudeCard.label": "Use with Claude",
+  "connect.claudeCard.title": "Use SeeLater with Claude",
+  "connect.claudeCard.description": "Ask your saved links and open tabs in a chat.",
+  "connect.claudeCard.copyStep": "Copy the connector address",
+  "connect.claudeCard.address": "Connector address",
+  "connect.claudeCard.addStep": "Add it to Claude",
+  "connect.claudeCard.addDetail": "Settings → Connectors → Add custom connector, paste the address, choose Add.",
+  "connect.claudeCard.askStep": "Sign in and ask",
+  "connect.claudeCard.question.housing": "“What did I save about housing last month?”",
+  "connect.claudeCard.question.save": "“Save https://example.com to SeeLater.”",
+  "connect.claudeCard.question.tabs": "“Which tabs have I had open for weeks?”",
+  "connect.claudeCard.openGuide": "Open the guide",
+  "connect.claudeCard.notNow": "Not now",
+  "connect.copy.action": "Copy",
+  "connect.copy.copied": "Copied",
+  "connect.copy.label": "Copy {label}",
+  "connect.copy.failed": "Couldn't copy. Select the text and copy it by hand."
 }

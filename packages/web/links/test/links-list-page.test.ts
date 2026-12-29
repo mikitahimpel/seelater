@@ -65,7 +65,7 @@ describe("inbox page", () => {
     const row = wrapper.find("[data-slot=link-row]");
     expect(row.text()).toContain("example.com");
     expect(row.text()).toContain("A summary of article a.");
-    expect(row.text()).toContain("#economics");
+    expect(row.text()).toContain("economics");
     expect(row.find("[data-slot=link-device]").text()).toBe("Laptop");
     expect(api.queries).toEqual([{ sort: "recent", done: "false" }]);
   });
@@ -99,9 +99,9 @@ describe("inbox page", () => {
         .map((item) => item.text()),
     ).toEqual(["example.com", "Synthetic Channel", expect.stringMatching(/^\d+(mo|y)$/), "Laptop"]);
     expect(video!.findAll("[data-filter=tag]").map((tag) => tag.text())).toEqual([
-      "#one",
-      "#two",
-      "#three",
+      "one",
+      "two",
+      "three",
     ]);
     expect(video!.find("[data-slot=more-tags]").text()).toBe("+2");
 

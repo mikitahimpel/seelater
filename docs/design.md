@@ -116,8 +116,8 @@ Links (Inbox, Search, `/save` result) are `MediaRow`s.
   it). It is the row's target (whole row).
 - One meta line, muted 13: host · channel or author · age · device (device hidden on phones). Only
   the author shortens. Link being enriched ends it with `summarizing…` on phones.
-- Summary: one line from `sm`. Tags: 24px chips, one line (`TagLine`), three then `+n`; on phones
-  under the preview, across the row.
+- Summary: one line from `sm`. Tags: 24px capsule chips with the tag's name alone (no `#`, as on
+  iOS), one line (`TagLine`), three then `+n`; on phones under the preview, across the row.
 - Post on X (`MediaRow meta-first`): meta line first with `PostByline` (16px round picture, name,
   verified mark, @handle shortens first), age, device, unread dot; then the post's words in two
   lines (`MediaRowTitle :lines="2"`, 14/20). Preview: first photo or video poster; else author's
@@ -185,7 +185,7 @@ Column max 768px.
 
 ### Post page
 
-`PostCard` (max 576px, radius 12, hairline border) replaces the hero.
+`PostCard` (max 576px, a grouped card: radius 18, quaternary fill, no border) replaces the hero.
 
 - Header `PostByline`: 40px round picture, name 15/600 + verified mark, @handle · day (name opens
   profile). `Replying to @handle`, muted 13.
@@ -445,12 +445,12 @@ It prints violations and exits 1 on any. Rules: plain functions in `@seelater/we
 | MediaFit | `media-fit` (`src`, `aspect`, `box`, `fit`; default slot drawn in the picture's frame), `media-shape` (ratios, 1.3–2.1 limits, height cap); used by `media-thumb`, `media-hero`, `post-media`; never an `<img>` with its own `object-fit` |
 | Post | `post-card` (`nested`), `post-byline` (`row` / `card` / `quote`; `meta` slot; `href`), `post-text` (`prose` / `body`; `post-text-parts`), `post-media` (`compact`; `post-media-items`), `avatar` (16 / 24 / 40 / 48); `media-row` `meta-first`, `media-row-title` `:lines="2"`, `media-thumb` `avatar` |
 | MetaLine | `meta-line` |
-| Notice | `notice` (slots `icon`, default, `action`): `card` with hairline, one `ghost` `sm` action |
+| Notice | `notice` (slots `icon`, default, `action`): a grouped card, one `ghost` `sm` action |
 | ActionBar | `action-bar` (`label`): an item's actions; bottom bar on phones |
 | ScrollRow | `scroll-row`: wraps from `sm`, one scrolling line on phones, runs off both screen edges |
 | GroupHeader | `group-header` (`title`, `count`, `meta`, `#actions`; `collapsible` with `v-model:open`; `sticky`) |
 | MatchMark | `match-mark` (`tone`: `surface` on muted text, `signal` on full-contrast text) |
-| Card | `card`, `card-header`, `card-title`, … |
+| Card | `card` (grouped as iOS: quaternary fill `bg-grouped`, radius 18 `rounded-card`, no border; `variant="feature"`: radius 28 `rounded-feature`, 20 inside, for a card that introduces something, e.g. the Claude card), `card-header`, `card-title`, … |
 | Avatar | `avatar-button` |
 | App shell | `app-frame`, `app-bar`, `app-bar-search`, `app-main`, `nav-bar`, `nav-tab`, `wordmark` (`md`, `xl`), `logo-mark` (`sm` 28, `md` 44, `lg` 96), `centered-screen` |
 | PageHeader | `page-header` (`title`, `subtitle`, `#actions`) |

@@ -167,7 +167,7 @@ export const chips = (
       ]),
   ...(state.range === "" ? [] : [{ kind: "range" as const, label: rangeLabels[state.range] }]),
   ...(state.space === "" ? [] : [{ kind: "space" as const, label: state.space }]),
-  ...(state.tag === "" ? [] : [{ kind: "tag" as const, label: `#${state.tag}` }]),
+  ...(state.tag === "" ? [] : [{ kind: "tag" as const, label: state.tag }]),
 ];
 
 export const isEmpty = (intent: Intent): boolean =>

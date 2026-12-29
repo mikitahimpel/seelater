@@ -192,5 +192,22 @@
   "links.save.notSaved": "Не сохранено",
   "links.save.rateLimited": "Слишком много сохранений сразу. Подождите минуту и попробуйте снова.",
   "links.save.failed": "SeeLater не смог сохранить эту ссылку. Попробуйте ещё раз.",
-  "links.save.undoFailed": "Не удалось удалить ссылку. Попробуйте ещё раз."
+  "links.save.undoFailed": "Не удалось удалить ссылку. Попробуйте ещё раз.",
+  "connect.claudeCard.label": "SeeLater в Claude",
+  "connect.claudeCard.title": "Пользуйтесь SeeLater в Claude",
+  "connect.claudeCard.description": "Спрашивайте о сохранённых ссылках и открытых вкладках прямо в чате.",
+  "connect.claudeCard.copyStep": "Скопируйте адрес коннектора",
+  "connect.claudeCard.address": "Адрес коннектора",
+  "connect.claudeCard.addStep": "Добавьте его в Claude",
+  "connect.claudeCard.addDetail": "Settings → Connectors → Add custom connector: вставьте адрес и нажмите Add.",
+  "connect.claudeCard.askStep": "Войдите и спрашивайте",
+  "connect.claudeCard.question.housing": "«Что я сохранял про жильё в прошлом месяце?»",
+  "connect.claudeCard.question.save": "«Сохрани https://example.com в SeeLater.»",
+  "connect.claudeCard.question.tabs": "«Какие вкладки у меня открыты уже несколько недель?»",
+  "connect.claudeCard.openGuide": "Открыть инструкцию",
+  "connect.claudeCard.notNow": "Не сейчас",
+  "connect.copy.action": "Копировать",
+  "connect.copy.copied": "Скопировано",
+  "connect.copy.label": "Копировать: {label}",
+  "connect.copy.failed": "Не получилось скопировать. Выделите текст и скопируйте вручную."
 }

@@ -17,7 +17,7 @@ defineSlots<{
     role="status"
     :class="
       cn(
-        'flex items-center gap-3 rounded-surface border border-hairline bg-card py-1 pr-1 pl-4 text-body text-muted-foreground',
+        'flex items-center gap-3 rounded-card border border-transparent bg-grouped py-1 pr-1 pl-4 text-body text-muted-foreground',
         props.class,
       )
     "

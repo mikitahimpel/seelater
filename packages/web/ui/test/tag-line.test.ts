@@ -30,15 +30,15 @@ describe("TagLine", () => {
     const line = mount(TagLine, { props: { tags: ["a", "b", "c", "d", "e"] } });
     await line.vm.$nextTick();
     expect(line.findAll("[data-slot=tag-chip]").map((chip) => chip.text())).toEqual([
-      "#a",
-      "#b",
-      "#c",
+      "a",
+      "b",
+      "c",
     ]);
     expect(line.find("[data-slot=more-tags]").text()).toBe("+2");
 
     await line.setProps({ tags: ["a"], max: 3 });
     await line.vm.$nextTick();
-    expect(line.findAll("[data-slot=tag-chip]").map((chip) => chip.text())).toEqual(["#a"]);
+    expect(line.findAll("[data-slot=tag-chip]").map((chip) => chip.text())).toEqual(["a"]);
     expect(line.find("[data-slot=more-tags]").exists()).toBe(false);
   });
 
