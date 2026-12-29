@@ -96,7 +96,8 @@ export interface TextRole {
 // Dense desktop lists read better a step smaller than iOS; at phone width the roles are the iOS
 // styles themselves.
 export const textRoles = {
-  "row-title": { desktop: text(15, 20, 600), phone: textStyles.headline },
+  // Two title lines must fit the fixed 120px phone row, so 16/20 (callout size) rather than 17/22.
+  "row-title": { desktop: text(15, 20, 600), phone: text(16, 20, 600) },
   "row-body": { desktop: text(14, 20, 400), phone: textStyles.subheadline },
   body: { desktop: text(15, 22, 400), phone: textStyles.body },
   meta: { desktop: textStyles.footnote, phone: textStyles.footnote },

@@ -29,7 +29,7 @@ defineSlots<{
     :as-child="asChild"
     :class="
       cn(
-        'relative -mx-3 flex items-start gap-3 rounded-control border border-transparent px-[11px] py-2 transition-colors before:absolute before:inset-x-3 before:-bottom-px before:h-px before:bg-hairline-row last:before:hidden hover:bg-surface has-[[data-row]:focus-visible]:outline-2 has-[[data-row]:focus-visible]:outline-offset-0 has-[[data-row]:focus-visible]:outline-ring/40',
+        'relative -mx-3 flex items-start gap-3 rounded-control border border-transparent px-[11px] py-2 transition-colors before:absolute before:inset-x-3 before:-bottom-px before:h-px before:bg-hairline-row last:before:hidden hover:bg-grouped has-[[data-row]:focus-visible]:outline-2 has-[[data-row]:focus-visible]:outline-offset-0 has-[[data-row]:focus-visible]:outline-ring/40',
         selected && 'tactile-row-selected before:hidden',
         props.class,
       )

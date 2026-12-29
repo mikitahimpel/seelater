@@ -141,8 +141,8 @@
 
 @media (max-width: 639px) {
   :root {
-    --sl-text-row-title-size: 17px;
-    --sl-text-row-title-line: 22px;
+    --sl-text-row-title-size: 16px;
+    --sl-text-row-title-line: 20px;
     --sl-text-row-title-weight: 600;
     --sl-text-row-body-size: 15px;
     --sl-text-row-body-line: 20px;

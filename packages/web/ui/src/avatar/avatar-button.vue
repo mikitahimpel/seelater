@@ -8,7 +8,7 @@ const props = defineProps<{ initial?: string | undefined; alert?: boolean }>();
   <button
     type="button"
     data-slot="avatar-button"
-    class="relative hit-area inline-flex size-control-sm shrink-0 items-center justify-center rounded-full bg-hairline text-label text-foreground transition-colors hover:bg-accent"
+    class="relative hit-area inline-flex size-control-sm shrink-0 items-center justify-center rounded-full bg-sunken text-label text-foreground transition-colors hover:bg-accent"
   >
     <span v-if="props.initial" aria-hidden="true" data-test="account-initial">{{
       props.initial

@@ -32,14 +32,14 @@ const lanePadding = {
 
 const shapes = {
   line: ["h-5 py-1", "rounded-full"],
-  title: ["h-9 py-2", "rounded-full"],
+  title: ["h-[var(--sl-text-title-line)] py-2", "rounded-full"],
   badge: ["h-5 w-16 py-1", "rounded-full"],
   prose: ["h-[25.6px] py-1.5", "rounded-full"],
   thumb: ["h-[62px] w-[110px] sm:h-[90px] sm:w-[160px]", "rounded-[14px] sm:rounded-[20px]"],
   hero: ["aspect-video max-h-[min(70vh,640px)] max-sm:-mx-4", "rounded-[28px] max-sm:rounded-none"],
-  control: ["h-control-md", "rounded-control"],
-  chip: ["h-control-sm w-20", "rounded-control"],
-  tag: ["h-6 w-14", "rounded-control"],
+  control: ["h-control-md", "rounded-full"],
+  chip: ["h-control-sm w-20", "rounded-full"],
+  tag: ["h-6 w-14", "rounded-full"],
   icon: ["size-5", "rounded-[4px]"],
 } as const;
 

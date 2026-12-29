@@ -18,7 +18,7 @@ defineSlots<{ actions?: () => unknown; subtitle?: () => unknown }>();
     :class="cn('mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4', props.class)"
   >
     <div class="flex min-w-0 flex-col gap-1">
-      <h1 class="text-title text-foreground">
+      <h1 class="text-large-title text-foreground">
         <template v-if="phoneTitle">
           <span data-slot="page-header-phone-title" class="sm:hidden">{{ phoneTitle }}</span>
           <span data-slot="page-header-title" class="max-sm:hidden">{{ title }}</span>

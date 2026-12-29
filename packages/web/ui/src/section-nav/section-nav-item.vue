@@ -32,7 +32,7 @@ defineSlots<{ default?: () => unknown }>();
       :data-state="active ? 'active' : undefined"
       :class="[
         '-mx-3 flex h-control-lg items-center justify-between gap-3 rounded-control px-3',
-        'text-body text-foreground transition-colors hover:bg-surface',
+        'text-body text-foreground transition-colors hover:bg-grouped',
         'sm:mx-0 sm:h-control-md sm:text-label',
         active
           ? 'sm:bg-surface sm:text-foreground'

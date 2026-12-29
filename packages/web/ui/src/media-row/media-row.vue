@@ -40,7 +40,7 @@ const metaLine =
     :as-child="asChild"
     :class="
       cn(
-        'relative grid grid-cols-[110px_minmax(0,1fr)] grid-rows-[auto_1fr] gap-x-3 gap-y-0.5 rounded-surface border border-transparent py-3 transition-colors has-[[data-slot=media-row-title]:focus-visible]:outline-2 has-[[data-slot=media-row-title]:focus-visible]:outline-offset-0 has-[[data-slot=media-row-title]:focus-visible]:outline-ring/40 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-x-4 sm:px-[11px] sm:py-[11px] sm:hover:bg-surface',
+        'relative grid grid-cols-[110px_minmax(0,1fr)] grid-rows-[auto_1fr] gap-x-3 gap-y-0.5 rounded-surface border border-transparent py-3 transition-colors has-[[data-slot=media-row-title]:focus-visible]:outline-2 has-[[data-slot=media-row-title]:focus-visible]:outline-offset-0 has-[[data-slot=media-row-title]:focus-visible]:outline-ring/40 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-x-4 sm:px-[11px] sm:py-[11px] sm:hover:bg-grouped',
         $slots.tags ? 'sm:grid-rows-[20px_20px_20px_24px]' : 'sm:grid-rows-[33px_20px_20px_11px]',
         selected && 'tactile-row-selected max-sm:-mx-2 max-sm:px-[7px]',
         props.class,

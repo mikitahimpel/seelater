@@ -20,7 +20,7 @@ These win over everything below. Defined in `packages/web/ui/src/styles.css` and
 | Phone hit area | tappable controls at least 44 tall, same look | `hit-area` (`::after` below `sm`) |
 | Radius | capsule for every control, field, segmented control and chip (as iOS) · 8 rows and menu items · 12 surfaces (cards, menus, dialogs, toasts) | `rounded-pill` · `rounded-control` · `rounded-surface` |
 | Surface | iOS fills, no bevel, gradient or inset shadow: `raised` (button, menu trigger, chip on: quaternary fill) · `primary` (one per screen: label colour, page colour text) · `sunken` (input, search, segmented track, chip off, tag: tertiary fill) · `ghost` (row and toolbar actions); press scales to 0.97; one focus ring | `controlSurfaces` |
-| Text | title 28/600 · label 14/500 · body 14/400 · meta 13/400 muted; reading 16/1.6 | `text-title` `text-label` `text-body` `text-meta` `text-prose` |
+| Text | iOS scale from the shared tokens: page title 34/41 bold (large title) · detail title 28/34 bold · row title 15/20 semibold (16/20 on phones) · label 14/500 · body 14/400 · meta 13/400 muted; reading 16/1.6 | `text-large-title` `text-title` `text-row-title` `text-label` `text-body` `text-meta` `text-prose` |
 | Mono | only `Kbd`, device code, chart axis labels, read-only copyable values (`<Input mono>`) | `font-mono` |
 | Guides | `StepList`, `Step`, quiet `Disclosure` for advanced options | `@seelater/web-ui/step-list`, `/step`, `/disclosure` |
 | Spacing | 4 · 8 · 12 · 16 · 24 · 32 · 48 | `1 2 3 4 6 8 12` |
@@ -78,7 +78,7 @@ Page content: max 960px, centred, same width as the header.
 
 ### Page header
 
-`<PageHeader>` (`@seelater/web-ui/page-header`): the page's only `h1` (28/600) and one muted line
+`<PageHeader>` (`@seelater/web-ui/page-header`): the page's only `h1` (34/41 bold, iOS large title) and one muted line
 (`6 unread · 30 saved in 30 days`) that keeps its place when empty (`subtitle=""`). Primary action
 in `#actions` (Open now: Add device; Inbox, Settings: none). Sections use `<SectionHeader>`
 (14/500). Own 24px bottom margin.
@@ -87,7 +87,7 @@ in `#actions` (Open now: Add device; Inbox, Settings: none). Sections use `<Sect
 
 | Control | Look |
 |---|---|
-| Navigation | plain text tabs |
+| Navigation | text tabs, the current one on a capsule (sunken fill) as iOS's tab bar |
 | Primary action | `primary`, at most one per screen |
 | Real actions | `raised` |
 | Row and section actions | `ghost` or `secondary`, `sm` |
@@ -111,7 +111,7 @@ Links (Inbox, Search, `/save` result) are `MediaRow`s.
 - No image or it fails: generated cover (`MediaThumb`, `.media-cover`): gradient hue from a hash of
   the host, favicon (28px, 20px phones; `/favicon.ico` of the origin, lazy, no referrer), host below;
   initial if the favicon fails. Non-web URL: neutral tile with initial.
-- Title 15/600 (`text-row-title`), one line ellipsis (two on phones), accent dot while new, full
+- Title 15/600, 16/600 on phones (`text-row-title`), one line ellipsis (two on phones), accent dot while new, full
   title in `title`, without the site's own name (`@seelater/web-ui/site-title`; stored title keeps
   it). It is the row's target (whole row).
 - One meta line, muted 13: host · channel or author · age · device (device hidden on phones). Only
@@ -124,8 +124,8 @@ Links (Inbox, Search, `/save` result) are `MediaRow`s.
   picture (48px, 36 phones) on the cover. Unreadable: ordinary row, `Post unavailable`.
 - Box on the content edges, content inset 12px. No hover on phones.
 
-Levels: page title 28/600 > `GroupHeader` (13/600 uppercase, muted count, hairline rule, optional
-`ghost` `sm` actions) > row title 15/600 > meta 13. Groups 32px apart, group header 8px above rows,
+Levels: page title 34/700 > `GroupHeader` (13/600 uppercase, muted count, hairline rule, optional
+`ghost` `sm` actions) > row title 15/600 (16 on phones) > meta 13. Groups 32px apart, group header 8px above rows,
 media row lines 2px apart.
 
 ### Open now
@@ -171,7 +171,7 @@ Column max 768px.
   centred frame. YouTube: 44px play button; press (or the preview) swaps in
   `youtube-nocookie.com/embed/<id>`; no `<iframe>` before. The app sets no CSP.
 - One quiet outline badge above the title (`Video · New`).
-- Title `h1` 28/600, three lines max; `MetaLine` (host · channel · `saved 3d ago` · device); the
+- Title `h1` 28/700 (`text-title`), three lines max; `MetaLine` (host · channel · `saved 3d ago` · device); the
   page's one `primary`, **Open** (new tab).
 - Summary: `text-prose`, max 65ch. Tags: chips opening the Inbox filtered by tag.
 - Seen is automatic: opening the page, Open, or opening from an Inbox row marks new as seen
@@ -276,8 +276,8 @@ connections; `/settings#security`, `/settings?signin=…` to Account. Theme live
 
 One row, 56px, sticky, hairline below, 960px max, same side padding as `<main>`.
 
-- Left: `<Wordmark>` (28px Well mark and `seelater`), text tabs (Inbox, Open now), 2px underline on the
-  active one.
+- Left: `<Wordmark>` (28px Well mark and `seelater`), text tabs (Inbox, Open now), the
+  active one on a 32px capsule (sunken fill).
 - Right, before the account button: `<AppBarSearch>` (`sm` `SearchField`, `⌘K` keycap), 300px, 480px
   (or what is left) focused, growing left. The only Search entry.
 - Tabs answer at once: code and first data load when idle; pointer, finger or focus re-requests data
@@ -440,7 +440,7 @@ It prints violations and exits 1 on any. Rules: plain functions in `@seelater/we
 | SectionNav | `section-nav` (`label`), `section-nav-item` (`href`, `active`, `placeholder`) |
 | ListRow | `list-row` (slots `leading`, `title`, `meta`, `trailing`, extra, `#actions` while `selected`), `list-row-title` |
 | CompactRow | `compact-row` (48px; slots `leading`, `title`, `meta`, `trailing`, `actions`: on pointer, focus, `selected` or `revealed`; emits `update:revealed` on swipe, `hold`), `compact-row-title`, `compact-row-thumb`, `compact-row-skeleton`, `site-icon`, `check-toggle` (16px box in 32px target, `v-model:checked`, `label`) |
-| MediaRow | `media-row` (fixed height; slots `thumb`, `title`, `meta`, `summary`, `tags`, `#actions` while `selected`; `unread`), `media-row-title` (15/600; whole row is target unless `:stretch="false"`), `site-title`, `tag-line`, `media-thumb` (16:9; cover from `url`; `video`), `site-cover`, `tag-chip` (24px); `text-row-title` |
+| MediaRow | `media-row` (fixed height; slots `thumb`, `title`, `meta`, `summary`, `tags`, `#actions` while `selected`; `unread`), `media-row-title` (15/600, 16 on phones; whole row is target unless `:stretch="false"`), `site-title`, `tag-line`, `media-thumb` (16:9; cover from `url`; `video`), `site-cover`, `tag-chip` (24px); `text-row-title` |
 | MediaHero | `media-hero` (`src`, `url`, `embed`, `title`, `aspect`): max `min(70vh, 640px)`, play button loads player on demand |
 | MediaFit | `media-fit` (`src`, `aspect`, `box`, `fit`; default slot drawn in the picture's frame), `media-shape` (ratios, 1.3–2.1 limits, height cap); used by `media-thumb`, `media-hero`, `post-media`; never an `<img>` with its own `object-fit` |
 | Post | `post-card` (`nested`), `post-byline` (`row` / `card` / `quote`; `meta` slot; `href`), `post-text` (`prose` / `body`; `post-text-parts`), `post-media` (`compact`; `post-media-items`), `avatar` (16 / 24 / 40 / 48); `media-row` `meta-first`, `media-row-title` `:lines="2"`, `media-thumb` `avatar` |
