@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type * as Catalogs from "@seelater/web-i18n/catalogs";
+import { useI18n } from "@seelater/web-i18n/i18n";
 import Button from "@seelater/web-ui/button";
 import Card from "@seelater/web-ui/card";
 import CardHeader from "@seelater/web-ui/card-header";
@@ -8,62 +10,65 @@ import ListRowTitle from "@seelater/web-ui/list-row-title";
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
 
+const i18n = useI18n();
+
 const props = defineProps<{
   scenario: "links" | "tabs";
 }>();
 
 interface Option {
   readonly id: string;
-  readonly title: string;
-  readonly description: string;
-  readonly action: string;
+  // A product name, or a message from the catalog.
+  readonly title: Catalogs.MessageKey | "iPhone" | "Claude";
+  readonly description: Catalogs.MessageKey;
+  readonly action: Catalogs.MessageKey;
   readonly guide: "iphone" | "extension" | "mac" | "claude";
 }
 
 const cards: Readonly<
-  Record<typeof props.scenario, { title: string; options: ReadonlyArray<Option> }>
+  Record<typeof props.scenario, { title: Catalogs.MessageKey; options: ReadonlyArray<Option> }>
 > = {
   links: {
-    title: "Start saving",
+    title: "settings.start.links.title",
     options: [
       {
         id: "zen",
-        title: "Zen extension",
-        description: "Save the current tab with a hotkey",
-        action: "Set up",
+        title: "settings.start.zen.title",
+        description: "settings.start.zen.save",
+        action: "settings.start.setUp",
         guide: "extension",
       },
       {
         id: "iphone",
         title: "iPhone",
-        description: "Save from the Share sheet with a Shortcut",
-        action: "Set up",
+        description: "settings.start.iphone.save",
+        action: "settings.start.setUp",
         guide: "iphone",
       },
       {
         id: "claude",
         title: "Claude",
-        description: "Save and search from a chat with the MCP connector",
-        action: "Set up",
+        description: "settings.start.claude.save",
+        action: "settings.start.setUp",
         guide: "claude",
       },
     ],
   },
   tabs: {
-    title: "Connect a device",
+    title: "settings.start.tabs.title",
     options: [
       {
         id: "zen",
-        title: "Zen extension",
-        description: "Reports the tabs open in Zen",
-        action: "Add Zen",
+        title: "settings.start.zen.title",
+        description: "settings.start.zen.tabs",
+        action: "settings.start.addZen",
         guide: "extension",
       },
       {
         id: "iphone",
         title: "iPhone",
-        description: "Needs a Mac running the SeeLater agent, which reads your iCloud Tabs",
-        action: "Add Mac",
+        description: "settings.start.iphone.tabs",
+        action: "settings.start.addMac",
         guide: "mac",
       },
     ],
@@ -71,25 +76,27 @@ const cards: Readonly<
 };
 
 const card = computed(() => cards[props.scenario]);
+const words = (text: Option["title"]): string =>
+  text === "iPhone" || text === "Claude" ? text : i18n.t(text);
 </script>
 
 <template>
-  <Card data-slot="start-saving" v-bind="{ 'aria-label': card.title, role: 'region' }">
+  <Card data-slot="start-saving" v-bind="{ 'aria-label': i18n.t(card.title), role: 'region' }">
     <CardHeader>
-      <CardTitle as="h2">{{ card.title }}</CardTitle>
+      <CardTitle as="h2">{{ i18n.t(card.title) }}</CardTitle>
     </CardHeader>
     <ul>
       <ListRow v-for="option in card.options" :key="option.id" as="li" :data-option="option.id">
         <template #title>
-          <ListRowTitle>{{ option.title }}</ListRowTitle>
+          <ListRowTitle>{{ words(option.title) }}</ListRowTitle>
         </template>
         <template #meta>
-          <span>{{ option.description }}</span>
+          <span>{{ i18n.t(option.description) }}</span>
         </template>
         <template #trailing>
           <Button as-child variant="secondary" size="sm">
             <RouterLink :to="{ name: 'settings-devices', query: { guide: option.guide } }">
-              {{ option.action }}
+              {{ i18n.t(option.action) }}
             </RouterLink>
           </Button>
         </template>

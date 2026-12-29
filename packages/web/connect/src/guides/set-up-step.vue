@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import { useAtomSet } from "@effect/atom-vue";
 import type * as Device from "@seelater/contracts-domain/device";
 import Button from "@seelater/web-ui/button";
@@ -8,6 +9,8 @@ import * as Exit from "effect/Exit";
 import type * as Redacted from "effect/Redacted";
 import { computed, ref } from "vue";
 import * as ConnectAtoms from "../connect-atoms.ts";
+
+const i18n = useI18n();
 
 const props = defineProps<{
   number: number;
@@ -36,26 +39,26 @@ const create = async () => {
   const exit = await setUp({ kind: props.kind, name: trimmed.value, withToken: props.withToken });
   pending.value = false;
   if (Exit.isSuccess(exit)) emit("done", exit.value.device, exit.value.token);
-  else error.value = "Couldn't create the device. Try again.";
+  else error.value = i18n.t("connect.setUp.failed");
 };
 </script>
 
 <template>
   <Step :number="number" :title="title" :done="device !== undefined">
     <p v-if="device !== undefined" data-test="created" class="text-body text-muted-foreground">
-      Created “{{ device.name }}”.
+      {{ i18n.t("connect.setUp.created", { name: device.name }) }}
     </p>
     <form v-else class="flex min-w-0 flex-wrap items-center gap-2" @submit.prevent="create">
       <Input
         :model-value="name"
         size="sm"
         class="min-w-0 flex-1"
-        v-bind="{ name: 'name', maxlength: 100, 'aria-label': 'Device name' }"
+        v-bind="{ name: 'name', maxlength: 100, 'aria-label': i18n.t('connect.setUp.deviceName') }"
         @update:model-value="(value) => (name = String(value ?? ''))"
       />
       <Button as-child variant="primary" size="sm">
         <button type="submit" data-action="create" :disabled="!valid || pending">
-          {{ pending ? "Creating…" : action }}
+          {{ pending ? i18n.t("connect.setUp.creating") : action }}
         </button>
       </Button>
     </form>

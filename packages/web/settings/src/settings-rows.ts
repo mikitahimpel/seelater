@@ -2,21 +2,23 @@ import type * as TabsGroup from "@seelater/contracts-api/tabs";
 import type * as ApiToken from "@seelater/contracts-domain/api-token";
 import * as Device from "@seelater/contracts-domain/device";
 import type * as LinkEvent from "@seelater/contracts-domain/link-event";
+import type * as Catalogs from "@seelater/web-i18n/catalogs";
+import type * as Translator from "@seelater/web-i18n/translator";
 import * as DateTime from "effect/DateTime";
 
 export const modeOptions: ReadonlyArray<{
   readonly value: Device.DeviceMode;
-  readonly label: string;
+  readonly label: Catalogs.MessageKey;
 }> = [
-  { value: "view", label: "View only" },
-  { value: "control", label: "Control browser" },
+  { value: "view", label: "settings.devices.mode.view" },
+  { value: "control", label: "settings.devices.mode.control" },
 ];
 
 export const hasMode = (kind: Device.DeviceKind): boolean => Device.isBrowserExtension(kind);
 
-export const modeHints: Readonly<Record<Device.DeviceMode, string>> = {
-  view: "Shows its tabs. SeeLater changes nothing in it.",
-  control: "SeeLater may close its tabs and open saved links in their spaces.",
+export const modeHints: Readonly<Record<Device.DeviceMode, Catalogs.MessageKey>> = {
+  view: "settings.devices.hint.view",
+  control: "settings.devices.hint.control",
 };
 
 export interface DeviceRow {
@@ -82,18 +84,32 @@ export const make = (
   };
 };
 
-export const kindLabels: Readonly<Record<Device.DeviceKind, string>> = {
-  zen: "Zen",
-  chromium: "Chromium",
-  ios: "iPhone",
-  "mac-agent": "Mac agent",
+// Product names stay as they are; only the Mac agent is described in words.
+export const kindLabel = (kind: Device.DeviceKind, translator: Translator.Translator): string => {
+  switch (kind) {
+    case "zen":
+      return "Zen";
+    case "chromium":
+      return "Chromium";
+    case "ios":
+      return "iPhone";
+    case "mac-agent":
+      return translator.t("settings.devices.kind.macAgent");
+  }
 };
 
-export const shortDate = (date: DateTime.Utc): string =>
-  DateTime.format(date, { locale: "en-GB", day: "numeric", month: "short" });
+// English dates here read day first ("9 Jun", docs/design.md); other languages use their own.
+const dateLocale = (language: string): string => (language === "en" ? "en-GB" : language);
 
-export const notReporting = (since: DateTime.Utc): string =>
-  `Not reporting since ${shortDate(since)}`;
+export const shortDate = (date: DateTime.Utc, translator: Translator.Translator): string =>
+  DateTime.format(date, {
+    locale: dateLocale(translator.language),
+    day: "numeric",
+    month: "short",
+  });
+
+export const notReporting = (since: DateTime.Utc, translator: Translator.Translator): string =>
+  translator.t("settings.devices.notReporting", { date: shortDate(since, translator) });
 
 export const formatDate = (date: DateTime.Utc): string => DateTime.formatIsoDateUtc(date);
 
@@ -101,15 +117,19 @@ const minute = 60_000;
 const hour = 60 * minute;
 const day = 24 * hour;
 
-export const formatLastSeen = (lastSeen: DateTime.Utc | null | undefined, now: DateTime.Utc) => {
+export const formatLastSeen = (
+  lastSeen: DateTime.Utc | null | undefined,
+  now: DateTime.Utc,
+  translator: Translator.Translator,
+) => {
   if (lastSeen === undefined) return "—";
-  if (lastSeen === null) return "never";
+  if (lastSeen === null) return translator.t("settings.devices.lastSeen.never");
   const ms = Math.max(0, DateTime.toEpochMillis(now) - DateTime.toEpochMillis(lastSeen));
   return ms < minute
-    ? "just now"
+    ? translator.t("settings.devices.lastSeen.now")
     : ms < hour
-      ? `${Math.floor(ms / minute)}m ago`
+      ? translator.t("settings.devices.lastSeen.minutes", { count: Math.floor(ms / minute) })
       : ms < day
-        ? `${Math.floor(ms / hour)}h ago`
-        : `${Math.floor(ms / day)}d ago`;
+        ? translator.t("settings.devices.lastSeen.hours", { count: Math.floor(ms / hour) })
+        : translator.t("settings.devices.lastSeen.days", { count: Math.floor(ms / day) });
 };

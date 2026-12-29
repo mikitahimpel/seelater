@@ -6,6 +6,7 @@ import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";
 import * as SettingsRows from "../src/settings-rows.ts";
 import * as Fixtures from "./fixtures.ts";
+import * as Translator from "@seelater/web-i18n/translator";
 
 const devices = Schema.decodeUnknownSync(Schema.Array(Device.Device));
 const tokens = Schema.decodeUnknownSync(Schema.Array(ApiToken.ApiTokenInfo));
@@ -83,7 +84,7 @@ describe("SettingsRows.make", () => {
     expect(
       rows.devices.map((row) => [
         row.lastSeen && DateTime.formatIso(row.lastSeen),
-        row.silentSince && SettingsRows.notReporting(row.silentSince),
+        row.silentSince && SettingsRows.notReporting(row.silentSince, Translator.english),
         row.device.mode,
       ]),
     ).toEqual([
@@ -117,7 +118,7 @@ describe("SettingsRows.formatLastSeen", () => {
     ["2026-01-07T12:00:00.000Z", "3d ago"],
   ])("%s → %s", (at, label) => {
     const lastSeen = typeof at === "string" ? DateTime.makeUnsafe(at) : at;
-    expect(SettingsRows.formatLastSeen(lastSeen, now)).toBe(label);
+    expect(SettingsRows.formatLastSeen(lastSeen, now, Translator.english)).toBe(label);
   });
 });
 

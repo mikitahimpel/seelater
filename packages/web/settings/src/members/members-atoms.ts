@@ -2,6 +2,7 @@ import * as Clipboard from "@effect/platform-browser/Clipboard";
 import * as Invite from "@seelater/contracts-domain/invite";
 import type * as User from "@seelater/contracts-domain/user";
 import * as ApiAtoms from "@seelater/web-api-client/api-atoms";
+import type * as Translator from "@seelater/web-i18n/translator";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -41,24 +42,32 @@ export const openInvites = (
     )
     .sort((a, b) => DateTime.toEpochMillis(a.expiresAt) - DateTime.toEpochMillis(b.expiresAt));
 
-export const formatExpiry = (expiresAt: DateTime.Utc, now: DateTime.Utc): string => {
+export const formatExpiry = (
+  expiresAt: DateTime.Utc,
+  now: DateTime.Utc,
+  translator: Translator.Translator,
+): string => {
   const hours = (DateTime.toEpochMillis(expiresAt) - DateTime.toEpochMillis(now)) / 3_600_000;
-  if (hours < 1) return "expires in under an hour";
-  if (hours < 24) {
-    const whole = Math.floor(hours);
-    return `expires in ${whole} ${whole === 1 ? "hour" : "hours"}`;
-  }
-  const days = Math.floor(hours / 24);
-  return `expires in ${days} ${days === 1 ? "day" : "days"}`;
+  if (hours < 1) return translator.t("settings.expiry.underHour");
+  if (hours < 24) return translator.t("settings.expiry.hours", { count: Math.floor(hours) });
+  return translator.t("settings.expiry.days", { count: Math.floor(hours / 24) });
 };
 
-export const quotaNotice = (ai: User.AiUsage): string | undefined => {
+export const quotaNotice = (
+  ai: User.AiUsage,
+  translator: Translator.Translator,
+): string | undefined => {
   if (ai.dailyQuota === null) return undefined;
-  const used = `${Math.min(ai.usedToday, ai.dailyQuota)} of ${ai.dailyQuota} links summarized today`;
+  const used = translator.t("settings.quota.used", {
+    used: Math.min(ai.usedToday, ai.dailyQuota),
+    quota: ai.dailyQuota,
+  });
   if (ai.usedToday < ai.dailyQuota) return used;
-  return ai.waiting > 0
-    ? `${used} · ${ai.waiting} more ${ai.waiting === 1 ? "is" : "are"} saved and will be summarized tomorrow`
-    : `${used} · links saved now are summarized tomorrow`;
+  const later =
+    ai.waiting > 0
+      ? translator.t("settings.quota.waiting", { count: ai.waiting })
+      : translator.t("settings.quota.tomorrow");
+  return `${used} · ${later}`;
 };
 
 const clipboardRuntime = Atom.runtime((get) => get(SettingsAtoms.clipboard));

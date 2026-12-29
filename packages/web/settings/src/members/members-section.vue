@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import { injectRegistry, useAtom, useAtomSet, useAtomValue } from "@effect/atom-vue";
 import type * as Members from "@seelater/contracts-api/members";
 import type * as Invite from "@seelater/contracts-domain/invite";
@@ -20,6 +21,8 @@ import * as SettingsRows from "../settings-rows.ts";
 import ConfirmDialog from "./confirm-dialog.vue";
 import InviteLinkDialog from "./invite-link-dialog.vue";
 import * as MembersAtoms from "./members-atoms.ts";
+
+const i18n = useI18n();
 
 const account = useAtomValue(() => MembersAtoms.profile);
 const me = computed(() => (AsyncResult.isSuccess(account.value) ? account.value.value : undefined));
@@ -57,12 +60,12 @@ const people = computed(() => (AsyncResult.isSuccess(members.value) ? members.va
 const pending = computed(() =>
   AsyncResult.isSuccess(invites.value) ? MembersAtoms.openInvites(invites.value.value, now) : [],
 );
-const links = (count: number) => `${count} ${count === 1 ? "link" : "links"}`;
+const links = (count: number) => i18n.t("settings.links", { count });
 
 const [created, create] = useAtom(() => MembersAtoms.createInvite);
 const creating = computed(() => created.value.waiting);
 const createError = computed(() =>
-  AsyncResult.isFailure(created.value) ? "Couldn't create the invite. Try again." : undefined,
+  AsyncResult.isFailure(created.value) ? i18n.t("settings.members.createFailed") : undefined,
 );
 const link = computed(() =>
   AsyncResult.isSuccess(created.value) && !created.value.waiting
@@ -103,8 +106,8 @@ const confirm = async () => {
   else {
     failed.value =
       value.kind === "member"
-        ? "Couldn't remove the member. Nothing is lost by trying again."
-        : "Couldn't revoke the invite. Try again.";
+        ? i18n.t("settings.members.removeFailed")
+        : i18n.t("settings.members.revokeFailed");
   }
 };
 const dialog = computed(() => {
@@ -112,16 +115,19 @@ const dialog = computed(() => {
   if (value === undefined) return undefined;
   return value.kind === "member"
     ? {
-        title: `Remove ${value.member.displayName}?`,
-        description: `Everything ${value.member.displayName} stored here is deleted for good: ${links(value.member.links)}, their open tabs, devices and tokens. They are signed out everywhere. This can't be undone.`,
-        action: "Remove and delete data",
-        pendingAction: "Removing…",
+        title: i18n.t("settings.members.removeTitle", { name: value.member.displayName }),
+        description: i18n.t("settings.members.removeDescription", {
+          name: value.member.displayName,
+          links: links(value.member.links),
+        }),
+        action: i18n.t("settings.members.removeAction"),
+        pendingAction: i18n.t("settings.removing"),
       }
     : {
-        title: "Revoke invite?",
-        description: "The link stops working. Someone who already joined with it stays.",
-        action: "Revoke",
-        pendingAction: "Revoking…",
+        title: i18n.t("settings.members.revokeTitle"),
+        description: i18n.t("settings.members.revokeDescription"),
+        action: i18n.t("settings.revoke"),
+        pendingAction: i18n.t("settings.revoking"),
       };
 });
 </script>
@@ -129,13 +135,16 @@ const dialog = computed(() => {
 <template>
   <section
     v-if="me === undefined || isOwner"
-    aria-label="Members"
+    :aria-label="i18n.t('settings.section.members')"
     class="flex flex-col gap-1"
     data-test="members"
   >
-    <SectionHeader title="People" v-bind="loaded ? { count: people.length } : {}" />
+    <SectionHeader
+      :title="i18n.t('settings.members.people')"
+      v-bind="loaded ? { count: people.length } : {}"
+    />
     <p v-if="createError" role="alert" class="text-body text-destructive">{{ createError }}</p>
-    <ErrorState v-if="loadFailed" title="Couldn't load the members" @retry="retry" />
+    <ErrorState v-if="loadFailed" :title="i18n.t('settings.members.loadFailed')" @retry="retry" />
     <ul
       v-else-if="!loaded"
       aria-busy="true"
@@ -152,9 +161,13 @@ const dialog = computed(() => {
           }}</ListRowTitle>
         </template>
         <template #meta>
-          <span>{{ member.role === "owner" ? "Owner" : "Member" }}</span>
+          <span>{{
+            i18n.t(member.role === "owner" ? "settings.role.owner" : "settings.role.member")
+          }}</span>
           <span>{{ links(member.links) }}</span>
-          <span>joined {{ SettingsRows.formatDate(member.createdAt) }}</span>
+          <span>{{
+            i18n.t("settings.joined", { date: SettingsRows.formatDate(member.createdAt) })
+          }}</span>
         </template>
         <template v-if="member.role !== 'owner'" #trailing>
           <Button as-child variant="ghost" size="sm">
@@ -163,17 +176,21 @@ const dialog = computed(() => {
               data-test="remove-member"
               @click="ask({ kind: 'member', member })"
             >
-              Remove
+              {{ i18n.t("settings.remove") }}
             </button>
           </Button>
         </template>
       </ListRow>
       <ListRow v-for="invite in pending" :key="invite.id" as="li" data-test="invite">
-        <template #title><ListRowTitle>Invite link</ListRowTitle></template>
+        <template #title>
+          <ListRowTitle>{{ i18n.t("settings.members.inviteLink") }}</ListRowTitle>
+        </template>
         <template #meta>
-          <span>not used yet</span>
-          <span>created {{ SettingsRows.formatDate(invite.createdAt) }}</span>
-          <span>{{ MembersAtoms.formatExpiry(invite.expiresAt, now) }}</span>
+          <span>{{ i18n.t("settings.members.notUsed") }}</span>
+          <span>{{
+            i18n.t("settings.created", { date: SettingsRows.formatDate(invite.createdAt) })
+          }}</span>
+          <span>{{ MembersAtoms.formatExpiry(invite.expiresAt, now, i18n) }}</span>
         </template>
         <template #trailing>
           <Button as-child variant="ghost" size="sm">
@@ -182,16 +199,18 @@ const dialog = computed(() => {
               data-test="revoke-invite"
               @click="ask({ kind: 'invite', invite })"
             >
-              Revoke
+              {{ i18n.t("settings.revoke") }}
             </button>
           </Button>
         </template>
       </ListRow>
       <ListRow as="li">
         <template #title>
-          <ListRowTitle>Invite someone</ListRowTitle>
+          <ListRowTitle>{{ i18n.t("settings.members.inviteSomeone") }}</ListRowTitle>
         </template>
-        <template #meta><span>a link that works once, for 7 days</span></template>
+        <template #meta>
+          <span>{{ i18n.t("settings.members.inviteHint") }}</span>
+        </template>
         <template #trailing>
           <Button as-child variant="ghost" size="sm">
             <button
@@ -200,7 +219,7 @@ const dialog = computed(() => {
               :disabled="creating"
               @click="create(undefined)"
             >
-              New invite link
+              {{ i18n.t("settings.members.newInvite") }}
             </button>
           </Button>
         </template>

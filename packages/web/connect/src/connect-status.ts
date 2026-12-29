@@ -1,5 +1,6 @@
 import * as ApiToken from "@seelater/contracts-domain/api-token";
 import * as Device from "@seelater/contracts-domain/device";
+import type * as Translator from "@seelater/web-i18n/translator";
 import * as DateTime from "effect/DateTime";
 
 export type Source = "iphone" | "extension" | "mac" | "claude";
@@ -110,22 +111,37 @@ export const arrival = (awaited: Awaited, snapshot: Snapshot): Arrival | undefin
   return activity.lastSeenAt === null ? undefined : { _tag: "Contact" };
 };
 
-export const ago = (at: DateTime.Utc, now: DateTime.Utc): string => {
+export const ago = (
+  at: DateTime.Utc,
+  now: DateTime.Utc,
+  translator: Translator.Translator,
+): string => {
   const minutes = Math.floor(
     Math.max(0, DateTime.toEpochMillis(now) - DateTime.toEpochMillis(at)) / 60_000,
   );
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 1) return translator.t("connect.ago.now");
+  if (minutes < 60) return translator.t("connect.ago.minutes", { count: minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  return `${Math.floor(hours / 24)}d ago`;
+  if (hours < 24) return translator.t("connect.ago.hours", { count: hours });
+  return translator.t("connect.ago.days", { count: Math.floor(hours / 24) });
 };
 
-export const describe = (source: Source, status: Status, now: DateTime.Utc): string => {
-  if (status._tag === "NotConnected") return "Not connected";
+export const describe = (
+  source: Source,
+  status: Status,
+  now: DateTime.Utc,
+  translator: Translator.Translator,
+): string => {
+  if (status._tag === "NotConnected") return translator.t("connect.status.notConnected");
   if (status.lastSave !== null) {
-    const from = status.lastSave.deviceName === "" ? "" : ` from ${status.lastSave.deviceName}`;
-    return `Connected · last save ${ago(status.lastSave.at, now)}${from}`;
+    const agoText = ago(status.lastSave.at, now, translator);
+    const device = status.lastSave.deviceName;
+    return device === ""
+      ? translator.t("connect.status.lastSave", { ago: agoText })
+      : translator.t("connect.status.lastSaveFrom", { ago: agoText, device });
   }
-  return `Connected · ${source === "claude" ? "used" : "in touch"} ${ago(status.at, now)}`;
+  const since = ago(status.at, now, translator);
+  return source === "claude"
+    ? translator.t("connect.status.used", { ago: since })
+    : translator.t("connect.status.inTouch", { ago: since });
 };

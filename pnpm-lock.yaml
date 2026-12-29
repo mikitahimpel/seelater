@@ -2745,6 +2745,9 @@ importers:
       '@seelater/web-connect':
         specifier: workspace:*
         version: link:../connect
+      '@seelater/web-i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@seelater/web-platform':
         specifier: workspace:*
         version: link:../platform

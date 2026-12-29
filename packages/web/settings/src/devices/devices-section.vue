@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import { injectRegistry, useAtom, useAtomSet, useAtomValue } from "@effect/atom-vue";
 import type * as Device from "@seelater/contracts-domain/device";
 import ConnectSection from "@seelater/web-connect/connect-section";
@@ -23,6 +24,8 @@ import NewTokenDialog from "../new-token-dialog.vue";
 import * as SettingsAtoms from "../settings-atoms.ts";
 import * as SettingsRows from "../settings-rows.ts";
 
+const i18n = useI18n();
+
 defineProps<{
   guide?: ConnectStatus.Source | undefined;
 }>();
@@ -33,6 +36,9 @@ const loading = useDelayedLoading(() => AsyncResult.isInitial(rows.value));
 const revealed = useRevealed(loading);
 const retry = () => SettingsAtoms.refresh(registry);
 const now = DateTime.nowUnsafe();
+const modeOptions = computed(() =>
+  SettingsRows.modeOptions.map((option) => ({ value: option.value, label: i18n.t(option.label) })),
+);
 const count = computed(() =>
   AsyncResult.isSuccess(rows.value) ? { count: rows.value.value.devices.length } : {},
 );
@@ -48,7 +54,7 @@ const deviceNames = computed(
 const [issued, issue] = useAtom(() => SettingsAtoms.issueToken);
 const issuing = computed(() => issued.value.waiting);
 const issueError = computed(() =>
-  AsyncResult.isFailure(issued.value) ? "Couldn't create the token. Try again." : undefined,
+  AsyncResult.isFailure(issued.value) ? i18n.t("settings.devices.tokenFailed") : undefined,
 );
 const created = computed(() =>
   AsyncResult.isSuccess(issued.value) && !issued.value.waiting ? issued.value.value : undefined,
@@ -89,7 +95,7 @@ const confirmRemove = async () => {
   const exit = await remove(device.id);
   removePending.value = false;
   if (Exit.isFailure(exit)) {
-    removeError.value = "Couldn't remove the device. Try again.";
+    removeError.value = i18n.t("settings.devices.removeFailed");
     return;
   }
   removing.value = undefined;
@@ -109,7 +115,7 @@ const dismissCreated = () => {
 
 <template>
   <ConnectSection :guide="guide">
-    <SectionHeader title="Devices" as="h3" v-bind="count" />
+    <SectionHeader :title="i18n.t('settings.devices.title')" as="h3" v-bind="count" />
 
     <p v-if="issueError" role="alert" class="text-body text-destructive">
       {{ issueError }}
@@ -133,12 +139,14 @@ const dismissCreated = () => {
     </ul>
     <ErrorState
       v-else-if="AsyncResult.isFailure(rows)"
-      title="Couldn't load devices"
+      :title="i18n.t('settings.devices.loadFailed')"
       @retry="retry"
     />
     <ul v-else-if="rows.value.devices.length === 0">
       <ListRow as="li" data-test="no-devices">
-        <template #title><ListRowTitle muted>No devices yet</ListRowTitle></template>
+        <template #title>
+          <ListRowTitle muted>{{ i18n.t("settings.devices.none") }}</ListRowTitle>
+        </template>
       </ListRow>
     </ul>
     <ul v-else :class="revealed && 'content-in'">
@@ -147,23 +155,23 @@ const dismissCreated = () => {
           <ListRowTitle v-bind="{ 'data-test': 'device-name' }">{{ row.device.name }}</ListRowTitle>
         </template>
         <template #meta>
-          <span>{{ SettingsRows.kindLabels[row.device.kind] }}</span>
+          <span>{{ SettingsRows.kindLabel(row.device.kind, i18n) }}</span>
           <span
             v-if="row.silentSince !== null"
             class="text-signal"
             :title="SettingsRows.formatDate(row.silentSince)"
             data-test="device-silent"
-            >{{ SettingsRows.notReporting(row.silentSince) }}</span
+            >{{ SettingsRows.notReporting(row.silentSince, i18n) }}</span
           >
           <span v-else :title="row.lastSeen ? SettingsRows.formatDate(row.lastSeen) : undefined">
-            {{ SettingsRows.formatLastSeen(row.lastSeen, now) }}
+            {{ SettingsRows.formatLastSeen(row.lastSeen, now, i18n) }}
           </span>
         </template>
         <div v-if="SettingsRows.hasMode(row.device.kind)" class="flex flex-col items-start gap-2">
           <SegmentedControl
             size="sm"
-            :label="`What SeeLater may do in ${row.device.name}`"
-            :options="SettingsRows.modeOptions"
+            :label="i18n.t('settings.devices.modeLabel', { device: row.device.name })"
+            :options="modeOptions"
             :model-value="modeOf(row.device)"
             data-test="device-mode"
             @update:model-value="(mode) => setMode(row.device, mode)"
@@ -173,10 +181,10 @@ const dismissCreated = () => {
             role="alert"
             class="text-meta text-destructive"
             data-test="device-mode-error"
-            >Couldn't change it. Try again.</span
+            >{{ i18n.t("settings.devices.modeFailed") }}</span
           >
           <span v-else class="text-meta text-muted-foreground" data-test="device-mode-hint">{{
-            SettingsRows.modeHints[modeOf(row.device)]
+            i18n.t(SettingsRows.modeHints[modeOf(row.device)])
           }}</span>
         </div>
         <template v-if="row.silentSince !== null" #trailing>
@@ -184,12 +192,12 @@ const dismissCreated = () => {
             <RouterLink
               :to="{ name: 'settings-devices', query: { guide: 'extension' } }"
               data-test="reconnect"
-              >Reconnect</RouterLink
+              >{{ i18n.t("settings.devices.reconnect") }}</RouterLink
             >
           </Button>
           <Button as-child variant="ghost" size="sm">
             <button type="button" data-test="remove-device" @click="askToRemove(row.device)">
-              Remove
+              {{ i18n.t("settings.remove") }}
             </button>
           </Button>
         </template>
@@ -201,7 +209,7 @@ const dismissCreated = () => {
               :disabled="issuing"
               @click="newToken(row.device.id)"
             >
-              New token
+              {{ i18n.t("settings.devices.newToken") }}
             </button>
           </Button>
         </template>
@@ -210,10 +218,14 @@ const dismissCreated = () => {
 
     <ConfirmDialog
       :open="removing !== undefined"
-      :title="`Remove ${removing?.name ?? 'the device'}?`"
-      description="Its tokens and open tabs are removed from SeeLater. The links it saved stay. To use it again, connect it anew."
-      action="Remove"
-      pending-action="Removing…"
+      :title="
+        i18n.t('settings.devices.removeTitle', {
+          device: removing?.name ?? i18n.t('settings.devices.theDevice'),
+        })
+      "
+      :description="i18n.t('settings.devices.removeDescription')"
+      :action="i18n.t('settings.remove')"
+      :pending-action="i18n.t('settings.removing')"
       :pending="removePending"
       :error="removeError"
       @confirm="confirmRemove"

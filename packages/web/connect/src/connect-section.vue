@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import { injectRegistry, useAtomValue } from "@effect/atom-vue";
 import Button from "@seelater/web-ui/button";
 import ErrorState from "@seelater/web-ui/error-state";
@@ -19,6 +20,8 @@ import ClaudeGuide from "./guides/claude-guide.vue";
 import ExtensionGuide from "./guides/extension-guide.vue";
 import IphoneGuide from "./guides/iphone-guide.vue";
 import MacGuide from "./guides/mac-guide.vue";
+
+const i18n = useI18n();
 
 defineProps<{
   guide?: ConnectStatus.Source | undefined;
@@ -58,18 +61,22 @@ const statuses = computed(() => {
     ConnectStatus.sources.map((source) => [source, ConnectStatus.status(source, current.value)]),
   );
 });
+const connected = (source: ConnectStatus.Source): boolean =>
+  statuses.value?.get(source)?._tag === "Connected";
 const count = computed(() => {
   if (statuses.value === undefined) return {};
-  const connected = [...statuses.value.values()].filter(
-    (status) => status._tag === "Connected",
-  ).length;
-  return { count: `${connected} of ${sources.length} connected` };
+  const connectedCount = ConnectStatus.sources.filter(connected).length;
+  return { count: i18n.t("connect.count", { connected: connectedCount, total: sources.length }) };
 });
 </script>
 
 <template>
-  <section id="connections" aria-label="Devices & connections" class="flex flex-col gap-1">
-    <SectionHeader title="Connections" v-bind="count" />
+  <section
+    id="connections"
+    :aria-label="i18n.t('settings.section.devices')"
+    class="flex flex-col gap-1"
+  >
+    <SectionHeader :title="i18n.t('connect.title')" v-bind="count" />
 
     <ul
       v-if="loading || AsyncResult.isInitial(snapshot)"
@@ -88,10 +95,10 @@ const count = computed(() => {
     </ul>
     <ErrorState
       v-else-if="AsyncResult.isFailure(snapshot)"
-      title="Couldn't load your devices"
+      :title="i18n.t('connect.loadFailed')"
       @retry="retry"
     />
-    <ul v-else aria-label="Sources" :class="revealed && 'content-in'">
+    <ul v-else :aria-label="i18n.t('connect.sources')" :class="revealed && 'content-in'">
       <ListRow
         v-for="source in sources"
         :key="source.id"
@@ -101,7 +108,7 @@ const count = computed(() => {
         :data-status="statuses?.get(source.id)?._tag"
       >
         <template #leading>
-          <StatusDot :tone="statuses?.get(source.id)?._tag === 'Connected' ? 'signal' : 'muted'" />
+          <StatusDot :tone="connected(source.id) ? 'signal' : 'muted'" />
         </template>
         <template #title>
           <ListRowTitle as-child>
@@ -116,21 +123,23 @@ const count = computed(() => {
           <span
             data-test="status"
             class="max-w-full truncate"
-            :title="ConnectStatus.describe(source.id, statuses!.get(source.id)!, now)"
-            >{{ ConnectStatus.describe(source.id, statuses!.get(source.id)!, now) }}</span
+            :title="ConnectStatus.describe(source.id, statuses!.get(source.id)!, now, i18n)"
+            >{{ ConnectStatus.describe(source.id, statuses!.get(source.id)!, now, i18n) }}</span
           >
         </template>
         <template v-if="guide !== source.id" #trailing>
           <Button as-child variant="secondary" size="sm">
             <RouterLink :to="to(source.id)" data-action="set-up">
-              {{ statuses?.get(source.id)?._tag === "Connected" ? "Add another" : "Set up" }}
+              {{ i18n.t(connected(source.id) ? "connect.addAnother" : "connect.setUp") }}
             </RouterLink>
           </Button>
         </template>
         <component :is="source.guide" v-if="guide === source.id" />
         <template #actions>
           <Button as-child variant="ghost" size="sm">
-            <button type="button" data-action="close" @click="close">Close</button>
+            <button type="button" data-action="close" @click="close">
+              {{ i18n.t("connect.close") }}
+            </button>
           </Button>
         </template>
       </ListRow>

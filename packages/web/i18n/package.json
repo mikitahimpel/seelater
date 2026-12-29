@@ -8,7 +8,8 @@
     "./catalogs": "./src/catalogs.ts",
     "./translator": "./src/translator.ts",
     "./i18n": "./src/i18n.ts",
-    "./translator-atom": "./src/translator-atom.ts"
+    "./translator-atom": "./src/translator-atom.ts",
+    "./i18n-text": "./src/i18n-text.ts"
   },
   "scripts": {
     "lint": "oxlint .",

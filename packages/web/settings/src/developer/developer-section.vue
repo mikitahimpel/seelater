@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import { injectRegistry, useAtomSet, useAtomValue } from "@effect/atom-vue";
 import Button from "@seelater/web-ui/button";
 import ErrorState from "@seelater/web-ui/error-state";
@@ -13,6 +14,8 @@ import { computed, ref } from "vue";
 import RevokeTokenDialog from "../revoke-token-dialog.vue";
 import * as SettingsAtoms from "../settings-atoms.ts";
 import * as SettingsRows from "../settings-rows.ts";
+
+const i18n = useI18n();
 
 const registry = injectRegistry();
 const rows = useAtomValue(() => SettingsAtoms.rows);
@@ -37,13 +40,17 @@ const confirmRevoke = async () => {
   const exit = await revoke(revoking.value.token.id);
   revokePending.value = false;
   if (Exit.isSuccess(exit)) revoking.value = undefined;
-  else revokeError.value = "Couldn't revoke the token. Try again.";
+  else revokeError.value = i18n.t("settings.tokens.revokeFailed");
 };
 </script>
 
 <template>
-  <section aria-label="API tokens" class="flex flex-col gap-1" data-test="tokens">
-    <SectionHeader title="API tokens" v-bind="count" />
+  <section
+    :aria-label="i18n.t('settings.tokens.title')"
+    class="flex flex-col gap-1"
+    data-test="tokens"
+  >
+    <SectionHeader :title="i18n.t('settings.tokens.title')" v-bind="count" />
 
     <ul
       v-if="loading || AsyncResult.isInitial(rows)"
@@ -55,37 +62,43 @@ const confirmRevoke = async () => {
     </ul>
     <ErrorState
       v-else-if="AsyncResult.isFailure(rows)"
-      title="Couldn't load tokens"
+      :title="i18n.t('settings.tokens.loadFailed')"
       @retry="retry"
     />
     <ul v-else-if="rows.value.tokens.length === 0">
       <ListRow as="li" data-test="no-tokens">
-        <template #title><ListRowTitle muted>No tokens yet</ListRowTitle></template>
+        <template #title>
+          <ListRowTitle muted>{{ i18n.t("settings.tokens.none") }}</ListRowTitle>
+        </template>
       </ListRow>
     </ul>
     <ul v-else :class="revealed && 'content-in'">
       <ListRow v-for="row in rows.value.tokens" :key="row.token.id" as="li" data-test="token">
         <template #title>
           <ListRowTitle :muted="row.token.revokedAt !== null">{{
-            row.label ?? "Unknown device"
+            row.label ?? i18n.t("settings.tokens.unknownDevice")
           }}</ListRowTitle>
         </template>
         <template #meta>
-          <span>created {{ SettingsRows.formatDate(row.token.createdAt) }}</span>
+          <span>{{
+            i18n.t("settings.created", { date: SettingsRows.formatDate(row.token.createdAt) })
+          }}</span>
           <span v-if="row.token.revokedAt !== null" data-test="revoked">
-            revoked {{ SettingsRows.formatDate(row.token.revokedAt) }}
+            {{ i18n.t("settings.revoked", { date: SettingsRows.formatDate(row.token.revokedAt) }) }}
           </span>
         </template>
         <template v-if="row.token.revokedAt === null" #trailing>
           <Button as-child variant="ghost" size="sm">
-            <button type="button" data-test="revoke-token" @click="askRevoke(row)">Revoke</button>
+            <button type="button" data-test="revoke-token" @click="askRevoke(row)">
+              {{ i18n.t("settings.revoke") }}
+            </button>
           </Button>
         </template>
       </ListRow>
     </ul>
 
     <RevokeTokenDialog
-      :device-name="revoking ? (revoking.label ?? 'This device') : undefined"
+      :device-name="revoking ? (revoking.label ?? i18n.t('settings.tokens.thisDevice')) : undefined"
       :pending="revokePending"
       :error="revokeError"
       @confirm="confirmRevoke"

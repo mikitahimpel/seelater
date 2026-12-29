@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import Button from "@seelater/web-ui/button";
 import Dialog from "@seelater/web-ui/dialog";
 import DialogContent from "@seelater/web-ui/dialog-content";
@@ -7,6 +8,8 @@ import DialogFooter from "@seelater/web-ui/dialog-footer";
 import DialogHeader from "@seelater/web-ui/dialog-header";
 import DialogTitle from "@seelater/web-ui/dialog-title";
 import Input from "@seelater/web-ui/input";
+
+const i18n = useI18n();
 
 defineProps<{
   link: string | undefined;
@@ -19,10 +22,9 @@ const emit = defineEmits<{ copy: []; dismiss: [] }>();
   <Dialog :open="link !== undefined" @update:open="(open) => open || emit('dismiss')">
     <DialogContent>
       <DialogHeader>
-        <DialogTitle>Invite link</DialogTitle>
+        <DialogTitle>{{ i18n.t("settings.members.inviteLink") }}</DialogTitle>
         <DialogDescription data-test="invite-warning">
-          Send it to one person. It works once, for 7 days, and is shown only now: after you close
-          this dialog it can't be shown again.
+          {{ i18n.t("settings.invite.description") }}
         </DialogDescription>
       </DialogHeader>
       <div v-if="link" class="flex gap-2">
@@ -31,23 +33,25 @@ const emit = defineEmits<{ copy: []; dismiss: [] }>();
           mono
           v-bind="{
             readonly: true,
-            'aria-label': 'Invite link',
+            'aria-label': i18n.t('settings.members.inviteLink'),
             spellcheck: false,
             'data-test': 'invite-link',
           }"
         />
         <Button as-child>
           <button type="button" data-test="copy-invite" @click="emit('copy')">
-            {{ copy === "copied" ? "Copied" : "Copy" }}
+            {{ i18n.t(copy === "copied" ? "connect.copy.copied" : "connect.copy.action") }}
           </button>
         </Button>
       </div>
       <p v-if="copy === 'failed'" role="alert" class="text-body text-destructive">
-        Couldn't copy. Select the link and copy it by hand.
+        {{ i18n.t("settings.invite.copyFailed") }}
       </p>
       <DialogFooter>
         <Button as-child variant="primary">
-          <button type="button" data-test="dismiss-invite" @click="emit('dismiss')">Done</button>
+          <button type="button" data-test="dismiss-invite" @click="emit('dismiss')">
+            {{ i18n.t("settings.done") }}
+          </button>
         </Button>
       </DialogFooter>
     </DialogContent>
