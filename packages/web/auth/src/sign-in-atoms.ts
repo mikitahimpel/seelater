@@ -3,6 +3,7 @@ import type * as Invite from "@seelater/contracts-domain/invite";
 import * as ApiAtoms from "@seelater/web-api-client/api-atoms";
 import * as ApiBaseUrl from "@seelater/web-api-client/api-base-url";
 import { SeeLaterApiClient } from "@seelater/web-api-client/seelater-api-client";
+import type * as Catalogs from "@seelater/web-i18n/catalogs";
 import * as WebPlatform from "@seelater/web-platform/live";
 import * as Passkeys from "@seelater/web-platform/passkeys";
 import * as Effect from "effect/Effect";
@@ -94,18 +95,18 @@ export const googleStartUrl = (options: {
   return `${ApiBaseUrl.fromEnv}/auth/google/start${search === "" ? "" : `?${search}`}`;
 };
 
-export const googleErrorText = (code: unknown): string | undefined => {
+export const googleErrorMessage = (code: unknown): Catalogs.MessageKey | undefined => {
   switch (code as SignInGroup.GoogleCallbackError) {
     case "google_denied":
-      return "Google sign-in was cancelled.";
+      return "auth.google.denied";
     case "google_expired":
-      return "The Google sign-in took too long or was started elsewhere. Try again.";
+      return "auth.google.expired";
     case "google_not_allowed":
-      return "This Google account has no account in this seelater. Ask its owner for an invite link.";
+      return "auth.google.notAllowed";
     case "google_taken":
-      return "This Google account already signs in another member of this seelater.";
+      return "auth.google.taken";
     case "google_failed":
-      return "Google answered something unexpected. Try again.";
+      return "auth.google.failed";
     default:
       return undefined;
   }

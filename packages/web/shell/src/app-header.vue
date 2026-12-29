@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { Monitor, Moon, Settings, Sun } from "@lucide/vue";
+import { Languages, Monitor, Moon, Settings, Sun } from "@lucide/vue";
 import AccountMenu from "@seelater/web-auth/account-menu";
+import * as Catalogs from "@seelater/web-i18n/catalogs";
+import { useI18n } from "@seelater/web-i18n/i18n";
 import * as Theme from "@seelater/web-platform/theme";
 import { useSaveTypedLink } from "@seelater/web-links/save-typed-link";
 import SearchBox from "@seelater/web-search/search-box";
@@ -30,11 +32,12 @@ import * as ThemeAtoms from "@seelater/web-settings/theme-atoms";
 const route = useRoute();
 const router = useRouter();
 const saveTypedLink = useSaveTypedLink();
+const i18n = useI18n();
 
 const nav = [
-  { name: "today", label: "Today" },
-  { name: "links", label: "Inbox" },
-  { name: "open-tabs", label: "Open now" },
+  { name: "today", label: "shell.nav.today" },
+  { name: "links", label: "shell.nav.inbox" },
+  { name: "open-tabs", label: "shell.nav.openNow" },
 ] as const;
 
 const heading = ref<string>();
@@ -74,13 +77,14 @@ onMounted(() => {
 });
 
 const online = useAtomValue(() => AppNetwork.online);
+const offline = computed(() => AsyncResult.isSuccess(online.value) && !online.value.value);
 const status = computed(() =>
-  AsyncResult.isSuccess(online.value) ? (online.value.value ? "Online" : "Offline") : "",
+  AsyncResult.isSuccess(online.value)
+    ? i18n.t(offline.value ? "shell.sync.offline" : "shell.sync.online")
+    : "",
 );
 const statusHint = computed(() =>
-  status.value === "Offline"
-    ? "Offline: showing what was loaded last"
-    : "Online: changes sync as they happen",
+  i18n.t(offline.value ? "shell.sync.offlineHint" : "shell.sync.onlineHint"),
 );
 
 const account = useAtomValue(() => MembersAtoms.profile);
@@ -95,13 +99,19 @@ const preference = computed(() =>
   AsyncResult.isSuccess(theme.value) ? theme.value.value.preference : Theme.defaultPreference,
 );
 const themes = [
-  { value: "system", label: "System", icon: Monitor },
-  { value: "light", label: "Light", icon: Sun },
-  { value: "dark", label: "Dark", icon: Moon },
+  { value: "system", label: "shell.theme.system", icon: Monitor },
+  { value: "light", label: "shell.theme.light", icon: Sun },
+  { value: "dark", label: "shell.theme.dark", icon: Moon },
 ] as const;
 const pickTheme = (value: unknown) => {
   const option = themes.find((candidate) => candidate.value === value);
   if (option !== undefined) setPreference(option.value);
+};
+
+const languages = i18n.languages.map((value) => ({ value, label: Catalogs.nameOf(value) }));
+const pickLanguage = (value: unknown) => {
+  const option = languages.find((candidate) => candidate.value === value);
+  if (option !== undefined) void i18n.setLanguage(option.value);
 };
 </script>
 
@@ -111,7 +121,7 @@ const pickTheme = (value: unknown) => {
       <RouterLink :to="{ name: 'links' }"><LogoMark /><span>SeeLater</span></RouterLink>
     </Wordmark>
 
-    <NavBar label="Main">
+    <NavBar :label="i18n.t('shell.nav.label')">
       <RouterLink
         v-for="item in nav"
         :key="item.name"
@@ -128,7 +138,7 @@ const pickTheme = (value: unknown) => {
             @touchstart.passive="prefetch(item.name)"
             @focus="prefetch(item.name)"
           >
-            {{ item.label }}
+            {{ i18n.t(item.label) }}
           </a>
         </NavTab>
       </RouterLink>
@@ -138,7 +148,10 @@ const pickTheme = (value: unknown) => {
     <CommandBar />
 
     <div class="flex shrink-0 items-center">
-      <AccountMenu :alert="status === 'Offline' ? 'offline' : undefined" :heading="accountName">
+      <AccountMenu
+        :alert="offline ? i18n.t('shell.sync.offlineAlert') : undefined"
+        :heading="accountName"
+      >
         <DropdownMenuItem
           v-bind="{
             'data-test': 'open-settings',
@@ -148,13 +161,34 @@ const pickTheme = (value: unknown) => {
           @select="openSettings"
         >
           <Settings aria-hidden="true" />
-          Settings
+          {{ i18n.t("shell.menu.settings") }}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel>Theme</DropdownMenuLabel>
-        <DropdownMenuRadioGroup :model-value="preference" @update:model-value="pickTheme">
+        <DropdownMenuLabel>{{ i18n.t("shell.menu.theme") }}</DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          :model-value="preference"
+          data-test="theme"
+          @update:model-value="pickTheme"
+        >
           <DropdownMenuRadioItem v-for="option in themes" :key="option.value" :value="option.value">
             <component :is="option.icon" aria-hidden="true" />
+            {{ i18n.t(option.label) }}
+          </DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel>{{ i18n.t("shell.menu.language") }}</DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          :model-value="i18n.language"
+          data-test="language"
+          @update:model-value="pickLanguage"
+        >
+          <DropdownMenuRadioItem
+            v-for="option in languages"
+            :key="option.value"
+            :value="option.value"
+            v-bind="{ lang: option.value }"
+          >
+            <Languages aria-hidden="true" />
             {{ option.label }}
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
@@ -163,7 +197,7 @@ const pickTheme = (value: unknown) => {
           class="flex items-center gap-2"
           v-bind="{ title: statusHint, 'data-testid': 'sync-status' }"
         >
-          <StatusDot :tone="status === 'Offline' ? 'signal' : 'muted'" />
+          <StatusDot :tone="offline ? 'signal' : 'muted'" />
           <span aria-live="polite">{{ status }}</span>
         </DropdownMenuLabel>
       </AccountMenu>

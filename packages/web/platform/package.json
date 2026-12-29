@@ -9,6 +9,7 @@
     "./keyboard": "./src/keyboard.ts",
     "./live": "./src/live.ts",
     "./live-socket": "./src/live-socket.ts",
+    "./locale": "./src/locale.ts",
     "./network": "./src/network.ts",
     "./page-navigation": "./src/page-navigation.ts",
     "./page-origin": "./src/page-origin.ts",

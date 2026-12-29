@@ -17,6 +17,7 @@ import * as SubscriptionRef from "effect/SubscriptionRef";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import type * as Live from "./live.ts";
 import { Keyboard, type KeyPress } from "./keyboard.ts";
+import * as Locale from "./locale.ts";
 import { LiveSocket, LiveSocketError } from "./live-socket.ts";
 import { Network } from "./network.ts";
 import { PasskeyError, Passkeys, type Json, type PasskeyErrorReason } from "./passkeys.ts";
@@ -239,6 +240,27 @@ export const layerTheme = (
     }),
   );
 
+export class TestLocale extends Context.Service<
+  TestLocale,
+  { readonly applied: Effect.Effect<string | undefined> }
+>()("@seelater/web-platform/TestLocale") {}
+
+export const layerLocale = (
+  options: { readonly languages?: ReadonlyArray<string> } = {},
+): Layer.Layer<Locale.Locale | TestLocale, never, KeyValueStore.KeyValueStore> =>
+  Layer.effectContext(
+    Effect.gen(function* () {
+      const applied = yield* Ref.make<string | undefined>(undefined);
+      const locale = yield* Locale.make({
+        languages: Effect.succeed(options.languages ?? ["en-US"]),
+        apply: (language) => Ref.set(applied, language),
+      });
+      return Context.make(Locale.Locale, locale).pipe(
+        Context.add(TestLocale, { applied: Ref.get(applied) }),
+      );
+    }),
+  );
+
 export class TestKeyboard extends Context.Service<
   TestKeyboard,
   {
@@ -322,10 +344,11 @@ export const layer: Layer.Layer<
   | TestNetwork
   | TestVisibility
   | TestTheme
+  | TestLocale
   | TestKeyboard
   | TestLiveSocket
 > = Layer.mergeAll(
-  Layer.mergeAll(layerTheme(), RecentSearches.layer, Dismissals.layer).pipe(
+  Layer.mergeAll(layerTheme(), layerLocale(), RecentSearches.layer, Dismissals.layer).pipe(
     Layer.provideMerge(layerKeyValueStore),
   ),
   layerIndexedDb,

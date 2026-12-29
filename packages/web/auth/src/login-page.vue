@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-vue";
 import type * as Invite from "@seelater/contracts-domain/invite";
+import type * as Catalogs from "@seelater/web-i18n/catalogs";
+import { useI18n } from "@seelater/web-i18n/i18n";
 import Button from "@seelater/web-ui/button";
 import CenteredScreen from "@seelater/web-ui/centered-screen";
 import SignInMark from "@seelater/web-ui/sign-in-mark";
@@ -33,6 +35,7 @@ const inviteState = computed(() => {
 });
 
 const route = useRoute();
+const i18n = useI18n();
 const router = useRouter();
 const setSignedOut = useAtomSet(() => AuthAtoms.signedOut);
 
@@ -72,23 +75,19 @@ const passkey = (mode: "in" | "up") => {
   if (mode === "up" && props.invite) runSignUp(props.invite);
   else runSignIn();
 };
+const passkeyMessages: Partial<Record<SignInAtoms.PasskeyOutcome, Catalogs.MessageKey>> = {
+  unknown: "auth.passkey.unknown",
+  exists: "auth.passkey.exists",
+  unsupported: "auth.passkey.unsupported",
+  closed: "auth.passkey.closed",
+  rateLimited: "auth.passkey.rateLimited",
+  failed: "auth.passkey.failed",
+};
 const passkeyText = computed(() => {
-  switch (passkeyOutcome.value) {
-    case "unknown":
-      return "This passkey doesn't open an account in this seelater.";
-    case "exists":
-      return "This device already has a passkey for this account.";
-    case "unsupported":
-      return "This browser can't use passkeys. Continue with Google.";
-    case "closed":
-      return "This invite link no longer works. Ask for a new one.";
-    case "rateLimited":
-      return "Too many tries. Wait a minute and try again.";
-    case "failed":
-      return "Couldn't sign in with the passkey. Check the connection and try again.";
-    default:
-      return undefined;
-  }
+  const outcome = passkeyOutcome.value;
+  const message: Catalogs.MessageKey | undefined =
+    outcome === undefined ? undefined : passkeyMessages[outcome];
+  return message === undefined ? undefined : i18n.t(message);
 });
 
 const google = () =>
@@ -98,7 +97,10 @@ const google = () =>
       redirect: Routes.returnTo(route.query),
     }),
   );
-const googleText = computed(() => SignInAtoms.googleErrorText(route.query[SignInAtoms.errorParam]));
+const googleText = computed(() => {
+  const message = SignInAtoms.googleErrorMessage(route.query[SignInAtoms.errorParam]);
+  return message === undefined ? undefined : i18n.t(message);
+});
 </script>
 
 <template>
@@ -116,9 +118,7 @@ const googleText = computed(() => SignInAtoms.googleErrorText(route.query[SignIn
         :data-state="inviteState"
       >
         {{
-          inviteState === "closed"
-            ? "This invite link no longer works. If you already have an account, sign in."
-            : "You were invited to SeeLater. Choose how you'll sign in."
+          i18n.t(inviteState === "closed" ? "auth.login.invite.closed" : "auth.login.invite.open")
         }}
       </p>
       <p
@@ -137,28 +137,30 @@ const googleText = computed(() => SignInAtoms.googleErrorText(route.query[SignIn
             data-test="passkey"
             @click="passkey(joining ? 'up' : 'in')"
           >
-            Continue with passkey
+            {{ i18n.t("auth.login.passkey") }}
           </button>
         </Button>
         <Button v-if="googleOn" as-child size="lg" class="w-full">
-          <button type="button" data-test="google" @click="google">Continue with Google</button>
+          <button type="button" data-test="google" @click="google">
+            {{ i18n.t("auth.login.google") }}
+          </button>
         </Button>
       </div>
       <p class="text-meta text-muted-foreground">
         <template v-if="joining">
-          Already a member?
+          {{ i18n.t("auth.login.member") }}
           <TextLink as-child
             ><button type="button" data-test="passkey-sign-in" @click="passkey('in')">
-              Sign in with a passkey
+              {{ i18n.t("auth.login.passkeySignIn") }}
             </button></TextLink
           >
         </template>
-        <template v-else>Face ID, Touch ID or a security key</template>
+        <template v-else>{{ i18n.t("auth.login.methods") }}</template>
       </p>
     </template>
 
     <p v-else class="text-body text-muted-foreground" data-test="signed-in">
-      Signed in. Opening SeeLater…
+      {{ i18n.t("auth.login.signedIn") }}
     </p>
   </CenteredScreen>
 </template>

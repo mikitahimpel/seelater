@@ -15,6 +15,7 @@ Root [CLAUDE.md](../../CLAUDE.md) first. Deployable: `apps/web`.
 | `shell/` | router, layout, header, prefetch, shortcuts, atom registry with live layers |
 | `checks/` | Playwright checks of the built app and fixtures |
 | `ui/` | design system ([docs/design.md](../../docs/design.md)), dev-only `/_ui` gallery |
+| `i18n/` | message catalogs (`messages/<language>.json`), translator, `useI18n` |
 | `api-client/` | `HttpApiClient`, shared atoms (`@effect/atom-vue`), live patches |
 | `platform/` | Web APIs as Effect services; `./testing` |
 
@@ -48,6 +49,17 @@ Root [CLAUDE.md](../../CLAUDE.md) first. Deployable: `apps/web`.
   Features need no code: keep api answers plain data with whole `Link`s. `tabs.updated` and
   `device.updated` go to `tab-patches`, laid over `GET /tabs` by `OpenTabsAtoms.live`. Catch-up
   uses `GET /links?updatedSince=`. `check:live-updates` checks it.
+- **Every word on screen comes from the catalog.** `useI18n()` (`@seelater/web-i18n/i18n`) gives
+  `t(key, values)` (ICU messages: `{count, plural, one {# link} other {# links}}`), `number`,
+  `date`, `relative`, `list`; pure view code takes a `Translator` instead of returning English.
+  Keys are `<package>.<area>.<name>` in `packages/web/i18n/messages/en.json`, the source; every
+  other `messages/<language>.json` has exactly its keys, placeholders and the plural forms its
+  language needs (`test/catalogs.test.ts`). A new language is one new file. Brand and product names
+  (SeeLater, Claude, Chrome, Safari) stay as they are; a link's own title, summary and tags are
+  never translated. `apps/web/smoke/untranslated-text.test.ts` fails on English in a template.
+- The language is the stored choice, else `navigator.languages` matched to the catalogs, else
+  English (`@seelater/web-shell/app-i18n`, `@seelater/web-platform/locale`), set on `<html lang>`
+  and chosen in the account menu.
 - Any 401 goes to login and back (`@seelater/web-auth/auth-guard`); pages don't handle `Unauthorized`.
 - Rows: links are `<MediaRow>` under `<GroupHeader>` (a post on X: `<MediaRow meta-first>` with
   `<PostByline size="row">`); open tabs `<CompactRow>`; other lists `<ListRow>`. All media rows in
@@ -99,7 +111,7 @@ Browser checks share `SEELATER_AUDIT_PORT` (default 4179) and reuse whatever ans
 | Script (`pnpm --filter @seelater/web …`) | Runner | Checks |
 |---|---|---|
 | `check:live` | `live-session/live-session-check.ts` | deployed origin: same-origin api, session cookie, live stream; `SEELATER_MCP_URL`, `SEELATER_OLD_WEB_URL` add more ([docs/deploy.md](../../docs/deploy.md#check-a-deploy)) |
-| `screenshots` | `screenshots/screenshots.ts` | every page, both themes, 1440 and 390 wide, seeded and empty; fails on horizontal scroll or an unnamed button |
+| `screenshots` | `screenshots/screenshots.ts` | every page, both themes, 1440 and 390 wide, seeded and empty; fails on horizontal scroll or an unnamed button; `SEELATER_SCREENSHOTS_VIEWS` (name prefixes), `SEELATER_SCREENSHOTS_DIR` |
 | `audit:layout` | `layout-audit/layout-audit.ts` | control tokens and spacing ([docs/design.md](../../docs/design.md#layout-audit)); CI `layout-audit` |
 | `check:tab-switch` | `tab-switch/tab-switch.ts` | visited tab under 100 ms, no skeleton, no refetch, scroll kept; `SEELATER_SWITCH_CPU`, `SEELATER_SWITCH_NETWORK=slow`, `SEELATER_SWITCH_API_DELAY`, `SEELATER_SWITCH_PROFILE=<dir>` |
 | `check:loading` | `loading-states/loading-states.ts` | skeleton boxes vs loaded content, CLS; `--screenshots` |
@@ -108,6 +120,8 @@ Browser checks share `SEELATER_AUDIT_PORT` (default 4179) and reuse whatever ans
 | `walk:connect` | `walks/connect-walk.ts` | each Connect guide, extension approve page, `/search?q=`, `/save` against `Fixtures.connectable` |
 
 `check:tab-switch`, `check:loading`, `check:live-updates`, `walk:connect` run after a build.
+
+`SEELATER_CHECK_LOCALE` (`ru`, `pl`) runs the browser checks in that language.
 
 Fixtures: `fixtures/layout-fixtures.ts` (`seeded(now, { tabs })`), `preview-images.ts` (answered
 for `https://example.com/previews/*`), `preview-server.ts`, `check-clock.ts`. Open every browser

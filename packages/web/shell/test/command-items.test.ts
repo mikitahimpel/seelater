@@ -1,4 +1,6 @@
 import * as Link from "@seelater/contracts-domain/link";
+import * as Catalogs from "@seelater/web-i18n/catalogs";
+import * as Translator from "@seelater/web-i18n/translator";
 import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vitest";
 import * as CommandItems from "../src/command-items.ts";
@@ -28,6 +30,7 @@ const base: CommandItems.Input = {
   links: [],
   recents: [],
   connector: true,
+  translator: Translator.english,
 };
 
 const kinds = (items: ReadonlyArray<CommandItems.Item>) => items.map((item) => item.kind);
@@ -83,9 +86,20 @@ describe("command items", () => {
     ]);
   });
 
+  it("matches actions in the chosen language and in English", async () => {
+    const translator = Translator.make("ru", await Catalogs.load("ru"));
+    const ids = (text: string) =>
+      CommandItems.build({ ...base, text, translator }).flatMap((item) =>
+        item.kind === "action" ? [item.action.id] : [],
+      );
+    expect(ids("настройки")).toEqual(["settings"]);
+    expect(ids("Settings")).toEqual(["settings"]);
+  });
+
   it("names the sections", () => {
-    expect(CommandItems.sectionOf({ kind: "search", query: "x" })).toBe("Search");
-    expect(CommandItems.sectionOf({ kind: "link", link: link("a") })).toBe("Saved links");
+    const title = (item: CommandItems.Item) => Translator.english.t(CommandItems.sectionOf(item));
+    expect(title({ kind: "search", query: "x" })).toBe("Search");
+    expect(title({ kind: "link", link: link("a") })).toBe("Saved links");
   });
 
   it("steps round, starting from either end", () => {

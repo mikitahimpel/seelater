@@ -4,6 +4,7 @@ import * as Auth from "@seelater/web-auth/routes";
 import { createApp } from "vue";
 import { createWebHistory } from "vue-router";
 import AppLayout from "@seelater/web-shell/app-layout";
+import * as AppI18n from "@seelater/web-shell/app-i18n";
 import * as AppPrefetch from "@seelater/web-shell/app-prefetch";
 import * as AppRegistry from "@seelater/web-shell/app-registry";
 import * as AppRouter from "@seelater/web-shell/app-router";
@@ -23,7 +24,7 @@ router.afterEach((to) => {
 });
 
 const app = createApp(AppLayout).provide(AtomVue.registryKey, registry).use(router);
-void router.isReady().then(() => {
-  app.mount("#app");
+void Promise.all([AppI18n.start(), router.isReady()]).then(([i18n]) => {
+  app.use(i18n).mount("#app");
   AppPrefetch.preloadWhenIdle(Auth.isPublic(router.currentRoute.value) ? undefined : registry);
 });

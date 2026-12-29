@@ -1,5 +1,8 @@
 import * as AtomVue from "@effect/atom-vue";
 import * as ApiTesting from "@seelater/web-api-client/testing";
+import * as Catalogs from "@seelater/web-i18n/catalogs";
+import * as I18n from "@seelater/web-i18n/i18n";
+import * as Translator from "@seelater/web-i18n/translator";
 import * as PlatformTesting from "@seelater/web-platform/testing";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -43,11 +46,12 @@ const mountApp = async (path = "/", signedIn = true, extra: ApiTesting.Routes = 
   const { registry, keyboard, network } = platform(signedIn, extra);
   const router = AppRouter.make(createMemoryHistory(), registry);
   await router.push(path);
+  const i18n = I18n.make(Translator.english);
   const wrapper = mount(AppLayout, {
-    global: { plugins: [router], provide: { [AtomVue.registryKey]: registry } },
+    global: { plugins: [router, i18n], provide: { [AtomVue.registryKey]: registry } },
   });
   await flushPromises();
-  return { wrapper, router, registry, keyboard, network };
+  return { wrapper, router, registry, keyboard, network, i18n };
 };
 
 const accessibleName = (control: DOMWrapper<Element>) => {
@@ -641,7 +645,7 @@ describe("theme switch", () => {
       ["system", "System", "light"],
     ] as const) {
       await openAccountMenu(wrapper);
-      const options = body(wrapper).findAll("[role=menuitemradio]");
+      const options = body(wrapper).findAll("[data-test=theme] [role=menuitemradio]");
       expect(options.map((option) => option.text())).toEqual(["System", "Light", "Dark"]);
       await options.find((option) => option.text() === label)?.trigger("click");
       await vi.waitFor(() =>
@@ -652,6 +656,22 @@ describe("theme switch", () => {
       );
       await flushPromises();
     }
+  });
+});
+
+describe("language switch", () => {
+  it("lists each language in itself and switches the app to the picked one", async () => {
+    const { wrapper, i18n } = await mountApp("/links");
+    await openAccountMenu(wrapper);
+    const options = body(wrapper).findAll("[data-test=language] [role=menuitemradio]");
+    expect(options.map((option) => option.text())).toEqual(
+      expect.arrayContaining(["English", "Polski", "Русский"]),
+    );
+    await options.find((option) => option.text() === "Polski")?.trigger("click");
+    await vi.waitFor(() => expect(i18n.language).toBe("pl"));
+    await flushPromises();
+    const tabs = wrapper.findAll("header nav a").map(accessibleName);
+    expect(tabs).toEqual(["Dzisiaj", "Skrzynka", "Otwarte teraz"]);
   });
 });
 
@@ -689,7 +709,10 @@ describe("header controls", () => {
     const { wrapper } = await mountApp("/links");
     await openAccountMenu(wrapper);
     const menu = body(wrapper).find("[role=menu]");
-    expect(menu.findAll("[role=menuitemradio]")).toHaveLength(3);
+    expect(menu.findAll("[data-test=theme] [role=menuitemradio]")).toHaveLength(3);
+    expect(menu.findAll("[data-test=language] [role=menuitemradio]")).toHaveLength(
+      Catalogs.languages.length,
+    );
     expect(menu.find("[data-testid=sync-status]").exists()).toBe(true);
     expect(menu.findAll("[role=menuitem]").map((item) => item.text())).toEqual([
       "Settings",

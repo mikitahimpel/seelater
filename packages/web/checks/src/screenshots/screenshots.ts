@@ -223,7 +223,7 @@ const views: ReadonlyArray<View> = [
     prepare: async (page) => {
       await page.locator("[data-slot=link-day]").first().waitFor();
       await page.keyboard.press("Control+k");
-      const field = page.getByRole("combobox", { name: "Search saved links or run an action" });
+      const field = page.locator("input[data-slot=command-input]");
       await field.fill("effect");
       await page.locator("[data-command=link]").first().waitFor();
     },
@@ -431,7 +431,7 @@ const views: ReadonlyArray<View> = [
     name: "login",
     path: "/login",
     signedIn: false,
-    prepare: (page) => page.getByRole("button", { name: "Continue with Google" }).waitFor(),
+    prepare: (page) => page.locator("[data-test=google]").waitFor(),
   },
   {
     name: "invite",
@@ -571,7 +571,10 @@ const capture = async (
         reducedMotion: "reduce",
       } as const;
       const synthetic = await CheckClock.newContext(browser, options);
-      const seeded = await browser.newContext(options);
+      const seeded = await browser.newContext({
+        ...options,
+        ...(CheckClock.locale === undefined ? {} : { locale: CheckClock.locale }),
+      });
       for (const view of views.filter(wanted)) {
         const onChecksClock = view.fixtures === true || view.empty === true;
         const context = onChecksClock ? synthetic : seeded;
@@ -648,7 +651,7 @@ const wanted = (view: View) =>
 
 const main = async (appDir: string) => {
   const repoRoot = Path.resolve(appDir, "../..");
-  const outDir = Path.join(repoRoot, "docs/screenshots");
+  const outDir = process.env["SEELATER_SCREENSHOTS_DIR"] ?? Path.join(repoRoot, "docs/screenshots");
   const alchemyEnv: Record<string, string | undefined> = {
     SEELATER_API_PORT: String(apiPort),
     SEELATER_MCP_PORT: String(apiPort + 1),

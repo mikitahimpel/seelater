@@ -8,7 +8,8 @@
     "./app-layout": "./src/app-layout.vue",
     "./app-prefetch": "./src/app-prefetch.ts",
     "./app-registry": "./src/app-registry.ts",
-    "./app-router": "./src/app-router.ts"
+    "./app-router": "./src/app-router.ts",
+    "./app-i18n": "./src/app-i18n.ts"
   },
   "scripts": {
     "lint": "oxlint .",
@@ -23,6 +24,7 @@
     "@seelater/web-api-client": "workspace:*",
     "@seelater/web-auth": "workspace:*",
     "@seelater/web-connect": "workspace:*",
+    "@seelater/web-i18n": "workspace:*",
     "@seelater/web-links": "workspace:*",
     "@seelater/web-open-tabs": "workspace:*",
     "@seelater/web-platform": "workspace:*",
