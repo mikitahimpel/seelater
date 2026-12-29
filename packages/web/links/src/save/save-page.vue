@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type * as Catalogs from "@seelater/web-i18n/catalogs";
+import { useI18n } from "@seelater/web-i18n/i18n";
 import * as AtomVue from "@effect/atom-vue";
 import { TriangleAlert } from "@lucide/vue";
 import Button from "@seelater/web-ui/button";
@@ -16,6 +18,8 @@ import * as LinkDisplay from "../link-display.ts";
 import * as LinksAtoms from "../links-atoms.ts";
 import * as SaveRequest from "./save-request.ts";
 
+const i18n = useI18n();
+
 const route = useRoute();
 const router = useRouter();
 const save = AtomVue.useAtomSet(() => LinksAtoms.saveRequested, { mode: "promiseExit" });
@@ -31,7 +35,7 @@ type View =
     }
   | { readonly state: "undone"; readonly host: string }
   | { readonly state: "invalid" }
-  | { readonly state: "failed"; readonly message: string };
+  | { readonly state: "failed"; readonly message: Catalogs.MessageKey };
 
 const view = ref<View>({ state: "saving" });
 
@@ -61,14 +65,14 @@ onMounted(async () => {
     : {
         state: "failed",
         message: Option.exists(Exit.findErrorOption(exit), (error) => error._tag === "RateLimited")
-          ? "Too many saves at once. Wait a minute and try again."
-          : "SeeLater could not save this link. Try again.",
+          ? "links.save.rateLimited"
+          : "links.save.failed",
       };
 });
 
 const remove = AtomVue.useAtomSet(() => LinksAtoms.remove, { mode: "promiseExit" });
 const undoing = ref(false);
-const undoError = ref<string>();
+const undoError = ref<Catalogs.MessageKey>();
 const undo = async () => {
   const current = view.value;
   if (current.state !== "saved" || undoing.value) return;
@@ -77,7 +81,7 @@ const undo = async () => {
   const exit = await remove(current.link.id);
   undoing.value = false;
   if (Exit.isSuccess(exit)) view.value = { state: "undone", host: current.host };
-  else undoError.value = "Couldn't remove the link. Try again.";
+  else undoError.value = "links.save.undoFailed";
 };
 
 const back = () =>
@@ -86,9 +90,11 @@ const back = () =>
 
 <template>
   <section class="flex flex-col gap-6" aria-live="polite">
-    <div v-if="view.state === 'saving'" aria-busy="true"><EmptyState title="Saving…" /></div>
+    <div v-if="view.state === 'saving'" aria-busy="true">
+      <EmptyState :title="i18n.t('links.save.saving')" />
+    </div>
     <template v-else-if="view.state === 'saved'">
-      <PageHeader :title="`${view.fresh ? 'Saved' : 'Already saved'} ✓`" />
+      <PageHeader :title="i18n.t(view.fresh ? 'links.save.saved' : 'links.save.alreadySaved')" />
       <ul class="flex flex-col">
         <MediaRow as="li" data-slot="saved-link">
           <template #thumb>
@@ -116,39 +122,51 @@ const back = () =>
           <template #summary>{{ view.link.summary ?? "" }}</template>
         </MediaRow>
       </ul>
-      <p v-if="undoError" role="alert" class="text-meta text-destructive">{{ undoError }}</p>
+      <p v-if="undoError" role="alert" class="text-meta text-destructive">
+        {{ i18n.t(undoError) }}
+      </p>
       <div class="flex flex-wrap gap-2">
         <Button as-child variant="primary">
-          <button type="button" data-action="back" @click="back">Back</button>
+          <button type="button" data-action="back" @click="back">
+            {{ i18n.t("links.save.back") }}
+          </button>
         </Button>
         <Button v-if="view.fresh" as-child>
           <button type="button" data-action="undo" :disabled="undoing" @click="undo">
-            {{ undoing ? "Removing…" : "Undo" }}
+            {{ i18n.t(undoing ? "links.save.removing" : "links.save.undo") }}
           </button>
         </Button>
-        <Button as-child><RouterLink :to="{ name: 'links' }">Open Inbox</RouterLink></Button>
+        <Button as-child>
+          <RouterLink :to="{ name: 'links' }">{{ i18n.t("links.openInbox") }}</RouterLink>
+        </Button>
       </div>
     </template>
-    <EmptyState v-else-if="view.state === 'undone'" title="Removed" :description="view.host">
+    <EmptyState
+      v-else-if="view.state === 'undone'"
+      :title="i18n.t('links.save.removed')"
+      :description="view.host"
+    >
       <template #action>
         <Button as-child variant="primary">
-          <button type="button" data-action="back" @click="back">Back</button>
+          <button type="button" data-action="back" @click="back">
+            {{ i18n.t("links.save.back") }}
+          </button>
         </Button>
       </template>
     </EmptyState>
     <div v-else role="alert">
       <EmptyState
-        :title="view.state === 'invalid' ? 'Nothing to save' : 'Not saved'"
+        :title="i18n.t(view.state === 'invalid' ? 'links.save.nothing' : 'links.save.notSaved')"
         :description="
-          view.state === 'invalid'
-            ? 'This address names no http(s) link. Open it as /save?url=<link>.'
-            : view.message
+          i18n.t(view.state === 'invalid' ? 'links.save.nothingDescription' : view.message)
         "
       >
         <template #icon><TriangleAlert aria-hidden="true" /></template>
         <template #action>
           <Button as-child variant="primary">
-            <button type="button" data-action="back" @click="back">Back</button>
+            <button type="button" data-action="back" @click="back">
+              {{ i18n.t("links.save.back") }}
+            </button>
           </Button>
         </template>
       </EmptyState>

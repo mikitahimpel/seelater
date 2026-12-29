@@ -16,20 +16,20 @@ const cameFrom = (previous: string | null) => {
 describe("LinkBack", () => {
   it("steps back to the Inbox it was opened from, filters and all", () => {
     expect(LinkBack.from(cameFrom("/links?feed=unseen&tag=go"))).toEqual({
-      label: "Inbox",
+      label: "links.back.inbox",
       history: true,
     });
   });
 
   it("steps back to the search results the Inbox was showing", () => {
     expect(LinkBack.from(cameFrom("/links?q=economics"))).toEqual({
-      label: "Results",
+      label: "links.back.results",
       history: true,
     });
   });
 
   it("opens the Inbox when there is no list to go back to", () => {
-    const inbox = { label: "Inbox", history: false };
+    const inbox = { label: "links.back.inbox", history: false };
     expect(LinkBack.from(cameFrom(null))).toEqual(inbox);
     expect(LinkBack.from(cameFrom("/settings"))).toEqual(inbox);
     expect(LinkBack.from(cameFrom("/links/another"))).toEqual(inbox);

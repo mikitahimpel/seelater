@@ -7,6 +7,7 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as Schema from "effect/Schema";
 import * as SavedRead from "../src/list/saved-read.ts";
 import * as Fixtures from "./fixtures.ts";
+import * as Translator from "@seelater/web-i18n/translator";
 
 const decode = Schema.decodeUnknownSync(Link.Link);
 const at = (id: string, createdAt: string, status = "new"): Link.Link =>
@@ -100,6 +101,8 @@ describe("headline", () => {
     );
 
   it("sums the history up for the page subtitle", () => {
-    expect(SavedRead.headline(days(20, 21))).toBe("2 unread · 2 saved in 30 days");
+    expect(SavedRead.headline(days(20, 21), Translator.english)).toBe(
+      "2 unread · 2 saved in 30 days",
+    );
   });
 });

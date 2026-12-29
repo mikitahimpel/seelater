@@ -4,6 +4,8 @@ import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vitest";
 import * as LinkDays from "../src/list/link-days.ts";
 import * as Fixtures from "./fixtures.ts";
+import * as Translator from "@seelater/web-i18n/translator";
+import * as Catalogs from "@seelater/web-i18n/catalogs";
 
 const decode = Schema.decodeUnknownSync(Link.Link);
 const at = (id: string, createdAt: string): Link.Link => decode(Fixtures.link(id, { createdAt }));
@@ -23,6 +25,7 @@ describe("groupByDay", () => {
       ],
       now,
       utc,
+      Translator.english,
     );
     expect(groups.map((group) => [group.label, group.links.map((link) => link.id)])).toEqual([
       ["Today", ["a", "b"]],
@@ -34,11 +37,23 @@ describe("groupByDay", () => {
 
   it("splits days in the given time zone", () => {
     const tokyo = DateTime.zoneMakeNamedUnsafe("Asia/Tokyo");
-    const groups = LinkDays.groupByDay([at("a", "2026-10-26T23:30:00.000Z")], now, tokyo);
+    const groups = LinkDays.groupByDay(
+      [at("a", "2026-10-26T23:30:00.000Z")],
+      now,
+      tokyo,
+      Translator.english,
+    );
     expect(groups.map((group) => group.label)).toEqual(["Today"]);
   });
 
+  it("names the days in the chosen language", async () => {
+    const ru = Translator.make("ru", await Catalogs.load("ru"));
+    const links = [at("a", "2026-10-27T09:00:00.000Z"), at("d", "2026-10-20T08:00:00.000Z")];
+    const groups = LinkDays.groupByDay(links, now, utc, ru);
+    expect(groups.map((group) => group.label)).toEqual(["Сегодня", "вт, 20 окт."]);
+  });
+
   it("returns no groups for no links", () => {
-    expect(LinkDays.groupByDay([], now, utc)).toEqual([]);
+    expect(LinkDays.groupByDay([], now, utc, Translator.english)).toEqual([]);
   });
 });

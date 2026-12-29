@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import * as AtomVue from "@effect/atom-vue";
+import type * as Catalogs from "@seelater/web-i18n/catalogs";
 import { Inbox } from "@lucide/vue";
 import type * as Link from "@seelater/contracts-domain/link";
 import type * as Space from "@seelater/contracts-domain/space";
@@ -37,6 +39,8 @@ import LinksFilters from "./links-filters.vue";
 import LoadMore from "./load-more.vue";
 import * as SavedRead from "./saved-read.ts";
 
+const i18n = useI18n();
+
 const registry = AtomVue.injectRegistry();
 const route = useRoute();
 const router = useRouter();
@@ -58,8 +62,10 @@ const namedLink = computed((): Link.Link | "waiting" | null => {
 });
 const savedLine = computed(() => {
   const link = namedLink.value;
-  if (link === "waiting") return "Looking it up…";
-  return link === null ? undefined : `Saved ${formatDay(link.createdAt)}`;
+  if (link === "waiting") return i18n.t("links.inbox.lookingUp");
+  return link === null
+    ? undefined
+    : i18n.t("links.inbox.savedOn", { day: formatDay(link.createdAt) });
 });
 
 const form = computed<SearchRequest.Form>(() => ({
@@ -97,7 +103,7 @@ const opened = () => {
 
 const zone = DateTime.zoneMakeLocal();
 const formatDay = (date: DateTime.Utc) =>
-  DateTime.format(DateTime.setZone(date, zone), { dateStyle: "medium", locale: "en" });
+  DateTime.format(DateTime.setZone(date, zone), { dateStyle: "medium", locale: i18n.language });
 
 const [result, pull] = AtomVue.useAtom(() => LinksAtoms.feed(filters.value));
 
@@ -153,7 +159,9 @@ const retry = () =>
 
 const links = computed(() => (view.value.state === "links" ? view.value.links : []));
 const groups = computed(() =>
-  view.value.state === "links" ? LinkDays.groupByDay(view.value.links, view.value.now, zone) : [],
+  view.value.state === "links"
+    ? LinkDays.groupByDay(view.value.links, view.value.now, zone, i18n)
+    : [],
 );
 
 const page = useTemplateRef<HTMLElement>("page");
@@ -176,7 +184,9 @@ const history = computed(() =>
 );
 
 const subtitle = computed(() =>
-  history.value === undefined || history.value.saved === 0 ? "" : SavedRead.headline(history.value),
+  history.value === undefined || history.value.saved === 0
+    ? ""
+    : SavedRead.headline(history.value, i18n),
 );
 
 const filtered = computed(
@@ -223,25 +233,36 @@ const deviceOptions = computed(() =>
   [...deviceNames.value].map(([value, label]) => ({ value, label })),
 );
 
-const emptyFeeds: Readonly<
-  Record<LinksAtoms.Feed, { readonly title: string; readonly description: string }>
-> = {
-  inbox: { title: "All done", description: "Links you save show up here until you're done." },
-  new: { title: "All caught up", description: "You've opened everything you saved." },
-  seen: {
-    title: "Nothing here",
-    description: "Links you opened and aren't done with show up here.",
-  },
-  done: { title: "Nothing done yet", description: "Links you mark done show up here." },
+type EmptyMessages = {
+  readonly title: Catalogs.MessageKey;
+  readonly description: Catalogs.MessageKey;
 };
 
-const empty = computed(() =>
-  searching.value
-    ? { title: "No matches", description: "Try other words, or another mode or filter." }
+const emptyFeeds: Readonly<Record<LinksAtoms.Feed, EmptyMessages>> = {
+  inbox: { title: "links.empty.inbox.title", description: "links.empty.inbox.description" },
+  new: { title: "links.empty.new.title", description: "links.empty.new.description" },
+  seen: { title: "links.empty.seen.title", description: "links.empty.seen.description" },
+  done: { title: "links.empty.done.title", description: "links.empty.done.description" },
+};
+
+const emptySearch: EmptyMessages = {
+  title: "links.empty.search.title",
+  description: "links.empty.search.description",
+};
+
+const emptyFiltered: EmptyMessages = {
+  title: "links.empty.filtered.title",
+  description: "links.empty.filtered.description",
+};
+
+const empty = computed(() => {
+  const messages = searching.value
+    ? emptySearch
     : filtered.value
-      ? { title: "No matches", description: "No links match these filters." }
-      : emptyFeeds[filters.value.feed],
-);
+      ? emptyFiltered
+      : emptyFeeds[filters.value.feed];
+  return { title: i18n.t(messages.title), description: i18n.t(messages.description) };
+});
 
 const selectedId = ref<Link.LinkId | undefined>(undefined);
 watch(filters, () => (selectedId.value = undefined));
@@ -285,7 +306,8 @@ const done = async (link: Link.Link) => {
   failed.value = Exit.isFailure(await toggleDone(link));
 };
 
-const toasts = AtomVue.useAtomValue(() => LinksAtoms.toasts);
+const linkToasts = AtomVue.useAtomValue(() => LinksAtoms.toasts);
+const toasts = computed(() => LinksAtoms.toastMessages(linkToasts.value, i18n));
 const dismiss = (id: string) => LinksAtoms.dismissToast(registry, id);
 const undoDone = AtomVue.useAtomSet(() => LinksAtoms.undoDone);
 const undo = (toastId: string) => {
@@ -315,7 +337,7 @@ onMounted(() => listen({ run }));
 
 <template>
   <section ref="page" class="flex flex-col gap-6">
-    <PageHeader title="Inbox" :subtitle="subtitle" />
+    <PageHeader :title="i18n.t('links.inbox.title')" :subtitle="subtitle" />
 
     <p
       v-if="searching && savedLine !== undefined"
@@ -343,7 +365,9 @@ onMounted(() => listen({ run }));
             link.url
           }}</MediaRowTitle>
         </template>
-        <template #meta><span>saving…</span></template>
+        <template #meta
+          ><span>{{ i18n.t("links.pending") }}</span></template
+        >
         <template #tags />
       </MediaRow>
     </ul>
@@ -374,26 +398,26 @@ onMounted(() => listen({ run }));
             data-action="clear-filters"
             @click="setFilters({ ...filters, tag: undefined, type: undefined, space: undefined })"
           >
-            Clear filters
+            {{ i18n.t("links.filters.clear") }}
           </button>
         </Button>
       </template>
     </EmptyState>
     <ErrorState
       v-else-if="view.state === 'error'"
-      :title="searching ? 'Search failed' : 'Couldn\'t load links'"
+      :title="i18n.t(searching ? 'links.inbox.searchFailed' : 'links.inbox.loadFailed')"
       @retry="retry"
     />
     <template v-else-if="view.state === 'links'">
       <p v-if="failed" role="alert" class="text-meta text-destructive">
-        That didn't work. Try again.
+        {{ i18n.t("links.failed") }}
       </p>
       <ul
         v-if="searching"
         ref="list"
         class="flex flex-col"
         :class="revealed && 'content-in'"
-        aria-label="Results"
+        :aria-label="i18n.t('links.inbox.results')"
         data-slot="search-results"
       >
         <LinkRow
@@ -438,9 +462,14 @@ onMounted(() => listen({ run }));
         data-keep-place
         class="hidden flex-wrap items-center gap-x-4 gap-y-2 text-meta text-muted-foreground sm:flex"
       >
-        <span class="flex items-center gap-1"><Kbd>↑</Kbd><Kbd>↓</Kbd> select</span>
-        <span class="flex items-center gap-1"><Kbd>↵</Kbd> open</span>
-        <span class="flex items-center gap-1"><Kbd>E</Kbd> or <Kbd>D</Kbd> done</span>
+        <span class="flex items-center gap-1"
+          ><Kbd>↑</Kbd><Kbd>↓</Kbd> {{ i18n.t("links.keys.select") }}</span
+        >
+        <span class="flex items-center gap-1"><Kbd>↵</Kbd> {{ i18n.t("links.keys.open") }}</span>
+        <span class="flex items-center gap-1"
+          ><Kbd>E</Kbd> {{ i18n.t("links.keys.or") }} <Kbd>D</Kbd>
+          {{ i18n.t("links.keys.done") }}</span
+        >
       </p>
     </template>
     <Toaster :toasts="toasts" @dismiss="dismiss" @action="undo" />

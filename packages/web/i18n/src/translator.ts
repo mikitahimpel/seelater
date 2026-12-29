@@ -33,7 +33,8 @@ export const make = (language: string, messages: Catalogs.Messages): Translator 
   const message = memoize((key) => {
     const text =
       messages[key as Catalogs.MessageKey] ?? Catalogs.source[key as Catalogs.MessageKey];
-    return new IntlMessageFormat(text ?? key, language);
+    // Messages are plain text: "<link>" in one is shown as it is, not read as a rich-text tag.
+    return new IntlMessageFormat(text ?? key, language, undefined, { ignoreTag: true });
   });
   const numberFormat = memoize((options) => new Intl.NumberFormat(language, JSON.parse(options)));
   const dateFormat = memoize((options) => new Intl.DateTimeFormat(language, JSON.parse(options)));

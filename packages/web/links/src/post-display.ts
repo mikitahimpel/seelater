@@ -1,4 +1,6 @@
 import type * as Link from "@seelater/contracts-domain/link";
+import type * as Catalogs from "@seelater/web-i18n/catalogs";
+import type * as Translator from "@seelater/web-i18n/translator";
 import type * as PostMediaItems from "@seelater/web-ui/post-media-items";
 import * as DateTime from "effect/DateTime";
 
@@ -7,9 +9,8 @@ export const available = (link: Link.Link): Link.Post | undefined =>
 
 export const isUnavailable = (link: Link.Link): boolean => link.post?.state === "unavailable";
 
-export const unavailableTitle = "Post unavailable";
-export const unavailableDescription =
-  "It was deleted or made private, or X gave no answer. The link is kept.";
+export const unavailableTitle: Catalogs.MessageKey = "links.post.unavailable.title";
+export const unavailableDescription: Catalogs.MessageKey = "links.post.unavailable.description";
 
 export const profileUrl = (handle: string): string => `https://x.com/${handle}`;
 
@@ -52,36 +53,48 @@ export const media = (post: Link.QuotedPost): ReadonlyArray<PostMediaItems.Media
 export const startsWithVideo = (post: Link.Post): boolean =>
   post.media[0] !== undefined && post.media[0].kind !== "photo";
 
-const mediaWords = (post: Link.Post): string => {
+// "GIF" is the format's name in every language.
+const mediaWords = (post: Link.Post, translator: Translator.Translator): string => {
   const [first] = post.media;
   if (first === undefined) return "";
   if (first.kind === "photo")
-    return post.media.length === 1 ? "Photo" : `${post.media.length} photos`;
-  return first.kind === "gif" ? "GIF" : "Video";
+    return translator.t("links.post.photos", { count: post.media.length });
+  return first.kind === "gif" ? "GIF" : translator.t("links.post.video");
 };
 
-export const rowText = (post: Link.Post): string => {
+export const rowText = (post: Link.Post, translator: Translator.Translator): string => {
   const text = post.text.replace(/\s+/g, " ").trim();
-  return text !== "" ? text : mediaWords(post);
+  return text !== "" ? text : mediaWords(post, translator);
 };
 
 const local = (date: DateTime.Utc) => DateTime.setZone(date, DateTime.zoneMakeLocal());
 
-export const day = (date: DateTime.Utc): string =>
-  DateTime.format(local(date), { dateStyle: "medium", locale: "en" });
+export const day = (date: DateTime.Utc, translator: Translator.Translator): string =>
+  DateTime.format(local(date), { dateStyle: "medium", locale: translator.language });
 
-export const moment = (date: DateTime.Utc): string =>
-  `${DateTime.format(local(date), { timeStyle: "short", locale: "en" })} · ${day(date)}`;
+export const moment = (date: DateTime.Utc, translator: Translator.Translator): string => {
+  const time = DateTime.format(local(date), { timeStyle: "short", locale: translator.language });
+  return `${time} · ${day(date, translator)}`;
+};
 
-const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+const compact: Intl.NumberFormatOptions = { notation: "compact", maximumFractionDigits: 1 };
 
-const counted = (count: number | null, one: string, many: string): ReadonlyArray<string> =>
-  count === null ? [] : [`${compact.format(count)} ${count === 1 ? one : many}`];
+const counted = (
+  count: number | null,
+  message: Catalogs.MessageKey,
+  translator: Translator.Translator,
+): ReadonlyArray<string> =>
+  count === null
+    ? []
+    : [translator.t(message, { count, shown: translator.number(count, compact) })];
 
-export const counts = (post: Link.QuotedPost): ReadonlyArray<string> =>
+export const counts = (
+  post: Link.QuotedPost,
+  translator: Translator.Translator,
+): ReadonlyArray<string> =>
   post.counts === null
     ? []
     : [
-        ...counted(post.counts.replies, "reply", "replies"),
-        ...counted(post.counts.likes, "like", "likes"),
+        ...counted(post.counts.replies, "links.post.replies", translator),
+        ...counted(post.counts.likes, "links.post.likes", translator),
       ];

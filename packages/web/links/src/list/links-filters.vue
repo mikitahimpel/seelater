@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import * as AtomVue from "@effect/atom-vue";
 import * as Link from "@seelater/contracts-domain/link";
 import type * as Space from "@seelater/contracts-domain/space";
@@ -11,23 +12,27 @@ import ToggleChip from "@seelater/web-ui/toggle-chip";
 import * as LinkDisplay from "../link-display.ts";
 import * as LinksAtoms from "../links-atoms.ts";
 
+const i18n = useI18n();
+
 const props = defineProps<{ filters: LinksAtoms.Filters }>();
 const emit = defineEmits<{ change: [filters: LinksAtoms.Filters] }>();
 
 const update = (patch: Partial<LinksAtoms.Filters>) =>
   emit("change", { ...props.filters, ...patch });
 
-const feeds: ReadonlyArray<SegmentedControlOption<LinksAtoms.Feed>> = [
-  { value: "inbox", label: "Inbox" },
-  { value: "new", label: "New" },
-  { value: "seen", label: "Seen" },
-  { value: "done", label: "Done" },
-];
+const feeds = computed((): ReadonlyArray<SegmentedControlOption<LinksAtoms.Feed>> => [
+  { value: "inbox", label: i18n.t("links.feed.inbox") },
+  { value: "new", label: i18n.t("links.feed.new") },
+  { value: "seen", label: i18n.t("links.feed.seen") },
+  { value: "done", label: i18n.t("links.feed.done") },
+]);
 
-const types = Link.LinkType.literals.map((value) => ({
-  value,
-  label: LinkDisplay.typeLabels[value],
-}));
+const types = computed(() =>
+  Link.LinkType.literals.map((value) => ({
+    value,
+    label: i18n.t(LinkDisplay.typeLabels[value]),
+  })),
+);
 
 const spacesResult = AtomVue.useAtomValue(() => LinksAtoms.spaces);
 const spaces = computed(() => {
@@ -47,22 +52,26 @@ const spaceOptions = computed(() =>
 <template>
   <div class="flex flex-wrap items-center gap-2">
     <SegmentedControl
-      label="Feed"
+      :label="i18n.t('links.feed.label')"
       size="sm"
       :options="feeds"
       :model-value="filters.feed"
       @update:model-value="(feed) => update({ feed })"
     />
-    <div class="flex flex-wrap items-center gap-2 max-sm:w-full" role="group" aria-label="Filters">
+    <div
+      class="flex flex-wrap items-center gap-2 max-sm:w-full"
+      role="group"
+      :aria-label="i18n.t('links.filters.label')"
+    >
       <FilterMenu
-        label="Type"
+        :label="i18n.t('links.filters.type')"
         :options="types"
         :model-value="filters.type ?? ''"
         @update:model-value="(type) => update({ type: type === '' ? undefined : type })"
       />
       <FilterMenu
         v-if="spaceOptions.length > 0"
-        label="Space"
+        :label="i18n.t('links.filters.space')"
         data-filter-menu="space"
         :options="spaceOptions"
         :model-value="spaces.chosen"
@@ -77,7 +86,7 @@ const spaceOptions = computed(() =>
         @update:pressed="update({ tag: undefined })"
       >
         #{{ filters.tag }}
-        <span class="sr-only">(clear tag filter)</span>
+        <span class="sr-only">{{ i18n.t("links.filters.clearTag") }}</span>
       </ToggleChip>
     </div>
   </div>

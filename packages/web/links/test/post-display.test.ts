@@ -3,6 +3,8 @@ import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vitest";
 import * as PostDisplay from "../src/post-display.ts";
 import * as Fixtures from "./fixtures.ts";
+import * as Translator from "@seelater/web-i18n/translator";
+import * as Catalogs from "@seelater/web-i18n/catalogs";
 
 const decode = (wire: unknown) => Schema.decodeUnknownSync(Link.Link)(wire);
 const postOf = (overrides: Record<string, unknown> = {}) => {
@@ -53,25 +55,44 @@ describe("PostDisplay", () => {
   });
 
   it("puts a post's words on one run for a row, and names the media of a post without words", () => {
-    expect(PostDisplay.rowText(postOf())).toBe(
+    expect(PostDisplay.rowText(postOf(), Translator.english)).toBe(
       "An example post about tiny parsers, see example.com/parsers by @example_reader #parsing",
     );
     expect(
-      PostDisplay.rowText(postOf({ text: "", entities: [], media: [Fixtures.photo(1)] })),
+      PostDisplay.rowText(
+        postOf({ text: "", entities: [], media: [Fixtures.photo(1)] }),
+        Translator.english,
+      ),
     ).toBe("Photo");
     expect(
       PostDisplay.rowText(
         postOf({ text: "", entities: [], media: [Fixtures.photo(1), Fixtures.photo(2)] }),
+        Translator.english,
       ),
     ).toBe("2 photos");
-    expect(PostDisplay.rowText(postOf({ text: " ", entities: [], media: [Fixtures.video] }))).toBe(
-      "Video",
-    );
+    expect(
+      PostDisplay.rowText(
+        postOf({ text: " ", entities: [], media: [Fixtures.video] }),
+        Translator.english,
+      ),
+    ).toBe("Video");
+  });
+
+  it("counts in the chosen language, with its plural forms", async () => {
+    const ru = Translator.make("ru", await Catalogs.load("ru"));
+    const pl = Translator.make("pl", await Catalogs.load("pl"));
+    expect(PostDisplay.counts(postOf(), ru)).toEqual(["56 ответов", "1,2\u00a0тыс. лайка"]);
+    expect(PostDisplay.counts(postOf({ counts: { likes: 2, replies: 1 } }), pl)).toEqual([
+      "1 odpowiedź",
+      "2 polubienia",
+    ]);
   });
 
   it("writes the counts short, and only the ones the source gave", () => {
-    expect(PostDisplay.counts(postOf())).toEqual(["56 replies", "1.2K likes"]);
-    expect(PostDisplay.counts(postOf({ counts: { likes: 1, replies: null } }))).toEqual(["1 like"]);
-    expect(PostDisplay.counts(postOf({ counts: null }))).toEqual([]);
+    expect(PostDisplay.counts(postOf(), Translator.english)).toEqual(["56 replies", "1.2K likes"]);
+    expect(
+      PostDisplay.counts(postOf({ counts: { likes: 1, replies: null } }), Translator.english),
+    ).toEqual(["1 like"]);
+    expect(PostDisplay.counts(postOf({ counts: null }), Translator.english)).toEqual([]);
   });
 });
