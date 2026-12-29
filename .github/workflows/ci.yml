@@ -71,9 +71,42 @@ jobs:
       # no request and no shift (CLS at most 0.01).
       - run: pnpm --filter @seelater/web check:live-updates
 
+  # Whether the commit touches what the Swift tests build: the Swift code, or the contracts and
+  # codegen behind the generated client. The macOS runner is often not assigned for a long time, so
+  # a change that cannot affect Swift skips it (a skipped check still lets a deploy through).
+  swift-changes:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    outputs:
+      swift: ${{ steps.diff.outputs.swift }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          swift_paths='^(apps/ios/|packages/ios/|packages/contracts/|apps/codegen/|flake\.nix$)'
+          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "no base commit to compare with; running the Swift tests"
+            echo "swift=true" >>"$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed="$(git diff --name-only "$(git merge-base "$BASE" HEAD)" HEAD)"
+          if grep -Eq "$swift_paths" <<<"$changed"; then
+            echo "swift=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "swift=false" >>"$GITHUB_OUTPUT"
+          fi
+
   # The Swift packages' unit tests (packages/ios, outside pnpm and turbo), on the Xcode version of
   # flake.nix. `xcode-27` is GitHub's macOS image with Xcode 27.x installed side by side.
   swift-tests:
+    needs: swift-changes
+    if: needs.swift-changes.outputs.swift == 'true'
     runs-on: xcode-27
     defaults:
       run:
