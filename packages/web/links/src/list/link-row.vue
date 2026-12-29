@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import type * as Link from "@seelater/contracts-domain/link";
 import type * as Space from "@seelater/contracts-domain/space";
 import type * as Tag from "@seelater/contracts-domain/tag";
@@ -20,6 +21,8 @@ import * as LinkDisplay from "../link-display.ts";
 import * as LinksAtoms from "../links-atoms.ts";
 import * as PostDisplay from "../post-display.ts";
 
+const i18n = useI18n();
+
 const props = defineProps<{
   link: Link.Link;
   selected: boolean;
@@ -39,12 +42,14 @@ const post = computed(() => PostDisplay.available(props.link));
 const image = computed(() => LinkDisplay.image(props.link));
 const title = computed(() =>
   TermHighlight.split(
-    post.value === undefined ? LinkDisplay.rowTitle(props.link) : PostDisplay.rowText(post.value),
+    post.value === undefined
+      ? LinkDisplay.rowTitle(props.link, i18n)
+      : PostDisplay.rowText(post.value, i18n),
     props.highlight ?? "",
   ),
 );
 const summary = computed(() =>
-  TermHighlight.split(LinkDisplay.rowSummary(props.link), props.highlight ?? ""),
+  TermHighlight.split(LinkDisplay.rowSummary(props.link, i18n), props.highlight ?? ""),
 );
 </script>
 
@@ -83,7 +88,7 @@ const summary = computed(() =>
       <MediaRowTitle as-child :lines="post === undefined ? 1 : 2">
         <RouterLink
           :to="{ name: 'link-details', params: { id: link.id } }"
-          :title="post === undefined ? LinkDisplay.title(link) : post.text"
+          :title="post === undefined ? LinkDisplay.title(link, i18n) : post.text"
           :data-post-text="post === undefined ? undefined : ''"
           @click="emit('open')"
         >
@@ -120,16 +125,18 @@ const summary = computed(() =>
         data-shrink=""
         >{{ link.author }}</span
       >
-      <span>{{ LinkDisplay.age(link.createdAt, now) }}</span>
-      <span v-if="link.enrichedAt === null" data-slot="link-summarizing-meta" class="sm:hidden"
-        >summarizing…</span
-      >
+      <span>{{ LinkDisplay.age(link.createdAt, now, i18n) }}</span>
+      <span v-if="link.enrichedAt === null" data-slot="link-summarizing-meta" class="sm:hidden">{{
+        i18n.t("links.summarizing")
+      }}</span>
       <span v-if="device !== undefined" data-slot="link-device" class="max-sm:hidden">{{
         device
       }}</span>
     </template>
     <template #summary>
-      <span v-if="link.enrichedAt === null" data-slot="link-summarizing">summarizing…</span>
+      <span v-if="link.enrichedAt === null" data-slot="link-summarizing">{{
+        i18n.t("links.summarizing")
+      }}</span>
       <span v-else-if="summary.length > 0" data-slot="link-summary">
         <template v-for="(part, i) in summary" :key="i">
           <MatchMark v-if="part.match" tone="signal">{{ part.text }}</MatchMark>

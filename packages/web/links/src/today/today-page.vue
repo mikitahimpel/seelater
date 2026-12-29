@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import * as AtomVue from "@effect/atom-vue";
 import { Sun } from "@lucide/vue";
 import type * as Link from "@seelater/contracts-domain/link";
@@ -24,6 +25,8 @@ import LinkRow from "../list/link-row.vue";
 import * as TodayAtoms from "./today-atoms.ts";
 import * as TodayView from "./today-view.ts";
 
+const i18n = useI18n();
+
 const registry = AtomVue.injectRegistry();
 const router = useRouter();
 
@@ -41,7 +44,7 @@ const profile = AtomVue.useAtomValue(() => MembersAtoms.profile);
 const name = computed(() =>
   AsyncResult.isSuccess(profile.value) ? profile.value.value.displayName : undefined,
 );
-const greeting = computed(() => TodayView.greeting(new Date().getHours(), name.value));
+const greeting = computed(() => TodayView.greeting(new Date().getHours(), name.value, i18n));
 
 const devices = AtomVue.useAtomValue(() => LinksAtoms.devices);
 const deviceName = (link: Link.Link) =>
@@ -68,7 +71,7 @@ const retry = () => {
 };
 
 const subtitle = computed(() =>
-  view.value.state === "picks" ? TodayView.progress(view.value.links) : "",
+  view.value.state === "picks" ? TodayView.progress(view.value.links, i18n) : "",
 );
 
 const selectedId = ref<Link.LinkId>();
@@ -110,7 +113,8 @@ const run = (command: InboxShortcuts.Command) => {
 const listen = AtomVue.useAtomSet(() => InboxShortcuts.listen);
 onMounted(() => listen({ run }));
 
-const toasts = AtomVue.useAtomValue(() => LinksAtoms.toasts);
+const linkToasts = AtomVue.useAtomValue(() => LinksAtoms.toasts);
+const toasts = computed(() => LinksAtoms.toastMessages(linkToasts.value, i18n));
 const dismiss = (id: string) => LinksAtoms.dismissToast(registry, id);
 const undoDone = AtomVue.useAtomSet(() => LinksAtoms.undoDone);
 const undo = (toastId: string) => {
@@ -124,7 +128,7 @@ const spaceTo = (space: string) => ({ name: "links", query: { space } });
 
 <template>
   <section class="flex flex-col gap-6" data-slot="today">
-    <PageHeader :title="greeting" :subtitle="subtitle" phone-title="Today">
+    <PageHeader :title="greeting" :subtitle="subtitle" :phone-title="i18n.t('links.today.title')">
       <template #subtitle>
         <Transition name="count-roll" mode="out-in">
           <span :key="subtitle" class="inline-block">{{ subtitle }}</span>
@@ -140,30 +144,30 @@ const spaceTo = (space: string) => ({ name: "links", query: { space } });
     <div v-else-if="view.state === 'loading'" aria-busy="true" />
     <ErrorState
       v-else-if="view.state === 'error'"
-      title="Couldn't load today's picks"
+      :title="i18n.t('links.today.loadFailed')"
       @retry="retry"
     />
     <EmptyState
       v-else-if="view.state === 'empty'"
-      title="No picks yet"
-      description="Every week SeeLater picks up to three links you saved and haven't read. Save a few and they show up here."
+      :title="i18n.t('links.today.empty.title')"
+      :description="i18n.t('links.today.empty.description')"
       data-slot="today-empty"
     >
       <template #icon><Sun /></template>
       <template #action>
         <Button as-child>
-          <RouterLink :to="{ name: 'links' }">Open Inbox</RouterLink>
+          <RouterLink :to="{ name: 'links' }">{{ i18n.t("links.openInbox") }}</RouterLink>
         </Button>
       </template>
     </EmptyState>
     <template v-else>
       <p v-if="failed" role="alert" class="text-meta text-destructive">
-        That didn't work. Try again.
+        {{ i18n.t("links.failed") }}
       </p>
       <ul
         class="flex flex-col"
         :class="revealed && 'content-in'"
-        aria-label="Today's picks"
+        :aria-label="i18n.t('links.today.picks')"
         data-slot="today-picks"
       >
         <LinkRow
@@ -184,14 +188,16 @@ const spaceTo = (space: string) => ({ name: "links", query: { space } });
         class="text-body text-muted-foreground"
         data-slot="today-finished"
       >
-        That's all for today.
+        {{ i18n.t("links.today.finished") }}
       </p>
       <p
         class="hidden flex-wrap items-center gap-x-4 gap-y-2 text-meta text-muted-foreground sm:flex"
       >
-        <span class="flex items-center gap-1"><Kbd>↑</Kbd><Kbd>↓</Kbd> select</span>
-        <span class="flex items-center gap-1"><Kbd>↵</Kbd> open</span>
-        <span class="flex items-center gap-1"><Kbd>E</Kbd> done</span>
+        <span class="flex items-center gap-1"
+          ><Kbd>↑</Kbd><Kbd>↓</Kbd> {{ i18n.t("links.keys.select") }}</span
+        >
+        <span class="flex items-center gap-1"><Kbd>↵</Kbd> {{ i18n.t("links.keys.open") }}</span>
+        <span class="flex items-center gap-1"><Kbd>E</Kbd> {{ i18n.t("links.keys.done") }}</span>
       </p>
     </template>
 

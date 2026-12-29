@@ -23,13 +23,15 @@ interface Shape {
   readonly plurals: ReadonlyArray<{ readonly name: string; readonly options: Array<string> }>;
 }
 
+// A language may pick a plural or select where English prints the value as it is: they all take
+// a value. A date stays a date.
 const typeName: Partial<Record<TYPE, string>> = {
-  [TYPE.argument]: "text",
-  [TYPE.number]: "number",
+  [TYPE.argument]: "value",
+  [TYPE.number]: "value",
+  [TYPE.select]: "value",
+  [TYPE.plural]: "value",
   [TYPE.date]: "date",
-  [TYPE.time]: "time",
-  [TYPE.select]: "select",
-  [TYPE.plural]: "plural",
+  [TYPE.time]: "date",
 };
 
 const walk = (
@@ -54,7 +56,7 @@ const walk = (
 
 const shapeOf = (message: string): Shape => {
   const shape = { arguments: [] as Array<string>, plurals: [] as Array<Shape["plurals"][number]> };
-  walk(parse(message), shape);
+  walk(parse(message, { ignoreTag: true }), shape);
   return { arguments: [...new Set(shape.arguments)].toSorted(), plurals: shape.plurals };
 };
 

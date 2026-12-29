@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import * as AtomVue from "@effect/atom-vue";
 import { Trash2 } from "@lucide/vue";
 import type * as Link from "@seelater/contracts-domain/link";
@@ -14,6 +15,8 @@ import * as Exit from "effect/Exit";
 import { ref } from "vue";
 import * as LinkDisplay from "./link-display.ts";
 import * as LinksAtoms from "./links-atoms.ts";
+
+const i18n = useI18n();
 
 const props = withDefaults(
   defineProps<{
@@ -45,22 +48,24 @@ const confirmRemove = async () => {
     <Button as-child :variant="variant" size="sm">
       <button type="button" :disabled="busy" data-action="delete" @click="confirming = true">
         <Trash2 aria-hidden="true" />
-        Delete
+        {{ i18n.t("links.delete.action") }}
       </button>
     </Button>
     <DialogContent>
       <DialogHeader>
-        <DialogTitle>Delete this link?</DialogTitle>
+        <DialogTitle>{{ i18n.t("links.delete.title") }}</DialogTitle>
         <DialogDescription>
-          {{ LinkDisplay.title(link) }} is removed for good. This can't be undone.
+          {{ i18n.t("links.delete.description", { title: LinkDisplay.title(link, i18n) }) }}
         </DialogDescription>
       </DialogHeader>
       <DialogFooter>
         <DialogClose as-child>
-          <Button>Cancel</Button>
+          <Button>{{ i18n.t("links.cancel") }}</Button>
         </DialogClose>
         <Button as-child variant="destructive">
-          <button type="button" data-action="confirm-delete" @click="confirmRemove">Delete</button>
+          <button type="button" data-action="confirm-delete" @click="confirmRemove">
+            {{ i18n.t("links.delete.action") }}
+          </button>
         </Button>
       </DialogFooter>
     </DialogContent>

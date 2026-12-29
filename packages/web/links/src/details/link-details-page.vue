@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import * as AtomVue from "@effect/atom-vue";
 import { ArrowLeft, ExternalLink, MessageSquareOff } from "@lucide/vue";
 import type * as Link from "@seelater/contracts-domain/link";
@@ -23,6 +24,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { computed, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import LinkDeleteButton from "../link-delete-button.vue";
+import type * as Catalogs from "@seelater/web-i18n/catalogs";
 import * as LinkDisplay from "../link-display.ts";
 import * as LinksAtoms from "../links-atoms.ts";
 import * as PostDisplay from "../post-display.ts";
@@ -31,6 +33,8 @@ import * as LinkBack from "./link-back.ts";
 import LinkDetailsActions from "./link-details-actions.vue";
 import SimilarLinks from "./similar-links.vue";
 import * as YoutubeEmbed from "./youtube-embed.ts";
+
+const i18n = useI18n();
 
 const registry = AtomVue.injectRegistry();
 const route = useRoute();
@@ -64,26 +68,21 @@ const deviceName = (link: Link.Link) =>
     ? undefined
     : devices.value.value.find((device) => device.id === link.sourceDeviceId)?.name;
 
-const saved = (link: Link.Link, now: DateTime.Utc) => {
-  const age = LinkDisplay.age(link.createdAt, now);
-  return age === "now" ? "saved just now" : `saved ${age} ago`;
-};
-
 const kind = (link: Link.Link) =>
   [
     link.post !== undefined
-      ? "Post"
+      ? "links.type.post"
       : link.type === null
         ? undefined
         : LinkDisplay.typeLabels[link.type],
     statusLabels[link.status],
   ]
-    .filter((part) => part !== undefined)
+    .flatMap((part) => (part === undefined ? [] : [i18n.t(part)]))
     .join(" · ");
-const statusLabels: Readonly<Record<Link.LinkStatus, string>> = {
-  new: "New",
-  seen: "Seen",
-  done: "Done",
+const statusLabels: Readonly<Record<Link.LinkStatus, Catalogs.MessageKey>> = {
+  new: "links.status.new",
+  seen: "links.status.seen",
+  done: "links.status.done",
 };
 
 const summary = (link: Link.Link) =>
@@ -95,7 +94,7 @@ const formatDate = (date: DateTime.Utc) =>
   DateTime.format(DateTime.setZone(date, DateTime.zoneMakeLocal()), {
     dateStyle: "medium",
     timeStyle: "short",
-    locale: "en",
+    locale: i18n.language,
   });
 
 const markOpened = AtomVue.useAtomSet(() => LinksAtoms.markOpened);
@@ -113,7 +112,8 @@ watch(
   { immediate: true },
 );
 
-const toasts = AtomVue.useAtomValue(() => LinksAtoms.toasts);
+const linkToasts = AtomVue.useAtomValue(() => LinksAtoms.toasts);
+const toasts = computed(() => LinksAtoms.toastMessages(linkToasts.value, i18n));
 const dismiss = (id: string) => LinksAtoms.dismissToast(registry, id);
 const undoDone = AtomVue.useAtomSet(() => LinksAtoms.undoDone);
 const undo = (toastId: string) => {
@@ -132,10 +132,10 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
   <section class="flex flex-col gap-6">
     <Button variant="secondary" size="sm" class="self-start" as-child>
       <button v-if="back.history" type="button" data-action="back" @click="router.back()">
-        <ArrowLeft aria-hidden="true" /> {{ back.label }}
+        <ArrowLeft aria-hidden="true" /> {{ i18n.t(back.label) }}
       </button>
       <RouterLink v-else :to="{ name: 'links' }" data-action="back">
-        <ArrowLeft aria-hidden="true" /> {{ back.label }}
+        <ArrowLeft aria-hidden="true" /> {{ i18n.t(back.label) }}
       </RouterLink>
     </Button>
 
@@ -156,10 +156,14 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
     <div v-else-if="view.state === 'loading'" aria-busy="true" />
     <EmptyState
       v-else-if="view.state === 'missing'"
-      title="Link not found"
-      description="It may have been deleted."
+      :title="i18n.t('links.details.notFound.title')"
+      :description="i18n.t('links.details.notFound.description')"
     />
-    <ErrorState v-else-if="view.state === 'error'" title="Couldn't load the link" @retry="retry" />
+    <ErrorState
+      v-else-if="view.state === 'error'"
+      :title="i18n.t('links.details.loadFailed')"
+      @retry="retry"
+    />
     <article
       v-else
       class="flex max-w-3xl flex-col gap-6"
@@ -176,7 +180,7 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
             :href="PostDisplay.profileUrl(post.author.handle)"
           >
             <template v-if="post.createdAt !== null" #meta>
-              <span data-slot="post-day">{{ PostDisplay.day(post.createdAt) }}</span>
+              <span data-slot="post-day">{{ PostDisplay.day(post.createdAt, i18n) }}</span>
             </template>
           </PostByline>
           <p
@@ -184,11 +188,11 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
             data-slot="post-reply-to"
             class="text-meta text-muted-foreground"
           >
-            Replying to @{{ post.replyTo }}
+            {{ i18n.t("links.post.replyingTo", { handle: post.replyTo }) }}
           </p>
           <PostText v-if="post.text !== ''" :text="post.text" :entities="post.entities" />
           <p v-if="post.long" data-slot="post-long" class="text-meta text-muted-foreground">
-            A long post: this is its beginning. Open it on X to read the rest.
+            {{ i18n.t("links.post.long") }}
           </p>
           <PostMedia :media="PostDisplay.media(post)" />
           <PostCard v-if="post.quoted !== null" nested data-slot="post-quoted">
@@ -201,7 +205,7 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
               :href="post.quoted.url"
             >
               <template v-if="post.quoted.createdAt !== null" #meta>
-                <span>{{ PostDisplay.day(post.quoted.createdAt) }}</span>
+                <span>{{ PostDisplay.day(post.quoted.createdAt, i18n) }}</span>
               </template>
             </PostByline>
             <PostText
@@ -213,11 +217,13 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
             <PostMedia compact :media="PostDisplay.media(post.quoted)" />
           </PostCard>
           <MetaLine
-            v-if="post.createdAt !== null || PostDisplay.counts(post).length > 0"
+            v-if="post.createdAt !== null || PostDisplay.counts(post, i18n).length > 0"
             data-slot="post-facts"
           >
-            <span v-if="post.createdAt !== null">{{ PostDisplay.moment(post.createdAt) }}</span>
-            <span v-for="fact in PostDisplay.counts(post)" :key="fact">{{ fact }}</span>
+            <span v-if="post.createdAt !== null">{{
+              PostDisplay.moment(post.createdAt, i18n)
+            }}</span>
+            <span v-for="fact in PostDisplay.counts(post, i18n)" :key="fact">{{ fact }}</span>
           </MetaLine>
         </PostCard>
         <PostCard
@@ -226,8 +232,8 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
           data-slot="post-unavailable"
         >
           <EmptyState
-            :title="PostDisplay.unavailableTitle"
-            :description="PostDisplay.unavailableDescription"
+            :title="i18n.t(PostDisplay.unavailableTitle)"
+            :description="i18n.t(PostDisplay.unavailableDescription)"
           >
             <template #icon><MessageSquareOff aria-hidden="true" /></template>
           </EmptyState>
@@ -239,7 +245,7 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
           :cover="view.link.cover"
           :embed="YoutubeEmbed.player(view.link.url)"
           :aspect="YoutubeEmbed.aspect(view.link.url)"
-          :title="LinkDisplay.title(view.link)"
+          :title="LinkDisplay.title(view.link, i18n)"
         />
       </template>
 
@@ -248,7 +254,7 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
         <h1
           :class="view.link.post === undefined ? 'line-clamp-3 text-title break-words' : 'sr-only'"
         >
-          {{ LinkDisplay.title(view.link) }}
+          {{ LinkDisplay.title(view.link, i18n) }}
         </h1>
         <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
           <MetaLine>
@@ -266,7 +272,9 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
               data-shrink=""
               >{{ view.link.author }}</span
             >
-            <span data-slot="link-saved">{{ saved(view.link, view.now) }}</span>
+            <span data-slot="link-saved">{{
+              LinkDisplay.saved(view.link.createdAt, view.now, i18n)
+            }}</span>
             <span v-if="deviceName(view.link) !== undefined" data-slot="link-device">{{
               deviceName(view.link)
             }}</span>
@@ -274,8 +282,8 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
           <div class="flex flex-wrap items-center gap-2 max-sm:w-full">
             <CopyButton
               v-if="PostDisplay.available(view.link)?.text"
-              label="post text"
-              text="Copy text"
+              :label="i18n.t('links.copy.thing.postText')"
+              :text="i18n.t('links.copy.text')"
               :value="PostDisplay.available(view.link)?.text ?? ''"
               class="max-sm:flex-1"
             />
@@ -288,7 +296,11 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
                 data-action="open"
                 @click="open(view.link)"
               >
-                {{ view.link.post === undefined ? "Open" : "Open on X" }}
+                {{
+                  i18n.t(
+                    view.link.post === undefined ? "links.details.open" : "links.details.openOnX",
+                  )
+                }}
                 <ExternalLink aria-hidden="true" />
               </a>
             </Button>
@@ -300,7 +312,7 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
         {{ summary(view.link) }}
       </p>
       <p v-else-if="view.link.enrichedAt === null" class="text-meta text-muted-foreground">
-        summarizing…
+        {{ i18n.t("links.summarizing") }}
       </p>
 
       <div
@@ -339,26 +351,29 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
 
       <SimilarLinks :link="view.link" />
 
-      <Disclosure summary="Details">
+      <Disclosure :summary="i18n.t('links.details.details')">
         <dl class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-1 text-meta">
-          <dt class="text-muted-foreground">Saved</dt>
+          <dt class="text-muted-foreground">{{ i18n.t("links.details.saved") }}</dt>
           <dd>{{ formatDate(view.link.createdAt) }}</dd>
           <template v-if="view.link.language !== null">
-            <dt class="text-muted-foreground">Language</dt>
+            <dt class="text-muted-foreground">{{ i18n.t("links.details.language") }}</dt>
             <dd>{{ view.link.language }}</dd>
           </template>
-          <dt class="text-muted-foreground">URL</dt>
+          <dt class="text-muted-foreground">{{ i18n.t("links.details.url") }}</dt>
           <dd class="flex min-w-0 items-center gap-2" data-slot="link-url">
             <span class="truncate">{{ view.link.url }}</span>
-            <CopyButton label="URL" :value="view.link.url" />
+            <CopyButton :label="i18n.t('links.copy.thing.url')" :value="view.link.url" />
           </dd>
           <template
             v-if="view.link.canonicalUrl !== null && view.link.canonicalUrl !== view.link.url"
           >
-            <dt class="text-muted-foreground">Canonical URL</dt>
+            <dt class="text-muted-foreground">{{ i18n.t("links.details.canonicalUrl") }}</dt>
             <dd class="flex min-w-0 items-center gap-2" data-slot="link-canonical-url">
               <span class="truncate">{{ view.link.canonicalUrl }}</span>
-              <CopyButton label="Canonical URL" :value="view.link.canonicalUrl" />
+              <CopyButton
+                :label="i18n.t('links.copy.thing.canonicalUrl')"
+                :value="view.link.canonicalUrl"
+              />
             </dd>
           </template>
         </dl>
@@ -372,7 +387,7 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
           :after-remove="leave"
         />
         <span v-if="deleteFailed" role="alert" class="text-meta text-destructive">
-          That didn't work. Try again.
+          {{ i18n.t("links.failed") }}
         </span>
       </div>
     </article>

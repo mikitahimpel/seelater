@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import * as AtomVue from "@effect/atom-vue";
 import type * as Link from "@seelater/contracts-domain/link";
 import Button from "@seelater/web-ui/button";
@@ -14,6 +15,8 @@ import * as Exit from "effect/Exit";
 import { computed, ref, watch } from "vue";
 import * as LinksAtoms from "../links-atoms.ts";
 import * as EditLinkInput from "./edit-link-input.ts";
+
+const i18n = useI18n();
 
 const props = defineProps<{ open: boolean; link: Link.Link }>();
 const emit = defineEmits<{ close: [] }>();
@@ -60,11 +63,11 @@ const submit = async () => {
     <DialogContent>
       <form class="flex flex-col gap-4" data-slot="edit-link" @submit.prevent="submit">
         <DialogHeader>
-          <DialogTitle>Edit title and tags</DialogTitle>
-          <DialogDescription>Tags are separated by commas.</DialogDescription>
+          <DialogTitle>{{ i18n.t("links.menu.edit") }}</DialogTitle>
+          <DialogDescription>{{ i18n.t("links.edit.description") }}</DialogDescription>
         </DialogHeader>
         <label class="flex flex-col gap-2">
-          <span class="text-label">Title</span>
+          <span class="text-label">{{ i18n.t("links.edit.title") }}</span>
           <Input
             :model-value="title"
             v-bind="{ 'data-field': 'title', autocomplete: 'off' }"
@@ -72,30 +75,30 @@ const submit = async () => {
           />
         </label>
         <label class="flex flex-col gap-2">
-          <span class="text-label">Tags</span>
+          <span class="text-label">{{ i18n.t("links.edit.tags") }}</span>
           <Input
             :model-value="tags"
             v-bind="{
               'data-field': 'tags',
               autocomplete: 'off',
-              placeholder: 'reading, economics',
+              placeholder: i18n.t('links.edit.tagsPlaceholder'),
             }"
             @update:model-value="tags = String($event ?? '')"
           />
         </label>
         <p v-if="invalid" role="alert" class="text-meta text-destructive" data-slot="edit-invalid">
-          Not a tag: {{ edited.rejected.join(", ") }}
+          {{ i18n.t("links.edit.invalid", { tags: edited.rejected.join(", ") }) }}
         </p>
         <p v-else-if="failed" role="alert" class="text-meta text-destructive">
-          That didn't work. Try again.
+          {{ i18n.t("links.failed") }}
         </p>
         <DialogFooter>
           <DialogClose as-child>
-            <Button data-action="cancel-edit">Cancel</Button>
+            <Button data-action="cancel-edit">{{ i18n.t("links.cancel") }}</Button>
           </DialogClose>
           <Button as-child variant="primary">
             <button type="submit" data-action="save-edit" :disabled="busy || invalid || unchanged">
-              Save
+              {{ i18n.t("links.edit.save") }}
             </button>
           </Button>
         </DialogFooter>

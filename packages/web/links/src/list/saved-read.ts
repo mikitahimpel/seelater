@@ -1,6 +1,7 @@
 import * as LinksGroup from "@seelater/contracts-api/links";
 import type * as Link from "@seelater/contracts-domain/link";
 import * as ApiAtoms from "@seelater/web-api-client/api-atoms";
+import type * as Translator from "@seelater/web-i18n/translator";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as LinkDays from "./link-days.ts";
@@ -23,11 +24,12 @@ export interface History {
 
 const isRead = (status: Link.LinkStatus) => status === "seen" || status === "done";
 
-export const summary = (history: History): string =>
-  `${history.saved} saved · ${history.read} read · ${history.unread} unread · last ${days} days`;
-
-export const headline = (history: History): string =>
-  `${history.unread} unread · ${history.saved} saved in ${days} days`;
+export const headline = (history: History, translator: Translator.Translator): string =>
+  translator.t("links.history.headline", {
+    unread: history.unread,
+    saved: history.saved,
+    days,
+  });
 
 export const history = (
   links: ReadonlyArray<Link.Link>,

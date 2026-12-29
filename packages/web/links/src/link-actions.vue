@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import * as AtomVue from "@effect/atom-vue";
 import type * as Link from "@seelater/contracts-domain/link";
 import Button from "@seelater/web-ui/button";
@@ -8,6 +9,8 @@ import { computed, ref } from "vue";
 import LinkDeleteButton from "./link-delete-button.vue";
 import * as LinkStatusActions from "./link-status-actions.ts";
 import * as LinksAtoms from "./links-atoms.ts";
+
+const i18n = useI18n();
 
 const props = defineProps<{ link: Link.Link; afterRemove?: () => void; shortcuts?: boolean }>();
 
@@ -38,7 +41,7 @@ const toggle = async () => {
         @click="toggle"
       >
         <component :is="done.icon" aria-hidden="true" />
-        {{ done.label }}
+        {{ i18n.t(done.label) }}
         <Kbd v-if="shortcuts" class="hidden sm:inline-flex">{{
           LinkStatusActions.doneKeys[0]
         }}</Kbd>
@@ -51,7 +54,7 @@ const toggle = async () => {
       v-bind="afterRemove === undefined ? {} : { afterRemove }"
     />
     <span v-if="failed" role="alert" class="text-meta text-destructive">
-      That didn't work. Try again.
+      {{ i18n.t("links.failed") }}
     </span>
   </div>
 </template>

@@ -252,7 +252,8 @@ const views: ReadonlyArray<View> = [
       const field = page.getByRole("combobox", { name: "Search or save a link" });
       await field.fill("https://example.com/economics/rates");
       await page.locator("[data-link=saved]").waitFor();
-      await page.locator("[data-slot=saved-line]").getByText("Saved").waitFor();
+      // The line ends in "…" while the link is looked up, in every language.
+      await page.locator("[data-slot=saved-line]").filter({ hasNotText: "…" }).waitFor();
     },
   },
   {

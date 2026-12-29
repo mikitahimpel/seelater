@@ -6,6 +6,8 @@ import * as Space from "@seelater/contracts-domain/space";
 import * as Tag from "@seelater/contracts-domain/tag";
 import * as ApiAtoms from "@seelater/web-api-client/api-atoms";
 import { SeeLaterApiClient } from "@seelater/web-api-client/seelater-api-client";
+import type * as Catalogs from "@seelater/web-i18n/catalogs";
+import type * as Translator from "@seelater/web-i18n/translator";
 import * as WebPlatform from "@seelater/web-platform/live";
 import * as Share from "@seelater/web-platform/share";
 import * as Effect from "effect/Effect";
@@ -131,9 +133,28 @@ export const markOpened = SeeLaterApiClient.runtime.fn<Link.Link>()((link) => {
   ).pipe(Reactivity.mutation(["links"]));
 });
 
-export const toasts: Atom.Writable<ReadonlyArray<ToastMessage>> = Atom.make<
-  ReadonlyArray<ToastMessage>
->([]).pipe(Atom.keepAlive);
+/** A toast in words from the catalog; `link` names the link it is about. */
+export interface LinkToast {
+  readonly id: string;
+  readonly title: Catalogs.MessageKey;
+  readonly link?: Link.Link;
+  readonly action?: Catalogs.MessageKey;
+}
+
+export const toasts: Atom.Writable<ReadonlyArray<LinkToast>> = Atom.make<ReadonlyArray<LinkToast>>(
+  [],
+).pipe(Atom.keepAlive);
+
+export const toastMessages = (
+  all: ReadonlyArray<LinkToast>,
+  translator: Translator.Translator,
+): ReadonlyArray<ToastMessage> =>
+  all.map((toast) => ({
+    id: toast.id,
+    title: translator.t(toast.title),
+    ...(toast.link === undefined ? {} : { description: LinkDisplay.title(toast.link, translator) }),
+    ...(toast.action === undefined ? {} : { action: translator.t(toast.action) }),
+  }));
 
 const undoable = new Map<string, Link.LinkId>();
 let toastCount = 0;
@@ -156,7 +177,7 @@ export const toggleDone = SeeLaterApiClient.runtime.fn<Link.Link>()((link, get) 
       undoable.set(id, link.id);
       get.registry.update(toasts, (all) => [
         ...all,
-        { id, title: "Marked done", description: LinkDisplay.title(link), action: "Undo" },
+        { id, title: "links.toast.done", link, action: "links.toast.undo" } satisfies LinkToast,
       ]);
     }
     return status;
@@ -202,11 +223,12 @@ export const sharing: Atom.Writable<Layer.Layer<Share.Share>> = Atom.make(Share.
 
 const sharingRuntime = Atom.runtime((get) => Layer.mergeAll(get(sharing), get(clipboard)));
 
-export const shareLink = sharingRuntime.fn<Link.Link>()((link, get) =>
+export const shareLink = sharingRuntime.fn<{
+  readonly link: Link.Link;
+  readonly title: string;
+}>()(({ link, title }, get) =>
   Effect.gen(function* () {
-    const shared = yield* Share.Share.use((share) =>
-      share.share({ title: LinkDisplay.title(link), url: link.url }),
-    ).pipe(
+    const shared = yield* Share.Share.use((share) => share.share({ title, url: link.url })).pipe(
       Effect.as(true),
       Effect.catchTag("ShareError", (error) =>
         Effect.succeed(error.reason === "Aborted" ? true : false),
@@ -215,7 +237,10 @@ export const shareLink = sharingRuntime.fn<Link.Link>()((link, get) =>
     if (shared) return;
     yield* Clipboard.Clipboard.use((clipboard) => clipboard.writeString(link.url));
     const id = `links-${++toastCount}`;
-    get.registry.update(toasts, (all) => [...all, { id, title: "Link copied" }]);
+    get.registry.update(toasts, (all) => [
+      ...all,
+      { id, title: "links.toast.copied" } satisfies LinkToast,
+    ]);
   }),
 );
 

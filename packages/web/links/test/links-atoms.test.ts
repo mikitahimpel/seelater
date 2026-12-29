@@ -7,6 +7,7 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as Schema from "effect/Schema";
 import * as LinksAtoms from "../src/links-atoms.ts";
 import * as Fixtures from "./fixtures.ts";
+import * as Translator from "@seelater/web-i18n/translator";
 
 let registry: AtomRegistry.AtomRegistry | undefined;
 const use = (routes: ApiTesting.Routes) => (registry = ApiTesting.makeRegistry(routes));
@@ -249,7 +250,8 @@ describe("Done toasts", () => {
       yield* AtomRegistry.getResult(reg, LinksAtoms.toggleDone, { suspendOnWaiting: true });
 
       const [toast] = reg.get(LinksAtoms.toasts);
-      expect(toast?.action).toBe("Undo");
+      const [shown] = LinksAtoms.toastMessages(reg.get(LinksAtoms.toasts), Translator.english);
+      expect(shown).toMatchObject({ title: "Marked done", action: "Undo" });
       expect(LinksAtoms.undoTarget(toast!.id)).toBe("a");
 
       LinksAtoms.dismissToast(reg, toast!.id);

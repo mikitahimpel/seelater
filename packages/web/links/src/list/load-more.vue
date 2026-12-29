@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import Button from "@seelater/web-ui/button";
 import { onBeforeUnmount, onMounted, useTemplateRef } from "vue";
+
+const i18n = useI18n();
 
 const props = defineProps<{ loading: boolean }>();
 const emit = defineEmits<{ more: [] }>();
@@ -25,7 +28,7 @@ onBeforeUnmount(() => observer?.disconnect());
   <div ref="sentinel" class="flex">
     <Button as-child>
       <button type="button" :disabled="loading" data-action="load-more" @click="more">
-        {{ loading ? "Loading…" : "Load more" }}
+        {{ i18n.t(loading ? "links.loading" : "links.loadMore") }}
       </button>
     </Button>
   </div>
