@@ -265,22 +265,29 @@ button {
   justify-content: center;
   gap: 8px;
   height: 44px;
-  padding: 0 20px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: var(--sl-radius-control);
+  background: var(--sl-color-fill-quaternary);
   color: var(--fg);
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
   transition:
     background-color 140ms ease,
+    opacity 140ms ease,
     transform 160ms var(--ease-out);
 }
 
 a.button:active {
-  transform: scale(0.97);
+  transform: scale(var(--sl-press-scale));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.button:not(.button-primary):hover {
+    background: var(--sl-color-fill-tertiary);
+  }
 }
 
 .button-small {
@@ -303,6 +310,7 @@ a.button:active {
 
 /* The App Store link doesn't exist yet: a dashed, inert placeholder, not a badge. */
 .button-pending {
+  border-color: var(--line-strong);
   border-style: dashed;
   background: transparent;
   color: var(--muted);

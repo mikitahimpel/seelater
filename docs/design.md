@@ -18,8 +18,8 @@ These win over everything below. Defined in `packages/web/ui/src/styles.css` and
 |---|---|---|
 | Control height | sm 32 · md 36 · lg 44 | `h-control-sm` · `h-control-md` · `h-control-lg` |
 | Phone hit area | tappable controls at least 44 tall, same look | `hit-area` (`::after` below `sm`) |
-| Radius | 8 controls · 12 surfaces (cards, menus, dialogs, toasts) · full for avatar only | `rounded-control` · `rounded-surface` |
-| Surface | `raised` (button, segmented thumb, menu trigger, chip on) · `primary` (one per screen) · `sunken` (input, search, segmented track, chip off) · `ghost` (row and toolbar actions); one 1px border, one focus ring | `controlSurfaces` |
+| Radius | capsule for every control, field, segmented control and chip (as iOS) · 8 rows and menu items · 12 surfaces (cards, menus, dialogs, toasts) | `rounded-pill` · `rounded-control` · `rounded-surface` |
+| Surface | iOS fills, no bevel, gradient or inset shadow: `raised` (button, menu trigger, chip on: quaternary fill) · `primary` (one per screen: label colour, page colour text) · `sunken` (input, search, segmented track, chip off, tag: tertiary fill) · `ghost` (row and toolbar actions); press scales to 0.97; one focus ring | `controlSurfaces` |
 | Text | title 28/600 · label 14/500 · body 14/400 · meta 13/400 muted; reading 16/1.6 | `text-title` `text-label` `text-body` `text-meta` `text-prose` |
 | Mono | only `Kbd`, device code, chart axis labels, read-only copyable values (`<Input mono>`) | `font-mono` |
 | Guides | `StepList`, `Step`, quiet `Disclosure` for advanced options | `@seelater/web-ui/step-list`, `/step`, `/disclosure` |
@@ -44,7 +44,7 @@ These win over everything below. Defined in `packages/web/ui/src/styles.css` and
 | background | `--sl-color-background` | `#000000` | `#ffffff` |
 | surface | `--sl-color-surface` | `#1c1c1e` | `#ffffff` |
 | foreground | `--sl-color-label` | `#ffffff` | `#000000` |
-| muted-foreground | `--sl-color-label-secondary` | `#98989f` | `#6c6c70` |
+| muted-foreground | `--sl-color-label-secondary` | `#98989f` | `#66666b` |
 | hairline, row hairline | `--sl-color-separator-row` | `#2c2c2e` | `#e5e5ea` |
 | accent (stale, unread, match; never decoration) | `--sl-color-copper` | `#ff9a55` | `#cc5f26` |
 | destructive | `--sl-color-destructive` | `#ff453a` | `#d70015` |
@@ -52,8 +52,9 @@ These win over everything below. Defined in `packages/web/ui/src/styles.css` and
 - The kit's names alias the shared `--sl-*` tokens in `styles.css`; change a value in
   `packages/config/design-tokens/src/design-tokens.ts`, never here.
 
-- Tactile primitives (`raised`, `primary`, `sunken`, `pressed`, `key`, `row-selected`, `link`) per
-  theme in `styles.css` (`:root` light, `.dark` dark); light primary is a dark key.
+- Control surfaces (`raised`, `primary`, `sunken`, `pressed`, `key`) alias the shared fills and
+  label colours (`--sl-color-fill*`, `--sl-color-label`), so they follow the theme with the tokens;
+  `row-selected` and `link` are still the kit's own per theme in `styles.css`.
 - Overlays: `rgba(0,0,0,.3)` light, `.6` dark. Focus: 2px ring, foreground at 40%, never removed.
 - `packages/web/ui/test/contrast.test.ts`: ≥4.5:1 for text/background pairs in both themes, ≥3:1
   for the accent as a mark (it resolves `--sl-*` from the tokens package). Light accent is 4:1:
@@ -418,7 +419,8 @@ It prints violations and exits 1 on any. Rules: plain functions in `@seelater/we
 
 - Accent is `signal` in code (shadcn's `accent` is the neutral hover surface). `primary`,
   `secondary`, `muted`, `border`, `input`, `ring` alias the tokens above.
-- `rounded-md` and `rounded-lg` alias `rounded-control`; `rounded-xl` aliases `rounded-surface`.
+- `rounded-md` and `rounded-lg` alias `rounded-control`; `rounded-xl` aliases `rounded-surface`;
+  `rounded-pill` is `--sl-radius-control`.
 - Theme: `@seelater/web-platform/theme` keeps `system` | `light` | `dark` (default `system`) in the
   platform `KeyValueStore` (`stash:theme`), sets `data-theme` and the `dark` class on `<html>`,
   follows `prefers-color-scheme` on `system`. The inline script in `apps/web/index.html` does the

@@ -27,7 +27,7 @@ read as its relatives. Values live in `src/design-tokens.ts`; `pnpm --filter
 | `color-surface-raised` | `#ffffff` | `#2c2c2e` | `tertiarySystemBackground` |
 | `color-chrome` | `#f2f2f7` | `#2c2c2e` | `tertiarySystemGroupedBackground` (title bars) |
 | `color-label` | `#000000` | `#ffffff` | `label` |
-| `color-label-secondary` | `#6c6c70` | `#98989f` | `secondaryLabel`, made solid for 4.5:1 |
+| `color-label-secondary` | `#66666b` | `#98989f` | `secondaryLabel`, made solid for 4.5:1 |
 | `color-label-tertiary` | `#aeaeb2` | `#636366` | `systemGray2` / `systemGray` dark (placeholders) |
 | `color-separator` | `#d1d1d6` | `#38383a` | `opaqueSeparator` |
 | `color-separator-row` | `#e5e5ea` | `#2c2c2e` | `systemGray5` (between list rows) |

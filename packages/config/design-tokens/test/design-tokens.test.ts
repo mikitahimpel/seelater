@@ -38,6 +38,27 @@ const markPairs: ReadonlyArray<readonly [Tokens.ColorName, Tokens.ColorName]> = 
   (bg) => ["copper", bg] as const,
 );
 
+// Controls and chips draw their text on a translucent fill over the page.
+const fills: ReadonlyArray<Tokens.ColorName> = [
+  "fill",
+  "fill-secondary",
+  "fill-tertiary",
+  "fill-quaternary",
+];
+
+const restingFills: ReadonlyArray<Tokens.ColorName> = ["fill-tertiary", "fill-quaternary"];
+
+const hex = (channel: number): string => Math.round(channel).toString(16).padStart(2, "0");
+
+const over = (rgba: string, base: string): string => {
+  const [r = 0, g = 0, b = 0, alpha = 1] = (rgba.match(/[\d.]+/g) ?? []).map(Number);
+  const channel = (value: number, i: number) => {
+    const under = Number.parseInt(base.slice(i, i + 2), 16);
+    return value * alpha + under * (1 - alpha);
+  };
+  return `#${hex(channel(r, 1))}${hex(channel(g, 3))}${hex(channel(b, 5))}`;
+};
+
 describe("tokens.css", () => {
   it("is written from design-tokens.ts", () => {
     // oxfmt rewraps the file after writing, so compare the declarations, not the line breaks.
@@ -56,5 +77,16 @@ describe.each(["light", "dark"] as const)("%s contrast", (scheme) => {
 
   it.each(markPairs)("mark %s on %s is at least 3:1", (mark, bg) => {
     expect(contrast(value(mark), value(bg))).toBeGreaterThanOrEqual(MARK_CONTRAST);
+  });
+
+  it.each(fills)("label on %s over the page is at least 4.5:1", (fill) => {
+    const background = over(value(fill), value("background"));
+    expect(contrast(value("label"), background)).toBeGreaterThanOrEqual(TEXT_CONTRAST);
+  });
+
+  // Secondary text sits on resting fills (fields, chips, buttons), not on the pressed ones.
+  it.each(restingFills)("secondary label on %s over the page is at least 4.5:1", (fill) => {
+    const background = over(value(fill), value("background"));
+    expect(contrast(value("label-secondary"), background)).toBeGreaterThanOrEqual(TEXT_CONTRAST);
   });
 });

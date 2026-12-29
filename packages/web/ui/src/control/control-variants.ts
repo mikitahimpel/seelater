@@ -1,5 +1,5 @@
 export const controlBase =
-  "relative hit-area inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-control border text-label transition-[background,box-shadow,color,transform] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+  "relative hit-area inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-pill border text-label transition-[background,box-shadow,color,transform] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 
 export const controlSurfaces = {
   raised: "tactile-raised",
