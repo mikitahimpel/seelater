@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import { Play } from "@lucide/vue";
 import { computed, ref, watch } from "vue";
 import CoverArt from "../cover/cover-art.vue";
@@ -7,6 +8,8 @@ import CoverWell from "../cover/cover-well.vue";
 import MediaFit from "../media-fit/media-fit.vue";
 import * as MediaShape from "../media-fit/media-shape";
 import * as SiteCover from "../media-row/site-cover";
+
+const i18n = useI18n();
 
 export interface HeroCover {
   readonly kind: CoverLayout.CoverKind;
@@ -127,7 +130,7 @@ const boxStyle = computed(() => ({
         v-if="player !== undefined"
         data-slot="media-hero-player"
         :src="player"
-        :title="title ?? 'Video player'"
+        :title="title ?? i18n.t('ui.media.videoPlayer')"
         allow="
           accelerometer;
           autoplay;
@@ -146,7 +149,11 @@ const boxStyle = computed(() => ({
       v-if="embed !== undefined && player === undefined"
       type="button"
       data-slot="media-hero-play"
-      :aria-label="title === undefined ? 'Play video' : `Play ${title}`"
+      :aria-label="
+        title === undefined
+          ? i18n.t('ui.media.playVideo')
+          : i18n.t('ui.media.play', { name: title })
+      "
       class="relative hit-area flex h-control-lg w-16 shrink-0 cursor-pointer items-center justify-center rounded-control bg-black/70 text-white transition-colors hover:bg-black/85"
       @click.stop="play"
     >

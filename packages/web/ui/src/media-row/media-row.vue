@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import { Primitive, type PrimitiveProps } from "reka-ui";
 import type { HTMLAttributes } from "vue";
 import { cn } from "../cn";
+
+const i18n = useI18n();
 
 interface Props extends PrimitiveProps {
   selected?: boolean;
@@ -67,7 +70,7 @@ const metaLine =
         v-if="unread && !metaFirst"
         data-slot="media-row-unread"
         role="img"
-        aria-label="Not yet seen"
+        :aria-label="i18n.t('ui.row.unread')"
         class="mt-[7px] size-1.5 shrink-0 rounded-full bg-signal"
       />
       <slot name="title" />
@@ -81,7 +84,7 @@ const metaLine =
         v-if="unread"
         data-slot="media-row-unread"
         role="img"
-        aria-label="Not yet seen"
+        :aria-label="i18n.t('ui.row.unread')"
         class="size-1.5 shrink-0 rounded-full bg-signal"
       />
       <div data-slot="media-row-meta" :class="cn(metaLine, 'flex-1')">

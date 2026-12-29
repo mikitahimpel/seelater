@@ -2900,6 +2900,9 @@ importers:
       '@seelater/config-design-tokens':
         specifier: workspace:*
         version: link:../../config/design-tokens
+      '@seelater/web-i18n':
+        specifier: workspace:*
+        version: link:../i18n
       class-variance-authority:
         specifier: 'catalog:'
         version: 0.7.1

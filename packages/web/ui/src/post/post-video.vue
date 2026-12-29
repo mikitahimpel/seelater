@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import { Play } from "@lucide/vue";
 import { computed, ref, watch } from "vue";
 import MediaFit from "../media-fit/media-fit.vue";
 import * as PostMedia from "./post-media";
+
+const i18n = useI18n();
 
 const props = withDefaults(
   defineProps<{
@@ -20,7 +23,10 @@ watch(
 );
 const failed = ref(false);
 const player = computed(() => (playing.value ? PostMedia.playerDocument(props.video) : undefined));
-const name = computed(() => props.label ?? (props.video.kind === "gif" ? "GIF" : "video"));
+// "GIF" is the format's name in every language.
+const name = computed(
+  () => props.label ?? (props.video.kind === "gif" ? "GIF" : i18n.t("ui.media.video")),
+);
 </script>
 
 <template>
@@ -40,7 +46,7 @@ const name = computed(() => props.label ?? (props.video.kind === "gif" ? "GIF" :
         v-if="player !== undefined"
         data-slot="post-video-player"
         :srcdoc="player"
-        :title="`Playing ${name}`"
+        :title="i18n.t('ui.media.playing', { name })"
         sandbox="allow-scripts"
         allow="autoplay; fullscreen; picture-in-picture"
         allowfullscreen
@@ -53,7 +59,7 @@ const name = computed(() => props.label ?? (props.video.kind === "gif" ? "GIF" :
         v-if="video.videoUrl !== null"
         type="button"
         data-slot="post-video-play"
-        :aria-label="`Play ${name}`"
+        :aria-label="i18n.t('ui.media.play', { name })"
         class="relative hit-area flex h-control-lg w-16 shrink-0 cursor-pointer items-center justify-center rounded-control bg-black/70 text-white transition-colors outline-none hover:bg-black/85 focus-visible:ring-2 focus-visible:ring-white/70"
         @click="playing = true"
       >
@@ -63,6 +69,7 @@ const name = computed(() => props.label ?? (props.video.kind === "gif" ? "GIF" :
         v-if="video.kind === 'gif'"
         data-slot="post-video-gif"
         aria-hidden="true"
+        translate="no"
         class="absolute bottom-2 left-2 rounded-sm bg-black/70 px-1.5 text-[11px]/5 font-medium text-white"
         >GIF</span
       >

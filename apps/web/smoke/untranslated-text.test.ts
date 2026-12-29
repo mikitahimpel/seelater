@@ -9,7 +9,7 @@ const manifest = JSON.parse(Fs.readFileSync(Path.join(appDir, "package.json"), "
 };
 
 // Packages whose templates still carry English, each until its strings move to the catalog.
-const pending: ReadonlySet<string> = new Set(["@seelater/web-ui"]);
+const pending: ReadonlySet<string> = new Set<string>([]);
 
 // Names that stay the same in every language.
 const untranslated: ReadonlyArray<string> = [
@@ -198,9 +198,12 @@ describe("untranslated text", () => {
     },
   );
 
-  it.each([...pending])("%s is still pending", (name) => {
-    const pkg = packages.find((candidate) => candidate.name === name);
-    expect(pkg, `${name} is not a dependency of the app`).toBeDefined();
-    expect(vueFiles(pkg!.src).flatMap(findingsIn).length).toBeGreaterThan(0);
-  });
+  // `it.each` refuses an empty table, and once every package is moved the list is empty.
+  if (pending.size > 0) {
+    it.each([...pending])("%s is still pending", (name) => {
+      const pkg = packages.find((candidate) => candidate.name === name);
+      expect(pkg, `${name} is not a dependency of the app`).toBeDefined();
+      expect(vueFiles(pkg!.src).flatMap(findingsIn).length).toBeGreaterThan(0);
+    });
+  }
 });

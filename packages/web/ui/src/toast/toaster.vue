@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import { X } from "@lucide/vue";
 import {
   ToastClose,
@@ -13,6 +14,8 @@ import { buttonVariants } from "../button/button-variants";
 import { cn } from "../cn";
 import type { ToastMessage } from "./toast-message";
 
+const i18n = useI18n();
+
 const props = withDefaults(
   defineProps<{
     toasts: ReadonlyArray<ToastMessage>;
@@ -20,7 +23,7 @@ const props = withDefaults(
     closeLabel?: string;
     class?: HTMLAttributes["class"];
   }>(),
-  { duration: 5000, closeLabel: "Close" },
+  { duration: 5000 },
 );
 const emit = defineEmits<{ dismiss: [id: string]; action: [id: string] }>();
 
@@ -70,7 +73,7 @@ const onOpenChange = (id: string, open: boolean) => {
         :class="cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }), 'absolute top-2 right-2')"
       >
         <X />
-        <span class="sr-only">{{ closeLabel }}</span>
+        <span class="sr-only">{{ closeLabel ?? i18n.t("ui.close") }}</span>
       </ToastClose>
     </ToastRoot>
     <ToastViewport
