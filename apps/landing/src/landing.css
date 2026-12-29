@@ -1,29 +1,32 @@
-@import "@fontsource-variable/geist";
-@import "@fontsource-variable/geist-mono";
+@import "@seelater/config-design-tokens/tokens.css";
 
-/* Colour tokens follow the product's (docs/design.md, "Tokens"). The page is dark by default and
-   light under prefers-color-scheme: light. The accent is the well's copper: a dot, a tick, a
-   thin line, never body text. The only glow on the page is the well's own core. */
+/* Colours come from the shared tokens (@seelater/config-design-tokens), light and dark, switched
+   by data-theme on <html> (set in <head> before the first paint). The accent is the well's
+   copper: a dot, a tick, a thin line, never body text. The only glow on the page is the well's
+   own core. */
 :root {
-  --bg: #0c0c0d;
-  --surface: #151517;
-  --surface-2: #1b1b1e;
-  --fg: #ededed;
-  --muted: #8f8f8f;
-  --line: #1f1f21;
-  --line-strong: #2c2c2f;
-  --accent: #ff8a3d;
-  --primary-bg: #ededed;
-  --primary-fg: #111113;
-  --primary-hover: #ffffff;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 24px 48px rgb(0 0 0 / 0.4);
-  --bar-bg: rgb(12 12 13 / 0.72);
-  --window: #19191c;
-  --window-bar: #202023;
-  --desk: #131315;
+  --bg: var(--sl-color-background);
+  --surface: var(--sl-color-surface);
+  --surface-2: var(--sl-color-fill-quaternary);
+  --fg: var(--sl-color-label);
+  --muted: var(--sl-color-label-secondary);
+  --line: var(--sl-color-separator-row);
+  --line-strong: var(--sl-color-separator);
+  --accent: var(--sl-color-copper);
+  --primary-bg: var(--sl-color-label);
+  --primary-fg: var(--sl-color-background);
+  --primary-hover: color-mix(in srgb, var(--sl-color-label) 84%, var(--sl-color-background));
+  --shadow:
+    0 1px 2px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.5)),
+    0 20px 40px light-dark(rgb(0 0 0 / 0.09), rgb(0 0 0 / 0.4));
+  --bar-bg: color-mix(in srgb, var(--sl-color-background) 76%, transparent);
+  --window: var(--sl-color-surface);
+  --window-bar: var(--sl-color-chrome);
+  --desk: var(--sl-color-background-grouped);
 
-  --font-sans: "Geist Variable", system-ui, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --font-sans: var(--sl-font-sans);
+  --font-display: var(--sl-font-display);
+  --font-mono: var(--sl-font-mono);
   --radius: 10px;
   --page: 1200px;
   --gutter: 24px;
@@ -32,29 +35,6 @@
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   /* A little overshoot: things settle into place, they do not bounce. */
   --settle: cubic-bezier(0.34, 1.25, 0.5, 1);
-
-  color-scheme: dark light;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #f7f7f8;
-    --surface: #ffffff;
-    --surface-2: #f1f1f3;
-    --fg: #111113;
-    --muted: #6b6b70;
-    --line: #e4e4e7;
-    --line-strong: #d4d4d8;
-    --accent: #c2570c;
-    --primary-bg: #161618;
-    --primary-fg: #ffffff;
-    --primary-hover: #2a2a2d;
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 20px 40px rgb(0 0 0 / 0.09);
-    --bar-bg: rgb(247 247 248 / 0.78);
-    --window: #ffffff;
-    --window-bar: #f5f5f7;
-    --desk: #ebebee;
-  }
 }
 
 *,
@@ -194,6 +174,89 @@ button {
   }
 }
 
+/* Theme switch: System / Light / Dark, the same control and size as the web app's header. The
+   thumb follows data-theme-choice on <html>, which the head script sets before the first paint;
+   with no script the control is hidden, since it could not work. */
+
+.theme-switch {
+  display: inline-flex;
+  flex: none;
+  height: 32px;
+  border-radius: var(--sl-radius-control);
+  background: var(--sl-color-fill-tertiary);
+}
+
+:root:not([data-theme-choice]) .theme-switch {
+  visibility: hidden;
+}
+
+.theme-switch button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sl-radius-control);
+  background: transparent;
+  color: var(--sl-color-label-secondary);
+  cursor: pointer;
+  transition: color var(--sl-duration-quick) ease;
+}
+
+/* Phones get a 44px tall target without a taller control. */
+.theme-switch button::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+
+.theme-switch svg {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:root[data-theme-choice="system"] .theme-switch [data-choice="system"],
+:root[data-theme-choice="light"] .theme-switch [data-choice="light"],
+:root[data-theme-choice="dark"] .theme-switch [data-choice="dark"] {
+  color: var(--sl-color-label);
+}
+
+/* The thumb, 2px inside the track. */
+:root[data-theme-choice="system"] .theme-switch [data-choice="system"]::before,
+:root[data-theme-choice="light"] .theme-switch [data-choice="light"]::before,
+:root[data-theme-choice="dark"] .theme-switch [data-choice="dark"]::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: var(--sl-radius-control);
+  background: var(--sl-color-surface-raised);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.12),
+    0 0 0 0.5px rgb(0 0 0 / 0.04);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .theme-switch button:hover {
+    color: var(--sl-color-label);
+  }
+}
+
+/* Switching theme is one short crossfade of the whole page (see src/theme.ts). */
+:root[data-theme-switching]::view-transition-old(root),
+:root[data-theme-switching]::view-transition-new(root) {
+  animation-duration: var(--sl-duration-theme);
+  animation-timing-function: ease;
+}
+
 /* Buttons. Side by side they share one height and one radius. */
 
 .button {
@@ -262,20 +325,23 @@ a.button:active {
   font-size: 13px;
 }
 
+/* Display type is SF Pro Display where it exists, tracked tight as on Apple's product pages. */
 h1 {
+  font-family: var(--font-display);
   font-size: clamp(48px, 7.2vw, 92px);
-  font-weight: 600;
-  line-height: 0.98;
-  letter-spacing: -0.055em;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.025em;
 }
 
 h2 {
   max-width: 20ch;
   text-wrap: balance;
+  font-family: var(--font-display);
   font-size: clamp(32px, 4.2vw, 52px);
-  font-weight: 600;
-  line-height: 1.04;
-  letter-spacing: -0.04em;
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
 }
 
 h3 {
@@ -1633,7 +1699,11 @@ mark {
   }
 
   .bar-inner {
-    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .wordmark {
+    margin-right: auto;
   }
 }
 

@@ -1,4 +1,5 @@
 import { startScenes } from "./scenes.ts";
+import { startTheme } from "./theme.ts";
 import { createWell, type Well } from "./well.ts";
 
 // How far the hero has to scroll to open the steps fully, in screens.
@@ -87,6 +88,7 @@ const markReducedDone = (): void => {
   button?.addEventListener("click", () => row?.classList.toggle("is-sunk"));
 };
 
+startTheme();
 document.documentElement.classList.add("js");
 startWells();
 turnWellsWithScroll();

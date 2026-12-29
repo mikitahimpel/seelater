@@ -52,12 +52,16 @@ describe("Tailwind preset", () => {
     expect(css).toContain("height: max(100%, 44px)");
   });
 
-  it("switches dark mode with the .dark class, not the OS setting", async () => {
+  it("switches dark mode with data-theme and the .dark class, not the OS setting", async () => {
     const { css } = await build(["dark:bg-input/30"]);
 
     expect(css).toContain(":where(.dark, .dark *)");
-    expect(css).not.toContain("prefers-color-scheme");
-    expect(css).toMatch(/\.dark\s*{[^}]*--background:/);
+    expect(css).toMatch(/:root\[data-theme="dark"\]\s*{[^}]*--sl-color-background:/);
+    expect(css).toMatch(/--background: var\(--sl-color-background\)/);
+    // The OS setting only decides a page whose head script never ran.
+    const systemRules = [...css.matchAll(/prefers-color-scheme: dark\)\s*{\s*([^{]+){/g)];
+    for (const [, selector] of systemRules)
+      expect(selector?.trim()).toBe(":root:not([data-theme])");
   });
 
   it("defines the tactile surfaces as utilities with hover and active states", async () => {
@@ -75,14 +79,14 @@ describe("Tailwind preset", () => {
     expect(css).toMatch(/\.tactile-key\s*{[^}]*border-bottom-width: 2\.5px/);
   });
 
-  it("self-hosts Geist and Geist Mono and uses them as the font stacks", async () => {
-    const { css } = await build(["font-mono"]);
+  it("uses the system's fonts from the shared tokens and downloads none", async () => {
+    const { css } = await build(["font-mono", "font-sans"]);
 
-    expect(css).toContain("font-family: 'Geist Variable'");
-    expect(css).toContain("font-family: 'Geist Mono Variable'");
-    expect(css).toMatch(/url\(\.\/files\/geist-latin-wght-normal\.woff2\)/);
+    expect(css).toMatch(/--sl-font-sans: system-ui/);
+    expect(css).toMatch(/--sl-font-mono: ui-monospace/);
+    expect(css).toMatch(/\.font-mono\s*{\s*font-family: var\(--sl-font-mono\)/);
+    expect(css).not.toContain("@font-face");
     expect(css).not.toMatch(/url\(["']?https?:/);
-    expect(css).toMatch(/\.font-mono\s*{\s*font-family: "Geist Mono Variable"/);
   });
 
   it("keeps Tailwind's mobile-first breakpoints", async () => {

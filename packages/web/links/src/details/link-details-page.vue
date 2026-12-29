@@ -146,7 +146,7 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
         <Skeleton shape="title" class="w-2/3" />
         <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
           <Skeleton class="w-1/3" />
-          <Skeleton shape="control" class="w-[86px] max-sm:w-full" />
+          <Skeleton shape="control" class="w-[96px] max-sm:w-full" />
         </div>
       </div>
       <div class="flex max-w-[65ch] flex-col">
@@ -279,7 +279,7 @@ const leave = () => (back.history ? router.back() : void router.replace({ name: 
               :value="PostDisplay.available(view.link)?.text ?? ''"
               class="max-sm:flex-1"
             />
-            <Button variant="primary" class="max-sm:flex-1" as-child>
+            <Button variant="primary" class="max-sm:flex-1 sm:min-w-[96px]" as-child>
               <a
                 ref="openAnchor"
                 :href="view.link.post?.url ?? view.link.url"

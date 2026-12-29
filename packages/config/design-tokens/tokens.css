@@ -1,0 +1,157 @@
+/* Written by scripts/write-css.ts from src/design-tokens.ts. Do not edit. */
+
+/* Light by default; dark when <html data-theme="dark">, or with no data-theme when the system
+   is dark (a page whose script never ran). */
+
+:root {
+  color-scheme: light;
+  --sl-color-background: #ffffff;
+  --sl-color-background-grouped: #f2f2f7;
+  --sl-color-surface: #ffffff;
+  --sl-color-surface-raised: #ffffff;
+  --sl-color-chrome: #f2f2f7;
+  --sl-color-label: #000000;
+  --sl-color-label-secondary: #6c6c70;
+  --sl-color-label-tertiary: #aeaeb2;
+  --sl-color-separator: #d1d1d6;
+  --sl-color-separator-row: #e5e5ea;
+  --sl-color-fill: rgba(120, 120, 128, 0.2);
+  --sl-color-fill-secondary: rgba(120, 120, 128, 0.16);
+  --sl-color-fill-tertiary: rgba(118, 118, 128, 0.12);
+  --sl-color-fill-quaternary: rgba(116, 116, 128, 0.08);
+  --sl-color-copper: #cc5f26;
+  --sl-color-destructive: #d70015;
+  --sl-color-on-destructive: #ffffff;
+  --sl-color-overlay: rgba(0, 0, 0, 0.3);
+  --sl-radius-control: 9999px;
+  --sl-radius-small: 10px;
+  --sl-radius-card: 18px;
+  --sl-radius-feature: 28px;
+  --sl-radius-thumb: 22%;
+  --sl-space-1: 4px;
+  --sl-space-2: 8px;
+  --sl-space-3: 12px;
+  --sl-space-4: 16px;
+  --sl-space-5: 20px;
+  --sl-space-6: 24px;
+  --sl-space-8: 32px;
+  --sl-space-12: 48px;
+  --sl-font-sans:
+    system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
+    "Helvetica Neue", sans-serif;
+  --sl-font-display:
+    "SF Pro Display", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", sans-serif;
+  --sl-font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --sl-text-large-title-size: 34px;
+  --sl-text-large-title-line: 41px;
+  --sl-text-large-title-weight: 700;
+  --sl-text-title-size: 28px;
+  --sl-text-title-line: 34px;
+  --sl-text-title-weight: 700;
+  --sl-text-title2-size: 22px;
+  --sl-text-title2-line: 28px;
+  --sl-text-title2-weight: 700;
+  --sl-text-title3-size: 20px;
+  --sl-text-title3-line: 25px;
+  --sl-text-title3-weight: 600;
+  --sl-text-headline-size: 17px;
+  --sl-text-headline-line: 22px;
+  --sl-text-headline-weight: 600;
+  --sl-text-body-size: 17px;
+  --sl-text-body-line: 22px;
+  --sl-text-body-weight: 400;
+  --sl-text-callout-size: 16px;
+  --sl-text-callout-line: 21px;
+  --sl-text-callout-weight: 400;
+  --sl-text-subheadline-size: 15px;
+  --sl-text-subheadline-line: 20px;
+  --sl-text-subheadline-weight: 400;
+  --sl-text-footnote-size: 13px;
+  --sl-text-footnote-line: 18px;
+  --sl-text-footnote-weight: 400;
+  --sl-text-caption-size: 12px;
+  --sl-text-caption-line: 16px;
+  --sl-text-caption-weight: 400;
+  --sl-text-row-title-size: 15px;
+  --sl-text-row-title-line: 20px;
+  --sl-text-row-title-weight: 600;
+  --sl-text-row-body-size: 14px;
+  --sl-text-row-body-line: 20px;
+  --sl-text-row-body-weight: 400;
+  --sl-text-body-size: 15px;
+  --sl-text-body-line: 22px;
+  --sl-text-body-weight: 400;
+  --sl-text-meta-size: 13px;
+  --sl-text-meta-line: 18px;
+  --sl-text-meta-weight: 400;
+  --sl-duration-quick: 150ms;
+  --sl-duration: 200ms;
+  --sl-duration-theme: 180ms;
+  --sl-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --sl-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --sl-press-scale: 0.97;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --sl-color-background: #000000;
+  --sl-color-background-grouped: #000000;
+  --sl-color-surface: #1c1c1e;
+  --sl-color-surface-raised: #2c2c2e;
+  --sl-color-chrome: #2c2c2e;
+  --sl-color-label: #ffffff;
+  --sl-color-label-secondary: #98989f;
+  --sl-color-label-tertiary: #636366;
+  --sl-color-separator: #38383a;
+  --sl-color-separator-row: #2c2c2e;
+  --sl-color-fill: rgba(120, 120, 128, 0.36);
+  --sl-color-fill-secondary: rgba(120, 120, 128, 0.32);
+  --sl-color-fill-tertiary: rgba(118, 118, 128, 0.24);
+  --sl-color-fill-quaternary: rgba(116, 116, 128, 0.18);
+  --sl-color-copper: #ff9a55;
+  --sl-color-destructive: #ff453a;
+  --sl-color-on-destructive: #000000;
+  --sl-color-overlay: rgba(0, 0, 0, 0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --sl-color-background: #000000;
+    --sl-color-background-grouped: #000000;
+    --sl-color-surface: #1c1c1e;
+    --sl-color-surface-raised: #2c2c2e;
+    --sl-color-chrome: #2c2c2e;
+    --sl-color-label: #ffffff;
+    --sl-color-label-secondary: #98989f;
+    --sl-color-label-tertiary: #636366;
+    --sl-color-separator: #38383a;
+    --sl-color-separator-row: #2c2c2e;
+    --sl-color-fill: rgba(120, 120, 128, 0.36);
+    --sl-color-fill-secondary: rgba(120, 120, 128, 0.32);
+    --sl-color-fill-tertiary: rgba(118, 118, 128, 0.24);
+    --sl-color-fill-quaternary: rgba(116, 116, 128, 0.18);
+    --sl-color-copper: #ff9a55;
+    --sl-color-destructive: #ff453a;
+    --sl-color-on-destructive: #000000;
+    --sl-color-overlay: rgba(0, 0, 0, 0.6);
+  }
+}
+
+@media (max-width: 639px) {
+  :root {
+    --sl-text-row-title-size: 17px;
+    --sl-text-row-title-line: 22px;
+    --sl-text-row-title-weight: 600;
+    --sl-text-row-body-size: 15px;
+    --sl-text-row-body-line: 20px;
+    --sl-text-row-body-weight: 400;
+    --sl-text-body-size: 17px;
+    --sl-text-body-line: 22px;
+    --sl-text-body-weight: 400;
+    --sl-text-meta-size: 13px;
+    --sl-text-meta-line: 18px;
+    --sl-text-meta-weight: 400;
+  }
+}

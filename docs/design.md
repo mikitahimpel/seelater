@@ -4,8 +4,10 @@ Code: `packages/web/ui` (`@seelater/web-ui`: `src/styles.css`, components); them
 `@seelater/web-platform/theme`. In dev `/_ui` shows every primitive.
 
 Keyboard-first, quiet chrome. Hierarchy from spacing and hairlines, not cards or badges. No glow,
-glass, gradient washes, emoji or explainer copy. Fonts: Geist (UI), Geist Mono (keys, device code,
-chart axis labels), self-hosted via `@fontsource-variable/*`.
+glass, gradient washes, emoji or explainer copy. Colours, fonts, radii, type scale, spacing and
+motion come from `@seelater/config-design-tokens` (`packages/config/design-tokens`, values from the
+iPhone app; its README maps each to iOS), shared with the landing. Fonts: the system's (SF Pro on
+Apple devices) for UI, `ui-monospace` (keys, device code, chart axis labels).
 
 ## Tokens
 
@@ -37,22 +39,25 @@ These win over everything below. Defined in `packages/web/ui/src/styles.css` and
 
 ## Colors
 
-| token | dark | light |
-|---|---|---|
-| background | `#0c0c0d` | `#f7f7f8` |
-| surface | `#18181a` | `#ffffff` |
-| foreground | `#ededed` | `#111113` |
-| muted-foreground | `#8f8f8f` | `#6b6b70` |
-| hairline (row) | `#1f1f21` (`#161618`) | `#e4e4e7` (`#ededf0`) |
-| accent (stale, unread, match; never decoration) | `#ff8a3d` | `#c2570c` |
-| destructive | `#ff6b6b` | `#c42b2b` |
+| token | from | dark | light |
+|---|---|---|---|
+| background | `--sl-color-background` | `#000000` | `#ffffff` |
+| surface | `--sl-color-surface` | `#1c1c1e` | `#ffffff` |
+| foreground | `--sl-color-label` | `#ffffff` | `#000000` |
+| muted-foreground | `--sl-color-label-secondary` | `#98989f` | `#6c6c70` |
+| hairline, row hairline | `--sl-color-separator-row` | `#2c2c2e` | `#e5e5ea` |
+| accent (stale, unread, match; never decoration) | `--sl-color-copper` | `#ff9a55` | `#cc5f26` |
+| destructive | `--sl-color-destructive` | `#ff453a` | `#d70015` |
+
+- The kit's names alias the shared `--sl-*` tokens in `styles.css`; change a value in
+  `packages/config/design-tokens/src/design-tokens.ts`, never here.
 
 - Tactile primitives (`raised`, `primary`, `sunken`, `pressed`, `key`, `row-selected`, `link`) per
   theme in `styles.css` (`:root` light, `.dark` dark); light primary is a dark key.
 - Overlays: `rgba(0,0,0,.3)` light, `.6` dark. Focus: 2px ring, foreground at 40%, never removed.
 - `packages/web/ui/test/contrast.test.ts`: ≥4.5:1 for text/background pairs in both themes, ≥3:1
-  for the accent as a mark. Light accent is 4.2:1: marks only (ticks, dots, bars). Keep tokens as
-  `#rrggbb`.
+  for the accent as a mark (it resolves `--sl-*` from the tokens package). Light accent is 4:1:
+  marks only (ticks, dots, bars). Keep tokens as `#rrggbb`.
 
 ## Layout
 
@@ -263,8 +268,8 @@ first. Phones: `/settings` is the list alone (chevron rows); a section has **All
 role is known.
 
 Redirects: `/connect`, `/connect?guide=…`, `/settings?guide=…`, `/settings#connections` to Devices &
-connections; `/settings#security`, `/settings?signin=…` to Account. Theme lives in the account menu
-only.
+connections; `/settings#security`, `/settings?signin=…` to Account. Theme lives in the header
+(`ThemeSwitch`), not in Settings.
 
 ### App header
 
@@ -280,9 +285,13 @@ One row, 56px, sticky, hairline below, 960px max, same side padding as `<main>`.
   it, no skeleton; marked from the click; keeps its scroll unless opened at another address.
   `pnpm --filter @seelater/web check:tab-switch`: under 100 ms click to painted rows, no skeleton,
   refresh behind, scroll kept.
-- Far right: account menu button (initial on a round avatar): signed-in user, **Settings**, theme
-  (System / Light / Dark radio items), language (radio items, each named in itself), sync status,
-  Sign out. Same on phones. 8px accent dot only when offline.
+- Before the account button: `<ThemeSwitch>` (`@seelater/web-ui/theme-switch`), System / Light /
+  Dark as icons (monitor, sun, moon) in a 32px capsule radio group; arrows, Home, End move and
+  choose. The same control, size and look as on the landing, and on sign-in pages at the top
+  right (`app-layout.vue`).
+- Far right: account menu button (initial on a round avatar): signed-in user, **Settings**,
+  language (radio items, each named in itself), sync status, Sign out. Same on phones. 8px accent
+  dot only when offline.
 - Every icon-only control has `aria-label` and `title`.
 
 ### Loading states
@@ -348,7 +357,7 @@ view transition (`cover`) from a link row to its page; the sign-in rings. Nothin
 ### Logo
 
 The **Well**: dark tactile squircle, three steps sinking toward a glowing orange core, each turned
-7° further clockwise, beside the wordmark `SeeLater` (Geist 600, letter-spacing -0.05em). Dark in both
+7° further clockwise, beside the wordmark `SeeLater` (system font 600, letter-spacing -0.02em). Dark in both
 themes.
 
 - Sources: `packages/web/ui/src/logo/seelater-mark.svg` (full) and `seelater-mark-sm.svg` (two steps 12°
@@ -405,13 +414,16 @@ It prints violations and exits 1 on any. Rules: plain functions in `@seelater/we
 | accent | `--signal` | `text-signal`, `bg-signal`, `fill-signal` |
 | raised, primary, sunken, pressed, key, row-selected | `--raised-*`, `--key-primary-*`, `--sunken*`, `--pressed*`, `--key-*`, `--row-selected-*` | `tactile-raised`, `tactile-primary`, `tactile-sunken`, `tactile-pressed`, `tactile-key`, `tactile-row-selected` |
 | link | `--link-underline` | `link-underline` |
-| Geist / Geist Mono | `--font-sans` / `--font-mono` | `font-sans` (default), `font-mono` |
+| system UI / mono | `--font-sans` / `--font-mono` (`--sl-font-*`) | `font-sans` (default), `font-mono` |
 
 - Accent is `signal` in code (shadcn's `accent` is the neutral hover surface). `primary`,
   `secondary`, `muted`, `border`, `input`, `ring` alias the tokens above.
 - `rounded-md` and `rounded-lg` alias `rounded-control`; `rounded-xl` aliases `rounded-surface`.
 - Theme: `@seelater/web-platform/theme` keeps `system` | `light` | `dark` (default `system`) in the
-  platform `KeyValueStore`, toggles `dark` on `<html>`, follows `prefers-color-scheme` on `system`.
+  platform `KeyValueStore` (`stash:theme`), sets `data-theme` and the `dark` class on `<html>`,
+  follows `prefers-color-scheme` on `system`. The inline script in `apps/web/index.html` does the
+  same before the first paint (the one exception to the platform rule). A switch is one
+  view-transition crossfade of `--sl-duration-theme` (180 ms); none under reduced motion.
 
 ### Components
 

@@ -95,13 +95,16 @@ describe("Theme (in memory)", () => {
 });
 
 describe("Theme (live)", () => {
-  it.effect("reads matchMedia, follows its changes and toggles the class on <html>", () => {
+  it.effect("reads matchMedia, follows its changes and sets data-theme and the class", () => {
     const query = Object.assign(new EventTarget(), { matches: false });
     const classes = new Set<string>();
+    const dataset: Record<string, string> = {};
     vi.stubGlobal("window", { matchMedia: () => query });
     vi.stubGlobal("document", {
       documentElement: {
+        dataset,
         classList: {
+          contains: (name: string) => classes.has(name),
           toggle: (name: string, force: boolean) => {
             if (force) classes.add(name);
             else classes.delete(name);
@@ -120,9 +123,11 @@ describe("Theme (live)", () => {
       yield* settle;
       expect(yield* theme.current).toEqual({ preference: "system", scheme: "dark" });
       expect(classes.has("dark")).toBe(true);
+      expect(dataset["theme"]).toBe("dark");
 
       yield* theme.setPreference("light");
       expect(classes.has("dark")).toBe(false);
+      expect(dataset["theme"]).toBe("light");
     }).pipe(Effect.provide(Theme.layer.pipe(Layer.provide(Testing.layerKeyValueStore))));
   });
 });

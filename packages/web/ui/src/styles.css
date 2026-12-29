@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource-variable/geist";
-@import "@fontsource-variable/geist-mono";
+@import "@seelater/config-design-tokens/tokens.css";
 
 @source "./";
 
@@ -10,21 +9,23 @@
 :root {
   --radius: 10px;
 
-  --background: #f7f7f8;
-  --surface: #ffffff;
-  --foreground: #111113;
-  --muted-foreground: #6b6b70;
-  --hairline: #e4e4e7;
-  --hairline-row: #ededf0;
-  --skeleton: rgba(116, 116, 128, 0.12);
-  --signal: #c2570c;
+  /* Base colours alias the shared tokens (@seelater/config-design-tokens), which switch with
+     data-theme on <html>; the tactile primitives below are still the kit's own. */
+  --background: var(--sl-color-background);
+  --surface: var(--sl-color-surface);
+  --foreground: var(--sl-color-label);
+  --muted-foreground: var(--sl-color-label-secondary);
+  --hairline: var(--sl-color-separator-row);
+  --hairline-row: var(--sl-color-separator-row);
+  --skeleton: var(--sl-color-fill-tertiary);
+  --signal: var(--sl-color-copper);
   --well: #202126;
   --well-step-1: #1b1c20;
   --well-step-2: #17181b;
   --well-step-3: #141518;
   --well-hairline: rgba(255, 138, 61, 0.28);
-  --destructive: #c42b2b;
-  --destructive-foreground: #ffffff;
+  --destructive: var(--sl-color-destructive);
+  --destructive-foreground: var(--sl-color-on-destructive);
 
   --raised-from: #ffffff;
   --raised-to: #f3f3f4;
@@ -69,7 +70,7 @@
   --row-selected-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(0, 0, 0, 0.06);
 
   --link-underline: #c4c4c8;
-  --overlay: rgba(0, 0, 0, 0.3);
+  --overlay: var(--sl-color-overlay);
   --popover-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.1);
 
   --space-grey: #8a8a90;
@@ -84,17 +85,6 @@
 }
 
 .dark {
-  --background: #0c0c0d;
-  --surface: #18181a;
-  --foreground: #ededed;
-  --muted-foreground: #8f8f8f;
-  --hairline: #1f1f21;
-  --hairline-row: #161618;
-  --skeleton: rgba(118, 118, 128, 0.24);
-  --signal: #ff8a3d;
-  --destructive: #ff6b6b;
-  --destructive-foreground: #111111;
-
   --raised-from: #262629;
   --raised-to: #1d1d1f;
   --raised-hover-from: #2b2b2e;
@@ -138,7 +128,6 @@
   --row-selected-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 3px rgba(0, 0, 0, 0.35);
 
   --link-underline: #3a3a3c;
-  --overlay: rgba(0, 0, 0, 0.6);
   --popover-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.45);
 
   --space-grey: #9a9aa0;
@@ -171,8 +160,8 @@
 }
 
 @theme inline {
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-sans: var(--sl-font-sans);
+  --font-mono: var(--sl-font-mono);
 
   --color-background: var(--background);
   --color-surface: var(--surface);
@@ -334,6 +323,12 @@
   ::view-transition-group(cover) {
     animation-duration: 320ms;
     animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  /* A theme switch is one short crossfade of the whole page (web-platform/theme). */
+  :root[data-theme-switching]::view-transition-old(root),
+  :root[data-theme-switching]::view-transition-new(root) {
+    animation-duration: var(--sl-duration-theme);
+    animation-timing-function: ease;
   }
 }
 @media (prefers-reduced-motion: reduce) {

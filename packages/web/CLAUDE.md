@@ -96,9 +96,12 @@ Root [CLAUDE.md](../../CLAUDE.md) first. Deployable: `apps/web`.
   `/connect[?guide=…]` to `/settings/devices[?guide=…]`, old one-page Settings addresses to their
   section (`@seelater/web-settings/routes`).
 - `src/app-header.vue` uses the kit's `AppBar`: tabs (Inbox, Open now), `search-box` (the only
-  search entry and the only place to type a link to save), `@seelater/web-auth/account-menu`.
+  search entry and the only place to type a link to save), the theme switch,
+  `@seelater/web-auth/account-menu`.
   Phones get a bottom nav.
 - Theme atoms: `@seelater/web-settings/theme-atoms`; `app-registry.ts` provides the `Theme` layer.
+  `src/theme-control.vue` binds them to the kit's `ThemeSwitch`, shown in the header and, on
+  public pages (sign-in, invite), in the kit's `PublicBar` from `app-layout.vue`.
 - `src/ui-gallery-route.vue`: dev-only `/_ui` (`devRoutes`). `src/app-prefetch.ts`: header-tab and
   Settings prefetch. `app-network.ts`, `app-shortcuts.ts`, `app-registry.ts` wire platform services.
 
