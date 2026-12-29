@@ -34,6 +34,17 @@ springs), not a look to copy. The rules:
   thumb follows `data-theme-choice` in CSS. Switching is one view-transition crossfade
   (`--sl-duration-theme`), none under reduced motion. Never add a second inline script.
 
+- **Languages.** Every word a reader meets comes from `messages/<language>.json` (English is the
+  source; a new language is one new file). The page marks it: `data-i18n` (an element's one run of
+  text), `data-i18n-attr` (attributes), `data-i18n-values`, `data-i18n-count` (a plural, whose
+  forms land in `data-forms` for the scenes). The build (`scripts/landing-languages.ts`) writes the
+  page once per catalog, English at `/` and the others at `/<language>/`, each with its
+  `<html lang>`, canonical address, `hreflang` links and the language links in the footer, so every
+  page is complete without a script. The inline script in `<head>` also picks the page: the stored
+  choice (`seelater:language`, set by the footer links), else on `/` the browser's first language
+  with a page. The scenes' invented links, tab groups and typed phrase stay English, marked
+  `lang="en"`; OG images stay English. `smoke/landing-languages.test.ts` builds the pages and fails
+  on unmarked words or a catalog out of step.
 - **Light comes from the well's core only.** The well is the mark: steps of rounded squares, each
   turned 7°, falling to a warm lit core, drawn live on a canvas (`src/well.ts`). No purple or blue
   gradient meshes, no glowing borders, no gradient text, no orange-to-amber wallpaper, no glow
@@ -94,3 +105,4 @@ springs), not a look to copy. The rules:
 - `pnpm --filter @stash/landing build && pnpm --filter @stash/landing screenshots <dir>` scrolls the
   built page and captures it at 1440 and 402 px wide, light and dark, as
   `landing-<scheme>-<desktop|phone>.png`. The current ones are in `docs/screenshots/`.
+  `SEELATER_LANDING_LOCALE=ru` opens it with a browser in that language.

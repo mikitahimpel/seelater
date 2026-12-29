@@ -88,7 +88,21 @@ const markReducedDone = (): void => {
   button?.addEventListener("click", () => row?.classList.toggle("is-sunk"));
 };
 
+// A language picked in the footer is kept, so / no longer follows the browser's language.
+const rememberLanguage = (): void => {
+  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-language]")) {
+    link.addEventListener("click", () => {
+      try {
+        localStorage.setItem("seelater:language", link.dataset["language"] ?? "en");
+      } catch {
+        // Blocked storage: the link still opens the page, only the choice is not kept.
+      }
+    });
+  }
+};
+
 startTheme();
+rememberLanguage();
 document.documentElement.classList.add("js");
 startWells();
 turnWellsWithScroll();

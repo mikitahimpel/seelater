@@ -72,7 +72,7 @@ describe("landing page", () => {
   });
 
   it("offers System, Light and Dark as one labelled radio group", () => {
-    const group = html.match(/<div class="theme-switch"[^>]*>([\s\S]*?)<\/div>/);
+    const group = html.match(/<div\s+class="theme-switch"[^>]*>([\s\S]*?)<\/div>/);
     expect(group?.[0]).toMatch(/role="radiogroup"[^>]*aria-label="Theme"/);
     const choices = [...(group?.[1] ?? "").matchAll(/data-choice="(\w+)"\s+aria-label="(\w+)"/g)];
     expect(choices.map(([, choice]) => choice)).toEqual(["system", "light", "dark"]);

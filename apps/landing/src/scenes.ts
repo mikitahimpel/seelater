@@ -124,6 +124,16 @@ const STREAM: ReadonlyArray<StreamItem> = [
   },
 ];
 
+// Words a scene writes as it plays come from the page, which the build wrote in its language:
+// a template on the element, or the plural forms of a count (`data-forms`, "#" for the number).
+const plurals = new Intl.PluralRules(document.documentElement.lang);
+
+const counted = (element: HTMLElement, value: number): string => {
+  const forms = JSON.parse(element.dataset["forms"] ?? "{}") as Record<string, string>;
+  const form = forms[plurals.select(value)] ?? forms["other"] ?? "#";
+  return form.replace("#", String(value));
+};
+
 const CHEVRON = `<svg class="chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" /></svg>`;
 
 const coverMarkup = (picture: string | undefined): string =>
@@ -147,10 +157,11 @@ const inboxScene = ({ stage }: SceneContext): Scene => {
     const row = document.createElement("li");
     row.className = "row is-new";
     row.style.setProperty("--n", "-1");
-    row.innerHTML = `${coverMarkup(item.cover)}<div><p class="row-title"></p><p class="row-summary"></p><p class="row-meta"></p></div>${CHEVRON}`;
+    row.innerHTML = `${coverMarkup(item.cover)}<div><p class="row-title" lang="en"></p><p class="row-summary" lang="en"></p><p class="row-meta"></p></div>${CHEVRON}`;
     must<HTMLElement>(row, ".row-title").textContent = item.title;
     must<HTMLElement>(row, ".row-summary").textContent = item.summary;
-    must<HTMLElement>(row, ".row-meta").textContent = `${item.host} · just now`;
+    const justNow = rows.dataset["justNow"] ?? "{host}";
+    must<HTMLElement>(row, ".row-meta").textContent = justNow.replace("{host}", item.host);
     rows.append(row);
     await nextFrame();
     for (const existing of rows.querySelectorAll<HTMLElement>(".row")) {
@@ -163,7 +174,7 @@ const inboxScene = ({ stage }: SceneContext): Scene => {
     }
     row.classList.remove("is-new");
     links += 1;
-    count.textContent = `${links} links`;
+    count.textContent = counted(count, links);
     sideCount.textContent = String(links);
     setTimeout(() => source?.classList.remove("on"), 900);
   };
@@ -202,7 +213,7 @@ const doneScene = ({ stage, wells }: SceneContext): Scene => {
 
   const setCount = (value: number): void => {
     links = value;
-    count.textContent = `${links} links`;
+    count.textContent = counted(count, links);
   };
 
   const vectorToWell = (): { x: number; y: number } => {
@@ -285,6 +296,7 @@ const tabsScene = ({ stage }: SceneContext): Scene => {
   const caption = must<HTMLElement>(stage, "[data-caption]");
   const pills = [...stage.querySelectorAll<HTMLElement>(".pills i")];
   const finishedCaption = caption.textContent;
+  const scatteredCaption = caption.dataset["scattered"] ?? "";
   const random = mulberry32(7);
 
   // Scattered tabs stay inside the groups area, and the group titles step aside, so nothing
@@ -327,11 +339,11 @@ const tabsScene = ({ stage }: SceneContext): Scene => {
     async play(signal) {
       for (;;) {
         scatter();
-        caption.textContent = "80 open tabs";
+        caption.textContent = scatteredCaption;
         await sleep(1100, signal);
         await gather();
         await sleep(900, signal);
-        caption.textContent = "4 groups";
+        caption.textContent = finishedCaption;
         await sleep(4200, signal);
       }
     },
@@ -344,6 +356,7 @@ const tabsScene = ({ stage }: SceneContext): Scene => {
 
 // Search: a phrase is typed, understood, and answered.
 
+// The phrase stays English on every page: the app reads typed phrases in English for now.
 const QUERY = "what did I save about design last week";
 
 const searchScene = ({ stage }: SceneContext): Scene => {
