@@ -8,6 +8,7 @@ import DropdownMenuItem from "@seelater/web-ui/dropdown-menu-item";
 import DropdownMenuLabel from "@seelater/web-ui/dropdown-menu-label";
 import DropdownMenuSeparator from "@seelater/web-ui/dropdown-menu-separator";
 import DropdownMenuTrigger from "@seelater/web-ui/dropdown-menu-trigger";
+import { useI18n } from "@seelater/web-i18n/i18n";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
@@ -21,6 +22,7 @@ const props = defineProps<{
 defineSlots<{ default?: () => unknown }>();
 
 const router = useRouter();
+const i18n = useI18n();
 
 const me = useAtomValue(() => AuthAtoms.me);
 const initial = computed(() => {
@@ -28,7 +30,11 @@ const initial = computed(() => {
   return props.heading?.charAt(0).toUpperCase() || undefined;
 });
 
-const name = computed(() => (props.alert ? `Account (${props.alert})` : "Account"));
+const name = computed(() =>
+  props.alert
+    ? i18n.t("auth.account.labelWithAlert", { alert: props.alert })
+    : i18n.t("auth.account.label"),
+);
 
 const logout = useAtomSet(() => AuthAtoms.logout, { mode: "promiseExit" });
 const pending = ref(false);
@@ -69,7 +75,7 @@ const signOut = async () => {
       </template>
       <DropdownMenuItem :disabled="pending" data-test="sign-out" @select="signOut">
         <LogOut aria-hidden="true" />
-        Sign out
+        {{ i18n.t("auth.account.signOut") }}
       </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>

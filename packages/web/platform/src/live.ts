@@ -8,6 +8,7 @@ import * as Layer from "effect/Layer";
 import type * as KeyValueStore from "effect/persistence/KeyValueStore";
 import * as Dismissals from "./dismissals.ts";
 import * as Keyboard from "./keyboard.ts";
+import * as Locale from "./locale.ts";
 import * as LiveSocket from "./live-socket.ts";
 import * as Network from "./network.ts";
 import * as Passkeys from "./passkeys.ts";
@@ -26,6 +27,7 @@ export type Services =
   | Network.Network
   | Visibility.Visibility
   | Theme.Theme
+  | Locale.Locale
   | Keyboard.Keyboard
   | RecentSearches.RecentSearches
   | Dismissals.Dismissals
@@ -51,6 +53,10 @@ export const layerPermissions: Layer.Layer<Permissions.Permissions> = Permission
 export const layerHttpClient: Layer.Layer<HttpClient.HttpClient> = BrowserHttpClient.layerFetch;
 
 export const layerTheme: Layer.Layer<Theme.Theme> = Theme.layer.pipe(
+  Layer.provide(layerKeyValueStore),
+);
+
+export const layerLocale: Layer.Layer<Locale.Locale> = Locale.layer.pipe(
   Layer.provide(layerKeyValueStore),
 );
 
@@ -81,6 +87,7 @@ export const layer: Layer.Layer<Services> = Layer.mergeAll(
   Network.layer,
   Visibility.layer,
   layerTheme,
+  layerLocale,
   Keyboard.layer,
   layerRecentSearches,
   layerDismissals,

@@ -31,6 +31,7 @@
     "@seelater/web-api-client": "workspace:*",
     "@seelater/web-auth": "workspace:*",
     "@seelater/web-connect": "workspace:*",
+    "@seelater/web-i18n": "workspace:*",
     "@seelater/web-links": "workspace:*",
     "@seelater/web-open-tabs": "workspace:*",
     "@seelater/web-search": "workspace:*",

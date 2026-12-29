@@ -281,8 +281,8 @@ One row, 56px, sticky, hairline below, 960px max, same side padding as `<main>`.
   `pnpm --filter @seelater/web check:tab-switch`: under 100 ms click to painted rows, no skeleton,
   refresh behind, scroll kept.
 - Far right: account menu button (initial on a round avatar): signed-in user, **Settings**, theme
-  (System / Light / Dark radio items), sync status, Sign out. Same on phones. 8px accent dot only
-  when offline.
+  (System / Light / Dark radio items), language (radio items, each named in itself), sync status,
+  Sign out. Same on phones. 8px accent dot only when offline.
 - Every icon-only control has `aria-label` and `title`.
 
 ### Loading states

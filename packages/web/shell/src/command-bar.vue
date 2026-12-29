@@ -9,6 +9,7 @@ import {
   Search,
   Settings as SettingsIcon,
 } from "@lucide/vue";
+import { useI18n } from "@seelater/web-i18n/i18n";
 import * as ConnectAtoms from "@seelater/web-connect/connect-atoms";
 import * as LinksAtoms from "@seelater/web-links/links-atoms";
 import { useSaveTypedLink } from "@seelater/web-links/save-typed-link";
@@ -28,6 +29,7 @@ import * as CommandItems from "./command-items.ts";
 const registry = injectRegistry();
 const router = useRouter();
 const saveTypedLink = useSaveTypedLink();
+const i18n = useI18n();
 
 const open = useAtomValue(() => AppShortcuts.commandBar);
 const setOpen = (value: boolean) => registry.set(AppShortcuts.commandBar, value);
@@ -72,6 +74,7 @@ const items = computed(() =>
       ? recent.value.value.map((item) => item.query)
       : [],
     connector: connector.value !== undefined,
+    translator: i18n,
   }),
 );
 
@@ -81,7 +84,7 @@ const sections = computed(() => {
     entries: Array<{ item: CommandItems.Item; index: number }>;
   }> = [];
   items.value.forEach((item, index) => {
-    const title = CommandItems.sectionOf(item);
+    const title = i18n.t(CommandItems.sectionOf(item));
     const last = grouped.at(-1);
     if (last !== undefined && last.title === title) last.entries.push({ item, index });
     else grouped.push({ title, entries: [{ item, index }] });
@@ -102,13 +105,13 @@ watch(items, () => (active.value = items.value.length > 0 ? 0 : -1));
 
 const labelOf = (item: CommandItems.Item): string =>
   item.kind === "save"
-    ? `Save ${item.label}`
+    ? i18n.t("shell.command.save", { site: item.label })
     : item.kind === "search"
-      ? `Search for “${item.query}”`
+      ? i18n.t("shell.command.searchFor", { query: item.query })
       : item.kind === "link"
         ? (item.link.title ?? LinkQuery.label(item.link.url))
         : item.kind === "action"
-          ? item.action.label
+          ? i18n.t(item.action.label)
           : item.query;
 
 const iconOf = (item: CommandItems.Item) =>
@@ -163,18 +166,18 @@ const onKeydown = (event: KeyboardEvent) => {
 </script>
 
 <template>
-  <CommandPalette :open="open" label="Command bar" @update:open="setOpen">
+  <CommandPalette :open="open" :label="i18n.t('shell.command.label')" @update:open="setOpen">
     <template #input>
       <Input
         ref="field"
         :model-value="text"
         v-bind="{
           role: 'combobox',
-          'aria-label': 'Search saved links or run an action',
+          'aria-label': i18n.t('shell.command.field'),
           'aria-controls': listId,
           'aria-expanded': true,
           'aria-activedescendant': active < 0 ? undefined : optionId(active),
-          placeholder: 'Search, paste a link or run an action',
+          placeholder: i18n.t('shell.command.placeholder'),
           autocomplete: 'off',
           'data-slot': 'command-input',
           onKeydown,
@@ -185,7 +188,7 @@ const onKeydown = (event: KeyboardEvent) => {
     <ul
       :id="listId"
       role="listbox"
-      aria-label="Results"
+      :aria-label="i18n.t('shell.command.results')"
       class="flex flex-col"
       data-slot="command-list"
     >
@@ -207,7 +210,7 @@ const onKeydown = (event: KeyboardEvent) => {
         </FieldPopupItem>
       </template>
       <FieldPopupHeading v-if="items.length === 0">
-        {{ text.trim() === "" ? "Nothing here yet." : "No matches." }}
+        {{ i18n.t(text.trim() === "" ? "shell.command.empty" : "shell.command.noMatches") }}
       </FieldPopupHeading>
     </ul>
   </CommandPalette>

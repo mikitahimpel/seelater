@@ -1,11 +1,13 @@
 import type * as Link from "@seelater/contracts-domain/link";
+import type * as Catalogs from "@seelater/web-i18n/catalogs";
+import * as Translator from "@seelater/web-i18n/translator";
 
 export type ActionId = "inbox" | "open-now" | "settings" | "copy-connector";
 
 export interface ActionSpec {
   readonly id: ActionId;
-  readonly label: string;
-  readonly words: string;
+  readonly label: Catalogs.MessageKey;
+  readonly words: Catalogs.MessageKey;
 }
 
 export type Item =
@@ -20,19 +22,38 @@ export const maxRecent = 5;
 export const minSearchLength = 2;
 
 export const actionSpecs: ReadonlyArray<ActionSpec> = [
-  { id: "inbox", label: "Go to Inbox", words: "inbox links home saved" },
-  { id: "open-now", label: "Go to Open now", words: "open now tabs devices" },
-  { id: "settings", label: "Go to Settings", words: "settings account preferences devices" },
+  {
+    id: "inbox",
+    label: "shell.command.action.inbox",
+    words: "shell.command.action.inbox.words",
+  },
+  {
+    id: "open-now",
+    label: "shell.command.action.openNow",
+    words: "shell.command.action.openNow.words",
+  },
+  {
+    id: "settings",
+    label: "shell.command.action.settings",
+    words: "shell.command.action.settings.words",
+  },
   {
     id: "copy-connector",
-    label: "Copy connector address",
-    words: "copy connector address claude mcp",
+    label: "shell.command.action.copyConnector",
+    words: "shell.command.action.copyConnector.words",
   },
 ];
 
-const matches = (action: ActionSpec, text: string): boolean => {
-  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-  const haystack = `${action.label} ${action.words}`.toLowerCase();
+// English words match in every language, so a habit survives switching.
+const haystackOf = (action: ActionSpec, translator: Translator.Translator): string =>
+  [translator, Translator.english]
+    .flatMap((each) => [each.t(action.label), each.t(action.words)])
+    .join(" ")
+    .toLocaleLowerCase(translator.language);
+
+const matches = (action: ActionSpec, text: string, translator: Translator.Translator): boolean => {
+  const words = text.toLocaleLowerCase(translator.language).split(/\s+/).filter(Boolean);
+  const haystack = haystackOf(action, translator);
   return words.every((word) => haystack.includes(word));
 };
 
@@ -42,6 +63,7 @@ export interface Input {
   readonly links: ReadonlyArray<Link.Link>;
   readonly recents: ReadonlyArray<string>;
   readonly connector: boolean;
+  readonly translator: Translator.Translator;
 }
 
 export const searchable = (text: string): boolean => text.trim().length >= minSearchLength;
@@ -60,19 +82,19 @@ export const build = (input: Input): ReadonlyArray<Item> => {
     ...(input.savable === undefined ? [{ kind: "search" as const, query: text }] : []),
     ...input.links.slice(0, maxLinks).map((link) => ({ kind: "link" as const, link })),
     ...actions
-      .filter((action) => matches(action, text))
+      .filter((action) => matches(action, text, input.translator))
       .map((action) => ({ kind: "action" as const, action })),
   ];
 };
 
-export const sectionOf = (item: Item): string =>
+export const sectionOf = (item: Item): Catalogs.MessageKey =>
   item.kind === "link"
-    ? "Saved links"
+    ? "shell.command.section.links"
     : item.kind === "action"
-      ? "Actions"
+      ? "shell.command.section.actions"
       : item.kind === "recent"
-        ? "Recent searches"
-        : "Search";
+        ? "shell.command.section.recent"
+        : "shell.command.section.search";
 
 export const step = (active: number, count: number, direction: 1 | -1): number => {
   if (count === 0) return -1;

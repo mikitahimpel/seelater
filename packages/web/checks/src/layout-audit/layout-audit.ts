@@ -238,7 +238,7 @@ const views: ReadonlyArray<View> = [
     name: "login",
     path: "/login",
     data: "none",
-    prepare: (page) => page.getByRole("button", { name: "Continue with passkey" }).waitFor(),
+    prepare: (page) => page.locator("[data-test=passkey]").waitFor(),
   },
 ];
 

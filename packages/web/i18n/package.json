@@ -1,0 +1,33 @@
+{
+  "name": "@seelater/web-i18n",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./catalogs": "./src/catalogs.ts",
+    "./translator": "./src/translator.ts",
+    "./i18n": "./src/i18n.ts"
+  },
+  "scripts": {
+    "lint": "oxlint .",
+    "format:check": "oxfmt --check .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "intl-messageformat": "catalog:",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "@formatjs/icu-messageformat-parser": "catalog:",
+    "@seelater/config-tsconfig": "workspace:*",
+    "@seelater/config-vitest": "workspace:*",
+    "@types/node": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}
