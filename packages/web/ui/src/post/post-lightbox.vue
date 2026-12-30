@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import { ChevronLeft, ChevronRight, X } from "@lucide/vue";
 import {
   DialogClose,
@@ -11,6 +12,8 @@ import {
 } from "reka-ui";
 import { computed } from "vue";
 import type * as PostMedia from "./post-media";
+
+const i18n = useI18n();
 
 const props = defineProps<{ photos: ReadonlyArray<PostMedia.Photo> }>();
 const index = defineModel<number | null>("index", { required: true });
@@ -39,9 +42,9 @@ const control =
         class="fixed inset-0 z-50 bg-black/90 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0"
       />
       <DialogContent data-slot="post-lightbox" class="fixed inset-0 z-50 outline-none">
-        <DialogTitle class="sr-only">Photo</DialogTitle>
+        <DialogTitle class="sr-only">{{ i18n.t("ui.lightbox.title") }}</DialogTitle>
         <DialogDescription class="sr-only">
-          Photo {{ (index ?? 0) + 1 }} of {{ photos.length }}
+          {{ i18n.t("ui.lightbox.position", { index: (index ?? 0) + 1, count: photos.length }) }}
         </DialogDescription>
         <div
           data-slot="post-lightbox-stage"
@@ -69,13 +72,13 @@ const control =
           >
           <DialogClose data-slot="post-lightbox-close" :class="[control, 'absolute top-3 right-3']">
             <X aria-hidden="true" />
-            <span class="sr-only">Close</span>
+            <span class="sr-only">{{ i18n.t("ui.close") }}</span>
           </DialogClose>
           <template v-if="photos.length > 1">
             <button
               type="button"
               data-slot="post-lightbox-previous"
-              aria-label="Previous photo"
+              :aria-label="i18n.t('ui.lightbox.previous')"
               :class="[control, 'absolute top-1/2 left-3 -translate-y-1/2']"
               @click="step(-1)"
             >
@@ -84,7 +87,7 @@ const control =
             <button
               type="button"
               data-slot="post-lightbox-next"
-              aria-label="Next photo"
+              :aria-label="i18n.t('ui.lightbox.next')"
               :class="[control, 'absolute top-1/2 right-3 -translate-y-1/2']"
               @click="step(1)"
             >

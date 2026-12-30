@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import { computed, ref } from "vue";
 import MediaFit from "../media-fit/media-fit.vue";
 import * as MediaShape from "../media-fit/media-shape";
 import PostLightbox from "./post-lightbox.vue";
 import * as PostMedia from "./post-media";
 import PostVideo from "./post-video.vue";
+
+const i18n = useI18n();
 
 const props = withDefaults(
   defineProps<{ media: ReadonlyArray<PostMedia.Media>; compact?: boolean }>(),
@@ -57,8 +60,11 @@ const fit = computed(() =>
         data-slot="post-photo"
         :aria-label="
           photos.length === 1
-            ? 'Open photo'
-            : `Open photo ${photos.indexOf(item) + 1} of ${photos.length}`
+            ? i18n.t('ui.media.openPhoto')
+            : i18n.t('ui.media.openPhotoOf', {
+                index: photos.indexOf(item) + 1,
+                count: photos.length,
+              })
         "
         class="relative block size-full cursor-zoom-in outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset"
         @click="open = photos.indexOf(item)"

@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import { Primitive, type PrimitiveProps } from "reka-ui";
+
+const i18n = useI18n();
 
 const props = withDefaults(
   defineProps<
@@ -16,7 +19,7 @@ const props = withDefaults(
   <Primitive
     data-slot="space-chip"
     :as="props.as"
-    v-bind="{ title: `Space: ${props.name}` }"
+    v-bind="{ title: i18n.t('ui.space', { name: props.name }) }"
     class="relative inline-flex h-6 max-w-40 min-w-0 shrink-0 items-center gap-1.5 rounded-pill bg-muted px-2.5 text-meta whitespace-nowrap text-muted-foreground transition-colors [a&]:hover:text-foreground"
   >
     <span

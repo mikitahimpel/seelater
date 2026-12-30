@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="T extends string">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import { ChevronDown } from "@lucide/vue";
 import { computed, type HTMLAttributes } from "vue";
 import Button from "../button/button.vue";
@@ -8,6 +9,8 @@ import DropdownMenuRadioItem from "../dropdown-menu/dropdown-menu-radio-item.vue
 import DropdownMenuTrigger from "../dropdown-menu/dropdown-menu-trigger.vue";
 import DropdownMenu from "../dropdown-menu/dropdown-menu.vue";
 import type { SegmentedControlOption } from "../segmented-control/segmented-control-option";
+
+const i18n = useI18n();
 
 const props = withDefaults(
   defineProps<{
@@ -22,7 +25,8 @@ const props = withDefaults(
 const model = defineModel<T | "">({ required: true });
 
 const current = computed(
-  () => props.options.find((option) => option.value === model.value)?.label ?? "Any",
+  () =>
+    props.options.find((option) => option.value === model.value)?.label ?? i18n.t("ui.filter.any"),
 );
 const pick = (value: unknown) => {
   model.value = props.options.find((option) => option.value === value)?.value ?? "";
@@ -49,7 +53,9 @@ const pick = (value: unknown) => {
     </DropdownMenuTrigger>
     <DropdownMenuContent align="start" class="min-w-40">
       <DropdownMenuRadioGroup :model-value="model" @update:model-value="pick">
-        <DropdownMenuRadioItem v-if="!plain" value="">Any</DropdownMenuRadioItem>
+        <DropdownMenuRadioItem v-if="!plain" value="">{{
+          i18n.t("ui.filter.any")
+        }}</DropdownMenuRadioItem>
         <DropdownMenuRadioItem
           v-for="option in options"
           :key="option.value"

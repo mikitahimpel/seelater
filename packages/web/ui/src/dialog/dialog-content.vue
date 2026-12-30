@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import { X } from "@lucide/vue";
 import {
   DialogClose,
@@ -14,6 +15,8 @@ import { buttonVariants } from "../button/button-variants";
 import { cn } from "../cn";
 import { useForwardedProps } from "../forward-props";
 
+const i18n = useI18n();
+
 defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(
@@ -24,7 +27,7 @@ const props = withDefaults(
       closeLabel?: string;
     }
   >(),
-  { showCloseButton: true, closeLabel: "Close" },
+  { showCloseButton: true },
 );
 const emits = defineEmits<DialogContentEmits>();
 const delegated = useForwardedProps(props, ["class", "showCloseButton", "closeLabel"]);
@@ -54,7 +57,7 @@ const emitsAsProps = useEmitAsProps(emits);
         :class="cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }), 'absolute top-3 right-3')"
       >
         <X />
-        <span class="sr-only">{{ closeLabel }}</span>
+        <span class="sr-only">{{ closeLabel ?? i18n.t("ui.close") }}</span>
       </DialogClose>
     </DialogContent>
   </DialogPortal>

@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import { BadgeCheck } from "@lucide/vue";
 import Avatar from "../avatar/avatar.vue";
+
+const i18n = useI18n();
 
 const props = withDefaults(
   defineProps<{
@@ -33,7 +36,7 @@ defineSlots<{
     <BadgeCheck
       v-if="verified"
       data-slot="post-verified"
-      aria-label="Verified"
+      :aria-label="i18n.t('ui.post.verified')"
       class="size-3.5 shrink-0 text-signal"
     />
     <span data-slot="post-author-handle" class="min-w-0 shrink-[1000000] truncate"
@@ -72,7 +75,7 @@ defineSlots<{
         <BadgeCheck
           v-if="verified"
           data-slot="post-verified"
-          aria-label="Verified"
+          :aria-label="i18n.t('ui.post.verified')"
           class="size-4 shrink-0 text-signal"
         />
       </span>

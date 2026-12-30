@@ -134,6 +134,7 @@
   "dependencies": {
     "@lucide/vue": "catalog:",
     "@seelater/config-design-tokens": "workspace:*",
+    "@seelater/web-i18n": "workspace:*",
     "class-variance-authority": "catalog:",
     "clsx": "catalog:",
     "reka-ui": "catalog:",

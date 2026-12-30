@@ -305,6 +305,24 @@ export const probe = (body: HTMLElement): Snapshot => {
     mono.push(label(el));
   }
 
+  // A placeholder that doesn't fit is cut mid-word; it reads as broken, in any language.
+  const placeholders: Array<Snapshot["placeholders"][number]> = [];
+  for (const input of body.querySelectorAll<HTMLInputElement>("input[placeholder]")) {
+    if (input.placeholder === "" || input.value !== "" || !visible(input)) continue;
+    const style = css(input, "::placeholder");
+    const own = css(input);
+    const sample = doc.createElement("span");
+    sample.textContent = input.placeholder;
+    sample.style.cssText = "position:absolute;visibility:hidden;white-space:pre";
+    sample.style.font = style.font;
+    sample.style.letterSpacing = style.letterSpacing;
+    body.append(sample);
+    const needs = sample.getBoundingClientRect().width;
+    sample.remove();
+    const room = input.clientWidth - parseFloat(own.paddingLeft) - parseFloat(own.paddingRight);
+    placeholders.push({ label: label(input), text: input.placeholder, needs, room });
+  }
+
   const rows = [...main.querySelectorAll("[data-media-row], [data-compact-row]")]
     .filter(
       (row) =>
@@ -322,5 +340,5 @@ export const probe = (body: HTMLElement): Snapshot => {
     .filter(visible)
     .map((hero) => ({ label: label(hero), height: box(hero).height }));
 
-  return { content, controls, blocks, gaps, groups, rows, viewport, heroes, mono };
+  return { content, controls, blocks, gaps, groups, rows, viewport, heroes, mono, placeholders };
 };

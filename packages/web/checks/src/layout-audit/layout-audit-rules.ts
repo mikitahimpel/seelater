@@ -12,6 +12,12 @@ export interface Snapshot {
   readonly viewport: { readonly height: number; readonly header: number };
   readonly heroes: ReadonlyArray<{ readonly label: string; readonly height: number }>;
   readonly mono: ReadonlyArray<string>;
+  readonly placeholders: ReadonlyArray<{
+    readonly label: string;
+    readonly text: string;
+    readonly needs: number;
+    readonly room: number;
+  }>;
 }
 
 export interface Control {
@@ -45,7 +51,8 @@ export interface Violation {
     | "row height"
     | "hero height"
     | "gap"
-    | "mono";
+    | "mono"
+    | "placeholder";
   readonly element: string;
   readonly detail: string;
 }
@@ -184,6 +191,15 @@ const mono = (snapshot: Snapshot): Array<Violation> =>
     detail: "mono outside keys and the device code",
   }));
 
+const placeholders = (snapshot: Snapshot): Array<Violation> =>
+  snapshot.placeholders
+    .filter((field) => field.needs > field.room + tolerance)
+    .map((field) => ({
+      rule: "placeholder",
+      element: field.label,
+      detail: `"${field.text}" needs ${px(field.needs)}, the field has ${px(field.room)}`,
+    }));
+
 export const audit = (
   snapshot: Snapshot,
   options: { readonly phone: boolean },
@@ -197,4 +213,5 @@ export const audit = (
   ...heroHeights(snapshot),
   ...gaps(snapshot),
   ...mono(snapshot),
+  ...placeholders(snapshot),
 ];
