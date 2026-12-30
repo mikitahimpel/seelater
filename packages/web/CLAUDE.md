@@ -62,7 +62,8 @@ Root [CLAUDE.md](../../CLAUDE.md) first. Deployable: `apps/web`.
   or in code (a sentence, or a capitalised word in a field such as `title` or `label`).
 - The language is the stored choice, else `navigator.languages` matched to the catalogs, else
   English (`@seelater/web-shell/app-i18n`, `@seelater/web-platform/locale`), set on `<html lang>`
-  and chosen in the account menu.
+  and chosen in the account menu. The tab's title ("Inbox · SeeLater") and the meta description
+  follow it; the share preview (`og:*` in `index.html`) stays English, as crawlers run no script.
 - Any 401 goes to login and back (`@seelater/web-auth/auth-guard`); pages don't handle `Unauthorized`.
 - Rows: links are `<MediaRow>` under `<GroupHeader>` (a post on X: `<MediaRow meta-first>` with
   `<PostByline size="row">`); open tabs `<CompactRow>`; other lists `<ListRow>`. All media rows in
