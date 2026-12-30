@@ -165,6 +165,7 @@ public struct AccountView<Settings: View>: View {
                 ForEach(list, id: \.id) { device in
                     deviceRow(device)
                 }
+                chromeRow
             }
             .accessibilityIdentifier("account-devices")
         } else if showsPlaceholder {
@@ -182,6 +183,24 @@ public struct AccountView<Settings: View>: View {
                 }
             }
         }
+    }
+
+    /// The extension doesn't run in Chrome yet; the row says it is on the way.
+    private var chromeRow: some View {
+        Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Chrome")
+                Text("Coming soon")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        } icon: {
+            Image(systemName: "globe")
+                .frame(width: 28)
+        }
+        .foregroundStyle(.secondary)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("account-chrome-coming-soon")
     }
 
     private func deviceRow(_ device: Device) -> some View {
