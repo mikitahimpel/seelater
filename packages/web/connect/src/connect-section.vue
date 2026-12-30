@@ -38,6 +38,12 @@ const sources: ReadonlyArray<{
   { id: "claude", title: "Claude", guide: ClaudeGuide },
 ];
 
+// Browsers the extension doesn't support yet: listed so people know they are on the way.
+const comingSoon: ReadonlyArray<{ readonly id: string; readonly title: string }> = [
+  { id: "chrome", title: "Chrome" },
+];
+const rowCount = sources.length + comingSoon.length;
+
 const router = useRouter();
 const to = (guide?: ConnectStatus.Source) => ({
   name: settingsDevices,
@@ -84,14 +90,7 @@ const count = computed(() => {
       :data-state="loading ? 'loading' : undefined"
       :class="loading ? undefined : 'invisible'"
     >
-      <ListRowSkeleton
-        v-for="(source, n) in sources"
-        :key="source.id"
-        as="li"
-        leading
-        trailing
-        :index="n"
-      />
+      <ListRowSkeleton v-for="n in rowCount" :key="n" as="li" leading trailing :index="n - 1" />
     </ul>
     <ErrorState
       v-else-if="AsyncResult.isFailure(snapshot)"
@@ -141,6 +140,25 @@ const count = computed(() => {
               {{ i18n.t("connect.close") }}
             </button>
           </Button>
+        </template>
+      </ListRow>
+      <ListRow
+        v-for="source in comingSoon"
+        :key="source.id"
+        as="li"
+        :data-source="source.id"
+        data-status="ComingSoon"
+      >
+        <template #leading>
+          <StatusDot tone="muted" />
+        </template>
+        <template #title>
+          <ListRowTitle>{{ source.title }}</ListRowTitle>
+        </template>
+        <template #meta>
+          <span data-test="status" class="max-w-full truncate">{{
+            i18n.t("connect.comingSoon")
+          }}</span>
         </template>
       </ListRow>
     </ul>

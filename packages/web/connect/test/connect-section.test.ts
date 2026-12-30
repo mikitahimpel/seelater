@@ -65,16 +65,21 @@ const value = (wrapper: { find: DOMWrapper<Element>["find"] }, label: string) =>
 const recently = () => new Date(Date.now() + 1000).toISOString();
 
 describe("Connect section", () => {
-  it("lists the four sources, none connected, with no guide open", async () => {
+  it("lists the four sources, none connected, then Chrome as coming soon", async () => {
     const { wrapper } = await mountPage();
     expect(wrapper.findAll("[data-source]").map((row) => row.attributes("data-source"))).toEqual([
       "iphone",
       "extension",
       "mac",
       "claude",
+      "chrome",
     ]);
-    expect(wrapper.findAll("[data-test=status]").map((el) => el.text())).toEqual(
-      Array(4).fill("Not connected"),
+    expect(wrapper.findAll("[data-test=status]").map((el) => el.text())).toEqual([
+      ...Array(4).fill("Not connected"),
+      "Coming soon",
+    ]);
+    expect(wrapper.find("[data-source=chrome] a, [data-source=chrome] button").exists()).toBe(
+      false,
     );
     expect(wrapper.find("[data-guide]").exists()).toBe(false);
   });

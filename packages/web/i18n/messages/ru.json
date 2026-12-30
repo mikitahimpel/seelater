@@ -451,6 +451,7 @@
   "connect.sources": "Источники",
   "connect.addAnother": "Добавить ещё",
   "connect.setUp": "Настроить",
+  "connect.comingSoon": "Скоро",
   "connect.close": "Закрыть",
   "connect.loading": "Загрузка…",
   "connect.status.notConnected": "Не подключено",

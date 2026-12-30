@@ -451,6 +451,7 @@
   "connect.sources": "Sources",
   "connect.addAnother": "Add another",
   "connect.setUp": "Set up",
+  "connect.comingSoon": "Coming soon",
   "connect.close": "Close",
   "connect.loading": "Loading…",
   "connect.status.notConnected": "Not connected",
