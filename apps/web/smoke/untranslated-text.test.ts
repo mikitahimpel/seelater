@@ -1,5 +1,6 @@
 import * as Fs from "node:fs";
 import * as Path from "node:path";
+import ts from "typescript";
 import { parse } from "vue/compiler-sfc";
 import { describe, expect, it } from "vitest";
 
@@ -134,19 +135,84 @@ const nodeFindings = (node: TemplateNode): Array<string> => {
   ];
 };
 
-const findings = (source: string, file: string): Array<string> => {
+const templateFindings = (source: string, file: string): Array<string> => {
   const { descriptor } = parse(source, { filename: file });
   const ast = descriptor.template?.ast as TemplateNode | undefined;
   return ast === undefined ? [] : nodeFindings(ast);
 };
 
+// A capitalised word and at least one more word: "Marked done", "Couldn't save the link".
+// Class lists, keys, tags ("NotFound") and key names ("ArrowUp") never read like this.
+const sentence = /^\s*\p{Lu}\p{Ll}*(?:['’]\p{Ll}+)?[\s,:]+\p{L}{2,}/u;
+
+// One capitalised word, for a field a person reads ("Retry"); a class list under a `title` key
+// ("py-[3px]") starts lowercase.
+const word = /^\s*\p{Lu}\p{Ll}/u;
+
+// Text only a developer reads: an exception's message, a log line.
+const developerCall = /^(?:new )?(?:\w+\.)*(?:\w*Error|console\.\w+|Effect\.(?:log\w*|die\w*))\b/;
+
+const isUserText = (literal: ts.StringLiteralLike | ts.TemplateLiteralLikeNode): boolean => {
+  const property = ts.isPropertyAssignment(literal.parent) ? literal.parent.name.getText() : "";
+  const shown = visible.has(kebab(property.replaceAll(/["']/g, "")));
+  const text = untranslated.reduce((left, name) => left.replaceAll(name, " "), literal.text);
+  return sentence.test(text) || (shown && word.test(text));
+};
+
+const inDeveloperCall = (node: ts.Node): boolean => {
+  const call = ts.findAncestor(
+    node,
+    (ancestor) => ts.isCallExpression(ancestor) || ts.isNewExpression(ancestor),
+  );
+  if (call === undefined) return false;
+  const prefix = ts.isNewExpression(call) ? "new " : "";
+  return developerCall.test(prefix + (call as ts.CallExpression).expression.getText());
+};
+
+const isLiteral = (node: ts.Node): node is ts.StringLiteralLike | ts.TemplateLiteralLikeNode =>
+  ts.isStringLiteralLike(node) ||
+  ts.isTemplateHead(node) ||
+  ts.isTemplateMiddle(node) ||
+  ts.isTemplateTail(node);
+
+/** English a person would read, in TypeScript code; `firstLine` is the code's line in its file. */
+const codeFindings = (code: string, file: string, firstLine = 1): Array<string> => {
+  const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true);
+  const found: Array<string> = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) return;
+    if (ts.isLiteralTypeNode(node)) return;
+    if (isLiteral(node) && isUserText(node) && !inDeveloperCall(node)) {
+      const line = firstLine + source.getLineAndCharacterOfPosition(node.getStart()).line;
+      found.push(`line ${line}: ${node.text.trim()}`);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return found;
+};
+
+const scriptFindings = (source: string, file: string): Array<string> => {
+  const { descriptor } = parse(source, { filename: file });
+  return [descriptor.script, descriptor.scriptSetup].flatMap((block) =>
+    block === null ? [] : codeFindings(block.content, file, block.loc.start.line),
+  );
+};
+
+const findings = (source: string, file: string): Array<string> =>
+  file.endsWith(".vue")
+    ? [...templateFindings(source, file), ...scriptFindings(source, file)]
+    : codeFindings(source, file);
+
 const findingsIn = (file: string): Array<string> => findings(Fs.readFileSync(file, "utf8"), file);
 
-const vueFiles = (dir: string): Array<string> =>
+// The kit's gallery is a dev page of sample content; `testing.ts` holds in-memory layers for tests.
+const sourceFiles = (dir: string): Array<string> =>
   Fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = Path.join(dir, entry.name);
-    if (entry.isDirectory()) return entry.name === "ui-gallery" ? [] : vueFiles(path);
-    return entry.name.endsWith(".vue") ? [path] : [];
+    if (entry.isDirectory()) return entry.name === "ui-gallery" ? [] : sourceFiles(path);
+    if (entry.name === "testing.ts" || entry.name.endsWith(".d.ts")) return [];
+    return /\.(?:vue|ts)$/.test(entry.name) ? [path] : [];
   });
 
 const packages = Object.keys(manifest.dependencies)
@@ -156,7 +222,7 @@ const packages = Object.keys(manifest.dependencies)
 
 const translated = packages
   .filter((pkg) => !pending.has(pkg.name))
-  .flatMap((pkg) => vueFiles(pkg.src));
+  .flatMap((pkg) => sourceFiles(pkg.src));
 
 describe("untranslated text", () => {
   it("tells English from brand names, keys and code", () => {
@@ -186,9 +252,34 @@ describe("untranslated text", () => {
     ]);
   });
 
+  it("finds English in TypeScript and in a component's script", () => {
+    const code = [
+      'const toast = { title: "Marked done", label: "Retry", kind: "Updated" };',
+      "const message = `Couldn't save ${title}`;",
+      'const key = i18n.t("links.toast.saved");',
+      'const classes = "inline-flex h-5 text-muted-foreground";',
+      'const platform = { title: "iPhone / iPad" };',
+      'if (error._tag === "NotFound") throw new Error("Unexpected answer from the api");',
+      'console.warn("Live updates stopped");',
+    ].join("\n");
+    expect(findings(code, "sample.ts")).toEqual([
+      "line 1: Marked done",
+      "line 1: Retry",
+      "line 2: Couldn't save",
+    ]);
+    const component = [
+      '<script setup lang="ts">',
+      'const empty = "Nothing saved yet";',
+      "</script>",
+      "<template><p>{{ empty }}</p></template>",
+    ].join("\n");
+    expect(findings(component, "sample.vue")).toEqual(["line 2: Nothing saved yet"]);
+  });
+
   it("covers the translated packages", () => {
     expect(translated.some((file) => file.endsWith("app-header.vue"))).toBe(true);
     expect(translated.some((file) => file.endsWith("login-page.vue"))).toBe(true);
+    expect(translated.some((file) => file.endsWith("links-atoms.ts"))).toBe(true);
   });
 
   it.each(translated.map((file) => [Path.relative(appDir, file), file]))(
@@ -203,7 +294,7 @@ describe("untranslated text", () => {
     it.each([...pending])("%s is still pending", (name) => {
       const pkg = packages.find((candidate) => candidate.name === name);
       expect(pkg, `${name} is not a dependency of the app`).toBeDefined();
-      expect(vueFiles(pkg!.src).flatMap(findingsIn).length).toBeGreaterThan(0);
+      expect(sourceFiles(pkg!.src).flatMap(findingsIn).length).toBeGreaterThan(0);
     });
   }
 });
