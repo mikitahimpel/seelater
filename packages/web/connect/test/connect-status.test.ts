@@ -3,6 +3,7 @@ import * as ApiToken from "@seelater/contracts-domain/api-token";
 import * as Device from "@seelater/contracts-domain/device";
 import * as DateTime from "effect/DateTime";
 import * as ConnectStatus from "../src/connect-status.ts";
+import * as Translator from "@seelater/web-i18n/translator";
 
 const at = (iso: string) => DateTime.makeUnsafe(iso);
 const id = Device.DeviceId.make;
@@ -152,7 +153,9 @@ describe("Connect status", () => {
 
   it("writes the status line of a row", () => {
     const now = at("2026-02-01T12:00:00Z");
-    expect(ConnectStatus.describe("iphone", { _tag: "NotConnected" }, now)).toBe("Not connected");
+    expect(
+      ConnectStatus.describe("iphone", { _tag: "NotConnected" }, now, Translator.english),
+    ).toBe("Not connected");
     expect(
       ConnectStatus.describe(
         "extension",
@@ -162,6 +165,7 @@ describe("Connect status", () => {
           lastSave: { title: "A", at: at("2026-02-01T11:57:00Z"), deviceName: "Synthetic Zen" },
         },
         now,
+        Translator.english,
       ),
     ).toBe("Connected · last save 3m ago from Synthetic Zen");
     expect(
@@ -169,6 +173,7 @@ describe("Connect status", () => {
         "mac",
         { _tag: "Connected", at: at("2026-02-01T07:00:00Z"), lastSave: null },
         now,
+        Translator.english,
       ),
     ).toBe("Connected · in touch 5h ago");
     expect(
@@ -176,8 +181,9 @@ describe("Connect status", () => {
         "claude",
         { _tag: "Connected", at: at("2026-01-30T12:00:00Z"), lastSave: null },
         now,
+        Translator.english,
       ),
     ).toBe("Connected · used 2d ago");
-    expect(ConnectStatus.ago(at("2026-02-01T11:59:30Z"), now)).toBe("just now");
+    expect(ConnectStatus.ago(at("2026-02-01T11:59:30Z"), now, Translator.english)).toBe("just now");
   });
 });

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-vue";
 import type * as SignIn from "@seelater/contracts-domain/sign-in";
 import Button from "@seelater/web-ui/button";
@@ -13,6 +14,8 @@ import ConfirmDialog from "../members/confirm-dialog.vue";
 import * as SettingsRows from "../settings-rows.ts";
 import * as SecurityAtoms from "./security-atoms.ts";
 
+const i18n = useI18n();
+
 const result = useAtomValue(() => SecurityAtoms.methods);
 const methods = computed(() =>
   AsyncResult.isSuccess(result.value) ? result.value.value : undefined,
@@ -26,9 +29,9 @@ const providerName = (provider: SignIn.AccountProvider) => providerNames[provide
 const route = useRoute();
 const linkError = computed(() =>
   route.query["signin"] === "google_taken"
-    ? "That Google account already signs in another member of this seelater."
+    ? i18n.t("auth.google.taken")
     : route.query["signin"] !== undefined
-      ? "Google didn't link the account. Try again."
+      ? i18n.t("settings.security.googleFailed")
       : undefined,
 );
 
@@ -38,11 +41,11 @@ const addText = computed(() => {
   if (!AsyncResult.isSuccess(added.value)) return undefined;
   switch (added.value.value) {
     case "exists":
-      return "This device already has a passkey for your account.";
+      return i18n.t("settings.security.exists");
     case "unsupported":
-      return "This browser can't make passkeys.";
+      return i18n.t("settings.security.unsupported");
     case "failed":
-      return "Couldn't add the passkey. Try again.";
+      return i18n.t("settings.security.addFailed");
     default:
       return undefined;
   }
@@ -50,7 +53,7 @@ const addText = computed(() => {
 
 const [googleLink, linkGoogle] = useAtom(() => SecurityAtoms.linkGoogle);
 const linkText = computed(() =>
-  AsyncResult.isFailure(googleLink.value) ? "Couldn't start linking. Try again." : undefined,
+  AsyncResult.isFailure(googleLink.value) ? i18n.t("settings.security.linkFailed") : undefined,
 );
 
 const removePasskey = useAtomSet(() => SecurityAtoms.removePasskey, { mode: "promiseExit" });
@@ -75,19 +78,23 @@ const confirm = async () => {
       : await removeAccount(value.account.id);
   busy.value = false;
   if (Exit.isSuccess(exit)) asking.value = undefined;
-  else failed.value = "Couldn't remove it. It may be your last way to sign in.";
+  else failed.value = i18n.t("settings.security.removeFailed");
 };
 const dialog = computed(() => {
   const value = asking.value;
   if (value === undefined) return undefined;
   return value.kind === "passkey"
     ? {
-        title: `Remove “${value.passkey.name}”?`,
-        description: "That passkey stops signing you in. Your other ways to sign in stay.",
+        title: i18n.t("settings.security.removePasskeyTitle", { name: value.passkey.name }),
+        description: i18n.t("settings.security.removePasskeyDescription"),
       }
     : {
-        title: `Unlink ${providerName(value.account.provider)}?`,
-        description: `${value.account.label ?? "This account"} stops signing you in. Your other ways to sign in stay.`,
+        title: i18n.t("settings.security.unlinkTitle", {
+          provider: providerName(value.account.provider),
+        }),
+        description: i18n.t("settings.security.unlinkDescription", {
+          account: value.account.label ?? i18n.t("settings.security.thisAccount"),
+        }),
       };
 });
 </script>
@@ -96,11 +103,11 @@ const dialog = computed(() => {
   <section
     v-if="methods"
     id="security"
-    aria-label="Sign-in methods"
+    :aria-label="i18n.t('settings.security.title')"
     class="flex flex-col gap-1"
     data-test="security"
   >
-    <SectionHeader title="Sign-in methods" :count="total" />
+    <SectionHeader :title="i18n.t('settings.security.title')" :count="total" />
     <p v-if="linkError ?? addText ?? linkText" role="alert" class="text-body text-destructive">
       {{ linkError ?? addText ?? linkText }}
     </p>
@@ -110,11 +117,17 @@ const dialog = computed(() => {
           <ListRowTitle>{{ passkey.name }}</ListRowTitle>
         </template>
         <template #meta>
-          <span>{{ passkey.synced ? "Synced passkey" : "Passkey on one device" }}</span>
-          <span>added {{ SettingsRows.formatDate(passkey.createdAt) }}</span>
-          <span v-if="passkey.lastUsedAt"
-            >last used {{ SettingsRows.formatDate(passkey.lastUsedAt) }}</span
-          >
+          <span>{{
+            i18n.t(passkey.synced ? "settings.security.synced" : "settings.security.oneDevice")
+          }}</span>
+          <span>{{
+            i18n.t("settings.security.added", { date: SettingsRows.formatDate(passkey.createdAt) })
+          }}</span>
+          <span v-if="passkey.lastUsedAt">{{
+            i18n.t("settings.security.lastUsed", {
+              date: SettingsRows.formatDate(passkey.lastUsedAt),
+            })
+          }}</span>
         </template>
         <template #trailing>
           <Button as-child variant="ghost" size="sm">
@@ -122,10 +135,10 @@ const dialog = computed(() => {
               type="button"
               data-test="remove-passkey"
               :disabled="lastOne"
-              :title="lastOne ? 'Your only way to sign in' : undefined"
+              :title="lastOne ? i18n.t('settings.security.onlyWay') : undefined"
               @click="ask({ kind: 'passkey', passkey })"
             >
-              Remove
+              {{ i18n.t("settings.remove") }}
             </button>
           </Button>
         </template>
@@ -136,7 +149,9 @@ const dialog = computed(() => {
         </template>
         <template #meta>
           <span v-if="account.label">{{ account.label }}</span>
-          <span>linked {{ SettingsRows.formatDate(account.linkedAt) }}</span>
+          <span>{{
+            i18n.t("settings.security.linked", { date: SettingsRows.formatDate(account.linkedAt) })
+          }}</span>
         </template>
         <template #trailing>
           <Button as-child variant="ghost" size="sm">
@@ -144,22 +159,26 @@ const dialog = computed(() => {
               type="button"
               data-test="remove-account"
               :disabled="lastOne"
-              :title="lastOne ? 'Your only way to sign in' : undefined"
+              :title="lastOne ? i18n.t('settings.security.onlyWay') : undefined"
               @click="ask({ kind: 'account', account })"
             >
-              Unlink
+              {{ i18n.t("settings.security.unlink") }}
             </button>
           </Button>
         </template>
       </ListRow>
       <ListRow as="li">
-        <template #title><ListRowTitle>Add a way to sign in</ListRowTitle></template>
-        <template #meta><span>a passkey on this device, or another account</span></template>
+        <template #title>
+          <ListRowTitle>{{ i18n.t("settings.security.addWay") }}</ListRowTitle>
+        </template>
+        <template #meta>
+          <span>{{ i18n.t("settings.security.addHint") }}</span>
+        </template>
         <template #trailing>
           <div class="flex gap-2">
             <Button as-child variant="ghost" size="sm">
               <button type="button" data-test="add-passkey" :disabled="adding" @click="add()">
-                Add passkey
+                {{ i18n.t("settings.security.addPasskey") }}
               </button>
             </Button>
             <Button
@@ -169,7 +188,7 @@ const dialog = computed(() => {
               size="sm"
             >
               <button type="button" data-test="link-google" @click="linkGoogle()">
-                Link Google
+                {{ i18n.t("settings.security.linkGoogle") }}
               </button>
             </Button>
           </div>
@@ -181,8 +200,8 @@ const dialog = computed(() => {
       :open="dialog !== undefined"
       :title="dialog?.title ?? ''"
       :description="dialog?.description ?? ''"
-      action="Remove"
-      pending-action="Removing…"
+      :action="i18n.t('settings.remove')"
+      :pending-action="i18n.t('settings.removing')"
       :pending="busy"
       :error="failed"
       @confirm="confirm"

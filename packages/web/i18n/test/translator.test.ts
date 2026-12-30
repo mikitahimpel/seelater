@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as Catalogs from "../src/catalogs.ts";
 import * as I18n from "../src/i18n.ts";
+import * as I18nText from "../src/i18n-text.ts";
 import * as Translator from "../src/translator.ts";
 
 const links = "{count, plural, one {# link} other {# links}}";
@@ -77,5 +78,29 @@ describe("I18n", () => {
 
   it("is English outside an app", () => {
     expect(I18n.useI18n().t("auth.account.signOut")).toBe("Sign out");
+  });
+});
+
+describe("I18nText parts", () => {
+  it("splits a message around the places its slots go", () => {
+    const translator = withMessage("en", "Paste {command} in {app}, then press {key}.");
+    expect(
+      I18nText.parts(translator, "shell.nav.inbox", ["command", "app"], { key: "Enter" }),
+    ).toEqual([
+      { text: "Paste " },
+      { slot: "command" },
+      { text: " in " },
+      { slot: "app" },
+      { text: ", then press Enter." },
+    ]);
+  });
+
+  it("keeps a slot at either end", () => {
+    const translator = withMessage("ru", "{app} открывает ссылку {link}");
+    expect(I18nText.parts(translator, "shell.nav.inbox", ["app", "link"])).toEqual([
+      { slot: "app" },
+      { text: " открывает ссылку " },
+      { slot: "link" },
+    ]);
   });
 });

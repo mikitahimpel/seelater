@@ -9,11 +9,7 @@ const manifest = JSON.parse(Fs.readFileSync(Path.join(appDir, "package.json"), "
 };
 
 // Packages whose templates still carry English, each until its strings move to the catalog.
-const pending: ReadonlySet<string> = new Set([
-  "@seelater/web-connect",
-  "@seelater/web-settings",
-  "@seelater/web-ui",
-]);
+const pending: ReadonlySet<string> = new Set(["@seelater/web-ui"]);
 
 // Names that stay the same in every language.
 const untranslated: ReadonlyArray<string> = [
@@ -114,7 +110,15 @@ const propFindings = (prop: TemplateProp): Array<string> => {
   return literals.filter(isProseLiteral).map((literal) => `:${argument ?? "v-bind"} "${literal}"`);
 };
 
+// `translate="no"` marks words that stay as written in every language (a command, a setting).
+const untranslatable = (node: TemplateNode): boolean =>
+  (node.props ?? []).some(
+    (prop) =>
+      prop.type === NodeType.attribute && prop.name === "translate" && prop.value?.content === "no",
+  );
+
 const nodeFindings = (node: TemplateNode): Array<string> => {
+  if (node.type === NodeType.element && untranslatable(node)) return [];
   const line = node.loc.start.line;
   const here =
     node.type === NodeType.text && typeof node.content === "string" && isProse(node.content)
@@ -169,6 +173,7 @@ describe("untranslated text", () => {
       "<template>",
       '  <nav aria-label="Main"><a :title="\'Open\'" v-bind="{ placeholder: \'Type a link\' }" />',
       '  Sign out {{ ok ? "Online" : i18n.t("shell.sync.offline") }} <b data-test="x">⌘K</b>',
+      '  <code translate="no">brew install node</code>',
       "  </nav>",
       "</template>",
     ].join("\n");

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import { useAtomSet } from "@effect/atom-vue";
 import { TriangleAlert } from "@lucide/vue";
 import * as Device from "@seelater/contracts-domain/device";
@@ -18,6 +19,8 @@ import { RouterLink } from "vue-router";
 import * as ConnectAtoms from "../connect-atoms.ts";
 import * as PairingCheck from "./pairing-check.ts";
 import GuideWait from "../guides/guide-wait.vue";
+
+const i18n = useI18n();
 
 const props = defineProps<{ code: string | undefined; browser?: string | undefined }>();
 
@@ -50,74 +53,79 @@ const submit = async () => {
     device.value = exit.value;
     return;
   }
-  error.value = Option.exists(Exit.findErrorOption(exit), (e) => e._tag === "Conflict")
-    ? "This browser was already approved. If the extension still isn't connected, choose Connect there again."
-    : "Couldn't approve the extension. Try again.";
+  error.value = i18n.t(
+    Option.exists(Exit.findErrorOption(exit), (e) => e._tag === "Conflict")
+      ? "connect.pair.conflict"
+      : "connect.pair.failed",
+  );
 };
 </script>
 
 <template>
   <div class="flex flex-col gap-6">
     <PageHeader
-      :title="`Connect ${browserName}`"
-      subtitle="The extension asked to connect. Approve it only if you just chose Connect there."
+      :title="i18n.t('connect.pair.title', { browser: browserName })"
+      :subtitle="i18n.t('connect.pair.subtitle')"
     />
     <div v-if="code === undefined" role="alert">
       <EmptyState
-        title="No pairing code"
-        description="Open the extension's settings and choose Connect: it opens this page with a code."
+        :title="i18n.t('connect.pair.noCode')"
+        :description="i18n.t('connect.pair.noCodeDetail')"
       >
         <template #icon><TriangleAlert aria-hidden="true" /></template>
         <template #action>
           <Button as-child>
             <RouterLink :to="{ name: 'settings-devices', query: { guide: 'extension' } }">
-              Zen guide
+              {{ i18n.t("connect.pair.zenGuide") }}
             </RouterLink>
           </Button>
         </template>
       </EmptyState>
     </div>
     <StepList v-else>
-      <Step :number="1" title="Check the code">
+      <Step :number="1" :title="i18n.t('connect.pair.checkStep')">
         <p class="text-body text-muted-foreground">
-          The extension's settings show the same four characters. If they differ, close this tab:
-          another page asked to connect.
+          {{ i18n.t("connect.pair.check") }}
         </p>
         <div class="flex sm:max-w-sm">
-          <DeviceCode label="Check code" data-test="check-code">{{
+          <DeviceCode :label="i18n.t('connect.pair.checkCode')" data-test="check-code">{{
             PairingCheck.checkValue(code)
           }}</DeviceCode>
         </div>
       </Step>
-      <Step :number="2" title="Name this browser and approve it" :done="device !== undefined">
+      <Step :number="2" :title="i18n.t('connect.pair.nameStep')" :done="device !== undefined">
         <p v-if="device !== undefined" data-test="approved" class="text-body text-muted-foreground">
-          Approved “{{ device.name }}”. You can close this tab once it says Connected.
+          {{ i18n.t("connect.pair.approved", { name: device.name }) }}
         </p>
         <form v-else class="flex min-w-0 items-center gap-2" @submit.prevent="submit">
           <Input
             :model-value="name"
             size="sm"
             class="min-w-0 flex-1 sm:max-w-sm"
-            v-bind="{ name: 'name', maxlength: 100, 'aria-label': 'Device name' }"
+            v-bind="{
+              name: 'name',
+              maxlength: 100,
+              'aria-label': i18n.t('connect.setUp.deviceName'),
+            }"
             @update:model-value="(value) => (name = String(value ?? ''))"
           />
           <Button as-child variant="primary" size="sm">
             <button type="submit" data-action="approve" :disabled="!valid || pending">
-              {{ pending ? "Approving…" : "Approve" }}
+              {{ i18n.t(pending ? "connect.pair.approving" : "connect.pair.approve") }}
             </button>
           </Button>
         </form>
         <p v-if="error" role="alert" class="text-meta text-destructive">{{ error }}</p>
       </Step>
-      <Step :number="3" title="The extension signs in">
+      <Step :number="3" :title="i18n.t('connect.pair.signInStep')">
         <GuideWait
           v-if="device !== undefined"
           :awaited="{ _tag: 'Device', deviceId: device.id }"
-          waiting="Waiting for the extension…"
-          contact="the extension signed in"
+          :waiting="i18n.t('connect.pair.waiting')"
+          :contact="i18n.t('connect.pair.contact')"
         />
         <p v-else class="text-body text-muted-foreground">
-          It checks every few seconds and picks up its token once you approve.
+          {{ i18n.t("connect.pair.checks") }}
         </p>
       </Step>
     </StepList>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import { injectRegistry, useAtomValue } from "@effect/atom-vue";
 import ErrorState from "@seelater/web-ui/error-state";
 import ListRow from "@seelater/web-ui/list-row";
@@ -12,6 +13,8 @@ import * as MembersAtoms from "../members/members-atoms.ts";
 import * as SettingsRows from "../settings-rows.ts";
 import SecuritySection from "../security/security-section.vue";
 
+const i18n = useI18n();
+
 const account = useAtomValue(() => MembersAtoms.account);
 const me = computed(() => (AsyncResult.isSuccess(account.value) ? account.value.value : undefined));
 const loading = useDelayedLoading(() => AsyncResult.isInitial(account.value));
@@ -19,16 +22,20 @@ const revealed = useRevealed(loading);
 const registry = injectRegistry();
 const retry = () => registry.refresh(MembersAtoms.account);
 const notice = computed(() =>
-  me.value === undefined ? undefined : MembersAtoms.quotaNotice(me.value.ai),
+  me.value === undefined ? undefined : MembersAtoms.quotaNotice(me.value.ai, i18n),
 );
 </script>
 
 <template>
-  <section aria-label="Account" class="flex flex-col gap-1" data-test="account">
-    <SectionHeader title="Profile" />
+  <section
+    :aria-label="i18n.t('settings.section.account')"
+    class="flex flex-col gap-1"
+    data-test="account"
+  >
+    <SectionHeader :title="i18n.t('settings.account.profile')" />
     <ErrorState
       v-if="AsyncResult.isFailure(account)"
-      title="Couldn't load your account"
+      :title="i18n.t('settings.account.loadFailed')"
       @retry="retry"
     />
     <ul
@@ -45,8 +52,12 @@ const notice = computed(() =>
           <ListRowTitle v-bind="{ 'data-test': 'display-name' }">{{ me.displayName }}</ListRowTitle>
         </template>
         <template #meta>
-          <span>{{ me.role === "owner" ? "Owner" : "Member" }}</span>
-          <span>joined {{ SettingsRows.formatDate(me.createdAt) }}</span>
+          <span>{{
+            i18n.t(me.role === "owner" ? "settings.role.owner" : "settings.role.member")
+          }}</span>
+          <span>{{
+            i18n.t("settings.joined", { date: SettingsRows.formatDate(me.createdAt) })
+          }}</span>
         </template>
       </ListRow>
       <ListRow v-if="notice" as="li" data-test="ai-quota">

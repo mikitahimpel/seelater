@@ -13,6 +13,7 @@ import AccountSection from "../src/account/account-section.vue";
 import * as MembersAtoms from "../src/members/members-atoms.ts";
 import MembersSection from "../src/members/members-section.vue";
 import * as SettingsAtoms from "../src/settings-atoms.ts";
+import * as Translator from "@seelater/web-i18n/translator";
 
 enableAutoUnmount(afterEach);
 
@@ -273,12 +274,15 @@ describe("the AI summaries line, in Account", () => {
 
   it("words the notice for each case", () => {
     const usage = (dailyQuota: number | null, usedToday: number, waiting: number) =>
-      MembersAtoms.quotaNotice({
-        dailyQuota,
-        usedToday,
-        waiting,
-        resetsAt: DateTime.makeUnsafe("2026-01-03T00:00:00.000Z"),
-      });
+      MembersAtoms.quotaNotice(
+        {
+          dailyQuota,
+          usedToday,
+          waiting,
+          resetsAt: DateTime.makeUnsafe("2026-01-03T00:00:00.000Z"),
+        },
+        Translator.english,
+      );
     expect(usage(null, 500, 0)).toBeUndefined();
     expect(usage(200, 0, 0)).toBe("0 of 200 links summarized today");
     expect(usage(200, 200, 0)).toBe(
@@ -292,7 +296,8 @@ describe("the AI summaries line, in Account", () => {
 
   it("words an invite's expiry", () => {
     const now = DateTime.makeUnsafe("2026-01-01T00:00:00.000Z");
-    const at = (iso: string) => MembersAtoms.formatExpiry(DateTime.makeUnsafe(iso), now);
+    const at = (iso: string) =>
+      MembersAtoms.formatExpiry(DateTime.makeUnsafe(iso), now, Translator.english);
     expect(at("2026-01-08T00:00:00.000Z")).toBe("expires in 7 days");
     expect(at("2026-01-02T12:00:00.000Z")).toBe("expires in 1 day");
     expect(at("2026-01-01T05:30:00.000Z")).toBe("expires in 5 hours");

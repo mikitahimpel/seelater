@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "@seelater/web-i18n/i18n";
 import { injectRegistry, useAtomValue } from "@effect/atom-vue";
 import { Check } from "@lucide/vue";
 import StatusDot from "@seelater/web-ui/status-dot";
@@ -6,6 +7,8 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { computed, onBeforeUnmount, watch } from "vue";
 import * as ConnectAtoms from "../connect-atoms.ts";
 import * as ConnectStatus from "../connect-status.ts";
+
+const i18n = useI18n();
 
 const props = defineProps<{
   awaited: ConnectStatus.Awaited;
@@ -40,9 +43,11 @@ onBeforeUnmount(stop);
 const message = computed(() => {
   const arrived = arrival.value;
   if (arrived === undefined) return undefined;
-  if (arrived._tag === "Link") return `Connected ✓ — “${arrived.title}” arrived`;
-  if (arrived._tag === "Claude") return "Connected ✓ — Claude used SeeLater";
-  return `Connected ✓ — ${props.contact ?? "it got in touch"}`;
+  if (arrived._tag === "Link") return i18n.t("connect.arrived.link", { title: arrived.title });
+  if (arrived._tag === "Claude") return i18n.t("connect.arrived.claude");
+  return i18n.t("connect.arrived.contact", {
+    contact: props.contact ?? i18n.t("connect.arrived.anyContact"),
+  });
 });
 </script>
 
