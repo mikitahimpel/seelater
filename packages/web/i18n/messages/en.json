@@ -25,6 +25,8 @@
   "shell.nav.today": "Today",
   "shell.nav.inbox": "Inbox",
   "shell.nav.openNow": "Open now",
+  "shell.document.title": "{page} · SeeLater",
+  "shell.document.description": "Links and open tabs from every device in one searchable place.",
   "shell.menu.settings": "Settings",
   "shell.menu.theme": "Theme",
   "shell.menu.language": "Language",
