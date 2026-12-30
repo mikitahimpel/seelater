@@ -33,8 +33,8 @@ manifest and icons, the `Web` Worker. Mounts `@seelater/web-shell`; no feature o
 
 Smoke tests of this app's files: `web-worker`, `styles` (`@source` list against `dependencies`),
 `brand-icons`, `build-memo`, `feature-classes`, `untranslated-text` (no English in feature and kit
-templates; a package not yet moved to the catalog is listed as pending), `og-tags` (the share card,
-image from the landing). Shell and features are tested in their packages.
+templates and code; a package not yet moved to the catalog is listed as pending), `og-tags` (the
+share card, image from the landing). Shell and features are tested in their packages.
 
 ## Files
 

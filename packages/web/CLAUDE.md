@@ -58,7 +58,8 @@ Root [CLAUDE.md](../../CLAUDE.md) first. Deployable: `apps/web`.
   other `messages/<language>.json` has exactly its keys, placeholders and the plural forms its
   language needs (`test/catalogs.test.ts`). A new language is one new file. Brand and product names
   (SeeLater, Claude, Chrome, Safari) stay as they are; a link's own title, summary and tags are
-  never translated. `apps/web/smoke/untranslated-text.test.ts` fails on English in a template.
+  never translated. `apps/web/smoke/untranslated-text.test.ts` fails on English in a template
+  or in code (a sentence, or a capitalised word in a field such as `title` or `label`).
 - The language is the stored choice, else `navigator.languages` matched to the catalogs, else
   English (`@seelater/web-shell/app-i18n`, `@seelater/web-platform/locale`), set on `<html lang>`
   and chosen in the account menu.
