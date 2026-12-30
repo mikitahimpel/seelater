@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from "@seelater/web-i18n/i18n";
 import * as AtomVue from "@effect/atom-vue";
+import * as ApiAtoms from "@seelater/web-api-client/api-atoms";
 import { CloudOff } from "@lucide/vue";
 import StartSavingCard from "@seelater/web-settings/start-saving-card";
 import ActionBar from "@seelater/web-ui/action-bar";
@@ -24,7 +25,18 @@ import ToggleChip from "@seelater/web-ui/toggle-chip";
 import Toaster from "@seelater/web-ui/toaster";
 import { useDelayedLoading, useRevealed } from "@seelater/web-ui/use-delayed-loading";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
+import * as Atom from "effect/reactivity/Atom";
+import {
+  computed,
+  nextTick,
+  onActivated,
+  onBeforeUnmount,
+  onDeactivated,
+  onMounted,
+  ref,
+  useTemplateRef,
+  watch,
+} from "vue";
 import { RouterLink } from "vue-router";
 import DoneAllDialog from "./done-all-dialog.vue";
 import * as LiveRows from "./live-rows.ts";
@@ -240,7 +252,15 @@ const run = (command: OpenTabsKeys.Command) => {
   if (tab.controlled) act(tab, closeOnDevice);
 };
 
-onMounted(() => listen({ enabled: () => !confirming.value, run }));
+// The shell keeps this page alive while another page shows. Keys reach it only while it shows,
+// and when it shows again it asks again for stale tabs, as a fresh mount would.
+const keys = { enabled: () => !confirming.value, run };
+onMounted(() => listen(keys));
+onActivated(() => {
+  listen(keys);
+  ApiAtoms.prefetch(registry, [OpenTabsAtoms.tabs]);
+});
+onDeactivated(() => listen(Atom.Interrupt));
 </script>
 
 <template>

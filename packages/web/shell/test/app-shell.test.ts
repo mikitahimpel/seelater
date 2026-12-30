@@ -1,4 +1,5 @@
 import * as AtomVue from "@effect/atom-vue";
+import * as ApiAtoms from "@seelater/web-api-client/api-atoms";
 import * as ApiTesting from "@seelater/web-api-client/testing";
 import * as Catalogs from "@seelater/web-i18n/catalogs";
 import * as I18n from "@seelater/web-i18n/i18n";
@@ -296,7 +297,9 @@ describe("cached pages", () => {
     );
 
     await new Promise((resolve) => setTimeout(resolve, 300));
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    // Within prefetchFreshMillis a second visit takes the tabs it just had, as a hovered tab does.
+    vi.setSystemTime(Date.now() + ApiAtoms.prefetchFreshMillis);
     await router.push("/open-now");
     await nextTick();
     expect(rows()).toEqual(["Example a"]);
@@ -627,6 +630,16 @@ describe("shortcuts", () => {
     await press(keyboard, { key: "t", typing: true });
     await flushPromises();
     expect(router.currentRoute.value.fullPath).toBe("/links");
+  });
+
+  it("gives a header tab's keys only to the tab on screen, though both stay mounted", async () => {
+    const { router, keyboard } = await mountApp("/links");
+    const done = { key: "d" };
+    await vi.waitFor(async () => expect(await press(keyboard, done)).toBe(true));
+    await router.push("/open-now");
+    await vi.waitFor(async () => expect(await press(keyboard, done)).toBe(false));
+    await router.push("/links");
+    await vi.waitFor(async () => expect(await press(keyboard, done)).toBe(true));
   });
 
   it("stops listening once the shell unmounts", async () => {

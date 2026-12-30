@@ -101,6 +101,10 @@ Root [CLAUDE.md](../../CLAUDE.md) first. Deployable: `apps/web`.
   search entry and the only place to type a link to save), the theme switch,
   `@seelater/web-auth/account-menu`.
   Phones get a bottom nav.
+- The header tabs' pages (Inbox, Open now) stay mounted in `<KeepAlive>` (`app-layout.vue`) while
+  another page shows, so going back shows the list as it was. Such a page starts its keys and asks
+  again for stale queries in `onActivated`, stops its keys in `onDeactivated`, and doesn't read
+  another page's route.
 - Theme atoms: `@seelater/web-settings/theme-atoms`; `app-registry.ts` provides the `Theme` layer.
   `src/theme-control.vue` binds them to the kit's `ThemeSwitch`, shown in the header and, on
   public pages (sign-in, invite), in the kit's `PublicBar` from `app-layout.vue`.

@@ -6,6 +6,7 @@ import { Inbox } from "@lucide/vue";
 import type * as Link from "@seelater/contracts-domain/link";
 import type * as Space from "@seelater/contracts-domain/space";
 import type * as Tag from "@seelater/contracts-domain/tag";
+import * as ApiAtoms from "@seelater/web-api-client/api-atoms";
 import * as LinkQuery from "@seelater/web-search/link-query";
 import SearchBar from "@seelater/web-search/search-bar";
 import * as SearchAtoms from "@seelater/web-search/search-atoms";
@@ -28,7 +29,18 @@ import { useDelayedLoading, useRevealed } from "@seelater/web-ui/use-delayed-loa
 import * as DateTime from "effect/DateTime";
 import * as Exit from "effect/Exit";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
+import * as Atom from "effect/reactivity/Atom";
+import {
+  computed,
+  nextTick,
+  onActivated,
+  onDeactivated,
+  onMounted,
+  ref,
+  shallowRef,
+  useTemplateRef,
+  watch,
+} from "vue";
 import { useRoute, useRouter } from "vue-router";
 import * as LinksAtoms from "../links-atoms.ts";
 import * as InboxShortcuts from "./inbox-shortcuts.ts";
@@ -45,11 +57,22 @@ const registry = AtomVue.injectRegistry();
 const route = useRoute();
 const router = useRouter();
 
-const filters = computed(() => LinksAtoms.fromQuery(route.query));
+// The shell keeps this page alive while another page shows: meanwhile it holds on to its own
+// query instead of reading that page's.
+const query = shallowRef(route.query);
+watch(
+  () => route.query,
+  (next) => {
+    if (route.name === "links") query.value = next;
+  },
+  { flush: "sync" },
+);
+
+const filters = computed(() => LinksAtoms.fromQuery(query.value));
 const setFilters = (next: LinksAtoms.Filters) =>
   router.replace({ query: LinksAtoms.toQuery(next) });
 
-const search = computed(() => SearchRoute.fromQuery(route.query));
+const search = computed(() => SearchRoute.fromQuery(query.value));
 const searching = computed(() => SearchRoute.searching(search.value));
 
 const linkUrl = computed(() => LinkQuery.url(search.value.q));
@@ -332,7 +355,19 @@ const run = (command: InboxShortcuts.Command) => {
 };
 
 const listen = AtomVue.useAtomSet(() => InboxShortcuts.listen);
+// Keys reach the page only while it shows. Kept alive, it builds no query again when it shows:
+// it asks again for whatever is stale, as a fresh mount would.
 onMounted(() => listen({ run }));
+onActivated(() => {
+  listen({ run });
+  ApiAtoms.prefetch(registry, [
+    LinksAtoms.feed(filters.value),
+    LinksAtoms.anySaved,
+    LinksAtoms.devices,
+    SavedRead.recent,
+  ]);
+});
+onDeactivated(() => listen(Atom.Interrupt));
 </script>
 
 <template>
