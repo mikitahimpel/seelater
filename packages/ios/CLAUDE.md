@@ -94,6 +94,8 @@ Every service has a live version and an in-memory `Sample…` version (tests, pr
   response per screen in Caches, per user, cleared on sign-out) and show it at once; with nothing
   cached a screen draws a skeleton of its real layout and reserves its header subtitle
   (`LoadingPlaceholderText`). Views reload on `hasReloaded`, not `isLoaded`.
+  Pull to refresh (`wellRefresh`) shows the well at full size in room the list keeps open while
+  it runs; waves leave its core (`WellRefreshMotion`); still under Reduce Motion.
 - **One skeleton style** (`SeeLaterUI/Skeleton.swift`): `SkeletonLine(style, width:)` (a capsule
   sized from the real text style, so it follows Dynamic Type), `SkeletonTile`, `SkeletonCover(frame)`
   (a plain tile with the real cover radius, never the well), widths from `SkeletonWidths`, and
