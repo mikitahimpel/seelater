@@ -34,6 +34,7 @@ describe("Settings → Devices & connections", () => {
       "extension",
       "mac",
       "claude",
+      "chrome",
     ]);
     const devices = section.findAll("[data-test=device]");
     expect(devices).toHaveLength(1);
