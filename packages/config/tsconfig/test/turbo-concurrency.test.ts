@@ -16,6 +16,9 @@ import { afterAll, describe, expect, it } from "vitest";
 const repoRoot = fileURLToPath(new URL("../../../../", import.meta.url));
 const turbo = join(repoRoot, "node_modules/.bin/turbo");
 const packages = 8;
+// Each probe sleeps 1 s and 4 run at once, so the run takes at least 2 s on top of turbo's own
+// start; a loaded CI runner has gone past vitest's default 5 s.
+const runTimeoutMs = 30_000;
 
 const root = mkdtempSync(join(tmpdir(), "seelater-turbo-concurrency-"));
 const write = (path: string, content: unknown): void =>
@@ -59,14 +62,18 @@ const env = Object.fromEntries(
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 describe("turbo concurrency", () => {
-  it("runs at most 4 tasks at once", () => {
-    execFileSync(turbo, ["run", "test", "--force", "--output-logs=none"], {
-      cwd: root,
-      env,
-      stdio: "ignore",
-    });
-    const seen = readdirSync(join(root, "seen")).map((name) => Number(name.split("-")[1]));
-    expect(seen).toHaveLength(packages);
-    expect(Math.max(...seen)).toBe(4);
-  });
+  it(
+    "runs at most 4 tasks at once",
+    () => {
+      execFileSync(turbo, ["run", "test", "--force", "--output-logs=none"], {
+        cwd: root,
+        env,
+        stdio: "ignore",
+      });
+      const seen = readdirSync(join(root, "seen")).map((name) => Number(name.split("-")[1]));
+      expect(seen).toHaveLength(packages);
+      expect(Math.max(...seen)).toBe(4);
+    },
+    runTimeoutMs,
+  );
 });
