@@ -16,14 +16,26 @@ public actor SiteIconLoader {
     }
 
     static let maxPixelSize = 256
+    /// A cover shows the icon at 55% of a 76 pt tile, about 125 px at 3x; anything this size or
+    /// larger ends the search, a smaller one is kept only until a larger one turns up.
+    static let sharpPixelSize = 96
     static let missLifetime: TimeInterval = 86_400
     static let maxConcurrentFetches = 6
     private static let timeout: TimeInterval = 8
+    private static let cacheFolder = "site-icons-v2"
+    private static let retiredCacheFolders = ["site-icons"]
 
-    public static let shared = SiteIconLoader(
-        cacheDirectory: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
-            .appending(path: "site-icons", directoryHint: .isDirectory)
-    )
+    public static let shared: SiteIconLoader = {
+        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
+        for retired in retiredCacheFolders {
+            if let folder = caches?.appending(path: retired, directoryHint: .isDirectory) {
+                try? FileManager.default.removeItem(at: folder)
+            }
+        }
+        return SiteIconLoader(
+            cacheDirectory: caches?.appending(path: cacheFolder, directoryHint: .isDirectory)
+        )
+    }()
 
     private let fetch: Fetch
     private let cacheDirectory: URL?
@@ -58,15 +70,14 @@ public actor SiteIconLoader {
         if let task = inFlight[key] {
             return await task.value
         }
-        let candidates = Self.candidates(origin: origin, reportedIcon: reportedIcon)
-        let task = Task { await self.resolve(key: key, candidates: candidates) }
+        let task = Task { await self.resolve(key: key, origin: origin, reportedIcon: reportedIcon) }
         inFlight[key] = task
         let image = await task.value
         inFlight[key] = nil
         return image
     }
 
-    private func resolve(key: String, candidates: [URL]) async -> CGImage? {
+    private func resolve(key: String, origin: Origin, reportedIcon: String?) async -> CGImage? {
         if let cached = readDisk(key) {
             memory[key] = cached
             return cached
@@ -75,16 +86,77 @@ public actor SiteIconLoader {
             misses[key] = missedAt
             return nil
         }
-        for candidate in candidates {
-            if let image = await load(candidate) {
-                memory[key] = image
-                writeDisk(image, key: key)
-                return image
+        guard let image = await search(origin: origin, reportedIcon: reportedIcon) else {
+            misses[key] = now()
+            writeMiss(key)
+            return nil
+        }
+        memory[key] = image
+        writeDisk(image, key: key)
+        return image
+    }
+
+    private func search(origin: Origin, reportedIcon: String?) async -> CGImage? {
+        var best: CGImage?
+        for step in Self.SearchStep.allCases {
+            for candidate in await candidates(step, origin: origin, reportedIcon: reportedIcon) {
+                guard let image = await load(candidate) else {
+                    continue
+                }
+                best = Self.larger(best, image)
+                if Self.isSharp(image) {
+                    return image
+                }
             }
         }
-        misses[key] = now()
-        writeMiss(key)
-        return nil
+        return best
+    }
+
+    enum SearchStep: CaseIterable {
+        case touchIcon
+        case declared
+        case favicon
+        case reported
+    }
+
+    private func candidates(
+        _ step: SearchStep, origin: Origin, reportedIcon: String?
+    ) async -> [URL] {
+        switch step {
+        case .touchIcon:
+            return [origin.url(path: "/apple-touch-icon.png")].compactMap { $0 }
+        case .declared:
+            return await declaredIcons(origin: origin)
+        case .favicon:
+            return [origin.url(path: "/favicon.ico")].compactMap { $0 }
+        case .reported:
+            return reportedIcon.flatMap { URL(string: $0) }.map { [$0] } ?? []
+        }
+    }
+
+    private func declaredIcons(origin: Origin) async -> [URL] {
+        guard let home = origin.url(path: "/") else {
+            return []
+        }
+        await acquireSlot()
+        let file = await fetch(home)
+        releaseSlot()
+        guard let file, (200..<300).contains(file.statusCode) else {
+            return []
+        }
+        let skipped = Set(["/apple-touch-icon.png", "/favicon.ico"].compactMap(origin.url(path:)))
+        return DeclaredIcons.urls(in: file.data, page: home).filter { !skipped.contains($0) }
+    }
+
+    static func isSharp(_ image: CGImage) -> Bool {
+        min(image.width, image.height) >= sharpPixelSize
+    }
+
+    static func larger(_ current: CGImage?, _ found: CGImage) -> CGImage {
+        guard let current, current.width >= found.width else {
+            return found
+        }
+        return current
     }
 
     private func load(_ url: URL) async -> CGImage? {
@@ -116,6 +188,10 @@ public actor SiteIconLoader {
     struct Origin {
         let scheme: String
         let host: String
+
+        func url(path: String) -> URL? {
+            URL(string: "\(scheme)://\(host)\(path)")
+        }
     }
 
     static func origin(of pageURL: String) -> Origin? {
@@ -130,16 +206,6 @@ public actor SiteIconLoader {
         return Origin(scheme: scheme, host: host)
     }
 
-    static func candidates(origin: Origin, reportedIcon: String?) -> [URL] {
-        let base = "\(origin.scheme)://\(origin.host)"
-        let own = ["/apple-touch-icon.png", "/favicon.ico"].compactMap { URL(string: base + $0) }
-        let reported = reportedIcon.flatMap { URL(string: $0) }
-        guard let reported, !own.contains(reported) else {
-            return own
-        }
-        return own + [reported]
-    }
-
     static func decode(_ data: Data) -> CGImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else {
             return nil
@@ -149,7 +215,20 @@ public actor SiteIconLoader {
             kCGImageSourceCreateThumbnailWithTransform: true,
             kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
         ]
-        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+        return CGImageSourceCreateThumbnailAtIndex(
+            source, largestFrame(in: source), options as CFDictionary
+        )
+    }
+
+    /// An .ico holds several sizes in any order; the first is often the 16 px one.
+    static func largestFrame(in source: CGImageSource) -> Int {
+        let count = CGImageSourceGetCount(source)
+        let widths = (0..<count).map { index in
+            let properties = CGImageSourceCopyPropertiesAtIndex(source, index, nil)
+                as? [CFString: Any]
+            return properties?[kCGImagePropertyPixelWidth] as? Int ?? 0
+        }
+        return widths.indices.max { widths[$0] < widths[$1] } ?? 0
     }
 
     private func file(_ key: String, ext: String) -> URL? {

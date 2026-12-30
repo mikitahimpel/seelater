@@ -9,7 +9,8 @@ struct TodayLeadCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             RemotePicture(
-                url: pick.imageURL.flatMap(URL.init(string:)), seed: pick.site, frame: .hero
+                url: pick.imageURL.flatMap(URL.init(string:)), seed: pick.site, frame: .hero,
+                omitsWeakPicture: true
             )
             .frame(maxWidth: .infinity)
             .zoomSource(pick.id, in: zoom, cornerRadius: ZoomSourceRadius.hero)
