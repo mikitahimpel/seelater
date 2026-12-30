@@ -18,10 +18,12 @@
   },
   "devDependencies": {
     "@fontsource-variable/geist": "catalog:",
+    "@formatjs/icu-messageformat-parser": "catalog:",
     "@seelater/config-design-tokens": "workspace:*",
     "@seelater/config-tsconfig": "workspace:*",
     "@seelater/config-vitest": "workspace:*",
     "@types/node": "catalog:",
+    "intl-messageformat": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "playwright": "catalog:",

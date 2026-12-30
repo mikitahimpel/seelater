@@ -545,6 +545,9 @@ importers:
       '@fontsource-variable/geist':
         specifier: 'catalog:'
         version: 5.3.0
+      '@formatjs/icu-messageformat-parser':
+        specifier: 'catalog:'
+        version: 3.5.23
       '@seelater/config-design-tokens':
         specifier: workspace:*
         version: link:../../packages/config/design-tokens
@@ -557,6 +560,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
+      intl-messageformat:
+        specifier: 'catalog:'
+        version: 12.2.1
       oxfmt:
         specifier: 'catalog:'
         version: 0.74.0

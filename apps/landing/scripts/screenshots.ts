@@ -1,5 +1,7 @@
 // Captures the built landing (`pnpm build` first) at desktop and phone widths, in light and dark.
 // Usage: node scripts/screenshots.ts <out-dir>
+// SEELATER_LANDING_LOCALE (ru, pl) opens / with a browser in that language, so the page's own
+// language choice sends it to that language's page.
 // Each picture is the whole page. Chromium comes from `pnpm exec playwright install chromium`.
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -18,6 +20,7 @@ const SCHEMES = ["light", "dark"] as const;
 const PHONE_SCALE = 2;
 
 const outDir = resolve(process.argv[2] ?? "screenshots");
+const locale = process.env["SEELATER_LANDING_LOCALE"] || undefined;
 mkdirSync(outDir, { recursive: true });
 
 const server = await preview({ preview: { port: 0, host: "127.0.0.1" } });
@@ -32,6 +35,7 @@ try {
         viewport: { width: viewport.width, height: viewport.height },
         deviceScaleFactor: viewport.name === "phone" ? PHONE_SCALE : 1,
         colorScheme,
+        ...(locale === undefined ? {} : { locale }),
       });
       await page.goto(url, { waitUntil: "networkidle" });
       // Scroll-driven reveals settle where they are scrolled to, so pass every section first.

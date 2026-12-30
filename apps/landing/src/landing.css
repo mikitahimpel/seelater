@@ -1679,6 +1679,10 @@ mark {
   text-decoration: none;
 }
 
+.foot-nav a[aria-current="page"] {
+  color: var(--fg);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .foot-nav a:hover {
     color: var(--fg);
