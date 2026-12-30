@@ -19,6 +19,15 @@ describe("Locale (in memory)", () => {
     }).pipe(Effect.provide(layer(["pl-PL", "en"]))),
   );
 
+  it.effect("describes the page to the browser", () =>
+    Effect.gen(function* () {
+      const locale = yield* Locale.Locale;
+      const head = { title: "Входящие · SeeLater", description: "Ссылки и вкладки" };
+      yield* locale.describe(head);
+      expect(yield* (yield* Testing.TestLocale).described).toEqual(head);
+    }).pipe(Effect.provide(layer(["ru"]))),
+  );
+
   it.effect("applies a language without storing it", () =>
     Effect.gen(function* () {
       const locale = yield* Locale.Locale;

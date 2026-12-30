@@ -242,7 +242,10 @@ export const layerTheme = (
 
 export class TestLocale extends Context.Service<
   TestLocale,
-  { readonly applied: Effect.Effect<string | undefined> }
+  {
+    readonly applied: Effect.Effect<string | undefined>;
+    readonly described: Effect.Effect<Locale.Head | undefined>;
+  }
 >()("@seelater/web-platform/TestLocale") {}
 
 export const layerLocale = (
@@ -251,12 +254,14 @@ export const layerLocale = (
   Layer.effectContext(
     Effect.gen(function* () {
       const applied = yield* Ref.make<string | undefined>(undefined);
+      const described = yield* Ref.make<Locale.Head | undefined>(undefined);
       const locale = yield* Locale.make({
         languages: Effect.succeed(options.languages ?? ["en-US"]),
         apply: (language) => Ref.set(applied, language),
+        describe: (head) => Ref.set(described, head),
       });
       return Context.make(Locale.Locale, locale).pipe(
-        Context.add(TestLocale, { applied: Ref.get(applied) }),
+        Context.add(TestLocale, { applied: Ref.get(applied), described: Ref.get(described) }),
       );
     }),
   );

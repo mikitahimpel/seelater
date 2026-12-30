@@ -5,6 +5,12 @@ import * as KeyValueStore from "effect/persistence/KeyValueStore";
 
 export const storageKey = "seelater:language";
 
+/** What the browser shows for the page outside it: the tab's title and the meta description. */
+export interface Head {
+  readonly title: string;
+  readonly description: string;
+}
+
 export class Locale extends Context.Service<
   Locale,
   {
@@ -12,12 +18,14 @@ export class Locale extends Context.Service<
     readonly preferred: Effect.Effect<ReadonlyArray<string>>;
     readonly choose: (language: string) => Effect.Effect<void>;
     readonly apply: (language: string) => Effect.Effect<void>;
+    readonly describe: (head: Head) => Effect.Effect<void>;
   }
 >()("@seelater/web-platform/Locale") {}
 
 export interface Host {
   readonly languages: Effect.Effect<ReadonlyArray<string>>;
   readonly apply: (language: string) => Effect.Effect<void>;
+  readonly describe: (head: Head) => Effect.Effect<void>;
 }
 
 export const make = (
@@ -36,6 +44,7 @@ export const make = (
       choose: (language) =>
         Effect.andThen(store.set(storageKey, language).pipe(Effect.ignore), host.apply(language)),
       apply: host.apply,
+      describe: host.describe,
     };
   });
 
@@ -46,6 +55,11 @@ export const browserHost: Host = {
   apply: (language) =>
     Effect.sync(() => {
       document.documentElement.lang = language;
+    }),
+  describe: (head) =>
+    Effect.sync(() => {
+      document.title = head.title;
+      document.querySelector('meta[name="description"]')?.setAttribute("content", head.description);
     }),
 };
 
