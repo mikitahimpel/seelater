@@ -12,6 +12,7 @@ const page = (patch: Partial<Snapshot>): Snapshot => ({
   viewport: { height: 900, header: 56 },
   heroes: [],
   mono: [],
+  placeholders: [],
   ...patch,
 });
 const control = (patch: Partial<Control>): Control => ({
@@ -142,6 +143,12 @@ describe("layout audit rules", () => {
 
   it("flags mono text outside the allowlist", () => {
     expect(rules(page({ mono: ['span "example.com"'] }))).toEqual(["mono"]);
+  });
+
+  it("flags a placeholder cut by its field", () => {
+    const field = (needs: number) => ({ label: "input", text: "Search", needs, room: 180 });
+    expect(rules(page({ placeholders: [field(180.4)] }))).toEqual([]);
+    expect(rules(page({ placeholders: [field(196)] }))).toEqual(["placeholder"]);
   });
 
   it("flags a media row that is not as tall as the others", () => {

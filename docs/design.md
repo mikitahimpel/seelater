@@ -397,6 +397,8 @@ image), every post kind, Login. The api is answered in the browser from syntheti
 - `MediaHero` and `PostMedia` never taller than the window minus the header;
 - every vertical gap between page-level blocks is on the spacing scale;
 - text is mono only in keys and the device code.
+- an empty field's placeholder fits the field, uncut (`SEELATER_CHECK_LOCALE=ru` or `pl` checks the
+  other catalogs).
 
 It prints violations and exits 1 on any. Rules: plain functions in `@seelater/web-checks`
 (`src/layout-audit/layout-audit-rules.ts`, tests `test/layout-audit-rules.test.ts`), measured by

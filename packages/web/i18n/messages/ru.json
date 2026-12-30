@@ -291,7 +291,7 @@
   "tabs.toast.copied": "Ссылка скопирована",
   "tabs.toast.copyFailed": "Не удалось скопировать ссылку",
   "search.field": "Искать или сохранить ссылку",
-  "search.placeholder": "Ищите или вставьте ссылку",
+  "search.placeholder": "Поиск или ссылка",
   "search.suggestions": "Подсказки поиска",
   "search.link": "Ссылка",
   "search.saveLink": "Сохранить ссылку {site}",
