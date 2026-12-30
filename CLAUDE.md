@@ -155,8 +155,8 @@ migrate have no platform package: Node APIs stay at their edges behind services.
   | `SENTRY_AUTH_TOKEN` | `pass://SeeLater/Sentry/auth_token` | item exists (dSYM upload, `release-ios`) |
   | `SENTRY_ORG` | `pass://SeeLater/Sentry/org` | item exists (organization slug) |
   | `SENTRY_PROJECT` | `pass://SeeLater/Sentry/project` | item exists (project slug) |
-  | `WEB_EXT_API_KEY` | `pass://SeeLater/AMO/jwt_issuer` | planned (extension signing) |
-  | `WEB_EXT_API_SECRET` | `pass://SeeLater/AMO/jwt_secret` | planned (extension signing) |
+  | `WEB_EXT_API_KEY` | `pass://SeeLater/AMO/jwt_issuer` | item exists (extension signing, unlisted on AMO) |
+  | `WEB_EXT_API_SECRET` | `pass://SeeLater/AMO/jwt_secret` | item exists (extension signing, unlisted on AMO) |
 
 - A deploy needs `Anthropic` and `Cloudflare` ([docs/deploy.md](docs/deploy.md)). None of their
   values may appear in a committed file.

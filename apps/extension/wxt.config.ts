@@ -42,7 +42,7 @@ const firefoxManifest: UserManifest = {
   },
   browser_specific_settings: {
     gecko: {
-      id: "stash@extension",
+      id: "seelater@seelater.link",
       strict_min_version: "128.0",
       data_collection_permissions: { required: ["browsingActivity"] },
     },

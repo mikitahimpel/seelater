@@ -51,8 +51,14 @@ const copyTo = (source: string, signed: boolean) => {
 run(bin("wxt"), ["zip", "--browser", "firefox"]);
 const key = hashDir(buildDir);
 const cached = Path.join(signedDir, `${key}.xpi`);
-const signing =
-  (process.env["WEB_EXT_API_KEY"] ?? "") !== "" && (process.env["WEB_EXT_API_SECRET"] ?? "") !== "";
+// A value copied into the vault can keep a trailing newline, and AMO rejects such an issuer
+// (401). web-ext reads both from the environment it inherits, so trim them there.
+const signingKeys = ["WEB_EXT_API_KEY", "WEB_EXT_API_SECRET"] as const;
+for (const name of signingKeys) {
+  const value = process.env[name];
+  if (value !== undefined) process.env[name] = value.trim();
+}
+const signing = signingKeys.every((name) => (process.env[name] ?? "") !== "");
 
 if (Fs.existsSync(cached)) {
   copyTo(cached, true);
