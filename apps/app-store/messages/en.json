@@ -1,0 +1,30 @@
+{
+  "inbox": {
+    "eyebrow": "SeeLater",
+    "title": "Save it now.\nSee it later."
+  },
+  "today": {
+    "eyebrow": "Today",
+    "title": "Three links worth\nreading today."
+  },
+  "link": {
+    "eyebrow": "Summaries",
+    "title": "The gist, before\nyou open it."
+  },
+  "search": {
+    "eyebrow": "Search",
+    "title": "Find it in\nyour own words."
+  },
+  "open-now": {
+    "eyebrow": "Open now",
+    "title": "Every open tab,\non every device."
+  },
+  "add": {
+    "eyebrow": "Save",
+    "title": "Paste a link.\nThat's it."
+  },
+  "claude": {
+    "eyebrow": "Claude",
+    "title": "Ask Claude about\nwhat you saved."
+  }
+}

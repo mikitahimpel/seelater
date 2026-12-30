@@ -309,6 +309,27 @@
       }
     },
     {
+      "files": ["apps/app-store/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@seelater/*",
+                  "@seelater/*/**",
+                  "!@seelater/config-*",
+                  "!@seelater/config-*/**"
+                ],
+                "message": "apps/app-store may only import @seelater/config-* (see Context isolation rules in docs/architecture.md)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["packages/*/platform/**", "apps/landing/src/**", "apps/landing/scripts/**"],
       "rules": {
         "no-restricted-globals": "off"
