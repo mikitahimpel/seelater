@@ -2,9 +2,12 @@ import SwiftUI
 
 struct WellRefresh: ViewModifier {
     private static let side: CGFloat = 34
+    private static let restingScale: CGFloat = 0.6
+    /// While a refresh runs the list keeps this much room above its content, so the well shows at
+    /// full size instead of shrinking over the first card when the pull is let go.
+    private static let refreshRoom: CGFloat = side + 8
     private static let detent: CGFloat = 14
     private static let detents = 6
-    private static let spin: Double = 160
 
     let action: @Sendable () async -> Void
 
@@ -26,6 +29,8 @@ struct WellRefresh: ViewModifier {
             .onScrollPhaseChange { _, phase in
                 isPulling = phase == .interacting
             }
+            .contentMargins(.top, isRefreshing ? Self.refreshRoom : 0, for: .scrollContent)
+            .animation(roomAnimation, value: isRefreshing)
             .refreshable {
                 await refresh()
             }
@@ -43,7 +48,22 @@ struct WellRefresh: ViewModifier {
     }
 
     private var shows: Bool {
-        pull > 4 || refreshStart != nil
+        pull > 4 || isRefreshing
+    }
+
+    private var isRefreshing: Bool {
+        refreshStart != nil
+    }
+
+    private var roomAnimation: Animation? {
+        reduceMotion ? nil : .spring(duration: 0.4, bounce: 0)
+    }
+
+    private var scale: CGFloat {
+        guard !isRefreshing else {
+            return 1
+        }
+        return shows ? min(1, Self.restingScale + pull / 150) : Self.restingScale
     }
 
     private var well: some View {
@@ -54,7 +74,7 @@ struct WellRefresh: ViewModifier {
                 .clipShape(shape)
                 .coverRim(shape)
         }
-        .scaleEffect(shows ? min(1, 0.6 + pull / 150) : 0.6)
+        .scaleEffect(scale)
         .opacity(shows ? min(1, pull / 40 + (refreshStart == nil ? 0 : 1)) : 0)
         .padding(.top, max(8, pull / 2 - Self.side / 2))
         .animation(.spring(duration: 0.3, bounce: 0), value: refreshStart == nil)
@@ -67,8 +87,9 @@ struct WellRefresh: ViewModifier {
         guard let refreshStart else {
             return WellPose(turn: wound, glow: Double(detent) / Double(Self.detents) * 0.6)
         }
-        let spun = reduceMotion ? 0 : date.timeIntervalSince(refreshStart) * Self.spin
-        return WellPose(turn: wound + spun, glow: 1)
+        return WellRefreshMotion.pose(
+            elapsed: date.timeIntervalSince(refreshStart), wound: wound, reduceMotion: reduceMotion
+        )
     }
 
     private func refresh() async {
@@ -77,6 +98,30 @@ struct WellRefresh: ViewModifier {
         await action()
         refreshStart = nil
         dropInDate = Date()
+    }
+}
+
+/// While a refresh runs, waves leave the core and travel out through the rings, so the small
+/// well reads as working rather than as a still mark. Reduce Motion keeps it still and lit.
+enum WellRefreshMotion {
+    static let spin: Double = 90
+    static let wavePeriod: TimeInterval = 1.2
+    static let waveTravel: TimeInterval = 0.9
+    static let restingGlow: Double = 0.7
+
+    static func pose(elapsed: TimeInterval, wound: Double, reduceMotion: Bool) -> WellPose {
+        guard !reduceMotion else {
+            return WellPose(turn: wound, glow: 1)
+        }
+        let progress = wave(at: elapsed)
+        let glow = restingGlow + (1 - restingGlow) * (1 - (progress ?? 1))
+        return WellPose(turn: wound + elapsed * spin, glow: glow, ripple: progress)
+    }
+
+    static func wave(at elapsed: TimeInterval) -> Double? {
+        let intoPeriod = max(elapsed, 0).truncatingRemainder(dividingBy: wavePeriod)
+        let progress = intoPeriod / waveTravel
+        return progress < 1 ? progress : nil
     }
 }
 
