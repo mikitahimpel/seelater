@@ -58,7 +58,7 @@ public struct CoverLayout: Equatable, Sendable {
     public let frameAspect: CGFloat?
 
     static let logoShare: [CoverFrame: CGFloat] = [.thumbnail: 0.6, .card: 0.4, .hero: 0.3]
-    static let cardInset: [CoverFrame: CGFloat] = [.thumbnail: 0, .card: 0.06, .hero: 0.06]
+    static let cardInset: [CoverFrame: CGFloat] = [.thumbnail: 0.06, .card: 0.06, .hero: 0.06]
     static let siteIconShare: CGFloat = 0.55
 
     public static func layout(
@@ -66,16 +66,16 @@ public struct CoverLayout: Equatable, Sendable {
     ) -> CoverLayout {
         let heroAspect = frame == .hero ? heroAspect(for: kind, pictureAspect: pictureAspect) : nil
         guard let kind else {
-            return CoverLayout(treatment: .well, frameAspect: heroAspect)
+            let treatment: Treatment = frame == .hero ? .well : .siteIcon(share: siteIconShare)
+            return CoverLayout(treatment: treatment, frameAspect: heroAspect)
         }
         switch kind {
         case .photo:
             return CoverLayout(treatment: .fill, frameAspect: heroAspect)
         case .card:
-            let treatment: Treatment = frame == .thumbnail
-                ? .siteIcon(share: siteIconShare)
-                : .fit(inset: cardInset[frame] ?? 0)
-            return CoverLayout(treatment: treatment, frameAspect: heroAspect)
+            return CoverLayout(
+                treatment: .fit(inset: cardInset[frame] ?? 0), frameAspect: heroAspect
+            )
         case .logo:
             return CoverLayout(
                 treatment: .centred(share: logoShare[frame] ?? 0.5), frameAspect: heroAspect

@@ -74,13 +74,55 @@ final class CoverPictureCache: @unchecked Sendable {
     }
 }
 
+struct SiteIcon: @unchecked Sendable {
+    let image: CGImage
+    /// The icon's own flat edge when it is opaque to the border, so the cover around it reads as
+    /// the icon's ground; nil for a shaped or transparent icon.
+    let backdrop: CGColor?
+
+    init(image: CGImage) {
+        self.image = image
+        backdrop = SiteIconBackdrop.colour(of: image)
+    }
+}
+
+enum SiteIconBackdrop {
+    private static let sampleSide = 32
+    private static let opaqueAlpha: UInt8 = 250
+
+    static func colour(of icon: CGImage) -> CGColor? {
+        guard isOpaqueToTheEdge(icon) else {
+            return nil
+        }
+        return FlatEdge.colour(of: icon)
+    }
+
+    private static func isOpaqueToTheEdge(_ icon: CGImage) -> Bool {
+        let side = sampleSide
+        guard let bytes = FlatEdge.rgbaSample(of: icon, side: side) else {
+            return false
+        }
+        let last = side - 1
+        let border = (0..<side).flatMap { index in
+            [(index, 0), (index, last), (0, index), (last, index)]
+        }
+        return border.allSatisfy { x, y in bytes[(y * side + x) * 4 + 3] >= opaqueAlpha }
+    }
+}
+
 final class SiteIconCache: @unchecked Sendable {
     static let shared = SiteIconCache()
 
-    private final class Entry {
-        let icon: CGImage
+    enum Lookup {
+        case icon(SiteIcon)
+        case none
+        case unknown
+    }
 
-        init(icon: CGImage) {
+    private final class Entry {
+        let icon: SiteIcon?
+
+        init(icon: SiteIcon?) {
             self.icon = icon
         }
     }
@@ -91,11 +133,23 @@ final class SiteIconCache: @unchecked Sendable {
         entries.countLimit = countLimit
     }
 
-    func icon(forPage page: String) -> CGImage? {
+    func lookup(forPage page: String) -> Lookup {
+        guard let entry = entries.object(forKey: page as NSString) else {
+            return .unknown
+        }
+        return entry.icon.map(Lookup.icon) ?? .none
+    }
+
+    func icon(forPage page: String) -> SiteIcon? {
         entries.object(forKey: page as NSString)?.icon
     }
 
-    func store(_ icon: CGImage, forPage page: String) {
+    func icon(forPage page: String, from source: CoverSiteIconSource) async -> SiteIcon? {
+        if case .icon(let known) = lookup(forPage: page) {
+            return known
+        }
+        let icon = await source(page).map(SiteIcon.init(image:))
         entries.setObject(Entry(icon: icon), forKey: page as NSString)
+        return icon
     }
 }

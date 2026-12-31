@@ -8,6 +8,7 @@ public struct LinkCover: View {
     let fallbackImage: URL?
     let pageURL: String?
     let frame: CoverFrame?
+    let omitsWeakPicture: Bool
 
     @Environment(\.coverMotion) private var motion
     @Environment(\.coverPressed) private var pressed
@@ -17,17 +18,18 @@ public struct LinkCover: View {
     @State private var placement = CoverPlacement.unplaced
     @Environment(\.coverSiteIcon) private var siteIconSource
     @State private var picture: CoverPicture?
-    @State private var siteIcon: CGImage?
+    @State private var iconLookup: IconLookup?
 
     public init(
         seed: String, image: URL? = nil, fallbackImage: URL? = nil, pageURL: String? = nil,
-        frame: CoverFrame? = nil
+        frame: CoverFrame? = nil, omitsWeakPicture: Bool = false
     ) {
         self.seed = seed
         self.image = image
         self.fallbackImage = fallbackImage
         self.pageURL = pageURL
         self.frame = frame
+        self.omitsWeakPicture = omitsWeakPicture
         let urls = Self.urls(image: image, fallback: fallbackImage)
         switch CoverPictureCache.shared.resolution(for: urls) {
         case .picture(let known):
@@ -38,12 +40,21 @@ public struct LinkCover: View {
             _isResolved = State(initialValue: urls.isEmpty)
         }
         if let pageURL {
-            _siteIcon = State(initialValue: SiteIconCache.shared.icon(forPage: pageURL))
+            switch SiteIconCache.shared.lookup(forPage: pageURL) {
+            case .icon(let known):
+                _iconLookup = State(initialValue: IconLookup(page: pageURL, icon: known))
+            case .none:
+                _iconLookup = State(initialValue: IconLookup(page: pageURL, icon: nil))
+            case .unknown:
+                break
+            }
         }
     }
 
     public var body: some View {
-        if let frame {
+        if isOmitted {
+            EmptyView()
+        } else if let frame {
             let layout = self.layout(in: frame)
             sized(cover, aspect: layout.frameAspect)
                 .clipShape(CoverShape(frame))
@@ -72,7 +83,7 @@ public struct LinkCover: View {
 
     private var cover: some View {
         ZStack {
-            if let picture, !showsWell {
+            if let picture {
                 Rectangle().fill(.quaternary)
                 Color.clear
                     .overlay {
@@ -80,16 +91,18 @@ public struct LinkCover: View {
                             PictureInFrame(
                                 picture: picture,
                                 layout: layout(in: frame ?? .card),
-                                frame: proxy.size,
-                                siteIcon: siteIcon
+                                frame: proxy.size
                             )
                         }
                     }
                     .clipped()
                     .allowsHitTesting(false)
-            } else if !isResolved {
+            } else if !isResolved || isLookingUpIcon {
                 Rectangle().fill(SkeletonMetrics.fill)
                     .skeleton()
+            } else if let siteIcon, let share = siteIconShare {
+                SiteIconInCover(icon: siteIcon, share: share)
+                    .allowsHitTesting(false)
             } else {
                 WellCanvas(seed: seed, steps: nil, pose: pose)
                     .animation(.spring(duration: 0.3, bounce: 0), value: pressed)
@@ -97,6 +110,7 @@ public struct LinkCover: View {
         }
         .animation(fade, value: picture)
         .animation(fade, value: isResolved)
+        .animation(fade, value: isIconLookedUp)
         .task(id: [image, fallbackImage]) {
             await showPicture()
         }
@@ -113,8 +127,27 @@ public struct LinkCover: View {
         .accessibilityHidden(true)
     }
 
-    private var showsWell: Bool {
-        wantsSiteIcon && siteIcon == nil
+    private var isOmitted: Bool {
+        omitsWeakPicture && isResolved && !CoverPictureRules.leads(picture)
+    }
+
+    private var isLookingUpIcon: Bool {
+        wantsSiteIcon && !isIconLookedUp
+    }
+
+    private var isIconLookedUp: Bool {
+        iconLookup != nil && iconLookup?.page == pageURL
+    }
+
+    private var siteIcon: SiteIcon? {
+        isIconLookedUp ? iconLookup?.icon : nil
+    }
+
+    private var siteIconShare: CGFloat? {
+        guard case .siteIcon(let share) = layout(in: frame ?? .card).treatment else {
+            return nil
+        }
+        return share
     }
 
     private static func urls(image: URL?, fallback: URL?) -> [URL] {
@@ -148,28 +181,23 @@ public struct LinkCover: View {
         isFromMemory = false
         isResolved = false
         picture = nil
-        siteIcon = nil
         picture = await cache.picture(for: urls)
         isResolved = true
     }
 
     private func showSiteIcon() async {
-        guard wantsSiteIcon, let pageURL else {
+        guard wantsSiteIcon, let pageURL, !isIconLookedUp else {
             return
         }
-        if let known = SiteIconCache.shared.icon(forPage: pageURL) {
-            siteIcon = known
-            return
-        }
-        guard let icon = await siteIconSource(pageURL) else {
-            return
-        }
-        SiteIconCache.shared.store(icon, forPage: pageURL)
-        siteIcon = icon
+        let icon = await SiteIconCache.shared.icon(forPage: pageURL, from: siteIconSource)
+        iconLookup = IconLookup(page: pageURL, icon: icon)
     }
 
+    /// Only a link with no usable picture, in a small frame, asks for its site's icon.
     private var wantsSiteIcon: Bool {
-        guard let frame, case .siteIcon = layout(in: frame).treatment else {
+        guard pageURL != nil, isResolved, picture == nil, let frame,
+              case .siteIcon = layout(in: frame).treatment
+        else {
             return false
         }
         return true
@@ -266,6 +294,45 @@ public extension View {
     func coverRim(_ shape: some InsettableShape) -> some View {
         overlay {
             shape.strokeBorder(.primary.opacity(0.1), lineWidth: 0.5)
+        }
+    }
+}
+
+struct IconLookup {
+    let page: String
+    let icon: SiteIcon?
+}
+
+struct SiteIconInCover: View {
+    private static let cornerShare: CGFloat = 0.22
+
+    let icon: SiteIcon
+    let share: CGFloat
+
+    @Environment(\.displayScale) private var scale
+
+    var body: some View {
+        GeometryReader { proxy in
+            let side = min(proxy.size.width, proxy.size.height) * share
+            let reach = CoverSharpness.reach(of: icon.image, scale: scale)
+            let shown = min(side, reach.width, reach.height)
+            ZStack {
+                backdrop
+                Image(decorative: icon.image, scale: 1)
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: shown, height: shown)
+                    .clipShape(.rect(cornerRadius: shown * Self.cornerShare, style: .continuous))
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height)
+        }
+    }
+
+    @ViewBuilder private var backdrop: some View {
+        if let colour = icon.backdrop {
+            Color(cgColor: colour)
+        } else {
+            Rectangle().fill(.quaternary)
         }
     }
 }

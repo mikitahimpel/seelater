@@ -15,8 +15,8 @@ import Testing
         #expect(layout(.photo, 1.5, frame).treatment == .fill)
     }
 
-    @Test func aCardInAThumbnailIsTheSitesIcon() {
-        #expect(layout(.card, 2, .thumbnail).treatment == .siteIcon(share: 0.55))
+    @Test func aCardInAThumbnailIsTheSamePictureAsOnTheLinksPage() {
+        #expect(layout(.card, 2, .thumbnail).treatment == .fit(inset: 0.06))
     }
 
     @Test func aCardInACardFrameIsWholeWithRoomRound() {
@@ -33,9 +33,13 @@ import Testing
         #expect(layout(.logo, 1, .hero).treatment == .centred(share: 0.3))
     }
 
-    @Test(arguments: [CoverFrame.thumbnail, .card, .hero])
-    func noPictureIsTheWell(frame: CoverFrame) {
-        #expect(layout(nil, 1.5, frame).treatment == .well)
+    @Test(arguments: [CoverFrame.thumbnail, .card])
+    func noPictureInASmallFrameIsTheSitesIcon(frame: CoverFrame) {
+        #expect(layout(nil, 1.5, frame).treatment == .siteIcon(share: 0.55))
+    }
+
+    @Test func noPictureInTheHeroIsTheWell() {
+        #expect(layout(nil, 1.5, .hero).treatment == .well)
     }
 
     @Test func onlyTheHeroFollowsThePicture() {

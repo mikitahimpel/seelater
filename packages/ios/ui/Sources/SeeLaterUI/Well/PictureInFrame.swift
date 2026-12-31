@@ -1,12 +1,9 @@
 import SwiftUI
 
 struct PictureInFrame: View {
-    private static let iconCornerShare: CGFloat = 0.22
-
     let picture: CoverPicture
     let layout: CoverLayout
     let frame: CGSize
-    var siteIcon: CGImage?
 
     @Environment(\.displayScale) private var scale
 
@@ -31,11 +28,7 @@ struct PictureInFrame: View {
             whole(picture.image, maxWidth: room.width, maxHeight: room.height)
         case .centred(let share):
             whole(picture.image, maxWidth: shorter * share, maxHeight: shorter * share)
-        case .siteIcon(let share):
-            if let siteIcon {
-                icon(siteIcon, side: shorter * share)
-            }
-        case .well:
+        case .siteIcon, .well:
             EmptyView()
         }
     }
@@ -73,10 +66,5 @@ struct PictureInFrame: View {
             .interpolation(.high)
             .aspectRatio(CGFloat(image.width) / CGFloat(image.height), contentMode: .fit)
             .frame(maxWidth: min(maxWidth, reach.width), maxHeight: min(maxHeight, reach.height))
-    }
-
-    private func icon(_ image: CGImage, side: CGFloat) -> some View {
-        whole(image, maxWidth: side, maxHeight: side)
-            .clipShape(.rect(cornerRadius: side * Self.iconCornerShare, style: .continuous))
     }
 }

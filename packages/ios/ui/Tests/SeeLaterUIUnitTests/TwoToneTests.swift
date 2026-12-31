@@ -1,4 +1,6 @@
 import CoreGraphics
+import Foundation
+import ImageIO
 import Testing
 
 @testable import SeeLaterUI
@@ -58,6 +60,43 @@ import Testing
             )
         }
         #expect(TwoTone.colours(of: photo) == nil)
+    }
+
+    private func softBlobs() -> CGImage {
+        let orange = CGColor(red: 1, green: 0.42, blue: 0.12, alpha: 1)
+        let peach = CGColor(red: 0.99, green: 0.8, blue: 0.68, alpha: 1)
+        return picture(width: 760, height: 570) { context in
+            context.setFillColor(peach)
+            context.fill(CGRect(x: 0, y: 0, width: 760, height: 570))
+            let gradient = CGGradient(
+                colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                colors: [orange, peach] as CFArray,
+                locations: [0, 1]
+            )!
+            let blobs = [(80, 420, 260), (380, 260, 240), (640, 150, 200)]
+            for (x, y, radius) in blobs {
+                let centre = CGPoint(x: x, y: y)
+                context.drawRadialGradient(
+                    gradient, startCenter: centre, startRadius: 0, endCenter: centre,
+                    endRadius: CGFloat(radius), options: []
+                )
+            }
+        }
+    }
+
+    @Test func aSoftPhotoInTwoHuesIsNotTwoTone() {
+        #expect(TwoTone.colours(of: softBlobs()) == nil)
+    }
+
+    @Test func aSoftPhotoInTwoHuesIsAPhoto() throws {
+        let image = softBlobs()
+        let data = NSMutableData()
+        let destination = try #require(
+            CGImageDestinationCreateWithData(data, "public.png" as CFString, 1, nil)
+        )
+        CGImageDestinationAddImage(destination, image, nil)
+        #expect(CGImageDestinationFinalize(destination))
+        #expect(CoverPicture.decode(data as Data)?.kind == .photo)
     }
 
     @Test func aSingleFlatColourIsNotTwoTone() {

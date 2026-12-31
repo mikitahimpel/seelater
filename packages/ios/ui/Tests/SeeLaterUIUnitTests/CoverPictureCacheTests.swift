@@ -118,16 +118,39 @@ private actor Downloads {
         #expect(!kept.contains(urls.first!))
     }
 
-    @Test func siteIconsAreKeptByPage() {
-        let cache = SiteIconCache()
+    private func icon(alpha: CGFloat) -> CGImage {
         let context = CGContext(
-            data: nil, width: 2, height: 2, bitsPerComponent: 8, bytesPerRow: 0,
+            data: nil, width: 64, height: 64, bitsPerComponent: 8, bytesPerRow: 0,
             space: CGColorSpaceCreateDeviceRGB(),
             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
         )!
-        let icon = context.makeImage()!
+        context.setFillColor(CGColor(red: 0.9, green: 0.1, blue: 0.1, alpha: alpha))
+        context.fill(CGRect(x: 0, y: 0, width: 64, height: 64))
+        context.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+        context.fill(CGRect(x: 24, y: 24, width: 16, height: 16))
+        return context.makeImage()!
+    }
+
+    @Test func siteIconsAreKeptByPageMissesToo() async {
+        let cache = SiteIconCache()
+        let image = icon(alpha: 1)
         #expect(cache.icon(forPage: "https://example.com/a") == nil)
-        cache.store(icon, forPage: "https://example.com/a")
-        #expect(cache.icon(forPage: "https://example.com/a") === icon)
+        let found = await cache.icon(forPage: "https://example.com/a") { _ in image }
+        #expect(found?.image === image)
+        #expect(cache.icon(forPage: "https://example.com/a")?.image === image)
+        _ = await cache.icon(forPage: "https://none.example.com/") { _ in nil }
+        guard case .none = cache.lookup(forPage: "https://none.example.com/") else {
+            Issue.record("a site without an icon is remembered")
+            return
+        }
+    }
+
+    @Test func anOpaqueIconLendsItsEdgeToTheCover() {
+        let backdrop = SiteIcon(image: icon(alpha: 1)).backdrop
+        #expect((backdrop?.components?.first ?? 0) > 0.85)
+    }
+
+    @Test func aShapedIconSitsOnTheNeutralFill() {
+        #expect(SiteIcon(image: icon(alpha: 0)).backdrop == nil)
     }
 }
