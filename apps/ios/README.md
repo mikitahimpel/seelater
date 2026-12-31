@@ -29,7 +29,9 @@ Change them in `project.yml` and the Worker's `APPLE_BUNDLE_ID` together.
 
 ## Launch arguments
 
-`-demo` starts signed in on invented links and tabs, with no server and no Keychain. Modifiers:
+`-demo` starts signed in on invented links and tabs, with no server and no Keychain. Its clock
+(`AppClock`) stays at 09:41 of the day, so greetings and "minutes ago" read the same in store
+screenshots at any hour. Modifiers:
 `-dark`, `-long-undo`, `-many` (200 links), `-empty`, `-real-search-model`, `-sign-in-demo`,
 `-still` (stops the sign-in rings, needed by XCTest and agent-device), `-cover-gallery`,
 `-slowNetwork <seconds>` (debug: the demo services answer late, to see loading states),

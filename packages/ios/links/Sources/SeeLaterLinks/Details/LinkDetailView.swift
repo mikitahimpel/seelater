@@ -251,7 +251,7 @@ struct LinkDetailView: View {
     }
 
     private func saved(_ link: SeeLaterAPI.Link) -> String {
-        let when = link.createdAt.formatted(.relative(presentation: .named))
+        let when = AppClock.relative(link.createdAt)
         guard let device = model.device(link.sourceDeviceId) else {
             return "Saved \(when)"
         }

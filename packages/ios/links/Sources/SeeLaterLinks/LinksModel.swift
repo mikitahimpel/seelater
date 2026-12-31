@@ -58,7 +58,7 @@ public final class LinksModel {
         recentSearches store: any RecentSearchesStore = InMemoryRecentSearchesStore(),
         searchParser: any SearchIntentParsing = NoSearchIntentParser(),
         searchParseTimeout: Duration = LinksModel.defaultSearchParseTimeout,
-        now: @escaping @Sendable () -> Date = { Date() },
+        now: @escaping @Sendable () -> Date = { AppClock.now },
         calendar: Calendar = .current,
         cache: ResponseCache = .none,
         onUnauthorized: @escaping @MainActor () async -> Void = {}
@@ -413,7 +413,7 @@ public final class LinksModel {
     // MARK: Search
 
     public var searchSuggestions: SearchSuggestions {
-        SearchSuggestions(links: feed.links)
+        SearchSuggestions(links: feed.links, now: now())
     }
 
     public func rememberSearch(_ term: String) {

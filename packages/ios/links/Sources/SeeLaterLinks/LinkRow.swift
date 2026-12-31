@@ -1,4 +1,5 @@
 import SeeLaterAPI
+import SeeLaterPlatform
 import SeeLaterUI
 import SwiftUI
 
@@ -74,7 +75,7 @@ struct LinkRow: View {
     }
 
     private var meta: some View {
-        let when = link.createdAt.formatted(.relative(presentation: .named))
+        let when = AppClock.relative(link.createdAt)
         return Text(MetaLine.text([LinkDisplay.host(link.url), when]))
             .seeLaterText(.meta, tone: .secondary)
             .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)

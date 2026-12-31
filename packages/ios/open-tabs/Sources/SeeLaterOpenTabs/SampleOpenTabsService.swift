@@ -31,7 +31,7 @@ public actor SampleOpenTabsService: OpenTabsService {
             title: tab.title,
             status: .done,
             tags: [],
-            createdAt: Date()
+            createdAt: AppClock.now
         )
     }
 
@@ -49,7 +49,7 @@ public actor SampleOpenTabsService: OpenTabsService {
 }
 
 extension SampleOpenTabsService {
-    public static let now = Date()
+    public static let now = AppClock.now
 
     public static let tabs = AllTabs(
         devices: [

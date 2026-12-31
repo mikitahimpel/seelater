@@ -24,6 +24,8 @@ struct SeeLaterApp: App {
 
     // Stored properties initialise in declaration order: this runs before the model below is made.
     private let crashReporting: Void = CrashReporting.start(.app)
+    // Before anything reads the clock, so the demo's sample dates hang off the fixed morning.
+    private let demoClock: Void = AppServices.fixDemoClock()
 
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model = AppModel.make()
@@ -99,6 +101,9 @@ struct SeeLaterApp: App {
 struct DemoRootView: View {
     private static let longUndoWindow: Duration = .seconds(30)
     private static let manyLinks = 200
+    // Store screenshots show the real public addresses.
+    private static let publicWebURL = URL(string: "https://app.seelater.link")!
+    private static let publicConnectorURL = URL(string: "https://app.seelater.link/mcp")!
 
     @State private var session = SignedInSession.demo(
         todayWiring: AppServices.today,
@@ -146,14 +151,15 @@ struct DemoRootView: View {
                 account: account,
                 profile: session.accountProfile,
                 waitingUploads: 0,
-                webURL: URL(string: "https://example.com")!,
-                connectorURL: URL(string: "https://example.com/mcp")!,
+                webURL: Self.publicWebURL,
+                connectorURL: Self.publicConnectorURL,
                 focus: AppServices.router.accountFocus
             ) {
                 ReminderSettingsView(model: AppServices.today.reminder)
                 LinkOpeningSection()
             }
         }
+        .environment(\.siteIcons, SampleSiteIcons.loader)
         .preferredColorScheme(Self.has(SeeLaterApp.darkArgument) ? .dark : nil)
     }
 

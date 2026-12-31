@@ -1,5 +1,6 @@
 import Foundation
 import SeeLaterAPI
+import SeeLaterPlatform
 
 public struct SearchSuggestions: Sendable, Equatable {
     public static let tagLimit = 10
@@ -15,7 +16,7 @@ public struct SearchSuggestions: Sendable, Equatable {
         tags.isEmpty && recentlySaved.isEmpty && rediscover.isEmpty
     }
 
-    public init(links: [Link], now: Date = Date()) {
+    public init(links: [Link], now: Date = AppClock.now) {
         tags = Self.topTags(in: links)
         let recent = Array(links.prefix(Self.recentLimit))
         recentlySaved = recent

@@ -1,4 +1,5 @@
 import SeeLaterAPI
+import SeeLaterPlatform
 import SeeLaterUI
 import SwiftUI
 
@@ -64,7 +65,7 @@ public struct TodayView<Detail: View, Destinations: ViewModifier, Banner: View>:
             await model.reload()
         }
         .rootNavigationTitle(
-            TodayGreeting.text(at: Date()),
+            TodayGreeting.text(at: AppClock.now),
             subtitle: model.today?.subtitle ?? LoadingPlaceholderText.reservedSubtitle
         )
         .accountToolbarButton(showAccount)
@@ -130,7 +131,7 @@ public struct TodayView<Detail: View, Destinations: ViewModifier, Banner: View>:
 
     private func offlineLine(_ today: Today) -> some View {
         Label {
-            Text("Offline. Picked \(today.takenAt, format: .relative(presentation: .named)).")
+            Text("Offline. Picked \(AppClock.relative(today.takenAt)).")
         } icon: {
             Image(systemName: "wifi.slash")
         }

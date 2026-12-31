@@ -39,7 +39,7 @@ public struct SearchIntentContext: Sendable, Equatable {
     public var tags: [String]
 
     public init(
-        now: Date = Date(),
+        now: Date = AppClock.now,
         calendar: Calendar = .current,
         deviceNames: [String] = [],
         spaceNames: [String] = [],

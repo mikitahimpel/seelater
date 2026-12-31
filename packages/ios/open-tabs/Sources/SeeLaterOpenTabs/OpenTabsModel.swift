@@ -55,7 +55,7 @@ public final class OpenTabsModel {
         defaults: UserDefaults = .standard,
         cache: ResponseCache = .none,
         onUnauthorized: @escaping @MainActor () async -> Void = {},
-        now: @escaping @Sendable () -> Date = { Date() }
+        now: @escaping @Sendable () -> Date = { AppClock.now }
     ) {
         self.defaults = defaults
         self.groupBy = defaults.string(forKey: Self.groupByKey).flatMap(TabGroupBy.init) ?? .device

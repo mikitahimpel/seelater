@@ -1,5 +1,6 @@
 import Foundation
 import SeeLaterCapture
+import SeeLaterPlatform
 
 @MainActor
 enum AppServices {
@@ -11,6 +12,13 @@ enum AppServices {
         ProcessInfo.processInfo.arguments.contains(demoArgument)
     }
     static let router = AppRouter()
+
+    static func fixDemoClock() {
+        guard isDemo else {
+            return
+        }
+        AppClock.fix(at: AppClock.demoMorning())
+    }
 
     private static var otherUploaders: [String: CaptureUploader] = [:]
 
