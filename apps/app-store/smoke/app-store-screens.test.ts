@@ -13,9 +13,9 @@ const STORE_SIZES: Record<string, { width: number; height: number }> = {
   "6.9": { width: 1320, height: 2868 },
   "6.3": { width: 1206, height: 2622 },
 };
-// A headline is read while scrolling past: two short lines at most.
+// A headline is read in a thumbnail: two short lines at most. compose checks the real width.
 const MAX_TITLE_LINES = 2;
-const MAX_TITLE_LINE_LENGTH = 22;
+const MAX_TITLE_LINE_LENGTH = 14;
 // PNG colour types 4 and 6 carry alpha, which App Store Connect refuses.
 const PNG_COLOUR_TYPES_WITH_ALPHA = new Set([4, 6]);
 const PICTURE_NAME = /^(\d{2})-([a-z-]+)\.png$/;

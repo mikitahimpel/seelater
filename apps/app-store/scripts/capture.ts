@@ -5,11 +5,11 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
-import * as ScreenPage from "../src/screen-page.ts";
 import * as Paths from "./paths.ts";
 import * as Screens from "./screens.ts";
 
 const BUNDLE_ID = "link.seelater.ios";
+const SPRINGBOARD = "com.apple.springboard";
 const DEVICE_NAME = "SeeLater App Store";
 const DEVICE_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max";
 // AGENT_DEVICE_SESSION reuses a session whose runner is already prepared.
@@ -23,18 +23,26 @@ const SETTLE_MS = 3500;
 // The first launch decodes every demo picture before Today is complete.
 const LAUNCH_SETTLE_MS = 12_000;
 
+// Coordinates are points on the iPhone 17 Pro Max; only SpringBoard steps need them.
+type Point = readonly [x: number, y: number];
+
 type Step =
   | { readonly press: string }
+  | { readonly tap: Point }
+  | { readonly longpress: Point }
+  | { readonly swipe: readonly [from: Point, to: Point] }
   | { readonly fill: readonly [target: string, text: string] }
   | { readonly wait: string }
   | { readonly key: "enter" };
 
 type Flow = {
+  // Another app to open instead of SeeLater, such as SpringBoard for the widget gallery.
+  readonly bundleId?: string;
   readonly arguments: ReadonlyArray<string>;
   readonly steps: ReadonlyArray<Step>;
 };
 
-const FLOWS: Record<Screens.Key, Flow> = {
+const FLOWS: Record<Screens.Capture, Flow> = {
   today: { arguments: [], steps: [] },
   inbox: { arguments: [], steps: [{ press: "id=tab-inbox" }] },
   link: {
@@ -52,17 +60,33 @@ const FLOWS: Record<Screens.Key, Flow> = {
     ],
   },
   "open-now": { arguments: [], steps: [{ press: "id=tab-open-now" }] },
-  add: {
-    arguments: [],
-    steps: [
-      { press: "id=tab-inbox" },
-      { press: "id=add-link" },
-      { fill: ["id=add-link-field", "https://example.org/quiet-week"] },
-    ],
-  },
+  // The share sheet as another app shows it, just after the link was saved.
+  share: { arguments: ["-share-preview"], steps: [] },
   claude: {
     arguments: ["-claude-onboarding"],
     steps: [{ press: 'role=button label="Show me"' }, { wait: "id=use-with-claude-card" }],
+  },
+  // The widget gallery's preview: it shows the widget's sample content, while a widget placed
+  // on the Home Screen in -demo has no data and shows its placeholder.
+  widget: {
+    bundleId: SPRINGBOARD,
+    arguments: [],
+    steps: [
+      // A long press on an empty spot of the Home Screen starts editing it.
+      { longpress: [220, 600] },
+      { press: 'label="Edit"' },
+      { press: 'role=cell label="Add Widget"' },
+      { fill: ["role=search", "SeeLater"] },
+      // The first search result, SeeLater's widgets.
+      { tap: [130, 270] },
+      // The gallery opens on the small size; one swipe shows the medium one.
+      {
+        swipe: [
+          [380, 560],
+          [60, 560],
+        ],
+      },
+    ],
   },
 };
 
@@ -150,6 +174,18 @@ function runStep(step: Step): void {
     agentDevice(["press", step.press]);
     return;
   }
+  if ("tap" in step) {
+    agentDevice(["press", ...step.tap.map(String)]);
+    return;
+  }
+  if ("longpress" in step) {
+    agentDevice(["longpress", ...step.longpress.map(String)]);
+    return;
+  }
+  if ("swipe" in step) {
+    agentDevice(["swipe", ...step.swipe.flat().map(String)]);
+    return;
+  }
   if ("fill" in step) {
     agentDevice(["fill", step.fill[0], step.fill[1]]);
     return;
@@ -161,21 +197,26 @@ function runStep(step: Step): void {
   agentDevice(["wait", step.wait, String(WAIT_MS)]);
 }
 
-function capture(udid: string, key: Screens.Key, theme: Theme, outDir: string): string {
-  const flow = FLOWS[key];
+function launchArguments(flow: Flow, theme: Theme): ReadonlyArray<string> {
+  if (flow.bundleId !== undefined) return [];
   const themeArguments = theme === "dark" ? ["-dark"] : [];
-  const launchArguments = ["-demo", "-still", ...themeArguments, ...flow.arguments].flatMap(
-    (argument) => ["--launch-args", argument],
-  );
+  return ["-demo", "-still", ...themeArguments, ...flow.arguments].flatMap((argument) => [
+    "--launch-args",
+    argument,
+  ]);
+}
+
+function capture(udid: string, key: Screens.Capture, theme: Theme, outDir: string): string {
+  const flow = FLOWS[key];
   agentDeviceStarting([
     "open",
-    BUNDLE_ID,
+    flow.bundleId ?? BUNDLE_ID,
     "--platform",
     "ios",
     "--udid",
     udid,
     "--relaunch",
-    ...launchArguments,
+    ...launchArguments(flow, theme),
   ]);
   pause(LAUNCH_SETTLE_MS);
   for (const step of flow.steps) {
@@ -190,9 +231,9 @@ function capture(udid: string, key: Screens.Key, theme: Theme, outDir: string): 
 const app = resolve(process.argv[2] ?? "");
 const onlyIndex = process.argv.indexOf("--only");
 const only = onlyIndex === -1 ? undefined : process.argv[onlyIndex + 1];
-const keys = Screens.ORDER.filter((key) => only === undefined || key === only);
+const keys = Screens.CAPTURES.filter((key) => only === undefined || key === only);
 
-const theme = ScreenPage.themeOf(Screens.DIRECTION);
+const theme: Theme = Screens.THEME;
 const outDir = join(Paths.captures, theme);
 mkdirSync(outDir, { recursive: true });
 const udid = findOrCreateDevice();

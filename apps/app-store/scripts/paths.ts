@@ -9,3 +9,5 @@ export const bezel = join(cache, "bezel");
 export const messages = join(app, "messages");
 // The store's pictures: screenshots/<language>/<display>/<nn>-<screen>.png.
 export const screenshots = join(app, "screenshots");
+// The repository: the app icon and the web app's screenshots are read from it.
+export const repo = resolve(app, "..", "..");
