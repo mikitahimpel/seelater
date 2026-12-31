@@ -16,6 +16,22 @@ public enum CoverPictureRules {
         let shortest = Double(min(pixelWidth, pixelHeight))
         return longest / shortest <= maximumAspect
     }
+
+    /// A lead card on a 402 pt iPhone is 362 pt wide: 1086 px at 3x, which the 1.5 upscale
+    /// `CoverSharpness` allows from 724 px. A narrower photo or card would sit small in the card.
+    public static let leadMinimumPixelWidth = 720
+
+    static func leads(_ picture: CoverPicture?) -> Bool {
+        guard let picture else {
+            return false
+        }
+        switch picture.kind {
+        case .logo:
+            return true
+        case .photo, .card:
+            return picture.image.width >= leadMinimumPixelWidth
+        }
+    }
 }
 
 struct CoverPicture: Equatable, @unchecked Sendable {
@@ -115,6 +131,10 @@ enum TwoTone {
     private static let separation = 96.0
     private static let minimumCoverage = 0.9
     private static let minimumShare = 0.04
+    // Flat colours sit within a few levels of their mean; a soft photo in two hues spreads across
+    // the whole tolerance. Antialiased edges of a mark take well under a quarter of the sample.
+    private static let tightTolerance = 16.0
+    private static let minimumTightCoverage = 0.75
 
     static func colours(of image: CGImage) -> Colours? {
         guard let bytes = FlatEdge.rgbaSample(of: image, side: side) else {
@@ -135,23 +155,33 @@ enum TwoTone {
         }
         var shares = [0, 0, 0]
         var onEdge = [0, 0, 0]
+        var tight = 0
         for y in 0..<side {
             for x in 0..<side {
-                let which = near(pixel(bytes, x, y))
+                let sampled = pixel(bytes, x, y)
+                let which = near(sampled)
                 shares[which] += 1
+                if isTight(sampled, first.mean, second.mean) {
+                    tight += 1
+                }
                 if x == 0 || y == 0 || x == side - 1 || y == side - 1 {
                     onEdge[which] += 1
                 }
             }
         }
         guard Double(shares[1] + shares[2]) / total >= minimumCoverage,
-            Double(shares[1]) / total >= minimumShare, Double(shares[2]) / total >= minimumShare
+            Double(shares[1]) / total >= minimumShare, Double(shares[2]) / total >= minimumShare,
+            Double(tight) / total >= minimumTightCoverage
         else {
             return nil
         }
         let (background, ink) = onEdge[1] >= onEdge[2]
             ? (first.mean, second.mean) : (second.mean, first.mean)
         return Colours(background: colour(background), ink: colour(ink))
+    }
+
+    private static func isTight(_ pixel: [Double], _ first: [Double], _ second: [Double]) -> Bool {
+        min(distance(pixel, first), distance(pixel, second)) <= tightTolerance
     }
 
     private static func pixel(_ bytes: [UInt8], _ x: Int, _ y: Int) -> [Double] {

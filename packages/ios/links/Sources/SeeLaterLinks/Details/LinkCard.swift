@@ -16,6 +16,7 @@ struct LinkCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 LinkCover(
                     seed: LinkDisplay.host(link.url), image: LinkDisplay.imageURL(link),
+                    pageURL: link.url,
                     frame: .card
                 )
                     .frame(width: Self.width, height: Self.coverHeight)
