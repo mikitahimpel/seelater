@@ -246,63 +246,79 @@ struct OpenTabsFilterTests {
 
 @MainActor
 struct OpenTabsBulkTests {
-    func model(window: Duration = .milliseconds(80)) async -> (OpenTabsModel, SampleOpenTabsService) {
+    /// The window is long so the notice's own dismissal never fires during a test; the gate
+    /// decides when the undo window ends.
+    func model(gate: UndoGate) async -> (OpenTabsModel, SampleOpenTabsService) {
         let all = AllTabs(devices: [
             laptop((1...4).map { tab("https://a.example/\($0)") }),
         ])
         let service = SampleOpenTabsService(tabs: all)
-        let model = OpenTabsModel(service: service, undoWindow: window, now: { start })
+        let model = OpenTabsModel(
+            service: service, undoWindow: .seconds(30), waitOutUndo: gate.wait, now: { start }
+        )
         await model.reload()
         return (model, service)
     }
 
+    func modelWithoutUndoWindow() async -> (OpenTabsModel, SampleOpenTabsService) {
+        let gate = UndoGate()
+        await gate.open()
+        return await model(gate: gate)
+    }
+
     @Test func closeAllHidesTheTabsAtOnceAndTellsTheApiAfterTheUndoWindow() async {
-        let (model, service) = await model()
+        let gate = UndoGate()
+        let (model, service) = await model(gate: gate)
         let rows = model.visibleRows
 
         let action = Task { await model.closeAll(rows) }
-        try? await Task.sleep(for: .milliseconds(20))
+        await gate.untilWaiting(1)
         #expect(model.visibleRows.isEmpty)
         #expect(model.notice?.offersUndo == true)
         #expect(await service.markedDone.isEmpty)
 
+        await gate.open()
         await action.value
         #expect(await service.markedDone.count == 4)
         #expect(model.notice == nil)
     }
 
     @Test func undoBringsTheTabsBackAndTheApiIsNeverAsked() async {
-        let (model, service) = await model()
+        let gate = UndoGate()
+        let (model, service) = await model(gate: gate)
         let rows = model.visibleRows
 
         let action = Task { await model.closeAll(rows) }
-        try? await Task.sleep(for: .milliseconds(20))
+        await gate.untilWaiting(1)
         model.undoBulk()
         #expect(model.visibleRows.count == 4)
         #expect(model.notice == nil)
 
+        await gate.open()
         await action.value
         #expect(await service.markedDone.isEmpty)
         #expect(model.visibleRows.count == 4)
     }
 
     @Test func undoingASingleDoneBringsTheTabBackAndTheApiIsNeverAsked() async {
-        let (model, service) = await model()
+        let gate = UndoGate()
+        let (model, service) = await model(gate: gate)
         let row = model.visibleRows[0]
 
         let action = Task { await model.markDone(row) }
-        try? await Task.sleep(for: .milliseconds(20))
+        await gate.untilWaiting(1)
         #expect(model.visibleRows.count == 3)
         #expect(model.notice?.offersUndo == true)
         model.undoBulk()
         #expect(model.visibleRows.count == 4)
 
+        await gate.open()
         await action.value
         #expect(await service.markedDone.isEmpty)
     }
 
     @Test func saveAllSavesEveryUnsavedTabAndKeepsThemOpen() async {
-        let (model, service) = await model()
+        let (model, service) = await modelWithoutUndoWindow()
 
         await model.saveAll(model.visibleRows)
 
@@ -312,21 +328,24 @@ struct OpenTabsBulkTests {
     }
 
     @Test func aSecondBulkActionCommitsTheFirstAtOnce() async {
-        let (model, service) = await model(window: .seconds(30))
+        let gate = UndoGate()
+        let (model, service) = await model(gate: gate)
         let rows = model.visibleRows
 
         let first = Task { await model.closeAll(Array(rows.prefix(2))) }
-        try? await Task.sleep(for: .milliseconds(20))
+        await gate.untilWaiting(1)
         let second = Task { await model.closeAll(Array(rows.suffix(2))) }
-        try? await Task.sleep(for: .milliseconds(40))
+        await gate.untilWaiting(2)
 
         #expect(await service.markedDone.count == 2)
-        first.cancel()
-        second.cancel()
+        await gate.open()
+        await first.value
+        await second.value
+        #expect(await service.markedDone.count == 4)
     }
 
     @Test func aRefusedTabComesBackAndSaysSo() async {
-        let (model, service) = await model()
+        let (model, service) = await modelWithoutUndoWindow()
         await service.fail(with: .rateLimited)
 
         await model.closeAll(model.visibleRows)

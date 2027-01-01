@@ -194,6 +194,7 @@ struct RediscoverCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 LinkCover(
                     seed: LinkDisplay.host(link.url), image: LinkDisplay.imageURL(link),
+                    pageURL: link.url,
                     frame: .card
                 )
                     .frame(maxWidth: .infinity)

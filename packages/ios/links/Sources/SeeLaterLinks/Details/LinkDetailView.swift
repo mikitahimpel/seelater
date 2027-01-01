@@ -130,12 +130,7 @@ struct LinkDetailView: View {
     }
 
     private func site(_ link: SeeLaterAPI.Link) -> some View {
-        HStack(spacing: 8) {
-            RemoteThumbnail(
-                url: LinkDisplay.faviconURL(link),
-                seed: LinkDisplay.host(link.url),
-                side: Self.faviconSide
-            )
+        SiteIconLabel(pageURL: link.url, iconSide: Self.faviconSide) {
             Text(siteName(link))
                 .seeLaterText(.compactTitle, tone: .secondary)
                 .lineLimit(1)

@@ -43,14 +43,4 @@ enum LinkDisplay {
     static func githubAvatarURL(_ link: String) -> URL? {
         OwnerAvatar.url(forPage: link)
     }
-
-    static func faviconURL(_ link: Link) -> URL? {
-        guard let url = URL(string: link.url),
-              let scheme = url.scheme,
-              let host = url.host()
-        else {
-            return nil
-        }
-        return URL(string: "\(scheme)://\(host)/favicon.ico")
-    }
 }

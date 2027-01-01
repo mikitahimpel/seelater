@@ -16,6 +16,22 @@ public enum CoverPictureRules {
         let shortest = Double(min(pixelWidth, pixelHeight))
         return longest / shortest <= maximumAspect
     }
+
+    /// A lead card on a 402 pt iPhone is 362 pt wide: 1086 px at 3x, which the 1.5 upscale
+    /// `CoverSharpness` allows from 724 px. A narrower photo or card would sit small in the card.
+    public static let leadMinimumPixelWidth = 720
+
+    static func leads(_ picture: CoverPicture?) -> Bool {
+        guard let picture else {
+            return false
+        }
+        switch picture.kind {
+        case .logo:
+            return true
+        case .photo, .card:
+            return picture.image.width >= leadMinimumPixelWidth
+        }
+    }
 }
 
 struct CoverPicture: Equatable, @unchecked Sendable {
@@ -23,9 +39,20 @@ struct CoverPicture: Equatable, @unchecked Sendable {
     let kind: CoverKind
     var flatEdge: CGColor?
     var focus = CGPoint(x: 0.5, y: 0.5)
+    var edges: EdgeColours?
 
     var aspect: CGFloat {
         CGFloat(image.width) / CGFloat(image.height)
+    }
+
+    /// The ground a picture shown whole sits on: its flat edge, else the mean of the two edges
+    /// the frame's spare room touches, so the room reads as the picture carried on.
+    func backdrop(in frame: CGSize) -> CGColor? {
+        if let flatEdge {
+            return flatEdge
+        }
+        let isWiderThanFrame = aspect > frame.width / max(frame.height, 1)
+        return isWiderThanFrame ? edges?.topAndBottom : edges?.leftAndRight
     }
 
     var decodedBytes: Int {
@@ -98,7 +125,8 @@ struct CoverPicture: Equatable, @unchecked Sendable {
         }
         let focus = kind == .photo ? Subject.focus(in: image) : nil
         return CoverPicture(
-            image: image, kind: kind, flatEdge: edge, focus: focus ?? CGPoint(x: 0.5, y: 0.5)
+            image: image, kind: kind, flatEdge: edge, focus: focus ?? CGPoint(x: 0.5, y: 0.5),
+            edges: EdgeColours.of(image)
         )
     }
 }
@@ -115,6 +143,10 @@ enum TwoTone {
     private static let separation = 96.0
     private static let minimumCoverage = 0.9
     private static let minimumShare = 0.04
+    // Flat colours sit within a few levels of their mean; a soft photo in two hues spreads across
+    // the whole tolerance. Antialiased edges of a mark take well under a quarter of the sample.
+    private static let tightTolerance = 16.0
+    private static let minimumTightCoverage = 0.75
 
     static func colours(of image: CGImage) -> Colours? {
         guard let bytes = FlatEdge.rgbaSample(of: image, side: side) else {
@@ -135,23 +167,33 @@ enum TwoTone {
         }
         var shares = [0, 0, 0]
         var onEdge = [0, 0, 0]
+        var tight = 0
         for y in 0..<side {
             for x in 0..<side {
-                let which = near(pixel(bytes, x, y))
+                let sampled = pixel(bytes, x, y)
+                let which = near(sampled)
                 shares[which] += 1
+                if isTight(sampled, first.mean, second.mean) {
+                    tight += 1
+                }
                 if x == 0 || y == 0 || x == side - 1 || y == side - 1 {
                     onEdge[which] += 1
                 }
             }
         }
         guard Double(shares[1] + shares[2]) / total >= minimumCoverage,
-            Double(shares[1]) / total >= minimumShare, Double(shares[2]) / total >= minimumShare
+            Double(shares[1]) / total >= minimumShare, Double(shares[2]) / total >= minimumShare,
+            Double(tight) / total >= minimumTightCoverage
         else {
             return nil
         }
         let (background, ink) = onEdge[1] >= onEdge[2]
             ? (first.mean, second.mean) : (second.mean, first.mean)
         return Colours(background: colour(background), ink: colour(ink))
+    }
+
+    private static func isTight(_ pixel: [Double], _ first: [Double], _ second: [Double]) -> Bool {
+        min(distance(pixel, first), distance(pixel, second)) <= tightTolerance
     }
 
     private static func pixel(_ bytes: [UInt8], _ x: Int, _ y: Int) -> [Double] {
@@ -388,7 +430,8 @@ enum FlatEdge {
         (0..<3).allSatisfy { abs(a[$0] - b[$0]) <= tolerance }
     }
 
-    private static func sides(_ bytes: [UInt8], side: Int) -> [[[Double]]] {
+    /// Top, bottom, left, right.
+    static func sides(_ bytes: [UInt8], side: Int) -> [[[Double]]] {
         let pixel = { (x: Int, y: Int) -> [Double] in
             let index = (y * side + x) * 4
             return [Double(bytes[index]), Double(bytes[index + 1]), Double(bytes[index + 2])]
@@ -400,6 +443,30 @@ enum FlatEdge {
             (0..<side).map { pixel(0, $0) },
             (0..<side).map { pixel(last, $0) },
         ]
+    }
+}
+
+/// The mean colours of a picture's opposite edges, for the room around it when it is shown whole.
+struct EdgeColours: Equatable, @unchecked Sendable {
+    let topAndBottom: CGColor
+    let leftAndRight: CGColor
+
+    private static let sampleSide = 32
+
+    static func of(_ image: CGImage) -> EdgeColours? {
+        guard let bytes = FlatEdge.rgbaSample(of: image, side: sampleSide) else {
+            return nil
+        }
+        let sides = FlatEdge.sides(bytes, side: sampleSide)
+        return EdgeColours(
+            topAndBottom: mean(sides[0] + sides[1]), leftAndRight: mean(sides[2] + sides[3])
+        )
+    }
+
+    private static func mean(_ pixels: [[Double]]) -> CGColor {
+        let count = Double(max(pixels.count, 1))
+        let channel = { (index: Int) in pixels.reduce(0.0) { $0 + $1[index] } / count / 255 }
+        return CGColor(srgbRed: channel(0), green: channel(1), blue: channel(2), alpha: 1)
     }
 }
 

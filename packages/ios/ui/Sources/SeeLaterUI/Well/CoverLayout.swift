@@ -41,8 +41,20 @@ public enum CoverFrame: Sendable, Equatable, CaseIterable {
         }
     }
 
+    /// The hero never waits for its picture to take a shape: a link that names a picture reserves
+    /// 3:2 before it loads, so neither the page's text nor a zoom into the page moves when the
+    /// picture arrives. A picture of another shape fills or sits whole inside (`CoverCrop`).
+    public static let heroPictureAspect: CGFloat = 3 / 2
+    /// A link that names no picture shows the well, which is known before anything loads.
     public static let heroWellAspect: CGFloat = 2
-    static let heroAspectRange: ClosedRange<CGFloat> = 1...2
+
+    /// The frame's own aspect, or nil where the place sizes it (a thumbnail, a card).
+    public func aspect(namesPicture: Bool) -> CGFloat? {
+        guard self == .hero else {
+            return nil
+        }
+        return namesPicture ? Self.heroPictureAspect : Self.heroWellAspect
+    }
 }
 
 public struct CoverLayout: Equatable, Sendable {
@@ -55,40 +67,23 @@ public struct CoverLayout: Equatable, Sendable {
     }
 
     public let treatment: Treatment
-    public let frameAspect: CGFloat?
 
     static let logoShare: [CoverFrame: CGFloat] = [.thumbnail: 0.6, .card: 0.4, .hero: 0.3]
-    static let cardInset: [CoverFrame: CGFloat] = [.thumbnail: 0, .card: 0.06, .hero: 0.06]
+    static let cardInset: [CoverFrame: CGFloat] = [.thumbnail: 0.06, .card: 0.06, .hero: 0.06]
     static let siteIconShare: CGFloat = 0.55
 
-    public static func layout(
-        kind: CoverKind?, pictureAspect: CGFloat, frame: CoverFrame
-    ) -> CoverLayout {
-        let heroAspect = frame == .hero ? heroAspect(for: kind, pictureAspect: pictureAspect) : nil
+    public static func layout(kind: CoverKind?, frame: CoverFrame) -> CoverLayout {
         guard let kind else {
-            return CoverLayout(treatment: .well, frameAspect: heroAspect)
+            return CoverLayout(treatment: frame == .hero ? .well : .siteIcon(share: siteIconShare))
         }
         switch kind {
         case .photo:
-            return CoverLayout(treatment: .fill, frameAspect: heroAspect)
+            return CoverLayout(treatment: .fill)
         case .card:
-            let treatment: Treatment = frame == .thumbnail
-                ? .siteIcon(share: siteIconShare)
-                : .fit(inset: cardInset[frame] ?? 0)
-            return CoverLayout(treatment: treatment, frameAspect: heroAspect)
+            return CoverLayout(treatment: .fit(inset: cardInset[frame] ?? 0))
         case .logo:
-            return CoverLayout(
-                treatment: .centred(share: logoShare[frame] ?? 0.5), frameAspect: heroAspect
-            )
+            return CoverLayout(treatment: .centred(share: logoShare[frame] ?? 0.5))
         }
-    }
-
-    private static func heroAspect(for kind: CoverKind?, pictureAspect: CGFloat) -> CGFloat {
-        guard let kind, kind != .logo else {
-            return CoverFrame.heroWellAspect
-        }
-        let range = CoverFrame.heroAspectRange
-        return min(max(pictureAspect, range.lowerBound), range.upperBound)
     }
 }
 
@@ -104,6 +99,20 @@ enum CoverFit {
 }
 
 enum CoverCrop {
+    /// A fill that would cut more than 40% off a picture's long side loses what sits at its ends
+    /// (a product's caption at the top of a tall shot, a headline across a wide one), so such a
+    /// picture is shown whole on its own edge colour instead.
+    static let minimumVisibleShare: CGFloat = 0.6
+
+    static func showsWhole(pictureAspect: CGFloat, frame: CGSize) -> Bool {
+        guard frame.width > 0, frame.height > 0, pictureAspect > 0 else {
+            return false
+        }
+        let frameAspect = frame.width / frame.height
+        let visible = min(pictureAspect / frameAspect, frameAspect / pictureAspect)
+        return visible < minimumVisibleShare
+    }
+
     static func origin(pictureAspect: CGFloat, frame: CGSize, focus: CGPoint) -> CGPoint {
         let size = coveredSize(pictureAspect: pictureAspect, frame: frame)
         return CGPoint(
