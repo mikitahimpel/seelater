@@ -49,7 +49,7 @@ public actor SampleDigestService: DigestService {
         }
         statusChanges.append((id, status))
         links[index].status = LinkStatus(rawValue: status.rawValue) ?? .done
-        links[index].updatedAt = Date()
+        links[index].updatedAt = AppClock.now
         return links[index]
     }
 
@@ -61,7 +61,7 @@ public actor SampleDigestService: DigestService {
 }
 
 extension SampleDigestService {
-    public static let now = Date()
+    public static let now = AppClock.now
 
     public static let links: [Link] = [
         sample(

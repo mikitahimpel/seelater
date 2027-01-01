@@ -1,5 +1,6 @@
 import Foundation
 import SeeLaterAPI
+import SeeLaterPlatform
 
 public struct TodayLoader: Sendable {
     static let inboxLimit = 100
@@ -11,7 +12,7 @@ public struct TodayLoader: Sendable {
     }
 
     public func load(
-        now: Date = Date(),
+        now: Date = AppClock.now,
         finished: Int = 0
     ) async throws(DigestFailure) -> Today {
         let digest = try await service.latestDigest()

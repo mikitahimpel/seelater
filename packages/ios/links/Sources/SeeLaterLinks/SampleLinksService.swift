@@ -64,7 +64,7 @@ public actor SampleLinksService: LinksService {
         if let tags {
             links[index].tags = tags
         }
-        links[index].updatedAt = Date()
+        links[index].updatedAt = AppClock.now
         return links[index]
     }
 
@@ -104,7 +104,7 @@ public actor SampleLinksService: LinksService {
         }
         statusChanges.append((id, status))
         links[index].status = LinkStatus(rawValue: status.rawValue) ?? .done
-        links[index].updatedAt = Date()
+        links[index].updatedAt = AppClock.now
         return links[index]
     }
 
@@ -138,7 +138,7 @@ public actor SampleLinksService: LinksService {
             return
         }
         var arrival = arrivals.removeFirst()
-        arrival.createdAt = Date()
+        arrival.createdAt = AppClock.now
         arrival.updatedAt = arrival.createdAt
         links.insert(arrival, at: 0)
     }
@@ -159,7 +159,7 @@ public actor SampleLinksService: LinksService {
 }
 
 extension SampleLinksService {
-    public static let now = Date()
+    public static let now = AppClock.now
 
     public static let links: [Link] = [
         sample(

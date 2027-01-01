@@ -3,7 +3,7 @@ import SeeLaterUI
 import SwiftUI
 
 extension EnvironmentValues {
-    @Entry var siteIcons: SiteIconLoader = .shared
+    @Entry public var siteIcons: SiteIconLoader = .shared
 }
 
 struct SiteIconTile: View {

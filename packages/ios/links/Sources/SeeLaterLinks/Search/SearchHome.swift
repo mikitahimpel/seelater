@@ -1,4 +1,5 @@
 import SeeLaterAPI
+import SeeLaterPlatform
 import SeeLaterUI
 import SwiftUI
 
@@ -220,7 +221,7 @@ struct RediscoverCard: View {
     private var savedAgo: String {
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .full
-        return "From " + formatter.localizedString(for: link.createdAt, relativeTo: Date())
+        return "From " + formatter.localizedString(for: link.createdAt, relativeTo: AppClock.now)
     }
 }
 

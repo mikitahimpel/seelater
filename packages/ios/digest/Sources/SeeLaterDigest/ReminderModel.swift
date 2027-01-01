@@ -30,9 +30,9 @@ public final class ReminderModel {
             bySettingHour: settings.hour,
             minute: settings.minute,
             second: 0,
-            of: Date()
+            of: AppClock.now
         )
-        return date ?? Date()
+        return date ?? AppClock.now
     }
 
     public func checkPermission() async {

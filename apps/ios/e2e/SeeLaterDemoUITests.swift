@@ -91,7 +91,7 @@ final class SeeLaterDemoUITests: XCTestCase {
         let menu = element(app, "group-menu-topic:home renovation")
         XCTAssertTrue(menu.waitForExistence(timeout: Self.launchTimeout))
         let firstTab = app.buttons.matching(
-            NSPredicate(format: "label CONTAINS 'Farba do'")
+            NSPredicate(format: "label CONTAINS 'Interior wall paint'")
         ).firstMatch
         XCTAssertTrue(firstTab.waitForExistence(timeout: Self.stepTimeout))
         keepScreenshot(app, "open-now-headings")
@@ -163,7 +163,7 @@ final class SeeLaterDemoUITests: XCTestCase {
         element(app, "tab-open-now").tap()
         chooseGrouping(app, "Topic")
         XCTAssertTrue(
-            element(app, "group-menu-site:cosstore.example")
+            element(app, "group-menu-site:linenhouse.example")
                 .waitForExistence(timeout: Self.launchTimeout)
         )
     }
@@ -332,7 +332,7 @@ final class SeeLaterDemoUITests: XCTestCase {
         XCTAssertTrue(element(app, "use-with-claude-card").waitForExistence(
             timeout: Self.stepTimeout
         ))
-        XCTAssertTrue(app.staticTexts["https://example.com/mcp"].exists)
+        XCTAssertTrue(app.staticTexts["https://app.seelater.link/mcp"].exists)
         XCTAssertTrue(app.buttons["Copy"].exists)
         app.buttons["Copy"].tap()
         XCTAssertTrue(app.buttons["Copied"].waitForExistence(timeout: Self.stepTimeout))

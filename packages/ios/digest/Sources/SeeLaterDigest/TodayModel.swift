@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import SeeLaterAPI
+import SeeLaterPlatform
 
 @MainActor
 @Observable
@@ -48,7 +49,7 @@ public final class TodayModel {
             isLoaded = true
         }
         do {
-            let now = Date()
+            let now = AppClock.now
             let finished = today?.finished(carriedTo: now) ?? 0
             let fresh = try await TodayLoader(service: service).load(now: now, finished: finished)
             today = fresh
