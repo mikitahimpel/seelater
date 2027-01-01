@@ -43,15 +43,24 @@ public final class OpenTabsModel {
     @ObservationIgnored private let onUnauthorized: @MainActor () async -> Void
     @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private let undoWindow: Duration
+    @ObservationIgnored private let waitOutUndo: UndoWait
     @ObservationIgnored private let cache: ResponseCache
 
     private static let boardKey = "open-tabs"
     private static let topicsKey = "open-tabs-topics"
 
+    /// Waits while a bulk action can still be undone; tests hold it open until they let it end.
+    public typealias UndoWait = @Sendable (Duration) async -> Void
+
+    public static let sleepOutUndo: UndoWait = { window in
+        try? await Task.sleep(for: window)
+    }
+
     public init(
         service: any OpenTabsService,
         grouping: any TabGrouping = UnavailableTabGrouping(),
         undoWindow: Duration = OpenTabsModel.defaultUndoWindow,
+        waitOutUndo: @escaping UndoWait = OpenTabsModel.sleepOutUndo,
         defaults: UserDefaults = .standard,
         cache: ResponseCache = .none,
         onUnauthorized: @escaping @MainActor () async -> Void = {},
@@ -62,6 +71,7 @@ public final class OpenTabsModel {
         self.service = service
         self.grouping = grouping
         self.undoWindow = undoWindow
+        self.waitOutUndo = waitOutUndo
         self.onUnauthorized = onUnauthorized
         self.now = now
         self.cache = cache
@@ -273,7 +283,7 @@ public final class OpenTabsModel {
         }
         show(message: Self.closeMessage(for: closable), systemImage: "xmark.circle", id: id)
         signal(.success)
-        try? await Task.sleep(for: undoWindow)
+        await waitOutUndo(undoWindow)
         guard pending?.id == id else {
             return
         }
@@ -291,7 +301,7 @@ public final class OpenTabsModel {
         let tabs = unsaved.count == 1 ? "1 tab" : "\(unsaved.count) tabs"
         show(message: "Saving \(tabs) to Inbox", systemImage: "tray.and.arrow.down", id: id)
         signal(.success)
-        try? await Task.sleep(for: undoWindow)
+        await waitOutUndo(undoWindow)
         guard pending?.id == id else {
             return
         }
