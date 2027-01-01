@@ -8,7 +8,8 @@ Design: [docs/architecture.md](docs/architecture.md). Each context adds rules in
 
 ```
 apps/        bin: entry points only (wiring, configs, manifests, migrations); tests only in smoke/ and e2e/
-  api/ mcp/ web/ extension/ mac-agent/ migrate/ codegen/ ios/ landing/   (each has CLAUDE.md or README.md)
+  api/ mcp/ web/ extension/ mac-agent/ migrate/ codegen/ ios/ landing/ app-store/
+               (each has CLAUDE.md or README.md)
 packages/    lib: all the code, each package with its unit tests
   contracts/ backend/ mcp/ web/ extension/ migrate/ mac-agent/ ios/ (Swift, outside pnpm) config/
 release/     scripts behind `nix run .#release-ios` and `nix run .#deploy` (see flake.nix)
@@ -65,6 +66,7 @@ nix run .#release-ios                                                      # Tes
 | `packages/mac-agent/*`, `apps/mac-agent` | `contracts/*`, `mac-agent/*` |
 | `apps/codegen` | `contracts/*` |
 | `apps/landing` | none (only `config/*`) |
+| `apps/app-store` | none (only `config/*`) |
 | `packages/ios/*` (Swift) | each other; reads only the generated sources |
 | `apps/ios` (Swift) | `packages/ios/*` |
 | `packages/config/*` | none (dev tooling) |

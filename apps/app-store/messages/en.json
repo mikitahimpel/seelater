@@ -1,0 +1,34 @@
+{
+  "pitch": {
+    "eyebrow": "SeeLater",
+    "title": "Save it now.\nSee it later."
+  },
+  "share": {
+    "eyebrow": "Save from any app",
+    "title": "Share it.\nIt's saved."
+  },
+  "today": {
+    "eyebrow": "Today",
+    "title": "Three picks,\nevery day."
+  },
+  "search": {
+    "eyebrow": "Search",
+    "title": "Find it in\nyour words."
+  },
+  "summary": {
+    "eyebrow": "Summaries",
+    "title": "The gist,\nup front."
+  },
+  "open-now": {
+    "eyebrow": "Open now",
+    "title": "Every tab,\nany device."
+  },
+  "claude": {
+    "eyebrow": "Claude · MCP",
+    "title": "Your links,\nin Claude."
+  },
+  "widget": {
+    "eyebrow": "Widget",
+    "title": "Next up,\nat a glance."
+  }
+}
