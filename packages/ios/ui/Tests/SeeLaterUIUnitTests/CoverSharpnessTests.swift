@@ -17,14 +17,20 @@ import UniformTypeIdentifiers
         return context.makeImage()!
     }
 
-    @Test func aPictureFillsWhenItNeedsAtMostHalfAgainMorePixels() {
-        let pixels = CGSize(width: 1200, height: 800)
+    @Test func aPhotoFillsWhenItNeedsAtMostTwiceThePixels() {
+        let covered = CGSize(width: 393, height: 262)
         #expect(!CoverSharpness.needsLetterbox(
-            covered: CGSize(width: 393, height: 262), imagePixels: pixels, scale: 3
+            covered: covered, imagePixels: CGSize(width: 1200, height: 800), scale: 3
         ))
         #expect(CoverSharpness.needsLetterbox(
-            covered: CGSize(width: 393, height: 262), imagePixels: CGSize(width: 600, height: 400),
-            scale: 3
+            covered: covered, imagePixels: CGSize(width: 500, height: 333), scale: 3
+        ))
+    }
+
+    @Test func aPhotoJustShortOfTheLeadCardFillsItRatherThanSittingInARing() {
+        let leadCardOnALargePhone = CGSize(width: 390, height: 260)
+        #expect(!CoverSharpness.needsLetterbox(
+            covered: leadCardOnALargePhone, imagePixels: CGSize(width: 760, height: 507), scale: 3
         ))
     }
 

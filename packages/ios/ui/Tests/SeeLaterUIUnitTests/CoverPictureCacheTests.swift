@@ -153,4 +153,53 @@ private actor Downloads {
     @Test func aShapedIconSitsOnTheNeutralFill() {
         #expect(SiteIcon(image: icon(alpha: 0)).backdrop == nil)
     }
+
+    private func mark(red: CGFloat, green: CGFloat, blue: CGFloat) -> CGImage {
+        let context = CGContext(
+            data: nil, width: 64, height: 64, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        )!
+        context.clear(CGRect(x: 0, y: 0, width: 64, height: 64))
+        context.setFillColor(CGColor(red: red, green: green, blue: blue, alpha: 1))
+        context.fillEllipse(in: CGRect(x: 8, y: 8, width: 48, height: 48))
+        return context.makeImage()!
+    }
+
+    @Test func aBlackMarkOnClearNeedsAPlate() {
+        let icon = SiteIcon(image: mark(red: 0.05, green: 0.05, blue: 0.05))
+        #expect(icon.isDarkMarkOnClear)
+        #expect(!icon.isOpaqueToTheEdge)
+    }
+
+    @Test func aLightOrColouredMarkOnClearStandsOnItsOwn() {
+        #expect(!SiteIcon(image: mark(red: 0.95, green: 0.95, blue: 0.95)).isDarkMarkOnClear)
+        #expect(!SiteIcon(image: mark(red: 0.9, green: 0.4, blue: 0.1)).isDarkMarkOnClear)
+    }
+
+    @Test func anOpaqueDarkIconNeedsNoPlate() {
+        let opaque = SiteIcon(image: icon(alpha: 1))
+        #expect(opaque.isOpaqueToTheEdge)
+        #expect(!opaque.isDarkMarkOnClear)
+    }
+}
+
+@Suite struct EdgeColoursTests {
+    @Test func aTallPictureOnWhiteBandsTakesItsSidesForTheRoomBeside() throws {
+        let context = CGContext(
+            data: nil, width: 80, height: 142, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        )!
+        context.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: 80, height: 142))
+        context.setFillColor(CGColor(red: 0.2, green: 0.2, blue: 0.2, alpha: 1))
+        context.fill(CGRect(x: 30, y: 20, width: 20, height: 100))
+        let image = context.makeImage()!
+        let picture = CoverPicture(
+            image: image, kind: .photo, edges: EdgeColours.of(image)
+        )
+        let backdrop = try #require(picture.backdrop(in: CGSize(width: 76, height: 76)))
+        #expect((backdrop.components?.first ?? 0) > 0.95)
+    }
 }

@@ -9,8 +9,8 @@ struct PictureInFrame: View {
 
     var body: some View {
         ZStack {
-            if let edge = picture.flatEdge, layout.treatment != .fill {
-                Color(cgColor: edge)
+            if let backdrop = backdrop {
+                Color(cgColor: backdrop)
             }
             content
         }
@@ -33,13 +33,31 @@ struct PictureInFrame: View {
         }
     }
 
-    @ViewBuilder private var fill: some View {
-        let size = CoverCrop.coveredSize(pictureAspect: picture.aspect, frame: frame)
+    private var backdrop: CGColor? {
+        guard layout.treatment != .fill || !fills else {
+            return nil
+        }
+        return picture.backdrop(in: frame)
+    }
+
+    private var coveredSize: CGSize {
+        CoverCrop.coveredSize(pictureAspect: picture.aspect, frame: frame)
+    }
+
+    private var fills: Bool {
         let pixels = CGSize(width: picture.image.width, height: picture.image.height)
-        if CoverSharpness.needsLetterbox(covered: size, imagePixels: pixels, scale: scale) {
-            letterboxed
+        let isTooSoft = CoverSharpness.needsLetterbox(
+            covered: coveredSize, imagePixels: pixels, scale: scale
+        )
+        let cutsTooMuch = CoverCrop.showsWhole(pictureAspect: picture.aspect, frame: frame)
+        return !isTooSoft && !cutsTooMuch
+    }
+
+    @ViewBuilder private var fill: some View {
+        if fills {
+            filled(coveredSize)
         } else {
-            filled(size)
+            letterboxed
         }
     }
 

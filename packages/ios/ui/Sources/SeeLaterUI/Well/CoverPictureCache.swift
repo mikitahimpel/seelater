@@ -74,30 +74,53 @@ final class CoverPictureCache: @unchecked Sendable {
     }
 }
 
-struct SiteIcon: @unchecked Sendable {
-    let image: CGImage
+public struct SiteIcon: @unchecked Sendable {
+    public let image: CGImage
     /// The icon's own flat edge when it is opaque to the border, so the cover around it reads as
     /// the icon's ground; nil for a shaped or transparent icon.
     let backdrop: CGColor?
+    let isOpaqueToTheEdge: Bool
+    /// A dark mark on a clear ground (GitHub's cat) vanishes on a dark row without a plate.
+    let isDarkMarkOnClear: Bool
 
-    init(image: CGImage) {
+    public init(image: CGImage) {
         self.image = image
-        backdrop = SiteIconBackdrop.colour(of: image)
+        isOpaqueToTheEdge = SiteIconBackdrop.isOpaqueToTheEdge(image)
+        backdrop = isOpaqueToTheEdge ? FlatEdge.colour(of: image) : nil
+        isDarkMarkOnClear = !isOpaqueToTheEdge && SiteIconBackdrop.isDarkMark(image)
     }
 }
 
 enum SiteIconBackdrop {
     private static let sampleSide = 32
     private static let opaqueAlpha: UInt8 = 250
+    private static let markAlpha: UInt8 = 128
+    /// Mean luminance of the mark's pixels, 0 to 255, under which it reads as black ink: black
+    /// and near-black marks, not mid greys or colours that hold up on a dark row.
+    static let darkMarkLuminance = 64.0
 
-    static func colour(of icon: CGImage) -> CGColor? {
-        guard isOpaqueToTheEdge(icon) else {
-            return nil
+    static func isDarkMark(_ icon: CGImage) -> Bool {
+        let side = sampleSide
+        guard let bytes = FlatEdge.rgbaSample(of: icon, side: side) else {
+            return false
         }
-        return FlatEdge.colour(of: icon)
+        var total = 0.0
+        var count = 0
+        for index in stride(from: 0, to: bytes.count, by: 4) where bytes[index + 3] >= markAlpha {
+            let alpha = Double(bytes[index + 3]) / 255
+            let red = Double(bytes[index]) / alpha
+            let green = Double(bytes[index + 1]) / alpha
+            let blue = Double(bytes[index + 2]) / alpha
+            total += 0.2126 * red + 0.7152 * green + 0.0722 * blue
+            count += 1
+        }
+        guard count > 0 else {
+            return false
+        }
+        return total / Double(count) < darkMarkLuminance
     }
 
-    private static func isOpaqueToTheEdge(_ icon: CGImage) -> Bool {
+    static func isOpaqueToTheEdge(_ icon: CGImage) -> Bool {
         let side = sampleSide
         guard let bytes = FlatEdge.rgbaSample(of: icon, side: side) else {
             return false
