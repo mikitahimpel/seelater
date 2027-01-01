@@ -39,9 +39,20 @@ struct CoverPicture: Equatable, @unchecked Sendable {
     let kind: CoverKind
     var flatEdge: CGColor?
     var focus = CGPoint(x: 0.5, y: 0.5)
+    var edges: EdgeColours?
 
     var aspect: CGFloat {
         CGFloat(image.width) / CGFloat(image.height)
+    }
+
+    /// The ground a picture shown whole sits on: its flat edge, else the mean of the two edges
+    /// the frame's spare room touches, so the room reads as the picture carried on.
+    func backdrop(in frame: CGSize) -> CGColor? {
+        if let flatEdge {
+            return flatEdge
+        }
+        let isWiderThanFrame = aspect > frame.width / max(frame.height, 1)
+        return isWiderThanFrame ? edges?.topAndBottom : edges?.leftAndRight
     }
 
     var decodedBytes: Int {
@@ -114,7 +125,8 @@ struct CoverPicture: Equatable, @unchecked Sendable {
         }
         let focus = kind == .photo ? Subject.focus(in: image) : nil
         return CoverPicture(
-            image: image, kind: kind, flatEdge: edge, focus: focus ?? CGPoint(x: 0.5, y: 0.5)
+            image: image, kind: kind, flatEdge: edge, focus: focus ?? CGPoint(x: 0.5, y: 0.5),
+            edges: EdgeColours.of(image)
         )
     }
 }
@@ -418,7 +430,8 @@ enum FlatEdge {
         (0..<3).allSatisfy { abs(a[$0] - b[$0]) <= tolerance }
     }
 
-    private static func sides(_ bytes: [UInt8], side: Int) -> [[[Double]]] {
+    /// Top, bottom, left, right.
+    static func sides(_ bytes: [UInt8], side: Int) -> [[[Double]]] {
         let pixel = { (x: Int, y: Int) -> [Double] in
             let index = (y * side + x) * 4
             return [Double(bytes[index]), Double(bytes[index + 1]), Double(bytes[index + 2])]
@@ -430,6 +443,30 @@ enum FlatEdge {
             (0..<side).map { pixel(0, $0) },
             (0..<side).map { pixel(last, $0) },
         ]
+    }
+}
+
+/// The mean colours of a picture's opposite edges, for the room around it when it is shown whole.
+struct EdgeColours: Equatable, @unchecked Sendable {
+    let topAndBottom: CGColor
+    let leftAndRight: CGColor
+
+    private static let sampleSide = 32
+
+    static func of(_ image: CGImage) -> EdgeColours? {
+        guard let bytes = FlatEdge.rgbaSample(of: image, side: sampleSide) else {
+            return nil
+        }
+        let sides = FlatEdge.sides(bytes, side: sampleSide)
+        return EdgeColours(
+            topAndBottom: mean(sides[0] + sides[1]), leftAndRight: mean(sides[2] + sides[3])
+        )
+    }
+
+    private static func mean(_ pixels: [[Double]]) -> CGColor {
+        let count = Double(max(pixels.count, 1))
+        let channel = { (index: Int) in pixels.reduce(0.0) { $0 + $1[index] } / count / 255 }
+        return CGColor(srgbRed: channel(0), green: channel(1), blue: channel(2), alpha: 1)
     }
 }
 

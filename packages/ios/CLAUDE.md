@@ -71,28 +71,34 @@ Every service has a live version and an in-memory `Sample…` version (tests, pr
   `TwoTone`, which also needs three quarters of the pixels within 16 levels of the two, so a soft
   photo in two hues stays a photo). Every place names one `CoverFrame` (`LinkCover(frame:)`,
   `RemoteThumbnail`, `RemotePicture`): `thumbnail` (square, radius 22% of the side), `card` (about 4:3, radius 18) or
-  `hero` (radius 28). `CoverLayout.layout(kind:pictureAspect:frame:)` is the one table, a test per
-  cell:
+  `hero` (radius 28). The hero's shape never waits for the picture (`CoverFrame.aspect`): 3:2 when
+  the link names a picture, 2:1 (the well) when it names none, so nothing moves when it loads and a
+  zoom lands on the final size. `CoverLayout.layout(kind:frame:)` is the one table, a test per cell:
 
   | | thumbnail | card | hero |
   |---|---|---|---|
-  | photo | fill around the subject | fill around the subject | frame takes the picture's aspect (1:1 to 2:1), fill beyond |
-  | card | trimmed card, whole, 6% inset (at least 10 pt) on its edge colour: the same picture as the link's page | same | same; frame takes the trimmed aspect (1:1 to 2:1) |
-  | logo | 60% on its edge colour | 40% | 30%, frame 2:1 |
+  | photo | fill around the subject | same | same |
+  | card | trimmed card, whole, 6% inset (at least 10 pt) on its edge colour: the same picture as the link's page | same | same |
+  | logo | 60% on its edge colour | 40% | 30% |
   | none | the site's icon (`coverSiteIcon`, `SiteIconLoader`), 55%, on its own edge colour or a neutral fill; no icon: the well | same | the well |
 
-  `Subject` (Vision saliency) and `CoverCrop` anchor the fill. Always a 0.5 pt rim at `.primary`
-  10%; never stretched, no letterbox bars, no blurred backdrops. A picture that would need more than
-  1.5 device pixels per picture pixel (`CoverSharpness`) is shown whole at that size instead, on the
-  cover's flat fill. Pictures decode at 2400 px at most. `Letterbox` cuts bars on one axis only (a mark on black is a logo, not bars); `FlatEdge` takes the colour that three sides agree on (a card with an accent bar is still a card). Small frames of a repo show its owner's avatar (`OwnerAvatar`). A GitHub row's cover is its
+  `Subject` (Vision saliency) and `CoverCrop` anchor the fill. A photo whose fill would show under
+  60% of its long side (`CoverCrop.showsWhole`: a tall product shot, a wide sharing picture in a
+  square) is shown whole, edge to edge on the other axis, on its own edge colour (`EdgeColours`:
+  the mean of the two edges the room touches). Always a 0.5 pt rim at `.primary` 10%; never
+  stretched, no inner border or inset round a photo, no blurred backdrops. A photo fills up to 2
+  device pixels per picture pixel (`CoverSharpness.maxFillUpscale`); past that it is shown whole at
+  1.5, on its edge colour. Pictures decode at 2400 px at most. `Letterbox` cuts bars on one axis only (a mark on black is a logo, not bars); `FlatEdge` takes the colour that three sides agree on (a card with an accent bar is still a card). Small frames of a repo show its owner's avatar (`OwnerAvatar`). A GitHub row's cover is its
   owner's avatar (`LinkDisplay.thumbnailURL`), falling back to `LinkCover(fallbackImage:)`.
   Today's lead card (`RemotePicture(omitsWeakPicture:)`) is laid out without a cover when the link
   has no picture or a photo or card under 720 px wide (`CoverPictureRules.leads`), never the well.
   `SiteIconLoader` finds a site's icon in order: `/apple-touch-icon.png`, the icons the home page
   declares (`DeclaredIcons`: touch icons first, largest first, no SVG), `/favicon.ico` (its
   largest frame), the browser's reported icon; it stops at the first of 96 px or more, else keeps
-  the largest. A link's page leads its site name with that icon (`SiteIconLabel`), or shows the
-  name alone.
+  the largest. A link's page leads its site name with that icon (`SiteIconLabel`, its place kept
+  while looking it up), or shows the name alone. A site icon is drawn as the site drew it, clipped
+  to 22% radius (`SiteIconImage`), never on a white plate; only a dark mark on a clear ground
+  (`SiteIcon.isDarkMarkOnClear`) sits on the neutral `.fill.secondary` plate, in dark mode.
   `-demo -cover-gallery` (debug) shows every sample picture in every frame;
   `-cover-gallery-folder <path>` adds real pictures from a folder kept out of git.
   Debug builds bundle CC0 photos for the `-demo` links (`apps/ios/DemoPictures`, credits in its

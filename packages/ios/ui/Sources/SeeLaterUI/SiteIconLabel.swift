@@ -1,9 +1,8 @@
 import SwiftUI
 
 /// A site's name led by its icon. A site without an icon shows the name alone, never a stand-in.
+/// While the icon is being looked up its place is kept, so the name does not move when it arrives.
 public struct SiteIconLabel<Label: View>: View {
-    private static var cornerShare: CGFloat { 0.22 }
-
     let pageURL: String
     let iconSide: CGFloat
     let spacing: CGFloat
@@ -20,29 +19,27 @@ public struct SiteIconLabel<Label: View>: View {
         self.iconSide = iconSide
         self.spacing = spacing
         self.label = label()
-        if let known = SiteIconCache.shared.icon(forPage: pageURL) {
+        if case .icon(let known) = SiteIconCache.shared.lookup(forPage: pageURL) {
             _lookup = State(initialValue: IconLookup(page: pageURL, icon: known))
+        } else if case .none = SiteIconCache.shared.lookup(forPage: pageURL) {
+            _lookup = State(initialValue: IconLookup(page: pageURL, icon: nil))
         }
     }
 
     public var body: some View {
         HStack(spacing: spacing) {
             if let icon {
-                Image(decorative: icon.image, scale: 1)
-                    .resizable()
-                    .interpolation(.high)
-                    .frame(width: iconSide, height: iconSide)
-                    .clipShape(.rect(cornerRadius: iconSide * Self.cornerShare, style: .continuous))
-                    .coverRim(
-                        .rect(cornerRadius: iconSide * Self.cornerShare, style: .continuous)
-                    )
+                SiteIconImage(icon: icon, side: iconSide)
                     .transition(.opacity)
+            } else if !isLookedUp {
+                Color.clear
+                    .frame(width: iconSide, height: iconSide)
             }
             label
         }
         .animation(reduceMotion ? nil : SkeletonMetrics.fade, value: icon == nil)
         .task(id: pageURL) {
-            guard lookup?.page != pageURL else {
+            guard !isLookedUp else {
                 return
             }
             let found = await SiteIconCache.shared.icon(forPage: pageURL, from: source)
@@ -50,7 +47,11 @@ public struct SiteIconLabel<Label: View>: View {
         }
     }
 
+    private var isLookedUp: Bool {
+        lookup?.page == pageURL
+    }
+
     private var icon: SiteIcon? {
-        lookup?.page == pageURL ? lookup?.icon : nil
+        isLookedUp ? lookup?.icon : nil
     }
 }

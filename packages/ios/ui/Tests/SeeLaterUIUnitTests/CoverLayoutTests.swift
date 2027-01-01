@@ -7,7 +7,7 @@ import Testing
     private func layout(_ kind: CoverKind?, _ aspect: CGFloat = 1.5, _ frame: CoverFrame)
         -> CoverLayout
     {
-        CoverLayout.layout(kind: kind, pictureAspect: aspect, frame: frame)
+        CoverLayout.layout(kind: kind, frame: frame)
     }
 
     @Test(arguments: [CoverFrame.thumbnail, .card, .hero])
@@ -42,22 +42,43 @@ import Testing
         #expect(layout(nil, 1.5, .hero).treatment == .well)
     }
 
-    @Test func onlyTheHeroFollowsThePicture() {
-        #expect(layout(.photo, 1.5, .thumbnail).frameAspect == nil)
-        #expect(layout(.photo, 1.5, .card).frameAspect == nil)
-        #expect(layout(.photo, 1.5, .hero).frameAspect == 1.5)
+    @Test func onlyTheHeroHasItsOwnAspect() {
+        #expect(CoverFrame.thumbnail.aspect(namesPicture: true) == nil)
+        #expect(CoverFrame.card.aspect(namesPicture: true) == nil)
     }
 
-    @Test func theHeroAspectIsClampedBetweenSquareAndTwoToOne() {
-        #expect(layout(.photo, 0.4, .hero).frameAspect == 1)
-        #expect(layout(.photo, 2.9, .hero).frameAspect == 2)
-        #expect(layout(.card, 2, .hero).frameAspect == 2)
-        #expect(layout(.card, 1.78, .hero).frameAspect == 1.78)
+    @Test func theHeroReservesThreeToTwoBeforeItsPictureLoads() {
+        #expect(CoverFrame.hero.aspect(namesPicture: true) == 1.5)
     }
 
-    @Test func aLogoOrNoPictureGivesTheHeroTwoToOne() {
-        #expect(layout(.logo, 1, .hero).frameAspect == 2)
-        #expect(layout(nil, 1, .hero).frameAspect == 2)
+    @Test func aLinkWithNoPictureNamedGivesTheHeroTwoToOne() {
+        #expect(CoverFrame.hero.aspect(namesPicture: false) == 2)
+    }
+}
+
+@Suite struct CoverWholeTests {
+    private let square = CGSize(width: 76, height: 76)
+    private let hero = CGSize(width: 390, height: 260)
+
+    @Test func aTallProductShotIsShownWholeInASquare() {
+        #expect(CoverCrop.showsWhole(pictureAspect: 800.0 / 1420, frame: square))
+    }
+
+    @Test func aTallProductShotIsShownWholeInTheHero() {
+        #expect(CoverCrop.showsWhole(pictureAspect: 800.0 / 1420, frame: hero))
+    }
+
+    @Test func aWideSharingPictureFillsTheHero() {
+        #expect(!CoverCrop.showsWhole(pictureAspect: 1.91, frame: hero))
+    }
+
+    @Test func aPictureNearTheFramesShapeFills() {
+        #expect(!CoverCrop.showsWhole(pictureAspect: 4.0 / 3, frame: square))
+        #expect(!CoverCrop.showsWhole(pictureAspect: 0.75, frame: square))
+    }
+
+    @Test func aWideSharingPictureIsShownWholeInASquare() {
+        #expect(CoverCrop.showsWhole(pictureAspect: 1.91, frame: square))
     }
 }
 

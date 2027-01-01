@@ -55,13 +55,12 @@ public struct LinkCover: View {
         if isOmitted {
             EmptyView()
         } else if let frame {
-            let layout = self.layout(in: frame)
-            sized(cover, aspect: layout.frameAspect)
+            let namesPicture = !Self.urls(image: image, fallback: fallbackImage).isEmpty
+            sized(cover, aspect: frame.aspect(namesPicture: namesPicture))
                 .clipShape(CoverShape(frame))
                 .overlay {
                     CoverShape(frame).strokeBorder(.primary.opacity(0.1), lineWidth: 0.5)
                 }
-                .animation(.easeOut(duration: 0.25), value: layout.frameAspect)
         } else {
             cover
         }
@@ -76,9 +75,7 @@ public struct LinkCover: View {
     }
 
     private func layout(in frame: CoverFrame) -> CoverLayout {
-        CoverLayout.layout(
-            kind: picture?.kind, pictureAspect: picture?.aspect ?? 1, frame: frame
-        )
+        CoverLayout.layout(kind: picture?.kind, frame: frame)
     }
 
     private var cover: some View {
