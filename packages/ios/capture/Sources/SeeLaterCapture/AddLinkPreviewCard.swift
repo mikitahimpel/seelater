@@ -48,7 +48,8 @@ struct AddLinkPreviewCard: View {
                 url: preview?.imageURL,
                 seed: host,
                 side: Self.thumbnailSide,
-                pageURL: link.absoluteString
+                pageURL: link.absoluteString,
+                isVideo: preview?.isVideo ?? false
             )
             VStack(alignment: .leading, spacing: 3) {
                 Text(preview?.title ?? host)
