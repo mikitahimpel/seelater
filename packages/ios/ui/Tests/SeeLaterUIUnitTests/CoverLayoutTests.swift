@@ -92,8 +92,8 @@ import UniformTypeIdentifiers
         return data as Data
     }
 
-    @Test func whiteBarsAroundAGreyCardAreCutAndTheCardSitsOnItsOwnGrey() throws {
-        let picture = try #require(CoverPicture.decode(try greyCardBetweenWhiteBars()))
+    @Test func whiteBarsAroundAGreyCardAreCutAndTheCardSitsOnItsOwnGrey() async throws {
+        let picture = try #require(await CoverPicture.decode(try greyCardBetweenWhiteBars()))
         #expect(picture.kind == .card)
         let ground = try #require(picture.flatEdge?.components)
         #expect(ground.prefix(3).allSatisfy { abs($0 - 0.937) < 0.02 })
@@ -105,7 +105,7 @@ import UniformTypeIdentifiers
         }
     }
 
-    @Test func aTallPhotoStaysAPhotoAndFills() throws {
+    @Test func aTallPhotoStaysAPhotoAndFills() async throws {
         let context = CGContext(
             data: nil, width: 600, height: 1000, bitsPerComponent: 8, bytesPerRow: 0,
             space: CGColorSpaceCreateDeviceRGB(),
@@ -128,7 +128,7 @@ import UniformTypeIdentifiers
         )
         CGImageDestinationAddImage(destination, context.makeImage()!, nil)
         #expect(CGImageDestinationFinalize(destination))
-        let picture = try #require(CoverPicture.decode(data as Data))
+        let picture = try #require(await CoverPicture.decode(data as Data))
         #expect(picture.kind == .photo)
         #expect(picture.image.height == 1000)
         #expect(CoverLayout.layout(kind: .photo, frame: .hero).treatment == .fill)
@@ -212,7 +212,7 @@ import UniformTypeIdentifiers
 }
 
 @Suite struct SubjectTests {
-    @Test func attentionFindsABrightBlockOnTheLeft() {
+    @Test func attentionFindsABrightBlockOnTheLeft() async {
         let side = 256
         let context = CGContext(
             data: nil, width: side * 2, height: side, bitsPerComponent: 8, bytesPerRow: 0,
@@ -223,7 +223,7 @@ import UniformTypeIdentifiers
         context.fill(CGRect(x: 0, y: 0, width: side * 2, height: side))
         context.setFillColor(CGColor(red: 1, green: 0.9, blue: 0.3, alpha: 1))
         context.fill(CGRect(x: 30, y: 90, width: 90, height: 90))
-        let focus = Subject.focus(in: context.makeImage()!)
+        let focus = await Subject.focus(in: context.makeImage()!)
         #expect(focus != nil)
         #expect((focus?.x ?? 1) < 0.5)
     }

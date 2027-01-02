@@ -22,7 +22,7 @@ import UniformTypeIdentifiers
         #expect(reach == CGSize(width: 300, height: 150))
     }
 
-    @Test func aHugePictureIsDecodedNoLargerThanTheCap() throws {
+    @Test func aHugePictureIsDecodedNoLargerThanTheCap() async throws {
         let big = image(width: CoverPicture.maxDecodedSide + 600, height: 1800)
         let data = NSMutableData()
         let destination = try #require(
@@ -30,7 +30,7 @@ import UniformTypeIdentifiers
         )
         CGImageDestinationAddImage(destination, big, nil)
         #expect(CGImageDestinationFinalize(destination))
-        let picture = try #require(CoverPicture.decode(data as Data))
+        let picture = try #require(await CoverPicture.decode(data as Data))
         #expect(max(picture.image.width, picture.image.height) <= CoverPicture.maxDecodedSide)
     }
 }

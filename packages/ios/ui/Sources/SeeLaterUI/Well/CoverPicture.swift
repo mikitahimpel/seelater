@@ -61,7 +61,7 @@ struct CoverPicture: Equatable, @unchecked Sendable {
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             return .rejected
         }
-        let decoded = await Task.detached(priority: .utility) { decode(data) }.value
+        let decoded = await Task.detached(priority: .utility) { await decode(data) }.value
         return decoded.map(Fetched.picture) ?? .rejected
     }
 
@@ -84,7 +84,7 @@ struct CoverPicture: Equatable, @unchecked Sendable {
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 
-    static func decode(_ data: Data) -> CoverPicture? {
+    static func decode(_ data: Data) async -> CoverPicture? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
             let decoded = decodedImage(source)
         else {
@@ -112,7 +112,7 @@ struct CoverPicture: Equatable, @unchecked Sendable {
             let trimmed = ContentExtent.crop(image, to: content) ?? image
             return CoverPicture(image: trimmed, kind: kind, flatEdge: edge)
         }
-        let focus = kind == .photo ? Subject.focus(in: image) : nil
+        let focus = await Subject.focus(in: image)
         return CoverPicture(
             image: image, kind: kind, flatEdge: edge, focus: focus ?? CGPoint(x: 0.5, y: 0.5)
         )
@@ -238,17 +238,24 @@ enum Subject {
 
     private static let subjectThreshold: Float = 0.5
 
-    /// One saliency request at a time, process-wide. Two requests at once deadlocked on a Mac
-    /// without the hardware image scaler (the CI runner's VM), holding their threads until every
-    /// task waiting on the cooperative pool stalled. Covers decode in parallel in the app too; a
-    /// request on a 256 px picture takes milliseconds, so queuing them costs nothing visible.
-    private static let saliencyLock = NSLock()
+    /// Vision's requests run here, one at a time, never on the cooperative pool. A request blocks
+    /// its thread and needs pool threads for its own work: with a few pictures decoding at once
+    /// on a Mac with few cores (the CI runner's VM), blocked requests took every pool thread and
+    /// none could finish. The caller suspends instead of blocking, so the pool stays free.
+    private static let queue = DispatchQueue(label: "SeeLaterUI.Subject", qos: .utility)
 
-    static func focus(in image: CGImage) -> CGPoint? {
-        let small = shrunk(image)
-        return saliencyLock.withLock {
-            saliencyMap(of: small).flatMap(centreOfMass(of:))
+    static func focus(in image: CGImage) async -> CGPoint? {
+        let small = SendableImage(image: shrunk(image))
+        return await withCheckedContinuation { continuation in
+            queue.async {
+                let focus = saliencyMap(of: small.image).flatMap(centreOfMass(of:))
+                continuation.resume(returning: focus)
+            }
         }
+    }
+
+    private struct SendableImage: @unchecked Sendable {
+        let image: CGImage
     }
 
     private static func saliencyMap(of image: CGImage) -> CVPixelBuffer? {
