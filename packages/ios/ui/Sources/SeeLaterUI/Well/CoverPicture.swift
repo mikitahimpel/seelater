@@ -39,20 +39,9 @@ struct CoverPicture: Equatable, @unchecked Sendable {
     let kind: CoverKind
     var flatEdge: CGColor?
     var focus = CGPoint(x: 0.5, y: 0.5)
-    var edges: EdgeColours?
 
     var aspect: CGFloat {
         CGFloat(image.width) / CGFloat(image.height)
-    }
-
-    /// The ground a picture shown whole sits on: its flat edge, else the mean of the two edges
-    /// the frame's spare room touches, so the room reads as the picture carried on.
-    func backdrop(in frame: CGSize) -> CGColor? {
-        if let flatEdge {
-            return flatEdge
-        }
-        let isWiderThanFrame = aspect > frame.width / max(frame.height, 1)
-        return isWiderThanFrame ? edges?.topAndBottom : edges?.leftAndRight
     }
 
     var decodedBytes: Int {
@@ -125,8 +114,7 @@ struct CoverPicture: Equatable, @unchecked Sendable {
         }
         let focus = kind == .photo ? Subject.focus(in: image) : nil
         return CoverPicture(
-            image: image, kind: kind, flatEdge: edge, focus: focus ?? CGPoint(x: 0.5, y: 0.5),
-            edges: EdgeColours.of(image)
+            image: image, kind: kind, flatEdge: edge, focus: focus ?? CGPoint(x: 0.5, y: 0.5)
         )
     }
 }
@@ -430,8 +418,7 @@ enum FlatEdge {
         (0..<3).allSatisfy { abs(a[$0] - b[$0]) <= tolerance }
     }
 
-    /// Top, bottom, left, right.
-    static func sides(_ bytes: [UInt8], side: Int) -> [[[Double]]] {
+    private static func sides(_ bytes: [UInt8], side: Int) -> [[[Double]]] {
         let pixel = { (x: Int, y: Int) -> [Double] in
             let index = (y * side + x) * 4
             return [Double(bytes[index]), Double(bytes[index + 1]), Double(bytes[index + 2])]
@@ -446,33 +433,16 @@ enum FlatEdge {
     }
 }
 
-/// The mean colours of a picture's opposite edges, for the room around it when it is shown whole.
-struct EdgeColours: Equatable, @unchecked Sendable {
-    let topAndBottom: CGColor
-    let leftAndRight: CGColor
-
-    private static let sampleSide = 32
-
-    static func of(_ image: CGImage) -> EdgeColours? {
-        guard let bytes = FlatEdge.rgbaSample(of: image, side: sampleSide) else {
-            return nil
-        }
-        let sides = FlatEdge.sides(bytes, side: sampleSide)
-        return EdgeColours(
-            topAndBottom: mean(sides[0] + sides[1]), leftAndRight: mean(sides[2] + sides[3])
-        )
-    }
-
-    private static func mean(_ pixels: [[Double]]) -> CGColor {
-        let count = Double(max(pixels.count, 1))
-        let channel = { (index: Int) in pixels.reduce(0.0) { $0 + $1[index] } / count / 255 }
-        return CGColor(srgbRed: channel(0), green: channel(1), blue: channel(2), alpha: 1)
-    }
-}
-
+/// Cuts flat bars a site put round its picture: black letterbox bars, or white bars above and
+/// below a light card. A bar is a run of rows (or columns) in one flat colour, taken from the
+/// outermost row; it ends where the picture's own ground starts, even a ground only a little off
+/// the bar's colour (a light grey card between white bars).
 enum Letterbox {
     private static let sampleSide = 64
     private static let darkLimit: UInt8 = 24
+    /// JPEG noise moves a flat bar a few levels; a light grey card's ground sits 15 or more off
+    /// white, so the bar ends there.
+    private static let barTolerance = 8
     private static let minimumBarShare = 0.04
 
     static func trimmed(_ image: CGImage) -> CGImage {
@@ -480,12 +450,10 @@ enum Letterbox {
             return image
         }
         let side = sampleSide
-        let isDarkRow = { (y: Int) in (0..<side).allSatisfy { x in pixels.isDark(x: x, y: y) } }
-        let isDarkColumn = { (x: Int) in (0..<side).allSatisfy { y in pixels.isDark(x: x, y: y) } }
-        let top = (0..<side).prefix(while: isDarkRow).count
-        let bottom = (0..<side).reversed().prefix(while: isDarkRow).count
-        let left = (0..<side).prefix(while: isDarkColumn).count
-        let right = (0..<side).reversed().prefix(while: isDarkColumn).count
+        let top = barLength(pixels, along: (0..<side).map { y in { x in (x, y) } })
+        let bottom = barLength(pixels, along: (0..<side).reversed().map { y in { x in (x, y) } })
+        let left = barLength(pixels, along: (0..<side).map { x in { y in (x, y) } })
+        let right = barLength(pixels, along: (0..<side).reversed().map { x in { y in (x, y) } })
         let minimum = Int((Double(side) * minimumBarShare).rounded(.up))
         let rows = (top >= minimum ? top : 0, bottom >= minimum ? bottom : 0)
         let columns = (left >= minimum ? left : 0, right >= minimum ? right : 0)
@@ -528,22 +496,58 @@ enum Letterbox {
             context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
             return true
         }
-        return drawn ? Sample(bytes: bytes, side: side, darkLimit: darkLimit) : nil
+        return drawn ? Sample(bytes: bytes, side: side) : nil
+    }
+
+    private typealias Line = (Int) -> (x: Int, y: Int)
+
+    /// How many lines from the outside in are one flat colour, the outermost line's.
+    private static func barLength(_ pixels: Sample, along lines: [Line]) -> Int {
+        guard let outermost = lines.first, let bar = pixels.flatColour(of: outermost) else {
+            return 0
+        }
+        return lines.prefix { line in pixels.isLine(line, inColour: bar) }.count
     }
 
     private struct Sample {
         let bytes: [UInt8]
         let side: Int
-        let darkLimit: UInt8
 
-        func isDark(x: Int, y: Int) -> Bool {
-            let index = (y * side + x) * 4
-            let alpha = bytes[index + 3]
-            guard alpha > 200 else {
-                return false
+        private static let opaqueAlpha: UInt8 = 200
+
+        func flatColour(of line: Line) -> [Int]? {
+            let first = pixel(line(0))
+            guard let first, isLine(line, inColour: first) else {
+                return nil
             }
-            return bytes[index] <= darkLimit && bytes[index + 1] <= darkLimit
-                && bytes[index + 2] <= darkLimit
+            return first
         }
+
+        func isLine(_ line: Line, inColour bar: [Int]) -> Bool {
+            (0..<side).allSatisfy { index in
+                guard let colour = pixel(line(index)) else {
+                    return false
+                }
+                return Letterbox.matches(colour, bar)
+            }
+        }
+
+        private func pixel(_ point: (x: Int, y: Int)) -> [Int]? {
+            let index = (point.y * side + point.x) * 4
+            guard bytes[index + 3] > Self.opaqueAlpha else {
+                return nil
+            }
+            return [Int(bytes[index]), Int(bytes[index + 1]), Int(bytes[index + 2])]
+        }
+    }
+
+    private static func matches(_ colour: [Int], _ bar: [Int]) -> Bool {
+        let bothDark = isDark(colour) && isDark(bar)
+        let close = (0..<3).allSatisfy { abs(colour[$0] - bar[$0]) <= barTolerance }
+        return bothDark || close
+    }
+
+    private static func isDark(_ colour: [Int]) -> Bool {
+        colour.allSatisfy { $0 <= Int(darkLimit) }
     }
 }

@@ -1,5 +1,8 @@
 import SwiftUI
 
+/// A photo always fills its frame, around its subject: a photo has no flat ground to carry on
+/// beside it, so any room left round it would read as bands. A card or a logo sits whole on its
+/// own flat edge colour, which is the same colour as its ground, so there is no seam.
 struct PictureInFrame: View {
     let picture: CoverPicture
     let layout: CoverLayout
@@ -9,8 +12,8 @@ struct PictureInFrame: View {
 
     var body: some View {
         ZStack {
-            if let backdrop = backdrop {
-                Color(cgColor: backdrop)
+            if let edge = picture.flatEdge, layout.treatment != .fill {
+                Color(cgColor: edge)
             }
             content
         }
@@ -22,7 +25,7 @@ struct PictureInFrame: View {
         let shorter = min(frame.width, frame.height)
         switch layout.treatment {
         case .fill:
-            fill
+            filled
         case .fit(let inset):
             let room = CoverFit.room(in: frame, inset: inset)
             whole(picture.image, maxWidth: room.width, maxHeight: room.height)
@@ -33,39 +36,8 @@ struct PictureInFrame: View {
         }
     }
 
-    private var backdrop: CGColor? {
-        guard layout.treatment != .fill || !fills else {
-            return nil
-        }
-        return picture.backdrop(in: frame)
-    }
-
-    private var coveredSize: CGSize {
-        CoverCrop.coveredSize(pictureAspect: picture.aspect, frame: frame)
-    }
-
-    private var fills: Bool {
-        let pixels = CGSize(width: picture.image.width, height: picture.image.height)
-        let isTooSoft = CoverSharpness.needsLetterbox(
-            covered: coveredSize, imagePixels: pixels, scale: scale
-        )
-        let cutsTooMuch = CoverCrop.showsWhole(pictureAspect: picture.aspect, frame: frame)
-        return !isTooSoft && !cutsTooMuch
-    }
-
-    @ViewBuilder private var fill: some View {
-        if fills {
-            filled(coveredSize)
-        } else {
-            letterboxed
-        }
-    }
-
-    private var letterboxed: some View {
-        whole(picture.image, maxWidth: frame.width, maxHeight: frame.height)
-    }
-
-    private func filled(_ size: CGSize) -> some View {
+    private var filled: some View {
+        let size = CoverCrop.coveredSize(pictureAspect: picture.aspect, frame: frame)
         let origin = CoverCrop.origin(
             pictureAspect: picture.aspect, frame: frame, focus: picture.focus
         )

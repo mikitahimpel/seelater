@@ -17,23 +17,6 @@ import UniformTypeIdentifiers
         return context.makeImage()!
     }
 
-    @Test func aPhotoFillsWhenItNeedsAtMostTwiceThePixels() {
-        let covered = CGSize(width: 393, height: 262)
-        #expect(!CoverSharpness.needsLetterbox(
-            covered: covered, imagePixels: CGSize(width: 1200, height: 800), scale: 3
-        ))
-        #expect(CoverSharpness.needsLetterbox(
-            covered: covered, imagePixels: CGSize(width: 500, height: 333), scale: 3
-        ))
-    }
-
-    @Test func aPhotoJustShortOfTheLeadCardFillsItRatherThanSittingInARing() {
-        let leadCardOnALargePhone = CGSize(width: 390, height: 260)
-        #expect(!CoverSharpness.needsLetterbox(
-            covered: leadCardOnALargePhone, imagePixels: CGSize(width: 760, height: 507), scale: 3
-        ))
-    }
-
     @Test func reachIsInPointsAtTheDeviceScale() {
         let reach = CoverSharpness.reach(of: image(width: 600, height: 300), scale: 3)
         #expect(reach == CGSize(width: 300, height: 150))

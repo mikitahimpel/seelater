@@ -10,7 +10,7 @@ struct CoverGalleryView: View {
     private static let thumbnailSide: CGFloat = 64
     private static let cardSize = CGSize(width: 156, height: 116)
 
-    @State private var samples = CoverSamples.all().dropFirst(CoverSamples.skipped).map { $0 }
+    @State private var samples = CoverSamples.shown()
 
     var body: some View {
         ScrollView {
@@ -63,16 +63,40 @@ enum CoverSamples {
         return Int(arguments[index + 1]) ?? 0
     }
 
+    /// `-cover-gallery-only a,b` shows only the named samples, in that order.
+    static var only: [String]? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-cover-gallery-only"),
+            arguments.indices.contains(index + 1)
+        else {
+            return nil
+        }
+        return arguments[index + 1].split(separator: ",").map(String.init)
+    }
+
+    static func shown() -> [CoverSample] {
+        let samples = all()
+        guard let only else {
+            return Array(samples.dropFirst(skipped))
+        }
+        return only.compactMap { name in samples.first { $0.name == name } }
+    }
+
+    /// A sample named `…-jpeg` is saved as a JPEG, so compression noise reaches the rules.
+    private static let jpegQuality: CGFloat = 0.7
+
     static func all() -> [CoverSample] {
         let folder = FileManager.default.temporaryDirectory
             .appending(path: "cover-gallery", directoryHint: .isDirectory)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         var samples = synthetic.map { name, size, draw in
-            let url = folder.appending(path: "\(name).png")
+            let isJPEG = name.hasSuffix("-jpeg")
+            let url = folder.appending(path: "\(name).\(isJPEG ? "jpg" : "png")")
             let image = UIGraphicsImageRenderer(
                 size: size, format: pixelFormat
             ).image { draw($0.cgContext, size) }
-            try? image.pngData()?.write(to: url)
+            let data = isJPEG ? image.jpegData(compressionQuality: jpegQuality) : image.pngData()
+            try? data?.write(to: url)
             return CoverSample(name: name, url: url)
         }
         samples += realPictures()
@@ -125,7 +149,42 @@ enum CoverSamples {
         ("wordmark-white-on-black", CGSize(width: 800, height: 800), wordmark(ink: 1, paper: 0)),
         ("tiny-favicon", CGSize(width: 32, height: 32), logoOnWhite),
         ("tall-drawing-caption-top", CGSize(width: 900, height: 1200), captionedDrawing),
+        ("card-between-white-bars-jpeg", CGSize(width: 800, height: 1420), cardBetweenWhiteBars),
+        ("photo-wide-2x1", CGSize(width: 1400, height: 700), photo(subjectX: 0.6)),
+        ("sharing-card-headline", CGSize(width: 1200, height: 630), sharingCard),
     ]
+
+    /// A shop's product picture: a light grey card with a caption at the top, two rods and a
+    /// footnote, between white bars above and below.
+    private static let cardBetweenWhiteBars: Drawing = { context, size in
+        let bar: CGFloat = 180
+        UIColor.white.setFill()
+        context.fill(CGRect(origin: .zero, size: size))
+        UIColor(red: 0.94, green: 0.937, blue: 0.925, alpha: 1).setFill()
+        context.fill(CGRect(x: 0, y: bar, width: size.width, height: size.height - bar * 2))
+        UIColor(white: 0.15, alpha: 1).setFill()
+        context.fill(CGRect(x: size.width / 2 - 80, y: bar + 60, width: 160, height: 40))
+        for x in [size.width / 2 - 40, size.width / 2 + 40] {
+            context.fill(CGRect(x: x, y: bar + 240, width: 5, height: 560))
+            context.fill(CGRect(x: x - 10, y: bar + 240, width: 25, height: 5))
+            context.fill(CGRect(x: x - 10, y: bar + 795, width: 25, height: 5))
+        }
+        UIColor(white: 0.3, alpha: 1).setFill()
+        context.fill(CGRect(x: 180, y: size.height - bar - 90, width: size.width - 360, height: 18))
+    }
+
+    /// A site's sharing picture: a dark ground with a large headline, a line of text and a mark.
+    private static let sharingCard: Drawing = { context, size in
+        UIColor(red: 0.1, green: 0.12, blue: 0.2, alpha: 1).setFill()
+        context.fill(CGRect(origin: .zero, size: size))
+        UIColor.white.setFill()
+        context.fill(CGRect(x: 90, y: 180, width: size.width * 0.62, height: 80))
+        context.fill(CGRect(x: 90, y: 290, width: size.width * 0.45, height: 80))
+        UIColor(white: 0.65, alpha: 1).setFill()
+        context.fill(CGRect(x: 90, y: 420, width: size.width * 0.5, height: 24))
+        UIColor(red: 0.85, green: 0.45, blue: 0.2, alpha: 1).setFill()
+        context.fillEllipse(in: CGRect(x: 90, y: 70, width: 56, height: 56))
+    }
 
     private static func photo(subjectX: CGFloat, subjectY: CGFloat = 0.55) -> Drawing {
         { context, size in
