@@ -30,7 +30,6 @@ struct NoticeCapsuleOverlay: ViewModifier {
     let clearance: CGFloat
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.tabBarClearance) private var tabBarClearance
 
     func body(content: Content) -> some View {
         content.overlay(alignment: .bottom) {
@@ -42,7 +41,7 @@ struct NoticeCapsuleOverlay: ViewModifier {
                 }
             }
             .animation(animation, value: notice?.id)
-            .padding(.bottom, clearance + tabBarClearance)
+            .padding(.bottom, clearance)
         }
     }
 

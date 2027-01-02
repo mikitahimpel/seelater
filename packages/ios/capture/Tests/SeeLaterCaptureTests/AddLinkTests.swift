@@ -48,3 +48,11 @@ struct AddLinkModelTests {
         #expect(model.phase == .failed(CaptureError.storage("disk").localizedDescription))
     }
 }
+
+struct AddLinkOpeningTests {
+    @Test func opensForTypingUnlessALinkIsKnownToBeCopied() {
+        #expect(AddLinkView.opensForTyping(clipboardHasLink: false))
+        #expect(AddLinkView.opensForTyping(clipboardHasLink: nil))
+        #expect(!AddLinkView.opensForTyping(clipboardHasLink: true))
+    }
+}

@@ -18,6 +18,10 @@ public struct UseWithClaudeCard: View {
         "What's open on my Mac?",
     ]
 
+    private static var labelSpacing: CGFloat { 6 }
+    /// The field hugs Copy by this much on every side, so the two capsules are concentric.
+    private static var fieldInset: CGFloat { 6 }
+
     let connectorURL: URL
     let isEmbedded: Bool
     let copy: @MainActor (URL) -> Void
@@ -36,6 +40,19 @@ public struct UseWithClaudeCard: View {
         self.copy = copy
     }
 
+    /// The address without its scheme, so it reads on one line; Copy still copies the whole URL.
+    static func shownAddress(_ url: URL) -> String {
+        let full = url.absoluteString
+        guard let scheme = url.scheme else {
+            return full
+        }
+        let prefix = scheme + "://"
+        guard full.hasPrefix(prefix) else {
+            return full
+        }
+        return String(full.dropFirst(prefix.count))
+    }
+
     public var body: some View {
         content
             .sensoryFeedback(.success, trigger: copiedCount)
@@ -51,6 +68,7 @@ public struct UseWithClaudeCard: View {
                 questionList
             }
             .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             VStack(alignment: .leading, spacing: 20) {
                 header
@@ -79,35 +97,69 @@ public struct UseWithClaudeCard: View {
         }
     }
 
+    /// One capsule with Copy at its end; at large text sizes Copy moves under the address.
     private var address: some View {
-        HStack(spacing: 12) {
-            Text(connectorURL.absoluteString)
-                .font(.callout.monospaced())
-                .textSelection(.enabled)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityIdentifier("claude-connector-url")
-            Button {
-                copyAddress()
-            } label: {
-                Label(
-                    showsCopied ? "Copied" : "Copy",
-                    systemImage: showsCopied ? "checkmark" : "doc.on.doc"
-                )
-                .font(.subheadline.weight(.semibold))
-                .contentTransition(.symbolEffect(.replace))
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                addressText
+                    .fixedSize()
+                Spacer(minLength: 0)
+                copyButton
             }
-            .buttonStyle(.glass)
-            .accessibilityIdentifier("claude-copy")
+            .padding(.leading, 16)
+            .padding([.trailing, .vertical], Self.fieldInset)
+            .background(addressFill, in: .capsule)
+
+            VStack(alignment: .leading, spacing: 10) {
+                addressText
+                    .minimumScaleFactor(0.7)
+                copyButton
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(addressFill, in: .rect(cornerRadius: 22, style: .continuous))
         }
-        .padding(.leading, 14)
-        .padding(.trailing, 8)
-        .padding(.vertical, 8)
-        .background(
-            isEmbedded ? AnyShapeStyle(.fill.quaternary) : AnyShapeStyle(.background),
-            in: .rect(cornerRadius: 18, style: .continuous)
-        )
+    }
+
+    private var addressFill: AnyShapeStyle {
+        isEmbedded ? AnyShapeStyle(.fill.quaternary) : AnyShapeStyle(.background)
+    }
+
+    private var addressText: some View {
+        Text(Self.shownAddress(connectorURL))
+            .font(.footnote.monospaced())
+            .lineLimit(1)
+            .textSelection(.enabled)
+            .accessibilityLabel(connectorURL.absoluteString)
+            .accessibilityIdentifier("claude-connector-url")
+    }
+
+    private var copyButton: some View {
+        Button {
+            copyAddress()
+        } label: {
+            HStack(spacing: Self.labelSpacing) {
+                Image(systemName: showsCopied ? "checkmark" : "doc.on.doc")
+                    .imageScale(.small)
+                    .contentTransition(.symbolEffect(.replace))
+                copyTitle
+            }
+            .fontWeight(.semibold)
+        }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .controlSize(.small)
+        .accessibilityLabel(showsCopied ? "Copied" : "Copy")
+        .accessibilityIdentifier("claude-copy")
+    }
+
+    /// Keeps the width of the longer title, so the capsule doesn't jump when Copy turns to Copied.
+    private var copyTitle: some View {
+        ZStack {
+            Text("Copied")
+                .hidden()
+            Text(showsCopied ? "Copied" : "Copy")
+        }
     }
 
     private var stepList: some View {
@@ -136,11 +188,17 @@ public struct UseWithClaudeCard: View {
         Button {
             openURL(Self.claudeConnectorsURL)
         } label: {
-            Label("Open Claude", systemImage: "arrow.up.forward.app")
-                .font(.body.weight(.semibold))
-                .frame(maxWidth: .infinity, minHeight: 36)
+            HStack(spacing: Self.labelSpacing) {
+                Image(systemName: "arrow.up.forward.app")
+                Text("Open Claude")
+            }
+            .font(.body.weight(.semibold))
+            // The sheet tints with .primary, which the prominent fill takes; the title inverts it.
+            .foregroundStyle(.background)
+            .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.glass)
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
         .controlSize(.large)
         .accessibilityIdentifier("claude-open")
     }

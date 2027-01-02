@@ -13,7 +13,6 @@ public struct TodayView<Detail: View, Destinations: ViewModifier, Banner: View>:
 
     @Environment(\.openURL) private var openURL
     @Environment(\.showAccount) private var showAccount
-    @Namespace private var zoom
     @State private var path = NavigationPath()
     @State private var sinking: Set<LinkID> = []
 
@@ -35,6 +34,7 @@ public struct TodayView<Detail: View, Destinations: ViewModifier, Banner: View>:
     public var body: some View {
         NavigationStack(path: $path) {
             list
+                .tabBarRoom()
                 .modifier(destinations)
         }
         .hidesTabBar(whilePushed: !path.isEmpty)
@@ -105,12 +105,7 @@ public struct TodayView<Detail: View, Destinations: ViewModifier, Banner: View>:
 
     @ViewBuilder private func detailScreen(_ pick: TodayPick) -> some View {
         if let detail {
-            #if os(iOS)
             detail(pick)
-                .navigationTransition(.zoom(sourceID: pick.id, in: zoom))
-            #else
-            detail(pick)
-            #endif
         }
     }
 
@@ -143,14 +138,13 @@ public struct TodayView<Detail: View, Destinations: ViewModifier, Banner: View>:
     }
 
     private func row(_ pick: TodayPick, isLead: Bool, isNew: Bool) -> some View {
-        let zoomSource = detail == nil ? nil : zoom
-        return Button {
+        Button {
             open(pick)
         } label: {
             if isLead {
-                TodayLeadCard(pick: pick, isNewSinceYesterday: isNew, zoom: zoomSource)
+                TodayLeadCard(pick: pick, isNewSinceYesterday: isNew)
             } else {
-                TodayRow(pick: pick, isNewSinceYesterday: isNew, zoom: zoomSource)
+                TodayRow(pick: pick, isNewSinceYesterday: isNew)
             }
         }
         .buttonStyle(.coverPress)

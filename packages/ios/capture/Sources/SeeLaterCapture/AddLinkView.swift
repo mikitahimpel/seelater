@@ -9,26 +9,37 @@ public struct AddLinkView: View {
     private static let errorHeight: CGFloat = 80
 
     let model: AddLinkModel
-    let clipboardHasLink: Bool
+    let clipboardHasLink: Bool?
     let close: () -> Void
 
     @FocusState private var fieldFocused: Bool
+    @State private var opensForTyping: Bool
     @State private var saveCount = 0
     @State private var failureCount = 0
     @State private var confirmed = false
 
     public init(
         model: AddLinkModel,
-        clipboardHasLink: Bool,
+        clipboardHasLink: Bool?,
         close: @escaping () -> Void
     ) {
         self.model = model
         self.clipboardHasLink = clipboardHasLink
         self.close = close
+        let opensForTyping = Self.opensForTyping(clipboardHasLink: clipboardHasLink)
+        _opensForTyping = State(initialValue: opensForTyping)
     }
 
     private var offersPaste: Bool {
-        clipboardHasLink && model.text.isEmpty
+        clipboardHasLink == true && model.text.isEmpty
+    }
+
+    /// With nothing known to paste, the sheet opens large with the keyboard up. The system lifts a
+    /// shorter sheet above the keyboard, and the keyboard starts a few frames after the sheet, so
+    /// that lift would retarget the rise. Decided once: the detent holds if the clipboard answers
+    /// late.
+    static func opensForTyping(clipboardHasLink: Bool?) -> Bool {
+        clipboardHasLink != true
     }
 
     private var failureMessage: String? {
@@ -46,7 +57,11 @@ public struct AddLinkView: View {
             .sensoryFeedback(.success, trigger: saveCount)
             .sensoryFeedback(.error, trigger: failureCount)
             .task(id: model.link) { await model.loadPreview(for: model.link) }
-            .task { fieldFocused = !clipboardHasLink }
+            .onAppear {
+                if opensForTyping {
+                    fieldFocused = true
+                }
+            }
     }
 
     private static var sheetBackground: Color {
@@ -94,7 +109,8 @@ public struct AddLinkView: View {
         }
         .animation(.smooth(duration: 0.3), value: model.link)
         .animation(.smooth(duration: 0.3), value: failureMessage)
-        .presentationDetents([.height(formHeight)])
+        .animation(.smooth(duration: 0.2), value: offersPaste)
+        .presentationDetents(opensForTyping ? [.large] : [.height(formHeight)])
     }
 
     private var fieldRow: some View {

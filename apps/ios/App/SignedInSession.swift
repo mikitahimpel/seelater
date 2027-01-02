@@ -14,7 +14,7 @@ final class SignedInSession {
     let links: LinksModel
     let openTabs: OpenTabsModel
     let saver: any LinkSaving
-    let pasteboard: any PasteboardLinkDetecting
+    let copiedLink: CopiedLinkCache
     let previewer: any LinkPreviewing
     let claudeOnboarding: ClaudeOnboarding
     let accountProfile: AccountProfileModel
@@ -37,7 +37,7 @@ final class SignedInSession {
         self.links = links
         self.openTabs = openTabs
         self.saver = saver
-        self.pasteboard = pasteboard
+        self.copiedLink = CopiedLinkCache(pasteboard: pasteboard)
         self.previewer = previewer
         self.claudeOnboarding = claudeOnboarding
         self.accountProfile = accountProfile

@@ -11,7 +11,6 @@ struct LinkRow: View {
 
     let link: SeeLaterAPI.Link
 
-    @Environment(\.coverZoom) private var coverZoom
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -33,7 +32,6 @@ struct LinkRow: View {
         }
         .padding(.vertical, 4)
         .contentShape(.rect)
-        .zoomSource(id: link.id, in: coverZoom)
         .accessibilityElement(children: .combine)
     }
 

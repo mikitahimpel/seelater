@@ -61,6 +61,7 @@ public struct OpenTabsView: View {
                 filters
             }
             .openTabsNotice(model)
+            .tabBarRoom()
             .sensoryFeedback(.selection, trigger: model.groupBy)
             .sensoryFeedback(.selection, trigger: model.filter)
             .sensoryFeedback(.selection, trigger: expanded)

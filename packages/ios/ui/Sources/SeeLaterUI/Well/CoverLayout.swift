@@ -42,8 +42,7 @@ public enum CoverFrame: Sendable, Equatable, CaseIterable {
     }
 
     /// The hero never waits for its picture to take a shape: a link that names a picture reserves
-    /// 3:2 before it loads, so neither the page's text nor a zoom into the page moves when the
-    /// picture arrives. A picture of another shape fills or sits whole inside (`CoverCrop`).
+    /// 3:2 before it loads, so the page's text does not move when the picture arrives. A picture of another shape fills or sits whole inside (`CoverCrop`).
     public static let heroPictureAspect: CGFloat = 3 / 2
     /// A link that names no picture shows the well, which is known before anything loads.
     public static let heroWellAspect: CGFloat = 2

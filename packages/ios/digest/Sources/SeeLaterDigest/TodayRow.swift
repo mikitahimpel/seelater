@@ -7,7 +7,6 @@ struct TodayRow: View {
 
     let pick: TodayPick
     let isNewSinceYesterday: Bool
-    var zoom: Namespace.ID?
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -23,7 +22,6 @@ struct TodayRow: View {
                 side: Self.coverSide,
                 pageURL: pick.url
             )
-            .zoomSource(pick.id, in: zoom, cornerRadius: ZoomSourceRadius.thumbnail)
             text
             Spacer(minLength: 0)
         }
