@@ -60,9 +60,13 @@ Every service has a live version and an in-memory `Sample…` version (tests, pr
   blur, hidden while the cover rests (`scrollEdgeEffectHidden`). A link's page shows its cover as a rounded card below the bar.
 - A stack showing link screens registers `LinkRoute` through `linkDestinations` (Today:
   `LinkStackDestinations`) on a value path. A custom bottom bar is a `safeAreaBar`.
-- A root screen that pushes link screens marks the cover (not the whole card) as the zoom source,
-  clipped to the cover's radius. Destinations are typed (`navigationDestination(for:)`), never
-  `AnyView`; Today takes the links package's `LinkStackDestinations` as a `ViewModifier`.
+- The app's tab bar floats over the tab view and never changes its safe area; a root screen keeps
+  its room with `tabBarRoom()`. Hiding it for a pushed screen only slides and fades it, so no
+  tab lays out again during a push or pop.
+- A link's screen opens with the system push and closes with the system back and edge swipe: no
+  zoom or matched transition (iOS can leave a zoom's source row hidden after the pop), and nothing
+  heavy on the main thread while it moves. Destinations are typed (`navigationDestination(for:)`),
+  never `AnyView`; Today takes the links package's `LinkStackDestinations` as a `ViewModifier`.
 - **A link's picture** is one framework in `SeeLaterUI` (`Well/CoverLayout.swift`), never decided per
   screen. `CoverPictureRules` accepts a picture only if at least 200 px wide and at most 3:1 after
   `Letterbox` cuts black bars; else the well. `CoverPicture` classifies it once into `CoverKind`:
@@ -72,8 +76,7 @@ Every service has a live version and an in-memory `Sample…` version (tests, pr
   photo in two hues stays a photo). Every place names one `CoverFrame` (`LinkCover(frame:)`,
   `RemoteThumbnail`, `RemotePicture`): `thumbnail` (square, radius 22% of the side), `card` (about 4:3, radius 18) or
   `hero` (radius 28). The hero's shape never waits for the picture (`CoverFrame.aspect`): 3:2 when
-  the link names a picture, 2:1 (the well) when it names none, so nothing moves when it loads and a
-  zoom lands on the final size. `CoverLayout.layout(kind:frame:)` is the one table, a test per cell:
+  the link names a picture, 2:1 (the well) when it names none, so nothing moves when it loads. `CoverLayout.layout(kind:frame:)` is the one table, a test per cell:
 
   | | thumbnail | card | hero |
   |---|---|---|---|

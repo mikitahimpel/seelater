@@ -38,15 +38,16 @@ final class SeeLaterDetailBarUITests: XCTestCase {
         assertRootHeader(app)
     }
 
-    func testTodayHeaderIsBackAfterAZoomDismiss() {
+    func testTodayHeaderIsBackAfterABackSwipe() {
         let app = launchDemo()
         let pick = element(app, "today-link-4")
         XCTAssertTrue(pick.waitForExistence(timeout: Self.launchTimeout))
         pick.tap()
         assertDetailButtons(app)
 
-        pullDownToDismiss(app)
+        completeBackSwipe(app)
         XCTAssertTrue(pick.waitForExistence(timeout: Self.stepTimeout))
+        XCTAssertTrue(pick.isHittable, "Today's pick is back after the swipe")
         assertRootHeader(app)
     }
 
@@ -81,7 +82,7 @@ final class SeeLaterDetailBarUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Open now"].waitForExistence(timeout: Self.stepTimeout))
     }
 
-    func testInboxHeaderIsBackAfterTheBackButtonAndAZoomDismiss() {
+    func testInboxHeaderIsBackAfterTheBackButtonAndABackSwipe() {
         let app = launchDemo()
         element(app, "tab-inbox").tap()
         let link = element(app, "link-link-1")
@@ -95,8 +96,9 @@ final class SeeLaterDetailBarUITests: XCTestCase {
 
         link.tap()
         assertDetailButtons(app)
-        pullDownToDismiss(app)
+        completeBackSwipe(app)
         XCTAssertTrue(link.waitForExistence(timeout: Self.stepTimeout))
+        XCTAssertTrue(link.isHittable, "the link's row is back after the swipe")
         assertRootHeader(app)
     }
 
@@ -116,12 +118,6 @@ final class SeeLaterDetailBarUITests: XCTestCase {
         let account = app.navigationBars.buttons["Account"]
         XCTAssertTrue(account.waitForExistence(timeout: Self.stepTimeout), "no header", line: line)
         XCTAssertTrue(account.isHittable, "the header is not back", line: line)
-    }
-
-    private func pullDownToDismiss(_ app: XCUIApplication) {
-        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
-        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
-        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0)
     }
 
     private func cancelBackSwipe(_ app: XCUIApplication) {

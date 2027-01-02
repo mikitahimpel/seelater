@@ -9,7 +9,6 @@ struct SearchHome: View {
     let model: LinksModel
     let search: (String) -> Void
 
-    @Namespace private var rediscoverZoom
     @State private var arrivedAt = Date.distantPast
 
     var body: some View {
@@ -187,8 +186,6 @@ struct RediscoverCard: View {
 
     let link: SeeLaterAPI.Link
 
-    @Environment(\.coverZoom) private var coverZoom
-
     var body: some View {
         NavigationLink(value: LinkRoute(id: link.id)) {
             VStack(alignment: .leading, spacing: 10) {
@@ -199,7 +196,6 @@ struct RediscoverCard: View {
                 )
                     .frame(maxWidth: .infinity)
                     .frame(height: Self.coverHeight)
-                    .zoomSource(id: link.id, in: coverZoom)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(savedAgo)
                         .seeLaterText(.meta, tone: .secondary)

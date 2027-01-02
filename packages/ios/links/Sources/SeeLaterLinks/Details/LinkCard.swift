@@ -9,8 +9,6 @@ struct LinkCard: View {
     let link: SeeLaterAPI.Link
     let identifier: String
 
-    @Environment(\.coverZoom) private var coverZoom
-
     var body: some View {
         NavigationLink(value: LinkRoute(id: link.id)) {
             VStack(alignment: .leading, spacing: 8) {
@@ -20,7 +18,6 @@ struct LinkCard: View {
                     frame: .card
                 )
                     .frame(width: Self.width, height: Self.coverHeight)
-                    .zoomSource(id: link.id, in: coverZoom)
                 Text(SeeLaterTypography.title(LinkDisplay.title(link)))
                     .seeLaterText(.compactTitle, tone: .primary)
                     .lineLimit(2, reservesSpace: true)

@@ -4,7 +4,6 @@ import SwiftUI
 struct TodayLeadCard: View {
     let pick: TodayPick
     let isNewSinceYesterday: Bool
-    var zoom: Namespace.ID?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -13,7 +12,6 @@ struct TodayLeadCard: View {
                 omitsWeakPicture: true
             )
             .frame(maxWidth: .infinity)
-            .zoomSource(pick.id, in: zoom, cornerRadius: ZoomSourceRadius.hero)
             VStack(alignment: .leading, spacing: 6) {
                 TodayMeta(pick: pick, isNewSinceYesterday: isNewSinceYesterday)
                 Text(pick.title)
