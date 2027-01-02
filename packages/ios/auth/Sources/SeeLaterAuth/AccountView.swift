@@ -140,23 +140,43 @@ public struct AccountView<Settings: View>: View {
 
     private func claude(_ connectorURL: URL) -> some View {
         Section {
-            DisclosureGroup(isExpanded: $showsClaudeSteps) {
+            claudeHeader
+                .id(AccountSection.claude)
+            if showsClaudeSteps {
                 UseWithClaudeCard(connectorURL: connectorURL, isEmbedded: true)
-            } label: {
-                HStack(spacing: 12) {
-                    AppMark(size: 36)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Use with Claude")
-                            .font(.headline)
-                        Text("Ask Claude about your links.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .accessibilityIdentifier("use-with-claude-row")
             }
-            .id(AccountSection.claude)
         }
+    }
+
+    /// Not a DisclosureGroup: its rows are indented past the label's icon, off the card's grid.
+    private var claudeHeader: some View {
+        Button {
+            withAnimation(.snappy) {
+                showsClaudeSteps.toggle()
+            }
+        } label: {
+            HStack(spacing: 12) {
+                AppMark(size: 36)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Use with Claude")
+                        .font(.headline)
+                    Text("Ask Claude about your links.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .rotationEffect(.degrees(showsClaudeSteps ? 90 : 0))
+            }
+            .contentShape(.rect)
+        }
+        .alignmentGuide(.listRowSeparatorLeading) { dimensions in
+            dimensions[.leading]
+        }
+        .accessibilityValue(showsClaudeSteps ? "Expanded" : "Collapsed")
+        .accessibilityIdentifier("use-with-claude-row")
     }
 
     @ViewBuilder private var devices: some View {
