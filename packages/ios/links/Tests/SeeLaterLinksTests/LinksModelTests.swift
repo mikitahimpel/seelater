@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import SeeLaterAPI
 import Testing
 @testable import SeeLaterLinks
@@ -195,4 +196,23 @@ struct LinksModelTests {
         model.apply(.linkDeleted(LinkDeleted(at: Date(), id: LinkID("link-1"))))
         #expect(model.searchResults?.isEmpty == true)
     }
+
+    @Test func anUnchangedLinkLeavesTheFeedUntouched() async {
+        let model = LinksModel(service: SampleLinksService(links: links))
+        await model.reload()
+        let watch = FeedWatch()
+        withObservationTracking {
+            _ = model.feed
+        } onChange: {
+            watch.changes += 1
+        }
+
+        model.apply(links[0])
+
+        #expect(watch.changes == 0)
+    }
+}
+
+final class FeedWatch: @unchecked Sendable {
+    var changes = 0
 }
