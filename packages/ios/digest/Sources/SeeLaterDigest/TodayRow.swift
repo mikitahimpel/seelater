@@ -20,7 +20,8 @@ struct TodayRow: View {
                 fallbackURL: pick.imageURL.flatMap(URL.init(string:)),
                 seed: pick.site,
                 side: Self.coverSide,
-                pageURL: pick.url
+                pageURL: pick.url,
+                isVideo: pick.isVideo
             )
             text
             Spacer(minLength: 0)

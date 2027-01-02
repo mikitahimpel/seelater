@@ -15,9 +15,9 @@ struct LinkCard: View {
                 LinkCover(
                     seed: LinkDisplay.host(link.url), image: LinkDisplay.imageURL(link),
                     pageURL: link.url,
-                    frame: .card
+                    frame: .card, isVideo: LinkDisplay.isVideo(link)
                 )
-                    .frame(width: Self.width, height: Self.coverHeight)
+                    .frame(width: Self.width, height: Self.coverHeight, alignment: .bottom)
                 Text(SeeLaterTypography.title(LinkDisplay.title(link)))
                     .seeLaterText(.compactTitle, tone: .primary)
                     .lineLimit(2, reservesSpace: true)

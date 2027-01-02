@@ -77,7 +77,10 @@ Every service has a live version and an in-memory `Sample…` version (tests, pr
   photo in two hues stays a photo). Every place names one `CoverFrame` (`LinkCover(frame:)`,
   `RemoteThumbnail`, `RemotePicture`): `thumbnail` (square, radius 22% of the side), `card` (about 4:3, radius 18) or
   `hero` (radius 28). The hero's shape never waits for the picture (`CoverFrame.aspect`): 3:2 when
-  the link names a picture, 2:1 (the well) when it names none, so nothing moves when it loads. `CoverLayout.layout(kind:frame:)` is the one table, a test per cell:
+  the link names a picture, 2:1 (the well) when it names none, so nothing moves when it loads. A video link (`type` video) that names a picture is 16:9 in every
+  frame (`CoverFrame.videoAspect`): a thumbnail is a 16:9 tile as wide as the square, a card's tile
+  sits on the card's bottom line, the hero is 16:9. `CoverLayout.layout(kind:frame:videoFrame:)` is the
+  one table, a test per cell:
 
   | | thumbnail | card | hero |
   |---|---|---|---|
@@ -85,6 +88,7 @@ Every service has a live version and an in-memory `Sample…` version (tests, pr
   | card | trimmed card, whole, 6% inset (at least 10 pt) on its edge colour: the same picture as the link's page | same | same |
   | logo | 60% on its edge colour | 40% | 30% |
   | none | the site's icon (`coverSiteIcon`, `SiteIconLoader`), 55%, on its own edge colour or a neutral fill; no icon: the well | same | the well |
+  | video frame | the picture with only even bars cut (`Letterbox.evenBarsCut`: the bars of a 4:3 thumbnail or a pillarbox; a dark studio along one edge stays), filled around its centre: all of a 16:9 frame. Only a landscape picture (`CoverPicture.isVideoFrame`, 1.3 to 1.85); any other picture of a video takes its kind's row | same | same |
 
   `Subject` (Vision saliency) and `CoverCrop` anchor the fill. A photo always fills, however tall,
   wide or small: a photo has no flat ground, so room beside it reads as bands. Only a card or a

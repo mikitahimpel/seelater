@@ -57,6 +57,33 @@ import UniformTypeIdentifiers
     @Test func aLinkWithNoPictureNamedGivesTheHeroTwoToOne() {
         #expect(CoverFrame.hero.aspect(namesPicture: false) == 2)
     }
+
+    @Test(arguments: CoverFrame.allCases, CoverKind.allCases)
+    func aVideoFrameIsWholeInEveryFrameWhateverItsKind(frame: CoverFrame, kind: CoverKind) {
+        let layout = CoverLayout.layout(kind: kind, frame: frame, videoFrame: true)
+        #expect(layout.treatment == .videoFrame)
+    }
+
+    @Test(arguments: CoverFrame.allCases)
+    func aVideoThatNamesAPictureIsSixteenToNineInEveryFrame(frame: CoverFrame) {
+        #expect(frame.aspect(namesPicture: true, isVideo: true) == CGFloat(16) / 9)
+    }
+
+    @Test func aVideoWithNoPictureKeepsTheShapeOfAnyLink() {
+        #expect(CoverFrame.thumbnail.aspect(namesPicture: false, isVideo: true) == nil)
+        #expect(CoverFrame.card.aspect(namesPicture: false, isVideo: true) == nil)
+        #expect(CoverFrame.hero.aspect(namesPicture: false, isVideo: true) == 2)
+    }
+
+    @Test(arguments: [CoverFrame.thumbnail, .card])
+    func aVideoWithNoPictureInASmallFrameIsTheSitesIcon(frame: CoverFrame) {
+        let layout = CoverLayout.layout(kind: nil, frame: frame, videoFrame: true)
+        #expect(layout.treatment == .siteIcon(share: 0.55))
+    }
+
+    @Test func aVideoWithNoPictureInTheHeroIsTheWell() {
+        #expect(CoverLayout.layout(kind: nil, frame: .hero, videoFrame: true).treatment == .well)
+    }
 }
 
 @Suite struct CoverBarsTests {

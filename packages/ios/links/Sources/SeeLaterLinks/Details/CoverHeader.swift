@@ -16,7 +16,8 @@ struct CoverHeader: View {
 
     var body: some View {
         RemotePicture(
-            url: LinkDisplay.imageURL(link), seed: LinkDisplay.host(link.url), frame: .hero
+            url: LinkDisplay.imageURL(link), seed: LinkDisplay.host(link.url), frame: .hero,
+            isVideo: LinkDisplay.isVideo(link)
         )
             .coverTurn(reduceMotion ? 0 : unwind + scroll * Self.turnPerPoint)
             .padding(.horizontal, Self.sideMargin)

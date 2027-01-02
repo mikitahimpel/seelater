@@ -23,7 +23,8 @@ struct LinkRow: View {
                 fallbackURL: LinkDisplay.imageURL(link),
                 seed: LinkDisplay.host(link.url),
                 side: Self.thumbnailSide,
-                pageURL: link.url
+                pageURL: link.url,
+                isVideo: LinkDisplay.isVideo(link)
             )
             text
             if !typeSize.isAccessibilitySize {

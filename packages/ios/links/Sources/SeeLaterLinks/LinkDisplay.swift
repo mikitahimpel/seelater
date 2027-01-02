@@ -36,6 +36,10 @@ enum LinkDisplay {
         link.imageUrl.flatMap { URL(string: $0) }
     }
 
+    static func isVideo(_ link: Link) -> Bool {
+        link.type == .video
+    }
+
     static func thumbnailURL(_ link: Link) -> URL? {
         githubAvatarURL(link.url) ?? imageURL(link)
     }
