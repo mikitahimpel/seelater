@@ -49,11 +49,10 @@ struct AddLinkModelTests {
     }
 }
 
-struct AddLinkFocusTests {
-    @Test func focusesTheFieldOnlyOnceTheSheetHasSettledAndNothingIsToPaste() {
-        #expect(AddLinkView.focusIsDue(sheetSettled: true, clipboardHasLink: false))
-        #expect(!AddLinkView.focusIsDue(sheetSettled: false, clipboardHasLink: false))
-        #expect(!AddLinkView.focusIsDue(sheetSettled: true, clipboardHasLink: true))
-        #expect(!AddLinkView.focusIsDue(sheetSettled: true, clipboardHasLink: nil))
+struct AddLinkOpeningTests {
+    @Test func opensForTypingUnlessALinkIsKnownToBeCopied() {
+        #expect(AddLinkView.opensForTyping(clipboardHasLink: false))
+        #expect(AddLinkView.opensForTyping(clipboardHasLink: nil))
+        #expect(!AddLinkView.opensForTyping(clipboardHasLink: true))
     }
 }

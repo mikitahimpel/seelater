@@ -4,8 +4,6 @@ import SwiftUI
 
 public struct AddLinkView: View {
     private static let closeDelay: Duration = .milliseconds(550)
-    /// The system sheet's rise. Raising the keyboard inside it would retarget the sheet mid-flight.
-    static let presentationSettle: Duration = .milliseconds(500)
     private static let baseHeight: CGFloat = 150
     private static let previewHeight: CGFloat = 125
     private static let errorHeight: CGFloat = 80
@@ -15,7 +13,7 @@ public struct AddLinkView: View {
     let close: () -> Void
 
     @FocusState private var fieldFocused: Bool
-    @State private var sheetSettled = false
+    @State private var opensForTyping: Bool
     @State private var saveCount = 0
     @State private var failureCount = 0
     @State private var confirmed = false
@@ -28,18 +26,20 @@ public struct AddLinkView: View {
         self.model = model
         self.clipboardHasLink = clipboardHasLink
         self.close = close
+        let opensForTyping = Self.opensForTyping(clipboardHasLink: clipboardHasLink)
+        _opensForTyping = State(initialValue: opensForTyping)
     }
 
     private var offersPaste: Bool {
         clipboardHasLink == true && model.text.isEmpty
     }
 
-    private var focusIsDue: Bool {
-        Self.focusIsDue(sheetSettled: sheetSettled, clipboardHasLink: clipboardHasLink)
-    }
-
-    static func focusIsDue(sheetSettled: Bool, clipboardHasLink: Bool?) -> Bool {
-        sheetSettled && clipboardHasLink == false
+    /// With nothing known to paste, the sheet opens large with the keyboard up. The system lifts a
+    /// shorter sheet above the keyboard, and the keyboard starts a few frames after the sheet, so
+    /// that lift would retarget the rise. Decided once: the detent holds if the clipboard answers
+    /// late.
+    static func opensForTyping(clipboardHasLink: Bool?) -> Bool {
+        clipboardHasLink != true
     }
 
     private var failureMessage: String? {
@@ -57,9 +57,8 @@ public struct AddLinkView: View {
             .sensoryFeedback(.success, trigger: saveCount)
             .sensoryFeedback(.error, trigger: failureCount)
             .task(id: model.link) { await model.loadPreview(for: model.link) }
-            .task { await waitForTheSheetToSettle() }
-            .onChange(of: focusIsDue) { _, due in
-                if due {
+            .onAppear {
+                if opensForTyping {
                     fieldFocused = true
                 }
             }
@@ -111,7 +110,7 @@ public struct AddLinkView: View {
         .animation(.smooth(duration: 0.3), value: model.link)
         .animation(.smooth(duration: 0.3), value: failureMessage)
         .animation(.smooth(duration: 0.2), value: offersPaste)
-        .presentationDetents([.height(formHeight)])
+        .presentationDetents(opensForTyping ? [.large] : [.height(formHeight)])
     }
 
     private var fieldRow: some View {
@@ -199,13 +198,6 @@ public struct AddLinkView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("add-link-error")
-    }
-
-    private func waitForTheSheetToSettle() async {
-        guard (try? await Task.sleep(for: Self.presentationSettle)) != nil else {
-            return
-        }
-        sheetSettled = true
     }
 
     private func save() async {

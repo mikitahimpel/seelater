@@ -5,17 +5,18 @@ import SwiftUI
 struct AddLinkSheet: View {
     @State private var model: AddLinkModel
     @State private var clipboardHasLink: Bool?
-    let pasteboard: any PasteboardLinkDetecting
+    let copiedLink: CopiedLinkCache
     let close: () -> Void
 
     init(
         saver: any LinkSaving,
-        pasteboard: any PasteboardLinkDetecting,
+        copiedLink: CopiedLinkCache,
         previewer: any LinkPreviewing,
         close: @escaping () -> Void
     ) {
         _model = State(initialValue: AddLinkModel(saver: saver, previewer: previewer))
-        self.pasteboard = pasteboard
+        _clipboardHasLink = State(initialValue: copiedLink.knownAnswer)
+        self.copiedLink = copiedLink
         self.close = close
     }
 
@@ -26,7 +27,7 @@ struct AddLinkSheet: View {
             close: close
         )
         .task {
-            clipboardHasLink = await pasteboard.hasLink()
+            clipboardHasLink = await copiedLink.refresh()
         }
     }
 }
