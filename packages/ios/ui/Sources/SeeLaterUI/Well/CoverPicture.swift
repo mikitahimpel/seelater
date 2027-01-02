@@ -39,13 +39,43 @@ struct CoverPicture: Equatable, @unchecked Sendable {
     let kind: CoverKind
     var flatEdge: CGColor?
     var focus = CGPoint(x: 0.5, y: 0.5)
+    /// The picture as a video link shows it: as sent, with only even bars cut
+    /// (`Letterbox.evenBarsCut`), never the card or logo trim. `Letterbox` alone would take a dark
+    /// studio along the top of a frame for a bar.
+    var videoFrame: CGImage
+
+    init(
+        image: CGImage, kind: CoverKind, flatEdge: CGColor? = nil,
+        focus: CGPoint = CGPoint(x: 0.5, y: 0.5), videoFrame: CGImage? = nil
+    ) {
+        self.image = image
+        self.kind = kind
+        self.flatEdge = flatEdge
+        self.focus = focus
+        self.videoFrame = videoFrame ?? image
+    }
 
     var aspect: CGFloat {
         CGFloat(image.width) / CGFloat(image.height)
     }
 
+    var videoFrameAspect: CGFloat {
+        CGFloat(videoFrame.width) / CGFloat(videoFrame.height)
+    }
+
+    /// Video thumbnails come 16:9 (`maxresdefault`, `mqdefault`), 4:3 with bars round a 16:9
+    /// frame (`hqdefault`, `sddefault`) or, for an old 4:3 video, 4:3. A portrait or square
+    /// picture of a video is not a frame to show whole in a 16:9 slot.
+    static let videoFrameAspects: ClosedRange<CGFloat> = 1.3...1.85
+
+    var isVideoFrame: Bool {
+        Self.videoFrameAspects.contains(videoFrameAspect)
+    }
+
     var decodedBytes: Int {
-        image.bytesPerRow * image.height
+        let trimmed = image.bytesPerRow * image.height
+        let frame = videoFrame.bytesPerRow * videoFrame.height
+        return videoFrame === image ? trimmed : trimmed + frame
     }
 
     enum Fetched {
@@ -94,6 +124,7 @@ struct CoverPicture: Equatable, @unchecked Sendable {
         guard CoverPictureRules.accepts(pixelWidth: image.width, pixelHeight: image.height) else {
             return nil
         }
+        let frame = Letterbox.evenBarsCut(decoded, keeping: videoFrameAspects)
         let edge = FlatEdge.colour(of: image)
         let twoTone = edge == nil ? TwoTone.colours(of: image) : nil
         let background = edge ?? twoTone?.background
@@ -106,15 +137,16 @@ struct CoverPicture: Equatable, @unchecked Sendable {
             )
         if kind == .logo {
             let mark = ContentExtent.crop(image, to: content) ?? image
-            return CoverPicture(image: mark, kind: kind, flatEdge: background)
+            return CoverPicture(image: mark, kind: kind, flatEdge: background, videoFrame: frame)
         }
         if kind == .card {
             let trimmed = ContentExtent.crop(image, to: content) ?? image
-            return CoverPicture(image: trimmed, kind: kind, flatEdge: edge)
+            return CoverPicture(image: trimmed, kind: kind, flatEdge: edge, videoFrame: frame)
         }
         let focus = await Subject.focus(in: image)
         return CoverPicture(
-            image: image, kind: kind, flatEdge: edge, focus: focus ?? CGPoint(x: 0.5, y: 0.5)
+            image: image, kind: kind, flatEdge: edge, focus: focus ?? CGPoint(x: 0.5, y: 0.5),
+            videoFrame: frame
         )
     }
 }
@@ -463,9 +495,46 @@ enum Letterbox {
     private static let barTolerance = 8
     private static let minimumBarShare = 0.04
 
+    /// Bars in sample lines (of `sampleSide`) on each side, on one axis only.
+    struct Bars: Equatable {
+        var top = 0
+        var bottom = 0
+        var left = 0
+        var right = 0
+
+        /// Even letterbox or pillarbox bars: a bar on both sides of one axis, about as long.
+        var areEven: Bool {
+            let rows = top > 0 && bottom > 0 && abs(top - bottom) <= Letterbox.evenTolerance
+            let columns = left > 0 && right > 0 && abs(left - right) <= Letterbox.evenTolerance
+            return rows || columns
+        }
+    }
+
+    /// Sample lines two even bars may differ by: JPEG ringing at a bar's inner edge.
+    static let evenTolerance = 2
+
     static func trimmed(_ image: CGImage) -> CGImage {
-        guard let pixels = sample(image) else {
+        guard let bars = bars(of: image) else {
             return image
+        }
+        return crop(image, bars: bars, inset: 1)
+    }
+
+    /// Cuts only even bars, at their edge (a 4:3 thumbnail's bars round a 16:9 frame, a 4:3 video
+    /// pillarboxed in 16:9), and only when what is left is still one of `shapes`. A dark studio
+    /// along one edge of a frame is part of the frame.
+    static func evenBarsCut(_ image: CGImage, keeping shapes: ClosedRange<CGFloat>) -> CGImage {
+        guard let bars = bars(of: image), bars.areEven else {
+            return image
+        }
+        let cut = crop(image, bars: bars, inset: 0)
+        let aspect = CGFloat(cut.width) / CGFloat(max(cut.height, 1))
+        return shapes.contains(aspect) ? cut : image
+    }
+
+    static func bars(of image: CGImage) -> Bars? {
+        guard let pixels = sample(image) else {
+            return nil
         }
         let side = sampleSide
         let top = barLength(pixels, along: (0..<side).map { y in { x in (x, y) } })
@@ -473,24 +542,35 @@ enum Letterbox {
         let left = barLength(pixels, along: (0..<side).map { x in { y in (x, y) } })
         let right = barLength(pixels, along: (0..<side).reversed().map { x in { y in (x, y) } })
         let minimum = Int((Double(side) * minimumBarShare).rounded(.up))
-        let rows = (top >= minimum ? top : 0, bottom >= minimum ? bottom : 0)
-        let columns = (left >= minimum ? left : 0, right >= minimum ? right : 0)
-        let barsOnOneAxis = (rows.0 + rows.1 == 0) != (columns.0 + columns.1 == 0)
-        guard barsOnOneAxis, rows.0 + rows.1 < side, columns.0 + columns.1 < side else {
-            return image
+        let bars = Bars(
+            top: top >= minimum ? top : 0, bottom: bottom >= minimum ? bottom : 0,
+            left: left >= minimum ? left : 0, right: right >= minimum ? right : 0
+        )
+        let rows = bars.top + bars.bottom
+        let columns = bars.left + bars.right
+        let barsOnOneAxis = (rows == 0) != (columns == 0)
+        guard barsOnOneAxis, rows < side, columns < side else {
+            return nil
         }
+        return bars
+    }
+
+    /// `inset` cuts that many more sample lines past each bar, for a bar's soft inner edge.
+    private static func crop(_ image: CGImage, bars: Bars, inset: Int) -> CGImage {
+        let side = sampleSide
+        let left = bars.left > 0 ? bars.left + inset : 0
+        let right = bars.right > 0 ? bars.right + inset : 0
+        let top = bars.top > 0 ? bars.top + inset : 0
+        let bottom = bars.bottom > 0 ? bars.bottom + inset : 0
         let scaleX = Double(image.width) / Double(side)
         let scaleY = Double(image.height) / Double(side)
-        let inset = 1
-        let crop = CGRect(
-            x: Double(columns.0 + (columns.0 > 0 ? inset : 0)) * scaleX,
-            y: Double(rows.0 + (rows.0 > 0 ? inset : 0)) * scaleY,
-            width: Double(side - columns.0 - columns.1 - (columns.0 > 0 ? inset : 0)
-                - (columns.1 > 0 ? inset : 0)) * scaleX,
-            height: Double(side - rows.0 - rows.1 - (rows.0 > 0 ? inset : 0)
-                - (rows.1 > 0 ? inset : 0)) * scaleY
+        let rect = CGRect(
+            x: Double(left) * scaleX,
+            y: Double(top) * scaleY,
+            width: Double(side - left - right) * scaleX,
+            height: Double(side - top - bottom) * scaleY
         ).integral
-        return image.cropping(to: crop) ?? image
+        return image.cropping(to: rect) ?? image
     }
 
     private static func sample(_ image: CGImage) -> Sample? {

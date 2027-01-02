@@ -9,7 +9,7 @@ struct TodayLeadCard: View {
         VStack(alignment: .leading, spacing: 12) {
             RemotePicture(
                 url: pick.imageURL.flatMap(URL.init(string:)), seed: pick.site, frame: .hero,
-                omitsWeakPicture: true
+                isVideo: pick.isVideo, omitsWeakPicture: true
             )
             .frame(maxWidth: .infinity)
             VStack(alignment: .leading, spacing: 6) {

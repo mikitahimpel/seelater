@@ -46,9 +46,15 @@ public enum CoverFrame: Sendable, Equatable, CaseIterable {
     public static let heroPictureAspect: CGFloat = 3 / 2
     /// A link that names no picture shows the well, which is known before anything loads.
     public static let heroWellAspect: CGFloat = 2
+    /// A video's picture is a frame of the video, designed to be seen whole (a face, a title at
+    /// its edges), so a video link that names a picture is video-shaped in every frame.
+    public static let videoAspect: CGFloat = 16 / 9
 
     /// The frame's own aspect, or nil where the place sizes it (a thumbnail, a card).
-    public func aspect(namesPicture: Bool) -> CGFloat? {
+    public func aspect(namesPicture: Bool, isVideo: Bool = false) -> CGFloat? {
+        if isVideo, namesPicture {
+            return Self.videoAspect
+        }
         guard self == .hero else {
             return nil
         }
@@ -63,6 +69,9 @@ public struct CoverLayout: Equatable, Sendable {
         case centred(share: CGFloat)
         case siteIcon(share: CGFloat)
         case well
+        /// `CoverPicture.videoFrame` filled around its centre: a 16:9 frame in a video-shaped
+        /// frame loses nothing.
+        case videoFrame
     }
 
     public let treatment: Treatment
@@ -71,7 +80,14 @@ public struct CoverLayout: Equatable, Sendable {
     static let cardInset: [CoverFrame: CGFloat] = [.thumbnail: 0.06, .card: 0.06, .hero: 0.06]
     static let siteIconShare: CGFloat = 0.55
 
-    public static func layout(kind: CoverKind?, frame: CoverFrame) -> CoverLayout {
+    /// `videoFrame`: a video link whose picture is a landscape frame (`CoverPicture.isVideoFrame`).
+    /// Any other picture of a video link takes its kind's row.
+    public static func layout(
+        kind: CoverKind?, frame: CoverFrame, videoFrame: Bool = false
+    ) -> CoverLayout {
+        if kind != nil, videoFrame {
+            return CoverLayout(treatment: .videoFrame)
+        }
         guard let kind else {
             return CoverLayout(treatment: frame == .hero ? .well : .siteIcon(share: siteIconShare))
         }

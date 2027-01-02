@@ -69,6 +69,10 @@ public struct TodayPick: Codable, Sendable, Hashable, Identifiable {
         ReadingTime.minutes(type)
     }
 
+    var isVideo: Bool {
+        type == .video
+    }
+
     static func site(_ url: String) -> String {
         guard let host = URL(string: url)?.host() else {
             return url

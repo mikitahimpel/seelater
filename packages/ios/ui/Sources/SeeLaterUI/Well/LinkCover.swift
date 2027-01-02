@@ -8,6 +8,7 @@ public struct LinkCover: View {
     let fallbackImage: URL?
     let pageURL: String?
     let frame: CoverFrame?
+    let isVideo: Bool
     let omitsWeakPicture: Bool
 
     @Environment(\.coverMotion) private var motion
@@ -22,13 +23,14 @@ public struct LinkCover: View {
 
     public init(
         seed: String, image: URL? = nil, fallbackImage: URL? = nil, pageURL: String? = nil,
-        frame: CoverFrame? = nil, omitsWeakPicture: Bool = false
+        frame: CoverFrame? = nil, isVideo: Bool = false, omitsWeakPicture: Bool = false
     ) {
         self.seed = seed
         self.image = image
         self.fallbackImage = fallbackImage
         self.pageURL = pageURL
         self.frame = frame
+        self.isVideo = isVideo
         self.omitsWeakPicture = omitsWeakPicture
         let urls = Self.urls(image: image, fallback: fallbackImage)
         switch CoverPictureCache.shared.resolution(for: urls) {
@@ -56,7 +58,7 @@ public struct LinkCover: View {
             EmptyView()
         } else if let frame {
             let namesPicture = !Self.urls(image: image, fallback: fallbackImage).isEmpty
-            sized(cover, aspect: frame.aspect(namesPicture: namesPicture))
+            sized(cover, aspect: frame.aspect(namesPicture: namesPicture, isVideo: isVideo))
                 .clipShape(CoverShape(frame))
                 .overlay {
                     CoverShape(frame).strokeBorder(.primary.opacity(0.1), lineWidth: 0.5)
@@ -75,7 +77,9 @@ public struct LinkCover: View {
     }
 
     private func layout(in frame: CoverFrame) -> CoverLayout {
-        CoverLayout.layout(kind: picture?.kind, frame: frame)
+        CoverLayout.layout(
+            kind: picture?.kind, frame: frame, videoFrame: isVideo && picture?.isVideoFrame == true
+        )
     }
 
     private var cover: some View {

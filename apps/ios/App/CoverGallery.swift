@@ -37,6 +37,9 @@ struct CoverGalleryView: View {
                         LinkCover(
                             seed: "example.com", image: sample.url, frame: .hero
                         )
+                        if sample.isVideo {
+                            videoRow(sample)
+                        }
                     }
                 }
             }
@@ -44,12 +47,33 @@ struct CoverGalleryView: View {
         }
         .environment(\.coverSiteIcon) { _ in CoverSamples.siteIcon() }
     }
+
+    /// The same picture as a video link's: a 16:9 tile as wide as the square, a card's tile on
+    /// the card's bottom line, and a 16:9 hero.
+    private func videoRow(_ sample: CoverSample) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 14) {
+                RemoteThumbnail(
+                    url: sample.url, seed: "example.com", side: Self.thumbnailSide, isVideo: true
+                )
+                LinkCover(seed: "example.com", image: sample.url, frame: .card, isVideo: true)
+                    .frame(
+                        width: Self.cardSize.width, height: Self.cardSize.height,
+                        alignment: .bottom
+                    )
+            }
+            LinkCover(seed: "example.com", image: sample.url, frame: .hero, isVideo: true)
+        }
+    }
 }
 
 struct CoverSample: Identifiable {
     let name: String
     let url: URL?
     var id: String { name }
+
+    /// A sample named `video-…` is also shown as a video link's picture.
+    var isVideo: Bool { name.hasPrefix("video-") }
 }
 
 enum CoverSamples {
@@ -152,7 +176,38 @@ enum CoverSamples {
         ("card-between-white-bars-jpeg", CGSize(width: 800, height: 1420), cardBetweenWhiteBars),
         ("photo-wide-2x1", CGSize(width: 1400, height: 700), photo(subjectX: 0.6)),
         ("sharing-card-headline", CGSize(width: 1200, height: 630), sharingCard),
+        ("video-16x9-dark-studio-jpeg", CGSize(width: 1280, height: 720), videoFrame(bar: 0)),
+        ("video-4x3-bars-jpeg", CGSize(width: 480, height: 360), videoFrame(bar: 45)),
     ]
+
+    /// A video's designed thumbnail: a dark studio across the top, a face on the left and a
+    /// title reaching the right edge; with `bar`, black bars above and below (4:3 `hqdefault`).
+    private static func videoFrame(bar: CGFloat) -> Drawing {
+        { context, size in
+            UIColor.black.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            let frame = CGRect(x: 0, y: bar, width: size.width, height: size.height - 2 * bar)
+            UIColor(red: 0.3, green: 0.35, blue: 0.5, alpha: 1).setFill()
+            context.fill(frame)
+            UIColor(white: 0.02, alpha: 1).setFill()
+            context.fill(CGRect(x: 0, y: frame.minY, width: frame.width, height: frame.height / 3))
+            UIColor(red: 0.95, green: 0.8, blue: 0.65, alpha: 1).setFill()
+            context.fillEllipse(in: CGRect(
+                x: frame.width * 0.06, y: frame.minY + frame.height * 0.15,
+                width: frame.width * 0.25, height: frame.height * 0.55
+            ))
+            UIColor(red: 0.98, green: 0.85, blue: 0.1, alpha: 1).setFill()
+            context.fill(CGRect(
+                x: frame.width * 0.42, y: frame.minY + frame.height * 0.55,
+                width: frame.width * 0.58, height: frame.height * 0.22
+            ))
+            UIColor.white.setFill()
+            context.fill(CGRect(
+                x: frame.width * 0.42, y: frame.maxY - frame.height * 0.12,
+                width: frame.width * 0.5, height: frame.height * 0.08
+            ))
+        }
+    }
 
     /// A shop's product picture: a light grey card with a caption at the top, two rods and a
     /// footnote, between white bars above and below.

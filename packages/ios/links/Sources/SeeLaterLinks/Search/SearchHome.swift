@@ -186,16 +186,24 @@ struct RediscoverCard: View {
 
     let link: SeeLaterAPI.Link
 
+    /// A video that names a picture takes its height from its own 16:9 frame.
+    private var coverHeight: CGFloat? {
+        let aspect = CoverFrame.card.aspect(
+            namesPicture: LinkDisplay.imageURL(link) != nil, isVideo: LinkDisplay.isVideo(link)
+        )
+        return aspect == nil ? Self.coverHeight : nil
+    }
+
     var body: some View {
         NavigationLink(value: LinkRoute(id: link.id)) {
             VStack(alignment: .leading, spacing: 10) {
                 LinkCover(
                     seed: LinkDisplay.host(link.url), image: LinkDisplay.imageURL(link),
                     pageURL: link.url,
-                    frame: .card
+                    frame: .card, isVideo: LinkDisplay.isVideo(link)
                 )
                     .frame(maxWidth: .infinity)
-                    .frame(height: Self.coverHeight)
+                    .frame(height: coverHeight)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(savedAgo)
                         .seeLaterText(.meta, tone: .secondary)
