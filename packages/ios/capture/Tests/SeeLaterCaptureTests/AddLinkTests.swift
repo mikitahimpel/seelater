@@ -48,3 +48,12 @@ struct AddLinkModelTests {
         #expect(model.phase == .failed(CaptureError.storage("disk").localizedDescription))
     }
 }
+
+struct AddLinkFocusTests {
+    @Test func focusesTheFieldOnlyOnceTheSheetHasSettledAndNothingIsToPaste() {
+        #expect(AddLinkView.focusIsDue(sheetSettled: true, clipboardHasLink: false))
+        #expect(!AddLinkView.focusIsDue(sheetSettled: false, clipboardHasLink: false))
+        #expect(!AddLinkView.focusIsDue(sheetSettled: true, clipboardHasLink: true))
+        #expect(!AddLinkView.focusIsDue(sheetSettled: true, clipboardHasLink: nil))
+    }
+}

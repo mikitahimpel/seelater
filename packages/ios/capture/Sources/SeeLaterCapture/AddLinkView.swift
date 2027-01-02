@@ -4,22 +4,25 @@ import SwiftUI
 
 public struct AddLinkView: View {
     private static let closeDelay: Duration = .milliseconds(550)
+    /// The system sheet's rise. Raising the keyboard inside it would retarget the sheet mid-flight.
+    static let presentationSettle: Duration = .milliseconds(500)
     private static let baseHeight: CGFloat = 150
     private static let previewHeight: CGFloat = 125
     private static let errorHeight: CGFloat = 80
 
     let model: AddLinkModel
-    let clipboardHasLink: Bool
+    let clipboardHasLink: Bool?
     let close: () -> Void
 
     @FocusState private var fieldFocused: Bool
+    @State private var sheetSettled = false
     @State private var saveCount = 0
     @State private var failureCount = 0
     @State private var confirmed = false
 
     public init(
         model: AddLinkModel,
-        clipboardHasLink: Bool,
+        clipboardHasLink: Bool?,
         close: @escaping () -> Void
     ) {
         self.model = model
@@ -28,7 +31,15 @@ public struct AddLinkView: View {
     }
 
     private var offersPaste: Bool {
-        clipboardHasLink && model.text.isEmpty
+        clipboardHasLink == true && model.text.isEmpty
+    }
+
+    private var focusIsDue: Bool {
+        Self.focusIsDue(sheetSettled: sheetSettled, clipboardHasLink: clipboardHasLink)
+    }
+
+    static func focusIsDue(sheetSettled: Bool, clipboardHasLink: Bool?) -> Bool {
+        sheetSettled && clipboardHasLink == false
     }
 
     private var failureMessage: String? {
@@ -46,7 +57,12 @@ public struct AddLinkView: View {
             .sensoryFeedback(.success, trigger: saveCount)
             .sensoryFeedback(.error, trigger: failureCount)
             .task(id: model.link) { await model.loadPreview(for: model.link) }
-            .task { fieldFocused = !clipboardHasLink }
+            .task { await waitForTheSheetToSettle() }
+            .onChange(of: focusIsDue) { _, due in
+                if due {
+                    fieldFocused = true
+                }
+            }
     }
 
     private static var sheetBackground: Color {
@@ -94,6 +110,7 @@ public struct AddLinkView: View {
         }
         .animation(.smooth(duration: 0.3), value: model.link)
         .animation(.smooth(duration: 0.3), value: failureMessage)
+        .animation(.smooth(duration: 0.2), value: offersPaste)
         .presentationDetents([.height(formHeight)])
     }
 
@@ -182,6 +199,13 @@ public struct AddLinkView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("add-link-error")
+    }
+
+    private func waitForTheSheetToSettle() async {
+        guard (try? await Task.sleep(for: Self.presentationSettle)) != nil else {
+            return
+        }
+        sheetSettled = true
     }
 
     private func save() async {
