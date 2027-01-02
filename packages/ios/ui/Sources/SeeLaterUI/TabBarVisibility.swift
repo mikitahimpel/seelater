@@ -17,7 +17,9 @@ public final class TabBarVisibility {
 
 extension EnvironmentValues {
     @Entry public var tabBarVisibility: TabBarVisibility?
-    @Entry public var tabBarClearance: CGFloat = 0
+    /// The floating tab bar's height. A root screen keeps this much room under its content
+    /// (`tabBarRoom()`); a pushed screen has none.
+    @Entry public var tabBarRoom: CGFloat = 0
 }
 
 extension View {
@@ -27,6 +29,13 @@ extension View {
 
     public func tabBarFollows(_ visibility: TabBarVisibility) -> some View {
         modifier(TabBarFollow(visibility: visibility))
+    }
+
+    /// Reserves the floating tab bar's room under a root screen. The bar floats over the whole
+    /// tab view instead of taking its safe area, so hiding it while a screen is pushed changes no
+    /// layout: the root keeps its room and slides away with it, and the pushed screen never had any.
+    public func tabBarRoom() -> some View {
+        modifier(TabBarRoom())
     }
 }
 
@@ -51,5 +60,19 @@ private struct TabBarFollow: ViewModifier {
             #if os(iOS)
             .toolbarVisibility(.hidden, for: .tabBar)
             #endif
+    }
+}
+
+private struct TabBarRoom: ViewModifier {
+    @Environment(\.tabBarRoom) private var room
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaBar(edge: .bottom, spacing: 0) {
+                Color.clear
+                    .frame(height: room)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
     }
 }

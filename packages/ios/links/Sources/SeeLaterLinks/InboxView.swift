@@ -13,7 +13,6 @@ public struct InboxView: View {
 
     @Bindable var model: LinksModel
 
-    @Namespace private var covers
     @Environment(\.showAccount) private var showAccount
     @State private var isSearchPresented = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -75,8 +74,9 @@ public struct InboxView: View {
             .onSubmit(of: .search) {
                 model.rememberSearch(model.query)
             }
-            .linkDestinations(model: model, zoom: covers)
+            .linkDestinations(model: model)
             .linkNotices(model)
+            .tabBarRoom()
             .task {
                 if !model.hasReloaded {
                     await model.reload()

@@ -17,7 +17,7 @@ struct SignedInView<Account: View>: View {
     @State private var deviceTilt = DeviceTilt()
     @Environment(\.openURL) private var openURL
     @State private var tabBar = TabBarVisibility()
-    @State private var tabBarHeight: CGFloat = 0
+    @State private var tabBarRoom: CGFloat = 0
 
     init(
         session: SignedInSession,
@@ -44,9 +44,7 @@ struct SignedInView<Account: View>: View {
             addLabel: "Add a link",
             add: { router.isShowingAddLink = true }
         )
-        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { tabBarHeight = $0 }
-        .onDisappear { tabBarHeight = 0 }
-        .transition(.move(edge: .bottom).combined(with: .opacity))
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { tabBarRoom = $0 }
     }
 
     var body: some View {
@@ -72,15 +70,14 @@ struct SignedInView<Account: View>: View {
                     .tabBarFollows(tabBar)
             }
         }
-        .safeAreaBar(edge: .bottom, spacing: 0) {
-            if !tabBar.isHidden {
+        .overlay(alignment: .bottom) {
+            FloatingTabBar(visibility: tabBar) {
                 tabBarBar
             }
         }
-        .animation(.smooth(duration: 0.35), value: tabBar.isHidden)
         .tint(.primary)
         .environment(tilt)
-        .environment(\.tabBarClearance, tabBarHeight)
+        .environment(\.tabBarRoom, tabBarRoom)
         .linkHaptics(session.links)
         .environment(\.showAccount, ShowAccountAction { router.isShowingAccount = true })
         .animation(.smooth, value: session.claudeOnboarding.isOffered)
@@ -160,5 +157,26 @@ struct SignedInView<Account: View>: View {
         deviceTilt.start { x, y in
             tilt.shift = CGSize(width: x, height: y)
         }
+    }
+}
+
+/// The tab bar floats over the tab view and only this view watches whether it is hidden, so a
+/// push or pop animates the bar alone: no tab's layout or body depends on it (`tabBarRoom()`).
+/// It stays built while hidden and only slides and fades: building the glass bar again on every
+/// pop would be main-thread work inside the transition.
+private struct FloatingTabBar<Bar: View>: View {
+    private static var hiddenDrop: CGFloat { 24 }
+
+    let visibility: TabBarVisibility
+    @ViewBuilder let bar: Bar
+
+    var body: some View {
+        let isHidden = visibility.isHidden
+        bar
+            .offset(y: isHidden ? Self.hiddenDrop : 0)
+            .opacity(isHidden ? 0 : 1)
+            .allowsHitTesting(!isHidden)
+            .accessibilityHidden(isHidden)
+            .animation(.smooth(duration: 0.35), value: isHidden)
     }
 }
