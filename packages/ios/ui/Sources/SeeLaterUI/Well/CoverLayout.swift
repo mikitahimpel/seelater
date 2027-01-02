@@ -98,20 +98,6 @@ enum CoverFit {
 }
 
 enum CoverCrop {
-    /// A fill that would cut more than 40% off a picture's long side loses what sits at its ends
-    /// (a product's caption at the top of a tall shot, a headline across a wide one), so such a
-    /// picture is shown whole on its own edge colour instead.
-    static let minimumVisibleShare: CGFloat = 0.6
-
-    static func showsWhole(pictureAspect: CGFloat, frame: CGSize) -> Bool {
-        guard frame.width > 0, frame.height > 0, pictureAspect > 0 else {
-            return false
-        }
-        let frameAspect = frame.width / frame.height
-        let visible = min(pictureAspect / frameAspect, frameAspect / pictureAspect)
-        return visible < minimumVisibleShare
-    }
-
     static func origin(pictureAspect: CGFloat, frame: CGSize, focus: CGPoint) -> CGPoint {
         let size = coveredSize(pictureAspect: pictureAspect, frame: frame)
         return CGPoint(

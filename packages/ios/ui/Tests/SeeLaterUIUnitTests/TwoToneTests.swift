@@ -88,7 +88,7 @@ import Testing
         #expect(TwoTone.colours(of: softBlobs()) == nil)
     }
 
-    @Test func aSoftPhotoInTwoHuesIsAPhoto() throws {
+    @Test func aSoftPhotoInTwoHuesIsAPhoto() async throws {
         let image = softBlobs()
         let data = NSMutableData()
         let destination = try #require(
@@ -96,7 +96,7 @@ import Testing
         )
         CGImageDestinationAddImage(destination, image, nil)
         #expect(CGImageDestinationFinalize(destination))
-        #expect(CoverPicture.decode(data as Data)?.kind == .photo)
+        #expect(await CoverPicture.decode(data as Data)?.kind == .photo)
     }
 
     @Test func aSingleFlatColourIsNotTwoTone() {

@@ -1,5 +1,8 @@
 import CoreGraphics
+import Foundation
+import ImageIO
 import Testing
+import UniformTypeIdentifiers
 
 @testable import SeeLaterUI
 
@@ -56,29 +59,79 @@ import Testing
     }
 }
 
-@Suite struct CoverWholeTests {
-    private let square = CGSize(width: 76, height: 76)
-    private let hero = CGSize(width: 390, height: 260)
+@Suite struct CoverBarsTests {
+    private static let cardGround = CGColor(srgbRed: 0.94, green: 0.937, blue: 0.925, alpha: 1)
 
-    @Test func aTallProductShotIsShownWholeInASquare() {
-        #expect(CoverCrop.showsWhole(pictureAspect: 800.0 / 1420, frame: square))
+    /// A shop's product picture: a light grey card (caption, two rods, footnote) between white
+    /// bars above and below, saved as a JPEG.
+    private func greyCardBetweenWhiteBars() throws -> Data {
+        let width = 800
+        let height = 1420
+        let bar = 180
+        let context = CGContext(
+            data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        )!
+        context.setFillColor(CGColor(gray: 1, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        context.setFillColor(Self.cardGround)
+        context.fill(CGRect(x: 0, y: bar, width: width, height: height - 2 * bar))
+        context.setFillColor(CGColor(gray: 0.15, alpha: 1))
+        context.fill(CGRect(x: 320, y: height - bar - 110, width: 160, height: 40))
+        context.fill(CGRect(x: 360, y: 420, width: 5, height: 560))
+        context.fill(CGRect(x: 440, y: 420, width: 5, height: 560))
+        context.fill(CGRect(x: 180, y: bar + 60, width: 440, height: 18))
+        let data = NSMutableData()
+        let destination = try #require(
+            CGImageDestinationCreateWithData(data, UTType.jpeg.identifier as CFString, 1, nil)
+        )
+        let options = [kCGImageDestinationLossyCompressionQuality: 0.7] as CFDictionary
+        CGImageDestinationAddImage(destination, context.makeImage()!, options)
+        #expect(CGImageDestinationFinalize(destination))
+        return data as Data
     }
 
-    @Test func aTallProductShotIsShownWholeInTheHero() {
-        #expect(CoverCrop.showsWhole(pictureAspect: 800.0 / 1420, frame: hero))
+    @Test func whiteBarsAroundAGreyCardAreCutAndTheCardSitsOnItsOwnGrey() async throws {
+        let picture = try #require(await CoverPicture.decode(try greyCardBetweenWhiteBars()))
+        #expect(picture.kind == .card)
+        let ground = try #require(picture.flatEdge?.components)
+        #expect(ground.prefix(3).allSatisfy { abs($0 - 0.937) < 0.02 })
     }
 
-    @Test func aWideSharingPictureFillsTheHero() {
-        #expect(!CoverCrop.showsWhole(pictureAspect: 1.91, frame: hero))
+    @Test func aCardIsWholeInEveryFrameSoNothingOfItIsCut() {
+        for frame in CoverFrame.allCases {
+            #expect(CoverLayout.layout(kind: .card, frame: frame).treatment == .fit(inset: 0.06))
+        }
     }
 
-    @Test func aPictureNearTheFramesShapeFills() {
-        #expect(!CoverCrop.showsWhole(pictureAspect: 4.0 / 3, frame: square))
-        #expect(!CoverCrop.showsWhole(pictureAspect: 0.75, frame: square))
-    }
-
-    @Test func aWideSharingPictureIsShownWholeInASquare() {
-        #expect(CoverCrop.showsWhole(pictureAspect: 1.91, frame: square))
+    @Test func aTallPhotoStaysAPhotoAndFills() async throws {
+        let context = CGContext(
+            data: nil, width: 600, height: 1000, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        )!
+        for row in 0..<100 {
+            let shade = CGFloat(row) / 100
+            context.setFillColor(CGColor(
+                srgbRed: 0.2 + shade * 0.6, green: 0.4, blue: 0.8 - shade * 0.6, alpha: 1
+            ))
+            context.fill(CGRect(x: 0, y: row * 10, width: 600, height: 10))
+        }
+        for column in 0..<60 {
+            context.setFillColor(CGColor(gray: CGFloat(column % 7) / 7, alpha: 0.3))
+            context.fill(CGRect(x: column * 10, y: 0, width: 5, height: 1000))
+        }
+        let data = NSMutableData()
+        let destination = try #require(
+            CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil)
+        )
+        CGImageDestinationAddImage(destination, context.makeImage()!, nil)
+        #expect(CGImageDestinationFinalize(destination))
+        let picture = try #require(await CoverPicture.decode(data as Data))
+        #expect(picture.kind == .photo)
+        #expect(picture.image.height == 1000)
+        #expect(CoverLayout.layout(kind: .photo, frame: .hero).treatment == .fill)
     }
 }
 
@@ -159,7 +212,7 @@ import Testing
 }
 
 @Suite struct SubjectTests {
-    @Test func attentionFindsABrightBlockOnTheLeft() {
+    @Test func attentionFindsABrightBlockOnTheLeft() async {
         let side = 256
         let context = CGContext(
             data: nil, width: side * 2, height: side, bitsPerComponent: 8, bytesPerRow: 0,
@@ -170,7 +223,7 @@ import Testing
         context.fill(CGRect(x: 0, y: 0, width: side * 2, height: side))
         context.setFillColor(CGColor(red: 1, green: 0.9, blue: 0.3, alpha: 1))
         context.fill(CGRect(x: 30, y: 90, width: 90, height: 90))
-        let focus = Subject.focus(in: context.makeImage()!)
+        let focus = await Subject.focus(in: context.makeImage()!)
         #expect(focus != nil)
         #expect((focus?.x ?? 1) < 0.5)
     }

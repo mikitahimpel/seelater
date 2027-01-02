@@ -183,23 +183,3 @@ private actor Downloads {
         #expect(!opaque.isDarkMarkOnClear)
     }
 }
-
-@Suite struct EdgeColoursTests {
-    @Test func aTallPictureOnWhiteBandsTakesItsSidesForTheRoomBeside() throws {
-        let context = CGContext(
-            data: nil, width: 80, height: 142, bitsPerComponent: 8, bytesPerRow: 0,
-            space: CGColorSpaceCreateDeviceRGB(),
-            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        )!
-        context.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
-        context.fill(CGRect(x: 0, y: 0, width: 80, height: 142))
-        context.setFillColor(CGColor(red: 0.2, green: 0.2, blue: 0.2, alpha: 1))
-        context.fill(CGRect(x: 30, y: 20, width: 20, height: 100))
-        let image = context.makeImage()!
-        let picture = CoverPicture(
-            image: image, kind: .photo, edges: EdgeColours.of(image)
-        )
-        let backdrop = try #require(picture.backdrop(in: CGSize(width: 76, height: 76)))
-        #expect((backdrop.components?.first ?? 0) > 0.95)
-    }
-}

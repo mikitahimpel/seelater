@@ -69,7 +69,8 @@ Every service has a live version and an in-memory `Sample…` version (tests, pr
   never `AnyView`; Today takes the links package's `LinkStackDestinations` as a `ViewModifier`.
 - **A link's picture** is one framework in `SeeLaterUI` (`Well/CoverLayout.swift`), never decided per
   screen. `CoverPictureRules` accepts a picture only if at least 200 px wide and at most 3:1 after
-  `Letterbox` cuts black bars; else the well. `CoverPicture` classifies it once into `CoverKind`:
+  `Letterbox` cuts the picture's own flat bars (black, or white above and below a light card);
+  else the well. `CoverPicture` classifies it once into `CoverKind`:
   `photo` (varied edges), `card` (flat edge, text or graphics inside) or `logo` (flat edge and a
   mark under 45% each way, a flat-edged square of 256 px or less, or nearly two flat colours:
   `TwoTone`, which also needs three quarters of the pixels within 16 levels of the two, so a soft
@@ -85,13 +86,14 @@ Every service has a live version and an in-memory `Sample…` version (tests, pr
   | logo | 60% on its edge colour | 40% | 30% |
   | none | the site's icon (`coverSiteIcon`, `SiteIconLoader`), 55%, on its own edge colour or a neutral fill; no icon: the well | same | the well |
 
-  `Subject` (Vision saliency) and `CoverCrop` anchor the fill. A photo whose fill would show under
-  60% of its long side (`CoverCrop.showsWhole`: a tall product shot, a wide sharing picture in a
-  square) is shown whole, edge to edge on the other axis, on its own edge colour (`EdgeColours`:
-  the mean of the two edges the room touches). Always a 0.5 pt rim at `.primary` 10%; never
-  stretched, no inner border or inset round a photo, no blurred backdrops. A photo fills up to 2
-  device pixels per picture pixel (`CoverSharpness.maxFillUpscale`); past that it is shown whole at
-  1.5, on its edge colour. Pictures decode at 2400 px at most. `Letterbox` cuts bars on one axis only (a mark on black is a logo, not bars); `FlatEdge` takes the colour that three sides agree on (a card with an accent bar is still a card). Small frames of a repo show its owner's avatar (`OwnerAvatar`). A GitHub row's cover is its
+  `Subject` (Vision saliency) and `CoverCrop` anchor the fill. A photo always fills, however tall,
+  wide or small: a photo has no flat ground, so room beside it reads as bands. Only a card or a
+  logo sits whole, on its flat edge colour, which is its own ground, so there is no seam; a card or
+  logo is drawn no larger than 1.5 device pixels per picture pixel (`CoverSharpness`). Always a
+  0.5 pt rim at `.primary` 10%; never stretched, no inner border or inset round a photo, no
+  blurred backdrops. Pictures decode at 2400 px at most. `Letterbox` takes a bar's colour from the
+  outermost row or column and cuts while rows stay within 8 levels of it (JPEG noise; a light grey
+  ground sits 15 or more off white), on one axis only (a mark on black is a logo, not bars); `FlatEdge` takes the colour that three sides agree on (a card with an accent bar is still a card). Small frames of a repo show its owner's avatar (`OwnerAvatar`). A GitHub row's cover is its
   owner's avatar (`LinkDisplay.thumbnailURL`), falling back to `LinkCover(fallbackImage:)`.
   Today's lead card (`RemotePicture(omitsWeakPicture:)`) is laid out without a cover when the link
   has no picture or a photo or card under 720 px wide (`CoverPictureRules.leads`), never the well.
@@ -103,7 +105,8 @@ Every service has a live version and an in-memory `Sample…` version (tests, pr
   to 22% radius (`SiteIconImage`), never on a white plate; only a dark mark on a clear ground
   (`SiteIcon.isDarkMarkOnClear`) sits on the neutral `.fill.secondary` plate, in dark mode.
   `-demo -cover-gallery` (debug) shows every sample picture in every frame;
-  `-cover-gallery-folder <path>` adds real pictures from a folder kept out of git.
+  `-cover-gallery-folder <path>` adds real pictures from a folder kept out of git;
+  `-cover-gallery-only <name,name>` shows only those samples.
   Debug builds bundle CC0 photos for the `-demo` links (`apps/ios/DemoPictures`, credits in its
   `CREDITS.md`, read through `DemoPictures`); Release has none. A few samples keep the well on
   purpose. New demo pictures must be CC0 or public domain.

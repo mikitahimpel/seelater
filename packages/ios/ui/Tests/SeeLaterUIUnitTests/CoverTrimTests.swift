@@ -30,9 +30,9 @@ import UniformTypeIdentifiers
         return data as Data
     }
 
-    @Test func aWhiteCardWithContentInTheMiddleIsTrimmedToIt() throws {
+    @Test func aWhiteCardWithContentInTheMiddleIsTrimmedToIt() async throws {
         let card = whiteCard(content: CGRect(x: 300, y: 150, width: 600, height: 300))
-        let picture = try #require(CoverPicture.decode(png(card)))
+        let picture = try #require(await CoverPicture.decode(png(card)))
         #expect(picture.kind == .card)
         #expect(picture.image.width < 800)
         #expect(picture.image.width >= 600)
@@ -40,9 +40,9 @@ import UniformTypeIdentifiers
         #expect(picture.image.height >= 300)
     }
 
-    @Test func aCardThatFillsItsPictureIsNotCut() throws {
+    @Test func aCardThatFillsItsPictureIsNotCut() async throws {
         let card = whiteCard(content: CGRect(x: 60, y: 60, width: 1080, height: 480))
-        let picture = try #require(CoverPicture.decode(png(card)))
+        let picture = try #require(await CoverPicture.decode(png(card)))
         #expect(picture.kind == .card)
         #expect(picture.image.width >= 1080)
     }
