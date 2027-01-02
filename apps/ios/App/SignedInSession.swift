@@ -168,9 +168,17 @@ final class SignedInSession {
             forResource: "notebook", withExtension: "jpg", subdirectory: "DemoPictures"
         )
         let page = URL(string: "https://example.com")!
+        let video = URL(string: "https://video.example.org")!
+        let frame = Bundle.main.url(
+            forResource: "garden-cities", withExtension: "jpg", subdirectory: "DemoPictures"
+        )
         return SampleLinkPreviewer(
             previews: [
-                LinkPreview(url: page, title: "Why a paper notebook still wins", imageURL: picture)
+                LinkPreview(url: page, title: "Why a paper notebook still wins", imageURL: picture),
+                LinkPreview(
+                    url: video, title: "Garden cities, a hundred years on", imageURL: frame,
+                    isVideo: true
+                ),
             ],
             delay: .milliseconds(600)
         )

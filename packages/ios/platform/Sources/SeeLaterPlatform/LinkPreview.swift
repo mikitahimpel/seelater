@@ -4,11 +4,15 @@ public struct LinkPreview: Equatable, Sendable {
     public let url: URL
     public let title: String?
     public let imageURL: URL?
+    /// The page says it is a video (`og:type` `video.*`, or an `og:video`), so its picture is a
+    /// frame of the video.
+    public let isVideo: Bool
 
-    public init(url: URL, title: String? = nil, imageURL: URL? = nil) {
+    public init(url: URL, title: String? = nil, imageURL: URL? = nil, isVideo: Bool = false) {
         self.url = url
         self.title = title
         self.imageURL = imageURL
+        self.isVideo = isVideo
     }
 
     public var host: String {
@@ -30,8 +34,16 @@ public enum LinkPreviewParser {
         return LinkPreview(
             url: url,
             title: cleanTitle?.isEmpty == false ? cleanTitle : nil,
-            imageURL: image.flatMap { URL(string: decode($0), relativeTo: url)?.absoluteURL }
+            imageURL: image.flatMap { URL(string: decode($0), relativeTo: url)?.absoluteURL },
+            isVideo: isVideo(metas)
         )
+    }
+
+    private static let videoTags = ["og:video", "og:video:url", "og:video:secure_url"]
+
+    private static func isVideo(_ metas: [String: String]) -> Bool {
+        let type = metas["og:type"]?.lowercased() ?? ""
+        return type.hasPrefix("video") || videoTags.contains { metas[$0] != nil }
     }
 
     private static func metaTags(in html: String) -> [String: String] {

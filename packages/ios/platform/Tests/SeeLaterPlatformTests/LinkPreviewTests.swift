@@ -21,5 +21,21 @@ struct LinkPreviewTests {
         let preview = LinkPreviewParser.parse(html: "<title>\n Hello </title>", url: page)
         #expect(preview.title == "Hello")
         #expect(preview.imageURL == nil)
+        #expect(!preview.isVideo)
+    }
+
+    @Test func aPageOfTypeVideoIsAVideo() {
+        let html = #"<meta property="og:type" content="video.other">"#
+        #expect(LinkPreviewParser.parse(html: html, url: page).isVideo)
+    }
+
+    @Test func aPageThatNamesItsVideoIsAVideo() {
+        let html = #"<meta property="og:video:url" content="https://example.com/embed/a">"#
+        #expect(LinkPreviewParser.parse(html: html, url: page).isVideo)
+    }
+
+    @Test func anArticleIsNotAVideo() {
+        let html = #"<meta property="og:type" content="article">"#
+        #expect(!LinkPreviewParser.parse(html: html, url: page).isVideo)
     }
 }

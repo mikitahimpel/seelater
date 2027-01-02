@@ -79,7 +79,8 @@ Every service has a live version and an in-memory `Sample…` version (tests, pr
   `hero` (radius 28). The hero's shape never waits for the picture (`CoverFrame.aspect`): 3:2 when
   the link names a picture, 2:1 (the well) when it names none, so nothing moves when it loads. A video link (`type` video) that names a picture is 16:9 in every
   frame (`CoverFrame.videoAspect`): a thumbnail is a 16:9 tile as wide as the square, a card's tile
-  sits on the card's bottom line, the hero is 16:9. `CoverLayout.layout(kind:frame:videoFrame:)` is the
+  sits on the card's bottom line, the hero is 16:9. The Add sheet, before the link is saved, takes it from the
+  page (`LinkPreview.isVideo`: `og:type` `video.*` or an `og:video`). `CoverLayout.layout(kind:frame:videoFrame:)` is the
   one table, a test per cell:
 
   | | thumbnail | card | hero |
