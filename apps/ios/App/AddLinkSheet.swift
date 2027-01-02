@@ -3,38 +3,31 @@ import SeeLaterPlatform
 import SwiftUI
 
 struct AddLinkSheet: View {
-    private static let placeholderHeight: CGFloat = 200
-
     @State private var model: AddLinkModel
     @State private var clipboardHasLink: Bool?
-    let pasteboard: any PasteboardLinkDetecting
+    let copiedLink: CopiedLinkCache
     let close: () -> Void
 
     init(
         saver: any LinkSaving,
-        pasteboard: any PasteboardLinkDetecting,
+        copiedLink: CopiedLinkCache,
         previewer: any LinkPreviewing,
         close: @escaping () -> Void
     ) {
         _model = State(initialValue: AddLinkModel(saver: saver, previewer: previewer))
-        self.pasteboard = pasteboard
+        _clipboardHasLink = State(initialValue: copiedLink.knownAnswer)
+        self.copiedLink = copiedLink
         self.close = close
     }
 
     var body: some View {
-        Group {
-            if let clipboardHasLink {
-                AddLinkView(
-                    model: model,
-                    clipboardHasLink: clipboardHasLink,
-                    close: close
-                )
-            } else {
-                Color.clear.presentationDetents([.height(Self.placeholderHeight)])
-            }
-        }
+        AddLinkView(
+            model: model,
+            clipboardHasLink: clipboardHasLink,
+            close: close
+        )
         .task {
-            clipboardHasLink = await pasteboard.hasLink()
+            clipboardHasLink = await copiedLink.refresh()
         }
     }
 }

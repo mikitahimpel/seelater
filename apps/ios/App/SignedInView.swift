@@ -90,7 +90,7 @@ struct SignedInView<Account: View>: View {
         .sheet(isPresented: $router.isShowingAddLink) {
             AddLinkSheet(
                 saver: session.saver,
-                pasteboard: session.pasteboard,
+                copiedLink: session.copiedLink,
                 previewer: session.previewer,
                 close: { router.isShowingAddLink = false }
             )
@@ -106,6 +106,12 @@ struct SignedInView<Account: View>: View {
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             followTilt(phase == .active)
+        }
+        .task(id: scenePhase) {
+            guard scenePhase == .active else {
+                return
+            }
+            await session.copiedLink.refresh()
         }
         .task(id: router.pendingLink?.id) {
             openPendingLink()
