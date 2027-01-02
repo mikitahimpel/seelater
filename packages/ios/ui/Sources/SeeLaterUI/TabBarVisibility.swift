@@ -23,8 +23,10 @@ extension EnvironmentValues {
 }
 
 extension View {
-    public func hidesTabBar(whilePushed isPushed: Bool) -> some View {
-        modifier(TabBarReport(isPushed: isPushed))
+    /// Takes the stack's path as a binding and reads it in its own modifier, so a push or pop
+    /// re-renders only the modifier, not the root screen that owns the path.
+    public func hidesTabBar(whilePushed path: Binding<NavigationPath>) -> some View {
+        modifier(TabBarReport(path: path))
     }
 
     public func tabBarFollows(_ visibility: TabBarVisibility) -> some View {
@@ -40,13 +42,13 @@ extension View {
 }
 
 private struct TabBarReport: ViewModifier {
-    let isPushed: Bool
+    @Binding var path: NavigationPath
     @Environment(\.tabBarVisibility) private var visibility
 
     func body(content: Content) -> some View {
         content
-            .onChange(of: isPushed, initial: true) { _, pushed in
-                visibility?.set(hidden: pushed)
+            .onChange(of: path.isEmpty, initial: true) { _, isRoot in
+                visibility?.set(hidden: !isRoot)
             }
     }
 }

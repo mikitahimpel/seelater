@@ -531,14 +531,20 @@ public final class LinksModel {
     // MARK: Changes from elsewhere
 
     public func apply(_ link: Link) {
-        feed.apply(link)
-        if opened[link.id] != nil {
+        // A write to an observed property re-renders every view that reads it, even when the
+        // value is the same; a link's screen refreshes its link while it is being pushed.
+        var updated = feed
+        updated.apply(link)
+        if updated != feed {
+            feed = updated
+        }
+        if let known = opened[link.id], known != link {
             opened[link.id] = link
         }
         guard var results = searchResults else {
             return
         }
-        if let index = results.firstIndex(where: { $0.id == link.id }) {
+        if let index = results.firstIndex(where: { $0.id == link.id }), results[index] != link {
             results[index] = link
             searchResults = results
         }

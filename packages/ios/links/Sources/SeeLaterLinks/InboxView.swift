@@ -92,7 +92,7 @@ public struct InboxView: View {
         }
         .sensoryFeedback(.selection, trigger: chipTaps)
         .sensoryFeedback(.impact(flexibility: .soft), trigger: isSearching)
-        .hidesTabBar(whilePushed: !path.isEmpty)
+        .hidesTabBar(whilePushed: $path)
         .linkBrowser()
     }
 

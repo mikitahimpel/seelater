@@ -37,7 +37,7 @@ public struct TodayView<Detail: View, Destinations: ViewModifier, Banner: View>:
                 .tabBarRoom()
                 .modifier(destinations)
         }
-        .hidesTabBar(whilePushed: !path.isEmpty)
+        .hidesTabBar(whilePushed: $path)
     }
 
     private var list: some View {
